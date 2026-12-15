@@ -220,6 +220,8 @@ nav.tabbar a.on{color:var(--red)}
     <div class="btns">
       <button class="btn primary" data-cmd="把车预热到 22 度"><span class="row"><svg class="ic"><use href="#i-flame"/></svg>预热空调</span></button>
       <button class="btn" data-cmd="关闭空调"><span class="row"><svg class="ic"><use href="#i-wind"/></svg>关闭空调</span></button>
+      <button class="btn" data-cmd="空调主驾调到22度，副驾调到20度"><span class="row"><svg class="ic"><use href="#i-wind"/></svg>双区温度</span></button>
+      <button class="btn" data-cmd="空调双区都调到22度"><span class="row"><svg class="ic"><use href="#i-wind"/></svg>双区同步22°</span></button>
       <button class="btn blue" data-cmd="开始充电，充到 80%"><span class="row"><svg class="ic"><use href="#i-zap"/></svg>开始充电</span></button>
       <button class="btn" data-cmd="停止充电"><span class="row"><svg class="ic"><use href="#i-plug"/></svg>停止充电</span></button>
       <button class="btn" data-cmd="打开哨兵模式"><span class="row"><svg class="ic"><use href="#i-shield"/></svg>哨兵开</span></button>
@@ -280,12 +282,30 @@ nav.tabbar a.on{color:var(--red)}
   </div>
   <div class="sec-head" style="margin-top:26px"><h2>小控制</h2><span>点按复制一句话给 Muse</span></div>
   <div class="mini-grid">
-    <button class="mini-btn" data-cmd="打开座椅加热"><svg class="ic"><use href="#i-seat"/></svg><span class="t">座椅加热</span><span class="s">冬季小控制</span></button>
+    <button class="mini-btn" data-cmd="主驾座椅加热开2档"><svg class="ic"><use href="#i-seat"/></svg><span class="t">主驾座椅加热</span><span class="s">2档 · 可说0-3档</span></button>
+    <button class="mini-btn" data-cmd="副驾座椅加热开2档"><svg class="ic"><use href="#i-seat"/></svg><span class="t">副驾座椅加热</span><span class="s">2档 · 可说0-3档</span></button>
+    <button class="mini-btn" data-cmd="后排左座椅加热开2档"><svg class="ic"><use href="#i-seat"/></svg><span class="t">后排左座椅加热</span><span class="s">2档 · 可说0-3档</span></button>
+    <button class="mini-btn" data-cmd="后排中座椅加热开2档"><svg class="ic"><use href="#i-seat"/></svg><span class="t">后排中座椅加热</span><span class="s">2档 · 可说0-3档</span></button>
+    <button class="mini-btn" data-cmd="后排右座椅加热开2档"><svg class="ic"><use href="#i-seat"/></svg><span class="t">后排右座椅加热</span><span class="s">2档 · 可说0-3档</span></button>
     <button class="mini-btn" data-cmd="打开方向盘加热"><svg class="ic"><use href="#i-steer"/></svg><span class="t">方向盘加热</span><span class="s">冬季小控制</span></button>
     <button class="mini-btn" data-cmd="打开除雾"><svg class="ic"><use href="#i-defrost"/></svg><span class="t">除雾</span><span class="s">前挡风</span></button>
     <button class="mini-btn" data-cmd="打开充电口"><svg class="ic"><use href="#i-plug"/></svg><span class="t">充电口</span><span class="s">开 / 关</span></button>
     <button class="mini-btn" data-cmd="导航发到车上"><svg class="ic"><use href="#i-pin"/></svg><span class="t">发导航</span><span class="s">目的地到车</span></button>
     <button class="mini-btn" data-cmd="车在哪"><svg class="ic"><use href="#i-route"/></svg><span class="t">车在哪</span><span class="s">位置查询</span></button>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><span class="icon-tile big tone-blue"><svg class="ic"><use href="#i-seat"/></svg></span><h3>座椅与位置调整</h3></div>
+    <p class="state">位置调整只能在车上调，Muse 远程改不了</p>
+    <p class="hint">座椅前后 / 靠背 / 腰托：座椅侧面按钮调。方向盘位置、后视镜：车机「控制 → 方向盘 / 后视镜」，调好存进驾驶员档案，上车自动恢复。空调风量：车机空调界面调（API 没有风量命令）。Tesla 官方 API 没有这些远程命令，不要相信能远程调座椅的说法。</p>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><span class="icon-tile big tone-graphite"><svg class="ic"><use href="#i-car"/></svg></span><h3>车内开关</h3></div>
+    <p class="state">车窗能远程，后排屏/手套箱/儿童锁只能车机调</p>
+    <div class="btns">
+      <button class="btn" data-cmd="把车窗打开通风"><span class="row"><svg class="ic"><use href="#i-wind"/></svg>车窗通风</span></button>
+      <button class="btn" data-cmd="关闭所有车窗"><span class="row"><svg class="ic"><use href="#i-wind"/></svg>关闭车窗</span></button>
+    </div>
+    <p class="hint">后排屏幕：车机「控制 → 显示 → 锁定后排显示屏」，锁后点电源可完全关闭，解锁恢复；API 没有后排屏命令。手套箱：车机「控制 → 手套箱」。儿童锁：车机「控制 → 车锁 → 儿童锁」。这三样 Muse 远程改不了。</p>
   </div>
   <div class="panel">
     <div class="panel-head"><span class="icon-tile big tone-cyan"><svg class="ic"><use href="#i-defrost"/></svg></span><h3>前挡风玻璃除雾</h3></div>
