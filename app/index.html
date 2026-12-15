@@ -36,7 +36,7 @@ svg.ic.sm{width:16px;height:16px}svg.ic.lg{width:22px;height:22px}
 .tag.live{color:var(--green);background:var(--green-bg);border-color:var(--green)}
 .data-settings .fields{display:grid;gap:12px;margin-top:12px}
 .data-settings label{display:grid;gap:6px;font-size:13.5px;font-weight:650;color:var(--muted)}
-.data-settings input[type=url],.data-settings input[type=password]{width:100%;background:var(--surface2);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:12px;font:inherit;font-size:15px;text-align:left}
+.data-settings input[type=url],.data-settings input[type=password],.data-settings textarea{width:100%;background:var(--surface2);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:12px;font:inherit;font-size:15px;text-align:left;box-sizing:border-box}
 .data-settings .actions{display:grid;grid-template-columns:1fr auto;gap:10px;margin-top:14px}
 @media(max-width:520px){.data-settings .actions{grid-template-columns:1fr}}
 .hero{background:linear-gradient(160deg,#101214,#050607 46%,#0a0c0e);border-radius:24px;padding:22px 22px 14px;color:#fff;box-shadow:var(--shadow)}
@@ -236,9 +236,16 @@ nav.tabbar a.on{color:var(--red)}
     </div>
     <div class="actions">
       <button class="btn primary" id="saveDataConfigBtn" type="button">保存并连接</button>
+      <button class="btn" id="connectTeslaBtn" type="button">连接我的 Tesla</button>
       <button class="btn" id="clearDataConfigBtn" type="button">清除本机设置</button>
     </div>
-    <p class="hint">服务器地址和访问码只存在这台设备的浏览器 localStorage 里，不会写进网页代码。Tesla token 只放在 Worker Secrets；访问码泄露时，在服务器端删掉那一个即可单独吊销。</p>
+    <p class="hint">服务器地址和访问码只存在这台设备的浏览器 localStorage 里，不会写进网页代码。访问码一人一个：Sam 和老婆看同一台车，朋友填自己的访问码后点「连接我的 Tesla」，只读授权自己的车，互相看不到对方数据。Tesla token 只放在服务器端；访问码泄露时 Sam 可单独吊销。</p>
+    <div class="fields">
+      <label>使用反馈<textarea id="feedbackText" rows="3" maxlength="2000" placeholder="哪里不好用、想要什么功能，写在这里"></textarea></label>
+    </div>
+    <div class="actions">
+      <button class="btn primary" id="sendFeedbackBtn" type="button">发送反馈</button>
+    </div>
   </div>
 </section>
 
@@ -783,6 +790,35 @@ dataEls.clear.addEventListener('click',()=>{
   input.addEventListener('keydown',event=>{
     if(event.key==='Enter')dataEls.save.click();
   });
+});
+document.getElementById('connectTeslaBtn').addEventListener('click',async()=>{
+  const config=loadDataConfig();
+  if(!config){showToast('先填服务器地址和访问码，保存后再连接');return}
+  try{
+    const response=await fetch(config.serverUrl+'/api/auth/start',{
+      method:'POST',headers:{'X-Access-Code':config.accessCode},cache:'no-store'
+    });
+    const data=await response.json().catch(()=>null);
+    if(!response.ok||!data||!data.authorize_url)throw new Error((data&&data.message)||'连接失败');
+    location.href=data.authorize_url;
+  }catch(error){showToast(error.message||'连接失败')}
+});
+document.getElementById('sendFeedbackBtn').addEventListener('click',async()=>{
+  const config=loadDataConfig();
+  if(!config){showToast('先填服务器地址和访问码，保存后再发反馈');return}
+  const box=document.getElementById('feedbackText');
+  const message=box.value.trim();
+  if(!message){showToast('先写反馈内容');return}
+  try{
+    const response=await fetch(config.serverUrl+'/api/feedback',{
+      method:'POST',
+      headers:{'X-Access-Code':config.accessCode,'Content-Type':'application/json'},
+      body:JSON.stringify({message}),cache:'no-store'
+    });
+    const data=await response.json().catch(()=>null);
+    if(!response.ok)throw new Error((data&&data.message)||'发送失败');
+    box.value='';showToast('反馈已发送，谢谢！');
+  }catch(error){showToast(error.message||'发送失败')}
 });
 if(initialDataConfig)fetchLiveStatus(false);
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
