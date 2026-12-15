@@ -326,8 +326,29 @@ nav.tabbar a.on{color:var(--red)}
     <div class="row-item"><div><div class="t">电量</div><div class="s">雪天续航打折，多留电量，充电上限临时提到 90%</div></div><div class="v">Muse 远程调</div></div>
     <div class="row-item"><div><div class="t">轮胎</div><div class="s">用冬胎；冷天胎压会掉，出发前查胎压</div></div><div class="v">Muse 查胎压</div></div>
     <div class="row-item"><div><div class="t">驾驶</div><div class="s">FSD 雪天更谨慎、随时接管；摄像头保持干净；跟车距离拉大</div></div><div class="v">车机调<small>控制 → Autopilot</small></div></div>
-    <div class="row-item"><div><div class="t">停车</div><div class="s">哨兵开；别让电量太低过夜，插着电最好</div></div><div class="v">Muse 远程开</div></div>
+    <div class="row-item"><div><div class="t">停车</div><div class="s">哨兵开（持续耗电，自家固定车位长停可关）；别让电量太低过夜，插着电最好</div></div><div class="v">Muse 远程开</div></div>
+    <div class="row-item"><div><div class="t">蓝色雪花图标</div><div class="s">电池太冷，动力和能量回收受限；预热或充电后电池升温就消失</div></div><div class="v">正常现象</div></div>
+    <div class="row-item"><div><div class="t">雨刮防冻</div><div class="s">预报有雪，停车后开雨刮维修模式，防冻在玻璃上</div></div><div class="v">车机调<small>控制 → 服务</small></div></div>
+    <div class="row-item"><div><div class="t">结冰处理</div><div class="s">门把手结冰用拳头底部轻敲；充电口冻结用除霜融化</div></div><div class="v">Muse 开除霜</div></div>
     <p class="hint">对 Muse 说「开雪天模式」即可：预热、前挡最大除霜、座椅/方向盘加热、充电上限 90% 一起执行。跟车距离等驾驶设置 Tesla 官方 API 没有，Muse 不能远程改，在车机「控制 → Autopilot」里调。</p>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><span class="icon-tile big tone-amber"><svg class="ic"><use href="#i-alert"/></svg></span><h3>智能驾驶提醒</h3></div>
+    <p class="state">FSD / Autopilot 是辅助，不是自动驾驶，驾驶员始终负责，随时准备接管</p>
+    <div class="row-item"><div><div class="t">天气光线差</div><div class="s">大雨、大雾、强光直射、夜间，摄像头识别会下降</div></div><div class="v">特别警惕</div></div>
+    <div class="row-item"><div><div class="t">路况复杂</div><div class="s">施工区域、收费站、大弯道、路面碎石</div></div><div class="v">特别警惕</div></div>
+    <div class="row-item"><div><div class="t">不规则目标</div><div class="s">自行车、行人、拖车、伸出车外的货物</div></div><div class="v">特别警惕</div></div>
+    <p class="hint">复杂路口、环岛、市区频繁加减速的路段，建议手动驾驶，保持专注。</p>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><span class="icon-tile big tone-green"><svg class="ic"><use href="#i-lock"/></svg></span><h3>代客模式与 PIN 驾驶</h3></div>
+    <p class="state">把车交给代驾或朋友时用：限速、锁前备箱和手套箱、隐藏导航记录</p>
+    <div class="btns">
+      <button class="btn" data-cmd="打开代客模式"><span class="row"><svg class="ic"><use href="#i-lock"/></svg>代客模式开</span><span class="warn">需逐次确认</span></button>
+      <button class="btn" data-cmd="关闭代客模式"><span class="row"><svg class="ic"><use href="#i-shield"/></svg>代客模式关</span><span class="warn">需逐次确认</span></button>
+    </div>
+    <div class="row-item"><div><div class="t">PIN 驾驶密码</div><div class="s">不输入4位密码不能挂挡行驶，防盗</div></div><div class="v">车机调<small>控制 → 安全 → PIN 驾驶</small></div></div>
+    <p class="hint">代客模式 Muse 可远程开/关，开时要设4位 PIN；PIN 不要发到聊天里保存，提车后在车机里设好。</p>
   </div>
   <div class="sec-head" style="margin-top:26px"><h2>媒体控制</h2><span>点按复制一句话给 Muse</span></div>
   <div class="mini-grid">
@@ -365,7 +386,7 @@ nav.tabbar a.on{color:var(--red)}
     </div>
     <div class="row-item"><div><div class="t">12月12日 · 家里</div><div class="s">42.6 kWh</div></div><div class="v">CAD $5.06</div></div>
     <div class="row-item"><div><div class="t">12月8日 · 超充站</div><div class="s">38.2 kWh</div></div><div class="v">CAD $15.28</div></div>
-    <p class="hint">根据定位自动切换：加拿大按 CAD / BC Hydro 电价估算（未含 GST），开到美国自动切 USD 美国平均电价估算；超充按账单。月底出中文月报。</p>
+    <p class="hint">根据定位自动切换：加拿大按 CAD / BC Hydro 电价估算（未含 GST），开到美国自动切 USD 美国平均电价估算；超充按账单。月底出中文月报。日常充电上限80%对电池更友好，长途才充满；超充少用、家充为主，长期高频快充会加速衰减。</p>
   </div>
   <div class="panel">
     <div class="panel-head"><span class="icon-tile big tone-cyan"><svg class="ic"><use href="#i-moon"/></svg></span><h3>停放掉电</h3></div>
@@ -374,7 +395,7 @@ nav.tabbar a.on{color:var(--red)}
       <div><div class="n">1.8<small> %</small></div><div class="l">近 7 天平均/夜</div></div>
       <div><div class="n">0.4<small> %</small></div><div class="l">哨兵关/夜</div></div>
     </div>
-    <p class="hint">长期统计，帮你决定在家里要不要关哨兵。</p>
+    <p class="hint">哨兵持续耗电：露天或陌生路段开，自家固定车位长停可关。长期统计帮你决定。</p>
   </div>
   <div class="panel">
     <div class="panel-head"><span class="icon-tile big tone-red"><svg class="ic"><use href="#i-heart"/></svg></span><h3>电池健康</h3></div>
