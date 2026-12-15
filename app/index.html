@@ -284,6 +284,34 @@ nav.tabbar a.on{color:var(--red)}
     <button class="mini-btn" data-cmd="导航发到车上"><svg class="ic"><use href="#i-pin"/></svg><span class="t">发导航</span><span class="s">目的地到车</span></button>
     <button class="mini-btn" data-cmd="车在哪"><svg class="ic"><use href="#i-route"/></svg><span class="t">车在哪</span><span class="s">位置查询</span></button>
   </div>
+  <div class="panel">
+    <div class="panel-head"><span class="icon-tile big tone-cyan"><svg class="ic"><use href="#i-defrost"/></svg></span><h3>前挡风玻璃除雾</h3></div>
+    <p class="state">冬天温哥华出发前一键清雾/除霜</p>
+    <div class="btns">
+      <button class="btn primary" data-cmd="把前挡风玻璃除雾开到最大"><span class="row"><svg class="ic"><use href="#i-defrost"/></svg>一键最大除霜</span></button>
+      <button class="btn" data-cmd="关闭前挡风玻璃除霜"><span class="row"><svg class="ic"><use href="#i-wind"/></svg>关闭除霜</span></button>
+      <button class="btn" data-cmd="预热空调并打开前挡风玻璃除雾"><span class="row"><svg class="ic"><use href="#i-flame"/></svg>预热+除雾</span></button>
+    </div>
+    <p class="hint">走 Tesla 官方最大除霜命令（Max Defrost），热风直吹前挡，几分钟后车会自动关掉恢复原设定；也可以对 Muse 说「前挡起雾了」。</p>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><span class="icon-tile big tone-green"><svg class="ic"><use href="#i-shield"/></svg></span><h3>倒车安全</h3></div>
+    <p class="state">能远程控的点按钮；提示音等只能在车机调（见下面清单）</p>
+    <div class="btns">
+      <button class="btn" data-cmd="打开哨兵模式"><span class="row"><svg class="ic"><use href="#i-shield"/></svg>哨兵开</span></button>
+      <button class="btn" data-cmd="锁车"><span class="row"><svg class="ic"><use href="#i-lock"/></svg>锁车</span></button>
+      <button class="btn" data-cmd="闪灯找车"><span class="row"><svg class="ic"><use href="#i-flash"/></svg>闪灯</span></button>
+      <button class="btn" data-cmd="鸣笛找车"><span class="row"><svg class="ic"><use href="#i-horn"/></svg>鸣笛</span></button>
+      <button class="btn" data-cmd="查一下四个轮胎气压"><span class="row"><svg class="ic"><use href="#i-tire"/></svg>查胎压</span></button>
+      <button class="btn" data-cmd="开后备箱（敏感操作，请先确认）"><span class="row"><svg class="ic"><use href="#i-car"/></svg>开后备箱</span><span class="warn">需逐次确认</span></button>
+    </div>
+    <div class="row-item"><div><div class="t">停车辅助提示音</div><div class="s">倒车靠近障碍物时响</div></div><div class="v">车机调<small>控制 → 安全</small></div></div>
+    <div class="row-item"><div><div class="t">后方横向来车提示音</div><div class="s">倒车时侧后方有车横穿提醒（如配备）</div></div><div class="v">车机调<small>控制 → 安全</small></div></div>
+    <div class="row-item"><div><div class="t">盲点警告提示音 / 警告灯</div><div class="s">盲点有车时提醒（如配备）</div></div><div class="v">车机调<small>控制 → 安全</small></div></div>
+    <div class="row-item"><div><div class="t">后视镜倒车自动下翻</div><div class="s">挂 R 挡镜子下翻看路缘</div></div><div class="v">车机调<small>控制 → 后视镜</small></div></div>
+    <div class="row-item"><div><div class="t">自动盲点摄像头</div><div class="s">打转向灯显示侧方画面</div></div><div class="v">车机调<small>控制 → 显示</small></div></div>
+    <p class="hint">倒车影像和停车辅助画面挂 R 挡自动出现。Tesla 官方 API 没有上面这些提示音/后视镜开关，Muse 不能远程改，也不能远程开倒车影像或选车位自动泊车；提车后在车机里一次调好即可。</p>
+  </div>
   <div class="sec-head" style="margin-top:26px"><h2>媒体控制</h2><span>点按复制一句话给 Muse</span></div>
   <div class="mini-grid">
     <button class="mini-btn" data-cmd="上一首"><svg class="ic"><use href="#i-prev"/></svg><span class="t">上一首</span><span class="s">媒体控制</span></button>
