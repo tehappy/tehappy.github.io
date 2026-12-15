@@ -145,6 +145,7 @@ nav.tabbar a.on{color:var(--red)}
 <symbol id="i-plug" viewBox="0 0 24 24"><path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0V8zM12 17v4"/></symbol>
 <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z"/></symbol>
 <symbol id="i-wind" viewBox="0 0 24 24"><path d="M3 8h10a3 3 0 1 0-3-3M2 12h14a3 3 0 1 1-3 3M3 16h6"/></symbol>
+<symbol id="i-snow" viewBox="0 0 24 24"><path d="M12 2v20M4 6l16 12M20 6L4 18M12 2l-2 3M12 2l2 3M12 22l-2-3M12 22l2-3"/></symbol>
 <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 3c1 3-2 4.5-2 7a4 4 0 0 0 8 0c0-1.5-.5-2.5-1.5-4C15 8 14 9 13.5 10 13 7.5 12.8 5 12 3zM7 13a5 5 0 1 0 10 0"/></symbol>
 <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><circle cx="12" cy="11" r="2.6"/></symbol>
 <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
@@ -311,6 +312,22 @@ nav.tabbar a.on{color:var(--red)}
     <div class="row-item"><div><div class="t">后视镜倒车自动下翻</div><div class="s">挂 R 挡镜子下翻看路缘</div></div><div class="v">车机调<small>控制 → 后视镜</small></div></div>
     <div class="row-item"><div><div class="t">自动盲点摄像头</div><div class="s">打转向灯显示侧方画面</div></div><div class="v">车机调<small>控制 → 显示</small></div></div>
     <p class="hint">倒车影像和停车辅助画面挂 R 挡自动出现。Tesla 官方 API 没有上面这些提示音/后视镜开关，Muse 不能远程改，也不能远程开倒车影像或选车位自动泊车；提车后在车机里一次调好即可。</p>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><span class="icon-tile big tone-cyan"><svg class="ic"><use href="#i-snow"/></svg></span><h3>雪天模式</h3></div>
+    <p class="state">温哥华冬天一键：预热 + 前挡除霜 + 座椅/方向盘加热 + 充电上限 90%</p>
+    <div class="btns">
+      <button class="btn primary" data-cmd="开雪天模式"><span class="row"><svg class="ic"><use href="#i-snow"/></svg>开雪天模式</span></button>
+      <button class="btn" data-cmd="查一下四个轮胎气压"><span class="row"><svg class="ic"><use href="#i-tire"/></svg>查胎压</span></button>
+      <button class="btn" data-cmd="充电上限调到90%"><span class="row"><svg class="ic"><use href="#i-battery"/></svg>充电上限 90%</span></button>
+      <button class="btn" data-cmd="打开哨兵模式"><span class="row"><svg class="ic"><use href="#i-shield"/></svg>哨兵开</span></button>
+    </div>
+    <div class="row-item"><div><div class="t">出发前</div><div class="s">插着电预热不耗电池；前挡最大除霜；座椅/方向盘加热</div></div><div class="v">Muse 远程开</div></div>
+    <div class="row-item"><div><div class="t">电量</div><div class="s">雪天续航打折，多留电量，充电上限临时提到 90%</div></div><div class="v">Muse 远程调</div></div>
+    <div class="row-item"><div><div class="t">轮胎</div><div class="s">用冬胎；冷天胎压会掉，出发前查胎压</div></div><div class="v">Muse 查胎压</div></div>
+    <div class="row-item"><div><div class="t">驾驶</div><div class="s">FSD 雪天更谨慎、随时接管；摄像头保持干净；跟车距离拉大</div></div><div class="v">车机调<small>控制 → Autopilot</small></div></div>
+    <div class="row-item"><div><div class="t">停车</div><div class="s">哨兵开；别让电量太低过夜，插着电最好</div></div><div class="v">Muse 远程开</div></div>
+    <p class="hint">对 Muse 说「开雪天模式」即可：预热、前挡最大除霜、座椅/方向盘加热、充电上限 90% 一起执行。跟车距离等驾驶设置 Tesla 官方 API 没有，Muse 不能远程改，在车机「控制 → Autopilot」里调。</p>
   </div>
   <div class="sec-head" style="margin-top:26px"><h2>媒体控制</h2><span>点按复制一句话给 Muse</span></div>
   <div class="mini-grid">
