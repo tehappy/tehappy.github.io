@@ -129,9 +129,9 @@ ul.events .when{color:var(--muted);font-size:12.5px;white-space:nowrap}
 .step .s{color:var(--muted);font-size:13.5px;line-height:1.6;margin-top:2px}
 footer{color:var(--muted);font-size:12.5px;line-height:1.7;margin-top:30px;text-align:center}
 nav.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-nav.tabbar .inner{max-width:1080px;margin-inline:auto;display:flex;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-behavior:smooth}
+nav.tabbar .inner{max-width:1080px;margin-inline:auto;display:flex}
 nav.tabbar .inner::-webkit-scrollbar{display:none}
-nav.tabbar a{flex:1 0 64px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 0 7px;color:var(--muted);text-decoration:none;font-size:11.5px;font-weight:600;white-space:nowrap}
+nav.tabbar a{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 0 7px;color:var(--muted);text-decoration:none;font-size:11.5px;font-weight:600;white-space:nowrap}
 nav.tabbar a .ic{width:22px;height:22px}
 nav.tabbar a.on{color:var(--red)}
 #toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 86px);transform:translateX(-50%) translateY(16px);background:var(--graphite);color:#fff;padding:12px 18px;border-radius:14px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;max-width:90vw;text-align:center;z-index:30;box-shadow:var(--shadow)}
@@ -463,8 +463,6 @@ nav.tabbar a.on{color:var(--red)}
   <a href="#sentry" data-tab="sentry"><svg class="ic"><use href="#i-video"/></svg>哨兵</a>
   <a href="#safety" data-tab="safety"><svg class="ic"><use href="#i-shield"/></svg>安全</a>
   <a href="#snow" data-tab="snow"><svg class="ic"><use href="#i-snow"/></svg>雪天</a>
-  <a href="#audio" data-tab="audio"><svg class="ic"><use href="#i-music"/></svg>音响</a>
-  <a href="#records" data-tab="records"><svg class="ic"><use href="#i-list"/></svg>记录</a>
 </div></nav>
 <div id="toast"></div>
 <script>
@@ -510,7 +508,7 @@ document.querySelectorAll('#events li').forEach(li=>li.onclick=()=>{
 });
 const tabs=[...document.querySelectorAll('nav.tabbar a')];
 const tabBar=document.querySelector('nav.tabbar .inner');
-const anchors=['home','control','sentry','records','safety','snow','audio','charging'].map(id=>document.getElementById(id)).filter(Boolean);
+const anchors=['home','control','sentry','safety','snow','charging'].map(id=>document.getElementById(id)).filter(Boolean);
 function setTab(id,scrollBar){
   tabs.forEach(a=>a.classList.toggle('on',a.dataset.tab===id));
   if(scrollBar){const a=tabs.find(x=>x.dataset.tab===id);if(a)a.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'})}
