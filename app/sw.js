@@ -1,4 +1,4 @@
-const CACHE = 'tehappy-v13-control-merge';
+const CACHE = 'tehappy-v14-profiles';
 const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
