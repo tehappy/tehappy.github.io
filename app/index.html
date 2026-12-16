@@ -1058,11 +1058,17 @@ async function loadMyFeedback(){
     const response=await fetch(config.serverUrl+'/api/feedback/mine',{headers:{'X-Access-Code':config.accessCode},cache:'no-store'});
     const data=await response.json().catch(()=>null);
     if(!response.ok||!data||!data.feedback||!data.feedback.length){list.innerHTML='';return}
-    list.innerHTML='<p class="hint"><b>我的反馈与回复</b></p>'+data.feedback.map(f=>
+    list.innerHTML='<div class="actions"><button class="btn" type="button" id="toggleMyFeedbackBtn">我的反馈与回复（'+data.feedback.length+'）</button></div><div id="myFeedbackBody" style="display:none">'+data.feedback.map(f=>
       '<div style="border-top:1px solid var(--line,#ddd);padding-top:8px">'
       +'<p class="hint">'+escapeHtml(feedbackTime(f.created_at))+'<br>'+escapeHtml(f.message)+'</p>'
       +feedbackReplyHtml(f)
-      +'</div>').join('');
+      +'</div>').join('')+'</div>';
+    document.getElementById('toggleMyFeedbackBtn').addEventListener('click',event=>{
+      const body=document.getElementById('myFeedbackBody');
+      const open=body.style.display!=='none';
+      body.style.display=open?'none':'';
+      event.currentTarget.textContent=(open?'我的反馈与回复':'收起我的反馈')+'（'+data.feedback.length+'）';
+    });
   }catch(error){list.innerHTML=''}
 }
 document.getElementById('sendFeedbackBtn').addEventListener('click',async()=>{
