@@ -363,6 +363,21 @@ nav.tabbar a.on{color:var(--red)}
     <div class="row-item"><div><div class="t">结冰处理</div><div class="s">门把手结冰用拳头底部轻敲；充电口冻结用除霜融化</div></div><div class="v">Muse 开除霜</div></div>
     <p class="hint">对 Muse 说「开雪天模式」即可：预热、前挡最大除霜、座椅/方向盘加热、充电上限 90% 一起执行。跟车距离等驾驶设置 Tesla 官方 API 没有，Muse 不能远程改，在车机「控制 → Autopilot」里调。</p>
   </div>
+  <div class="panel" id="rain">
+    <div class="panel-head"><span class="icon-tile big tone-cyan"><svg class="ic"><use href="#i-defrost"/></svg></span><h3>暴雨模式</h3></div>
+    <p class="state">一键：空调除湿 + 前挡最大除雾，玻璃不起雾</p>
+    <div class="btns">
+      <button class="btn primary" data-cmd="开暴雨模式"><span class="row"><svg class="ic"><use href="#i-defrost"/></svg>开暴雨模式</span></button>
+      <button class="btn" data-cmd="打开前挡除雾"><span class="row"><svg class="ic"><use href="#i-defrost"/></svg>前挡除雾</span></button>
+      <button class="btn" data-cmd="查一下四个轮胎气压"><span class="row"><svg class="ic"><use href="#i-tire"/></svg>查胎压</span></button>
+      <button class="btn" data-cmd="打开哨兵模式"><span class="row"><svg class="ic"><use href="#i-shield"/></svg>哨兵开</span></button>
+    </div>
+    <div class="row-item"><div><div class="t">雨刮</div><div class="s">设自动，雨大时手动调快</div></div><div class="v">车机调<small>控制 → 雨刮</small></div></div>
+    <div class="row-item"><div><div class="t">后雾灯</div><div class="s">暴雨打开，后车看得清</div></div><div class="v">车机调<small>控制 → 车灯</small></div></div>
+    <div class="row-item"><div><div class="t">跟车距离</div><div class="s">拉大，路面湿滑刹车距离长</div></div><div class="v">车机调<small>控制 → Autopilot</small></div></div>
+    <div class="row-item"><div><div class="t">驾驶</div><div class="s">能见度差就自己开，别硬用 FSD；积水慢行，别冲深水</div></div><div class="v">随时接管</div></div>
+    <p class="hint">对 Muse 说「开暴雨模式」即可。雨刮、雾灯、跟车距离 Tesla 官方 API 没有，Muse 不能远程改，在车机里调。</p>
+  </div>
   <div class="panel">
     <div class="panel-head"><span class="icon-tile big tone-amber"><svg class="ic"><use href="#i-alert"/></svg></span><h3>智能驾驶提醒</h3></div>
     <p class="state">FSD / Autopilot 是辅助，不是自动驾驶，驾驶员始终负责，随时准备接管</p>
