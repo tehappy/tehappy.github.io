@@ -592,7 +592,7 @@ nav.tabbar a.on{color:var(--red)}
     </div>
     <div class="actions">
       <button class="btn primary" id="sendFeedbackBtn" type="button">发送反馈</button>
-      <button class="btn" id="viewFeedbackBtn" type="button">查看反馈（仅 Sam）</button>
+      <button class="btn" id="viewFeedbackBtn" type="button">查看反馈（版权作者）</button>
     </div>
     <div id="feedbackList"></div>
   </div>
@@ -1061,7 +1061,7 @@ document.getElementById('viewFeedbackBtn').addEventListener('click',async()=>{
   try{
     const response=await fetch(config.serverUrl+'/api/feedback',{headers:{'X-Access-Code':config.accessCode},cache:'no-store'});
     const data=await response.json().catch(()=>null);
-    if(!response.ok)throw new Error((data&&data.message)||'只有 Sam 能看反馈');
+    if(!response.ok)throw new Error((data&&data.message)||'只有版权作者能看反馈');
     const list=document.getElementById('feedbackList');
     if(!data.feedback.length){list.innerHTML='<p class="hint">暂无反馈。</p>';return}
     list.innerHTML=data.feedback.map(f=>'<p class="hint" style="border-top:1px solid var(--border,#ddd);padding-top:8px"><b>'+f.name+'</b> · '+new Date(f.created_at).toLocaleString('zh-CN')+'<br>'+f.message.replace(/</g,'&lt;')+'</p>').join('');
