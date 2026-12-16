@@ -572,16 +572,17 @@ nav.tabbar a.on{color:var(--red)}
 </section>
 
 <section id="data-settings" class="data-settings">
-  <div class="sec-head"><h2>数据接入</h2><span>只看数据 · 不控车</span></div>
+  <div class="sec-head"><h2>数据接入</h2><span>真实数据 · 直接控制</span></div>
   <div class="panel">
     <div class="panel-head"><span class="icon-tile big tone-blue"><svg class="ic"><use href="#i-key"/></svg></span><h3>连接真实数据</h3></div>
-    <p class="state">填写授权访问码。保存后打开页面会自动刷新；没填时保持示例模式。</p>
+    <p class="state" id="dataStateText">填写授权访问码。保存后打开页面会自动刷新；没填时保持示例模式。</p>
     <div class="fields">
       <input id="dataServerUrl" type="hidden" value="https://tehappy.sam-he1975.workers.dev">
-      <label>授权访问码<input id="dataAccessCode" type="password" autocomplete="off" placeholder="填写授权访问码"></label>
+      <label id="accessCodeLabel">授权访问码<input id="dataAccessCode" type="password" autocomplete="off" placeholder="填写授权访问码"></label>
     </div>
     <div class="actions">
       <button class="btn primary" id="saveDataConfigBtn" type="button">保存并连接</button>
+      <button class="btn" id="changeCodeBtn" type="button" style="display:none">更换访问码</button>
       <button class="btn" id="connectTeslaBtn" type="button">连接我的 Tesla</button>
       <button class="btn" id="clearDataConfigBtn" type="button">清除本机设置</button>
     </div>
@@ -977,10 +978,24 @@ async function fetchLiveStatus(showResultToast){
     dataEls.refresh.innerHTML='<svg class="ic sm"><use href="#i-refresh"/></svg>刷新数据';
   }
 }
+
+function showAuthorizedView(){
+  document.getElementById('accessCodeLabel').style.display='none';
+  document.getElementById('saveDataConfigBtn').style.display='none';
+  document.getElementById('changeCodeBtn').style.display='';
+  document.getElementById('dataStateText').textContent='✅ 已授权。访问码已保存在本机，不用再填。';
+}
+document.getElementById('changeCodeBtn').addEventListener('click',()=>{
+  document.getElementById('accessCodeLabel').style.display='';
+  document.getElementById('saveDataConfigBtn').style.display='';
+  document.getElementById('changeCodeBtn').style.display='none';
+  document.getElementById('dataStateText').textContent='填写新的授权访问码，保存后生效。';
+});
 const initialDataConfig=loadDataConfig();
 if(initialDataConfig){
   dataEls.server.value=initialDataConfig.serverUrl;
   dataEls.code.value=initialDataConfig.accessCode;
+  showAuthorizedView();
 }
 dataEls.refresh.addEventListener('click',()=>fetchLiveStatus(true));
 dataEls.save.addEventListener('click',async()=>{
@@ -990,6 +1005,7 @@ dataEls.save.addEventListener('click',async()=>{
     if(!accessCode)throw new Error('请填访问码');
     localStorage.setItem(DATA_CONFIG_KEY,JSON.stringify({serverUrl,accessCode}));
     dataEls.server.value=serverUrl;
+    showAuthorizedView();
     showToast('设置已保存，正在连接');
     await fetchLiveStatus(true);
   }catch(error){
