@@ -226,6 +226,22 @@ nav.tabbar a.on{color:var(--red)}
 </section>
 
 
+
+<section id="depart">
+  <div class="sec-head"><h2>出发</h2><span>填地址，一键发导航 + 按天气开模式</span></div>
+  <div class="panel">
+    <div class="panel-head"><span class="icon-tile big tone-blue"><svg class="ic"><use href="#i-route"/></svg></span><h3>去一个地方</h3></div>
+    <p class="state">填目的地，Muse 把导航发到车上，同时查天气开对应模式</p>
+    <div class="data-settings"><div class="fields">
+      <label>目的地地址<input type="text" id="departAddr" placeholder="例如：1028 Nicola Ave, Port Coquitlam" autocomplete="street-address"></label>
+    </div>
+    <div class="actions">
+      <button class="btn primary" id="departBtn"><span class="row"><svg class="ic"><use href="#i-route"/></svg>出发：发导航 + 按天气设模式</span></button>
+    </div></div>
+    <p class="hint">点按钮复制一句话，粘贴给 Muse 即可。雪天、暴雨、大雾、高温会自动开对应模式。</p>
+  </div>
+</section>
+
 <section id="control">
   <div class="sec-head"><h2>常用控制</h2><span>点按复制一句话给 Muse</span></div>
   <div class="panel">
@@ -628,6 +644,14 @@ document.getElementById('jumpBtn').onclick=()=>{
 document.querySelectorAll('#events li').forEach(li=>li.onclick=()=>{
   document.querySelectorAll('#events li').forEach(x=>x.classList.remove('on'));li.classList.add('on');
   seek.value=0;render();showToast(li.textContent.trim().replace(/\s+/g,' · '));
+});
+
+document.getElementById('departBtn').addEventListener('click',async()=>{
+  const addr=document.getElementById('departAddr').value.trim();
+  if(!addr){showToast('先填目的地地址');return}
+  const text='我要去 '+addr+'，把导航发到车上，同时查天气按天气状况开对应模式';
+  try{await navigator.clipboard.writeText(text);showToast('已复制，粘贴给 Muse 即可')}
+  catch(e){showToast('跟 Muse 说：「'+text+'」')}
 });
 const tabs=[...document.querySelectorAll('nav.tabbar a')];
 const tabBar=document.querySelector('nav.tabbar .inner');
