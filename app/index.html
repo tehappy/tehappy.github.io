@@ -231,31 +231,31 @@ nav.tabbar a.on{color:var(--red)}
   <div class="sec-head"><h2>出发</h2><span>填地址，一键发导航 + 按天气开模式</span></div>
   <div class="panel">
     <div class="panel-head"><span class="icon-tile big tone-blue"><svg class="ic"><use href="#i-route"/></svg></span><h3>去一个地方</h3></div>
-    <p class="state">填目的地，Muse 把导航发到车上，同时查天气开对应模式</p>
+    <p class="state">填目的地，导航直接发到车上，同时按天气开对应模式</p>
     <div class="data-settings"><div class="fields">
       <label>目的地地址<div style="position:relative"><input type="text" id="departAddr" style="width:100%;min-height:52px;font-size:16px" placeholder="例如：1028 Nicola Ave, Port Coquitlam" autocomplete="off"><div id="addrSug" style="display:none;position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:50;background:var(--panel,#1c1c22);border:1px solid var(--line,#333);border-radius:14px;overflow:hidden;box-shadow:0 12px 32px rgba(0,0,0,.45)"></div></div></label>
     </div>
     <div class="actions">
       <button class="btn primary" id="departBtn"><span class="row"><svg class="ic"><use href="#i-route"/></svg>出发：发导航 + 按天气设模式</span></button>
     </div></div>
-    <p class="hint">点按钮复制一句话，粘贴给 Muse 即可。雪天、暴雨、大雾、高温会自动开对应模式。</p>
+    <p class="hint">点按钮直接发到车上，并按目的地天气自动开雪天、暴雨、大雾或高温模式。</p>
   </div>
 </section>
 
 <section id="control">
-  <div class="sec-head"><h2>常用控制</h2><span>点按复制一句话给 Muse</span></div>
+  <div class="sec-head"><h2>常用控制</h2><span>点按直接执行</span></div>
   <div class="panel">
     <div class="panel-head"><span class="icon-tile big tone-red"><svg class="ic"><use href="#i-flame"/></svg></span><h3>空调与充电</h3></div>
     <p class="state">车内 21.5 °C · 未插枪 · 电量 72%</p>
     <div class="btns">
-      <button class="btn primary" data-cmd="把车预热到 22 度"><span class="row"><svg class="ic"><use href="#i-flame"/></svg>预热空调</span></button>
-      <button class="btn" data-cmd="关闭空调"><span class="row"><svg class="ic"><use href="#i-wind"/></svg>关闭空调</span></button>
-      <button class="btn" data-cmd="空调主驾调到22度，副驾调到20度"><span class="row"><svg class="ic"><use href="#i-wind"/></svg>双区温度</span></button>
-      <button class="btn" data-cmd="空调双区都调到22度"><span class="row"><svg class="ic"><use href="#i-wind"/></svg>双区同步22°</span></button>
-      <button class="btn blue" data-cmd="开始充电，充到 80%"><span class="row"><svg class="ic"><use href="#i-zap"/></svg>开始充电</span></button>
-      <button class="btn" data-cmd="停止充电"><span class="row"><svg class="ic"><use href="#i-plug"/></svg>停止充电</span></button>
-      <button class="btn" data-cmd="打开哨兵模式"><span class="row"><svg class="ic"><use href="#i-shield"/></svg>哨兵开</span></button>
-      <button class="btn" data-cmd="锁车"><span class="row"><svg class="ic"><use href="#i-lock"/></svg>锁车</span></button>
+      <button class="btn primary" data-cmd="把车预热到 22 度" data-action='climate-on|set-temp:{"temp":22}'><span class="row"><svg class="ic"><use href="#i-flame"/></svg>预热空调</span></button>
+      <button class="btn" data-cmd="关闭空调" data-action='climate-off'><span class="row"><svg class="ic"><use href="#i-wind"/></svg>关闭空调</span></button>
+      <button class="btn" data-cmd="空调主驾调到22度，副驾调到20度" data-action='set-temp:{"temp":22,"passenger_temp":20}'><span class="row"><svg class="ic"><use href="#i-wind"/></svg>双区温度</span></button>
+      <button class="btn" data-cmd="空调双区都调到22度" data-action='set-temp:{"temp":22,"passenger_temp":22}'><span class="row"><svg class="ic"><use href="#i-wind"/></svg>双区同步22°</span></button>
+      <button class="btn blue" data-cmd="开始充电，充到 80%" data-action='charge-limit:{"percent":80}|charge-start'><span class="row"><svg class="ic"><use href="#i-zap"/></svg>开始充电</span></button>
+      <button class="btn" data-cmd="停止充电" data-action='charge-stop'><span class="row"><svg class="ic"><use href="#i-plug"/></svg>停止充电</span></button>
+      <button class="btn" data-cmd="打开哨兵模式" data-action='sentry-on'><span class="row"><svg class="ic"><use href="#i-shield"/></svg>哨兵开</span></button>
+      <button class="btn" data-cmd="锁车" data-action='lock'><span class="row"><svg class="ic"><use href="#i-lock"/></svg>锁车</span></button>
     </div>
     <p class="hint">真实使用时对 Muse 说：「把车预热」「充电充到 80%」。</p>
   </div>
@@ -263,23 +263,23 @@ nav.tabbar a.on{color:var(--red)}
     <div class="panel-head"><span class="icon-tile big tone-graphite"><svg class="ic"><use href="#i-car"/></svg></span><h3>锁车与车身</h3></div>
     <p class="state">已锁车 · 前后备箱已关</p>
     <div class="btns">
-      <button class="btn" data-cmd="解锁（敏感操作，请先确认）"><span class="row"><svg class="ic"><use href="#i-unlock"/></svg>解锁</span><span class="warn">需逐次确认</span></button>
-      <button class="btn" data-cmd="开前备箱（敏感操作，请先确认）"><span class="row"><svg class="ic"><use href="#i-car"/></svg>开前备箱</span><span class="warn">需逐次确认</span></button>
-      <button class="btn" data-cmd="开后备箱（敏感操作，请先确认）"><span class="row"><svg class="ic"><use href="#i-car"/></svg>开后备箱</span><span class="warn">需逐次确认</span></button>
-      <button class="btn" data-cmd="闪灯鸣笛找车"><span class="row"><svg class="ic"><use href="#i-horn"/></svg>闪灯鸣笛</span></button>
+      <button class="btn" data-cmd="解锁（敏感操作，请先确认）" data-action='unlock'><span class="row"><svg class="ic"><use href="#i-unlock"/></svg>解锁</span><span class="warn">需逐次确认</span></button>
+      <button class="btn" data-cmd="开前备箱（敏感操作，请先确认）" data-action='frunk'><span class="row"><svg class="ic"><use href="#i-car"/></svg>开前备箱</span><span class="warn">需逐次确认</span></button>
+      <button class="btn" data-cmd="开后备箱（敏感操作，请先确认）" data-action='trunk'><span class="row"><svg class="ic"><use href="#i-car"/></svg>开后备箱</span><span class="warn">需逐次确认</span></button>
+      <button class="btn" data-cmd="闪灯鸣笛找车" data-action='pickup-mode'><span class="row"><svg class="ic"><use href="#i-horn"/></svg>闪灯鸣笛</span></button>
     </div>
     <p class="hint">解锁和开箱每次都要你确认，Muse 不会自己执行。</p>
   </div>
-  <div class="sec-head" style="margin-top:26px"><h2>座椅与小控制</h2><span>点按复制一句话给 Muse</span></div>
+  <div class="sec-head" style="margin-top:26px"><h2>座椅与小控制</h2><span>点按直接执行</span></div>
   <div class="mini-grid">
-    <button class="mini-btn" data-cmd="主驾座椅加热开2档"><svg class="ic"><use href="#i-seat"/></svg><span class="t">主驾座椅加热</span><span class="s">2档 · 可说0-3档</span></button>
-    <button class="mini-btn" data-cmd="副驾座椅加热开2档"><svg class="ic"><use href="#i-seat"/></svg><span class="t">副驾座椅加热</span><span class="s">2档 · 可说0-3档</span></button>
-    <button class="mini-btn" data-cmd="后排左座椅加热开2档"><svg class="ic"><use href="#i-seat"/></svg><span class="t">后排左座椅加热</span><span class="s">2档 · 可说0-3档</span></button>
-    <button class="mini-btn" data-cmd="后排中座椅加热开2档"><svg class="ic"><use href="#i-seat"/></svg><span class="t">后排中座椅加热</span><span class="s">2档 · 可说0-3档</span></button>
-    <button class="mini-btn" data-cmd="后排右座椅加热开2档"><svg class="ic"><use href="#i-seat"/></svg><span class="t">后排右座椅加热</span><span class="s">2档 · 可说0-3档</span></button>
-    <button class="mini-btn" data-cmd="打开方向盘加热"><svg class="ic"><use href="#i-steer"/></svg><span class="t">方向盘加热</span><span class="s">冬季小控制</span></button>
-    <button class="mini-btn" data-cmd="打开除雾"><svg class="ic"><use href="#i-defrost"/></svg><span class="t">除雾</span><span class="s">前挡风</span></button>
-    <button class="mini-btn" data-cmd="打开充电口"><svg class="ic"><use href="#i-plug"/></svg><span class="t">充电口</span><span class="s">开 / 关</span></button>
+    <button class="mini-btn" data-cmd="主驾座椅加热开2档" data-action='seat-heat:{"seat":0,"level":2}'><svg class="ic"><use href="#i-seat"/></svg><span class="t">主驾座椅加热</span><span class="s">2档 · 可说0-3档</span></button>
+    <button class="mini-btn" data-cmd="副驾座椅加热开2档" data-action='seat-heat:{"seat":1,"level":2}'><svg class="ic"><use href="#i-seat"/></svg><span class="t">副驾座椅加热</span><span class="s">2档 · 可说0-3档</span></button>
+    <button class="mini-btn" data-cmd="后排左座椅加热开2档" data-action='seat-heat:{"seat":2,"level":2}'><svg class="ic"><use href="#i-seat"/></svg><span class="t">后排左座椅加热</span><span class="s">2档 · 可说0-3档</span></button>
+    <button class="mini-btn" data-cmd="后排中座椅加热开2档" data-action='seat-heat:{"seat":4,"level":2}'><svg class="ic"><use href="#i-seat"/></svg><span class="t">后排中座椅加热</span><span class="s">2档 · 可说0-3档</span></button>
+    <button class="mini-btn" data-cmd="后排右座椅加热开2档" data-action='seat-heat:{"seat":5,"level":2}'><svg class="ic"><use href="#i-seat"/></svg><span class="t">后排右座椅加热</span><span class="s">2档 · 可说0-3档</span></button>
+    <button class="mini-btn" data-cmd="打开方向盘加热" data-action='steering-heat:{"level":1}'><svg class="ic"><use href="#i-steer"/></svg><span class="t">方向盘加热</span><span class="s">冬季小控制</span></button>
+    <button class="mini-btn" data-cmd="打开除雾" data-action='windshield-defrost'><svg class="ic"><use href="#i-defrost"/></svg><span class="t">除雾</span><span class="s">前挡风</span></button>
+    <button class="mini-btn" data-cmd="打开充电口" data-action='charge-port-open'><svg class="ic"><use href="#i-plug"/></svg><span class="t">充电口</span><span class="s">开 / 关</span></button>
     <button class="mini-btn" data-cmd="导航发到车上"><svg class="ic"><use href="#i-pin"/></svg><span class="t">发导航</span><span class="s">目的地到车</span></button>
     <button class="mini-btn" data-cmd="车在哪"><svg class="ic"><use href="#i-route"/></svg><span class="t">车在哪</span><span class="s">位置查询</span></button>
   </div>
@@ -327,8 +327,8 @@ nav.tabbar a.on{color:var(--red)}
     <div class="panel-head"><span class="icon-tile big tone-graphite"><svg class="ic"><use href="#i-car"/></svg></span><h3>车内开关</h3></div>
     <p class="state">车窗能远程，后排屏/手套箱/儿童锁只能车机调</p>
     <div class="btns">
-      <button class="btn" data-cmd="把车窗打开通风"><span class="row"><svg class="ic"><use href="#i-wind"/></svg>车窗通风</span></button>
-      <button class="btn" data-cmd="关闭所有车窗"><span class="row"><svg class="ic"><use href="#i-wind"/></svg>关闭车窗</span></button>
+      <button class="btn" data-cmd="把车窗打开通风" data-action='windows-vent'><span class="row"><svg class="ic"><use href="#i-wind"/></svg>车窗通风</span></button>
+      <button class="btn" data-cmd="关闭所有车窗" data-action='windows-close'><span class="row"><svg class="ic"><use href="#i-wind"/></svg>关闭车窗</span></button>
     </div>
     <p class="hint">后排屏幕：车机「控制 → 显示 → 锁定后排显示屏」，锁后点电源可完全关闭，解锁恢复；API 没有后排屏命令。手套箱：车机「控制 → 手套箱」。儿童锁：车机「控制 → 车锁 → 儿童锁」。这三样 Muse 远程改不了。</p>
   </div>
@@ -336,9 +336,9 @@ nav.tabbar a.on{color:var(--red)}
     <div class="panel-head"><span class="icon-tile big tone-cyan"><svg class="ic"><use href="#i-defrost"/></svg></span><h3>前挡风玻璃除雾</h3></div>
     <p class="state">冬天温哥华出发前一键清雾/除霜</p>
     <div class="btns">
-      <button class="btn primary" data-cmd="把前挡风玻璃除雾开到最大"><span class="row"><svg class="ic"><use href="#i-defrost"/></svg>一键最大除霜</span></button>
-      <button class="btn" data-cmd="关闭前挡风玻璃除霜"><span class="row"><svg class="ic"><use href="#i-wind"/></svg>关闭除霜</span></button>
-      <button class="btn" data-cmd="预热空调并打开前挡风玻璃除雾"><span class="row"><svg class="ic"><use href="#i-flame"/></svg>预热+除雾</span></button>
+      <button class="btn primary" data-cmd="把前挡风玻璃除雾开到最大" data-action='windshield-defrost'><span class="row"><svg class="ic"><use href="#i-defrost"/></svg>一键最大除霜</span></button>
+      <button class="btn" data-cmd="关闭前挡风玻璃除霜" data-action='windshield-defrost-off'><span class="row"><svg class="ic"><use href="#i-wind"/></svg>关闭除霜</span></button>
+      <button class="btn" data-cmd="预热空调并打开前挡风玻璃除雾" data-action='rain-mode'><span class="row"><svg class="ic"><use href="#i-flame"/></svg>预热+除雾</span></button>
     </div>
     <p class="hint">走 Tesla 官方最大除霜命令（Max Defrost），热风直吹前挡，几分钟后车会自动关掉恢复原设定；也可以对 Muse 说「前挡起雾了」。</p>
   </div>
@@ -346,12 +346,12 @@ nav.tabbar a.on{color:var(--red)}
     <div class="panel-head"><span class="icon-tile big tone-green"><svg class="ic"><use href="#i-shield"/></svg></span><h3>倒车安全</h3></div>
     <p class="state">能远程控的点按钮；提示音等只能在车机调（见下面清单）</p>
     <div class="btns">
-      <button class="btn" data-cmd="打开哨兵模式"><span class="row"><svg class="ic"><use href="#i-shield"/></svg>哨兵开</span></button>
-      <button class="btn" data-cmd="锁车"><span class="row"><svg class="ic"><use href="#i-lock"/></svg>锁车</span></button>
-      <button class="btn" data-cmd="闪灯找车"><span class="row"><svg class="ic"><use href="#i-flash"/></svg>闪灯</span></button>
-      <button class="btn" data-cmd="鸣笛找车"><span class="row"><svg class="ic"><use href="#i-horn"/></svg>鸣笛</span></button>
+      <button class="btn" data-cmd="打开哨兵模式" data-action='sentry-on'><span class="row"><svg class="ic"><use href="#i-shield"/></svg>哨兵开</span></button>
+      <button class="btn" data-cmd="锁车" data-action='lock'><span class="row"><svg class="ic"><use href="#i-lock"/></svg>锁车</span></button>
+      <button class="btn" data-cmd="闪灯找车" data-action='flash'><span class="row"><svg class="ic"><use href="#i-flash"/></svg>闪灯</span></button>
+      <button class="btn" data-cmd="鸣笛找车" data-action='honk'><span class="row"><svg class="ic"><use href="#i-horn"/></svg>鸣笛</span></button>
       <button class="btn" data-cmd="查一下四个轮胎气压"><span class="row"><svg class="ic"><use href="#i-tire"/></svg>查胎压</span></button>
-      <button class="btn" data-cmd="开后备箱（敏感操作，请先确认）"><span class="row"><svg class="ic"><use href="#i-car"/></svg>开后备箱</span><span class="warn">需逐次确认</span></button>
+      <button class="btn" data-cmd="开后备箱（敏感操作，请先确认）" data-action='trunk'><span class="row"><svg class="ic"><use href="#i-car"/></svg>开后备箱</span><span class="warn">需逐次确认</span></button>
     </div>
     <div class="row-item"><div><div class="t">停车辅助提示音</div><div class="s">倒车靠近障碍物时响</div></div><div class="v">车机调<small>控制 → 安全</small></div></div>
     <div class="row-item"><div><div class="t">后方横向来车提示音</div><div class="s">倒车时侧后方有车横穿提醒（如配备）</div></div><div class="v">车机调<small>控制 → 安全</small></div></div>
@@ -364,10 +364,10 @@ nav.tabbar a.on{color:var(--red)}
     <div class="panel-head"><span class="icon-tile big tone-cyan"><svg class="ic"><use href="#i-snow"/></svg></span><h3>雪天模式</h3></div>
     <p class="state">温哥华冬天一键：预热 + 前挡除霜 + 座椅/方向盘加热 + 充电上限 90%</p>
     <div class="btns">
-      <button class="btn primary" data-cmd="开雪天模式"><span class="row"><svg class="ic"><use href="#i-snow"/></svg>开雪天模式</span></button>
+      <button class="btn primary" data-cmd="开雪天模式" data-action='snow-mode'><span class="row"><svg class="ic"><use href="#i-snow"/></svg>开雪天模式</span></button>
       <button class="btn" data-cmd="查一下四个轮胎气压"><span class="row"><svg class="ic"><use href="#i-tire"/></svg>查胎压</span></button>
-      <button class="btn" data-cmd="充电上限调到90%"><span class="row"><svg class="ic"><use href="#i-battery"/></svg>充电上限 90%</span></button>
-      <button class="btn" data-cmd="打开哨兵模式"><span class="row"><svg class="ic"><use href="#i-shield"/></svg>哨兵开</span></button>
+      <button class="btn" data-cmd="充电上限调到90%" data-action='charge-limit:{"percent":90}'><span class="row"><svg class="ic"><use href="#i-battery"/></svg>充电上限 90%</span></button>
+      <button class="btn" data-cmd="打开哨兵模式" data-action='sentry-on'><span class="row"><svg class="ic"><use href="#i-shield"/></svg>哨兵开</span></button>
     </div>
     <div class="row-item"><div><div class="t">出发前</div><div class="s">插着电预热不耗电池；前挡最大除霜；座椅/方向盘加热</div></div><div class="v">Muse 远程开</div></div>
     <div class="row-item"><div><div class="t">电量</div><div class="s">雪天续航打折，多留电量，充电上限临时提到 90%</div></div><div class="v">Muse 远程调</div></div>
@@ -383,10 +383,10 @@ nav.tabbar a.on{color:var(--red)}
     <div class="panel-head"><span class="icon-tile big tone-cyan"><svg class="ic"><use href="#i-defrost"/></svg></span><h3>暴雨模式</h3></div>
     <p class="state">一键：空调除湿 + 前挡最大除雾，玻璃不起雾</p>
     <div class="btns">
-      <button class="btn primary" data-cmd="开暴雨模式"><span class="row"><svg class="ic"><use href="#i-defrost"/></svg>开暴雨模式</span></button>
-      <button class="btn" data-cmd="打开前挡除雾"><span class="row"><svg class="ic"><use href="#i-defrost"/></svg>前挡除雾</span></button>
+      <button class="btn primary" data-cmd="开暴雨模式" data-action='rain-mode'><span class="row"><svg class="ic"><use href="#i-defrost"/></svg>开暴雨模式</span></button>
+      <button class="btn" data-cmd="打开前挡除雾" data-action='windshield-defrost'><span class="row"><svg class="ic"><use href="#i-defrost"/></svg>前挡除雾</span></button>
       <button class="btn" data-cmd="查一下四个轮胎气压"><span class="row"><svg class="ic"><use href="#i-tire"/></svg>查胎压</span></button>
-      <button class="btn" data-cmd="打开哨兵模式"><span class="row"><svg class="ic"><use href="#i-shield"/></svg>哨兵开</span></button>
+      <button class="btn" data-cmd="打开哨兵模式" data-action='sentry-on'><span class="row"><svg class="ic"><use href="#i-shield"/></svg>哨兵开</span></button>
     </div>
     <div class="row-item"><div><div class="t">雨刮</div><div class="s">设自动，雨大时手动调快</div></div><div class="v">车机调<small>控制 → 雨刮</small></div></div>
     <div class="row-item"><div><div class="t">后雾灯</div><div class="s">暴雨打开，后车看得清</div></div><div class="v">车机调<small>控制 → 车灯</small></div></div>
@@ -398,7 +398,7 @@ nav.tabbar a.on{color:var(--red)}
     <div class="panel-head"><span class="icon-tile big tone-cyan"><svg class="ic"><use href="#i-wind"/></svg></span><h3>大雾模式</h3></div>
     <p class="state">一键：空调除湿 + 前挡最大除雾</p>
     <div class="btns">
-      <button class="btn primary" data-cmd="开大雾模式"><span class="row"><svg class="ic"><use href="#i-wind"/></svg>开大雾模式</span></button>
+      <button class="btn primary" data-cmd="开大雾模式" data-action='fog-mode'><span class="row"><svg class="ic"><use href="#i-wind"/></svg>开大雾模式</span></button>
     </div>
     <div class="row-item"><div><div class="t">前后雾灯</div><div class="s">打开，别人看得清你</div></div><div class="v">车机调<small>控制 → 车灯</small></div></div>
     <div class="row-item"><div><div class="t">跟车距离</div><div class="s">拉大</div></div><div class="v">车机调<small>控制 → Autopilot</small></div></div>
@@ -408,7 +408,7 @@ nav.tabbar a.on{color:var(--red)}
     <div class="panel-head"><span class="icon-tile big tone-cyan"><svg class="ic"><use href="#i-flame"/></svg></span><h3>高温暴晒模式</h3></div>
     <p class="state">一键：空调降温 21°C + 车窗通风散热</p>
     <div class="btns">
-      <button class="btn primary" data-cmd="开高温模式"><span class="row"><svg class="ic"><use href="#i-flame"/></svg>开高温模式</span></button>
+      <button class="btn primary" data-cmd="开高温模式" data-action='heat-mode'><span class="row"><svg class="ic"><use href="#i-flame"/></svg>开高温模式</span></button>
     </div>
     <div class="row-item"><div><div class="t">时机</div><div class="s">上车前 5 分钟开最有效</div></div><div class="v">Muse 远程开</div></div>
     <div class="row-item"><div><div class="t">提醒</div><div class="s">车里别放易燃物和宠物</div></div><div class="v">注意</div></div>
@@ -417,7 +417,7 @@ nav.tabbar a.on{color:var(--red)}
     <div class="panel-head"><span class="icon-tile big tone-cyan"><svg class="ic"><use href="#i-route"/></svg></span><h3>长途模式</h3></div>
     <p class="state">一键：充电上限 100%（长途才充满）</p>
     <div class="btns">
-      <button class="btn primary" data-cmd="开长途模式"><span class="row"><svg class="ic"><use href="#i-route"/></svg>开长途模式</span></button>
+      <button class="btn primary" data-cmd="开长途模式" data-action='trip-mode'><span class="row"><svg class="ic"><use href="#i-route"/></svg>开长途模式</span></button>
     </div>
     <div class="row-item"><div><div class="t">出发前</div><div class="s">查胎压、电量，导航发到车上</div></div><div class="v">Muse 远程</div></div>
     <div class="row-item"><div><div class="t">提醒</div><div class="s">平时 80% 护电池；规划沿途超充</div></div><div class="v">注意</div></div>
@@ -426,7 +426,7 @@ nav.tabbar a.on{color:var(--red)}
     <div class="panel-head"><span class="icon-tile big tone-cyan"><svg class="ic"><use href="#i-moon"/></svg></span><h3>露营/车宿模式</h3></div>
     <p class="state">一键：保持空调 21°C 过夜 + 锁车门 + 开哨兵</p>
     <div class="btns">
-      <button class="btn primary" data-cmd="开露营模式"><span class="row"><svg class="ic"><use href="#i-moon"/></svg>开露营模式</span></button>
+      <button class="btn primary" data-cmd="开露营模式" data-action='camp-mode'><span class="row"><svg class="ic"><use href="#i-moon"/></svg>开露营模式</span></button>
     </div>
     <div class="row-item"><div><div class="t">露营模式开关</div><div class="s">保持空调/灯光/电源</div></div><div class="v">车机调<small>空调界面</small></div></div>
     <div class="row-item"><div><div class="t">电量</div><div class="s">低于 20% 自动关，睡前确认够过夜</div></div><div class="v">注意</div></div>
@@ -435,7 +435,7 @@ nav.tabbar a.on{color:var(--red)}
     <div class="panel-head"><span class="icon-tile big tone-cyan"><svg class="ic"><use href="#i-car"/></svg></span><h3>洗车模式</h3></div>
     <p class="state">一键：关哨兵，洗车不报警</p>
     <div class="btns">
-      <button class="btn primary" data-cmd="开洗车模式"><span class="row"><svg class="ic"><use href="#i-car"/></svg>开洗车模式</span></button>
+      <button class="btn primary" data-cmd="开洗车模式" data-action='wash-mode'><span class="row"><svg class="ic"><use href="#i-car"/></svg>开洗车模式</span></button>
     </div>
     <div class="row-item"><div><div class="t">洗车模式开关</div><div class="s">关雨刮自动、锁充电口、折后视镜</div></div><div class="v">车机调<small>控制 → 服务</small></div></div>
     <div class="row-item"><div><div class="t">洗完</div><div class="s">关洗车模式，哨兵开回来</div></div><div class="v">记得</div></div>
@@ -444,7 +444,7 @@ nav.tabbar a.on{color:var(--red)}
     <div class="panel-head"><span class="icon-tile big tone-cyan"><svg class="ic"><use href="#i-flash"/></svg></span><h3>接人模式</h3></div>
     <p class="state">一键：闪灯 + 鸣笛，停车场找车</p>
     <div class="btns">
-      <button class="btn primary" data-cmd="开接人模式"><span class="row"><svg class="ic"><use href="#i-flash"/></svg>开接人模式</span></button>
+      <button class="btn primary" data-cmd="开接人模式" data-action='pickup-mode'><span class="row"><svg class="ic"><use href="#i-flash"/></svg>开接人模式</span></button>
     </div>
     <div class="row-item"><div><div class="t">找车</div><div class="s">闪灯加鸣笛，对方一眼看到</div></div><div class="v">Muse 远程</div></div>
     <div class="row-item"><div><div class="t">位置</div><div class="s">对 Muse 说「车在哪」发位置</div></div><div class="v">Muse 远程</div></div>
@@ -462,19 +462,19 @@ nav.tabbar a.on{color:var(--red)}
     <div class="panel-head"><span class="icon-tile big tone-green"><svg class="ic"><use href="#i-lock"/></svg></span><h3>代客模式与 PIN 驾驶</h3></div>
     <p class="state">把车交给代驾或朋友时用：限速、锁前备箱和手套箱、隐藏导航记录</p>
     <div class="btns">
-      <button class="btn" data-cmd="打开代客模式"><span class="row"><svg class="ic"><use href="#i-lock"/></svg>代客模式开</span><span class="warn">需逐次确认</span></button>
-      <button class="btn" data-cmd="关闭代客模式"><span class="row"><svg class="ic"><use href="#i-shield"/></svg>代客模式关</span><span class="warn">需逐次确认</span></button>
+      <button class="btn" data-cmd="打开代客模式" data-action='valet-on'><span class="row"><svg class="ic"><use href="#i-lock"/></svg>代客模式开</span><span class="warn">需逐次确认</span></button>
+      <button class="btn" data-cmd="关闭代客模式" data-action='valet-off'><span class="row"><svg class="ic"><use href="#i-shield"/></svg>代客模式关</span><span class="warn">需逐次确认</span></button>
     </div>
     <div class="row-item"><div><div class="t">PIN 驾驶密码</div><div class="s">不输入4位密码不能挂挡行驶，防盗</div></div><div class="v">车机调<small>控制 → 安全 → PIN 驾驶</small></div></div>
     <p class="hint">代客模式 Muse 可远程开/关，开时要设4位 PIN；PIN 不要发到聊天里保存，提车后在车机里设好。</p>
   </div>
-  <div class="sec-head" id="audio" style="margin-top:26px"><h2>媒体控制</h2><span>点按复制一句话给 Muse</span></div>
+  <div class="sec-head" id="audio" style="margin-top:26px"><h2>媒体控制</h2><span>点按直接执行</span></div>
   <div class="mini-grid">
-    <button class="mini-btn" data-cmd="上一首"><svg class="ic"><use href="#i-prev"/></svg><span class="t">上一首</span><span class="s">媒体控制</span></button>
-    <button class="mini-btn" data-cmd="播放或暂停音乐"><svg class="ic"><use href="#i-play"/></svg><span class="t">播放/暂停</span><span class="s">媒体控制</span></button>
-    <button class="mini-btn" data-cmd="下一首"><svg class="ic"><use href="#i-next"/></svg><span class="t">下一首</span><span class="s">媒体控制</span></button>
-    <button class="mini-btn" data-cmd="音量调小"><svg class="ic"><use href="#i-horn"/></svg><span class="t">音量-</span><span class="s">媒体控制</span></button>
-    <button class="mini-btn" data-cmd="音量调大"><svg class="ic"><use href="#i-music"/></svg><span class="t">音量+</span><span class="s">媒体控制</span></button>
+    <button class="mini-btn" data-cmd="上一首" data-action='media-prev'><svg class="ic"><use href="#i-prev"/></svg><span class="t">上一首</span><span class="s">媒体控制</span></button>
+    <button class="mini-btn" data-cmd="播放或暂停音乐" data-action='media-play-pause'><svg class="ic"><use href="#i-play"/></svg><span class="t">播放/暂停</span><span class="s">媒体控制</span></button>
+    <button class="mini-btn" data-cmd="下一首" data-action='media-next'><svg class="ic"><use href="#i-next"/></svg><span class="t">下一首</span><span class="s">媒体控制</span></button>
+    <button class="mini-btn" data-cmd="音量调小" data-action='volume-down'><svg class="ic"><use href="#i-horn"/></svg><span class="t">音量-</span><span class="s">媒体控制</span></button>
+    <button class="mini-btn" data-cmd="音量调大" data-action='volume-up'><svg class="ic"><use href="#i-music"/></svg><span class="t">音量+</span><span class="s">媒体控制</span></button>
   </div>
   <p class="note" style="margin:10px 2px 0">手机蓝牙连上车、QQ 音乐在播放时，这些按钮通过车控制播放；真实使用时对 Muse 说即可。</p>
   <div class="panel">
@@ -552,8 +552,8 @@ nav.tabbar a.on{color:var(--red)}
 <section>
   <div class="sec-head"><h2>这样对 Muse 说</h2><span>点按复制</span></div>
   <div class="cmds">
-    <button class="cmd" data-cmd="把车预热到 22 度"><svg class="ic"><use href="#i-copy"/></svg>把车预热到 22 度</button>
-    <button class="cmd" data-cmd="充电充到 80%"><svg class="ic"><use href="#i-copy"/></svg>充电充到 80%</button>
+    <button class="cmd" data-cmd="把车预热到 22 度" data-action='climate-on|set-temp:{"temp":22}'><svg class="ic"><use href="#i-copy"/></svg>把车预热到 22 度</button>
+    <button class="cmd" data-cmd="充电充到 80%" data-action='charge-limit:{"percent":80}|charge-start'><svg class="ic"><use href="#i-copy"/></svg>充电充到 80%</button>
     <button class="cmd" data-cmd="车在哪，电量多少"><svg class="ic"><use href="#i-copy"/></svg>车在哪，电量多少</button>
     <button class="cmd" data-cmd="这个月充电花了多少钱"><svg class="ic"><use href="#i-copy"/></svg>这个月充电花了多少钱</button>
     <button class="cmd" data-cmd="附近超充哪有空位"><svg class="ic"><use href="#i-copy"/></svg>附近超充哪有空位</button>
@@ -583,7 +583,7 @@ nav.tabbar a.on{color:var(--red)}
       <button class="btn" id="connectTeslaBtn" type="button">连接我的 Tesla</button>
       <button class="btn" id="clearDataConfigBtn" type="button">清除本机设置</button>
     </div>
-    <p class="hint">授权访问码一人一个，只保存在本机。连接 Tesla 后只能查看自己的车辆数据，他人无法看到。</p>
+    <p class="hint">授权访问码一人一个，只保存在本机。连接 Tesla 后能看自己的车辆数据并直接控制，他人无法看到。</p>
     <div class="fields">
       <label>使用反馈<textarea id="feedbackText" rows="3" maxlength="2000" placeholder="哪里不好用、想要什么功能，写在这里"></textarea></label>
     </div>
@@ -592,7 +592,7 @@ nav.tabbar a.on{color:var(--red)}
     </div>
   </div>
 </section>
-<footer>© 2027 Fengyin He · TeHappy App<br>版权所有，未经授权不得复制或商用<br>TeHappy · 数据通过 Tesla 官方 API 获取<br>未填数据接入时为示例模式；真实控制通过 Muse</footer>
+<footer>© 2027 Fengyin He · TeHappy App<br>版权所有，未经授权不得复制或商用<br>TeHappy · 数据通过 Tesla 官方 API 获取<br>未填数据接入时为示例模式；填访问码并连接 Tesla 后按钮直接控制</footer>
 </div>
 
 <nav class="tabbar"><div class="inner">
@@ -608,10 +608,64 @@ nav.tabbar a.on{color:var(--red)}
 <script>
 const toast=document.getElementById('toast');let toastTimer;
 function showToast(msg){toast.textContent=msg;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),2600)}
-document.querySelectorAll('[data-cmd]').forEach(b=>b.addEventListener('click',async()=>{
-  const text=b.dataset.cmd;
+// 按钮直接执行：有访问码时调服务器 /api/command；没填访问码或查询类按钮仍复制一句话。
+const SENSITIVE_ACTIONS=new Set(['unlock','frunk','trunk','valet-on','valet-off','pin-to-drive-on','pin-to-drive-off']);
+function getDataConfigSafe(){
+  try{
+    const parsed=JSON.parse(localStorage.getItem('tehappy-data-config-v1')||'null');
+    if(parsed&&parsed.serverUrl&&parsed.accessCode)return parsed;
+  }catch(e){}
+  return null;
+}
+async function copyCmdFallback(text){
   try{await navigator.clipboard.writeText(text);showToast('已复制：'+text+'，粘贴给 Muse 即可')}
   catch(e){showToast('跟 Muse 说：「'+text+'」')}
+}
+async function sendCommand(action,params,confirm){
+  const config=getDataConfigSafe();
+  if(!config)throw new Error('no_access_code');
+  const response=await fetch(config.serverUrl+'/api/command',{
+    method:'POST',
+    headers:{'X-Access-Code':config.accessCode,'Content-Type':'application/json'},
+    body:JSON.stringify({command:action,params:params||{},confirm:!!confirm}),
+    cache:'no-store'
+  });
+  const data=await response.json().catch(()=>null);
+  if(!data)throw new Error('服务器没响应，请稍后再试');
+  return data;
+}
+document.querySelectorAll('[data-cmd]').forEach(b=>b.addEventListener('click',async()=>{
+  const text=b.dataset.cmd;
+  const actionSpec=b.dataset.action;
+  if(!actionSpec||!getDataConfigSafe()){await copyCmdFallback(text);return}
+  const steps=actionSpec.split('|').map(part=>{
+    const idx=part.indexOf(':');
+    return idx<0?{action:part,params:{}}:{action:part.slice(0,idx),params:JSON.parse(part.slice(idx+1))};
+  });
+  for(const step of steps){
+    if(SENSITIVE_ACTIONS.has(step.action)){
+      if(!confirm('确认执行「'+text.replace(/（敏感操作，请先确认）/,'')+'」吗？'))return;
+      step.confirm=true;
+      if(step.action.startsWith('valet-')||step.action.startsWith('pin-to-drive-')){
+        const pin=prompt('请输入 4 位 PIN（不会保存）');
+        if(!pin||!/^\d{4}$/.test(pin)){showToast('PIN 不对，已取消');return}
+        step.params={...step.params,pin};
+      }
+    }
+  }
+  if(b.disabled)return;
+  b.disabled=true;
+  showToast('执行中…');
+  try{
+    let last=null;
+    for(const step of steps){
+      last=await sendCommand(step.action,step.params,step.confirm);
+      if(!last.ok)break;
+    }
+    showToast(last?(last.ok?'✅ '+last.message:'❌ '+last.message):'执行完成');
+  }catch(e){
+    showToast('❌ '+(e.message==='no_access_code'?'先在数据接入填访问码':e.message));
+  }finally{b.disabled=false}
 }));
 const camList=['前摄','后摄','左侧翼','右侧翼','左 B 柱','右 B 柱'];
 const cams=document.getElementById('cams'),camName=document.getElementById('camName');
@@ -648,11 +702,48 @@ document.querySelectorAll('#events li').forEach(li=>li.onclick=()=>{
 });
 
 document.getElementById('departBtn').addEventListener('click',async()=>{
-  const addr=document.getElementById('departAddr').value.trim();
+  const inp=document.getElementById('departAddr');
+  const addr=inp.value.trim();
   if(!addr){showToast('先填目的地地址');return}
-  const text='我要去 '+addr+'，把导航发到车上，同时查天气按天气状况开对应模式';
-  try{await navigator.clipboard.writeText(text);showToast('已复制，粘贴给 Muse 即可')}
-  catch(e){showToast('跟 Muse 说：「'+text+'」')}
+  if(!getDataConfigSafe()){
+    await copyCmdFallback('我要去 '+addr+'，把导航发到车上，同时查天气按天气状况开对应模式');
+    return;
+  }
+  const btn=document.getElementById('departBtn');
+  if(btn.disabled)return;
+  btn.disabled=true;
+  showToast('发导航中…');
+  try{
+    const nav=await sendCommand('navigate',{address:addr});
+    if(!nav.ok){showToast('❌ '+nav.message);return}
+    // 按目的地天气选模式（Open-Meteo 免费，无需 key）
+    let lat=parseFloat(inp.dataset.lat),lon=parseFloat(inp.dataset.lon);
+    if(!Number.isFinite(lat)||!Number.isFinite(lon)){
+      const geo=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q='+encodeURIComponent(addr)).then(r=>r.json()).catch(()=>[]);
+      if(geo[0]){lat=parseFloat(geo[0].lat);lon=parseFloat(geo[0].lon)}
+    }
+    let mode=null,modeLabel='';
+    if(Number.isFinite(lat)&&Number.isFinite(lon)){
+      const wx=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&current=temperature_2m,precipitation,rain,snowfall,weather_code').then(r=>r.json()).catch(()=>null);
+      const cur=wx&&wx.current;
+      if(cur){
+        const code=cur.weather_code;
+        if(cur.snowfall>0||[71,73,75,77,85,86].includes(code)){mode='snow-mode';modeLabel='雪天模式'}
+        else if([45,48].includes(code)){mode='fog-mode';modeLabel='大雾模式'}
+        else if(cur.rain>=2.5||[65,67,82,95,96,99].includes(code)){mode='rain-mode';modeLabel='暴雨模式'}
+        else if(cur.temperature_2m>=28){mode='heat-mode';modeLabel='高温模式'}
+      }
+    }
+    if(mode){
+      showToast('导航已发，开'+modeLabel+'中…');
+      const res=await sendCommand(mode,{});
+      showToast(res.ok?'✅ 导航已发，'+modeLabel+'已开':'✅ 导航已发；'+modeLabel+'：'+res.message);
+    }else{
+      showToast('✅ 导航已发到车上，天气正常不用开模式');
+    }
+  }catch(e){
+    showToast('❌ '+e.message);
+  }finally{btn.disabled=false}
 });
 
 (function(){
@@ -676,7 +767,7 @@ document.getElementById('departBtn').addEventListener('click',async()=>{
           d.type='button';
           d.textContent=it.display_name;
           d.style.cssText='display:block;width:100%;text-align:left;padding:12px 14px;background:none;border:none;border-bottom:1px solid rgba(128,128,128,.25);color:inherit;font-size:15px;line-height:1.35';
-          d.onclick=()=>{inp.value=it.display_name;box.style.display='none';inp.blur()};
+          d.onclick=()=>{inp.value=it.display_name;inp.dataset.lat=it.lat;inp.dataset.lon=it.lon;box.style.display='none';inp.blur()};
           box.appendChild(d);
         });
         box.style.display='block';
