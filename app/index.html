@@ -229,6 +229,85 @@ nav.tabbar a.on{color:var(--red)}
 <section id="control">
   <div class="sec-head"><h2>常用控制</h2><span>点按复制一句话给 Muse</span></div>
   <div class="panel">
+    <div class="panel-head"><span class="icon-tile big tone-red"><svg class="ic"><use href="#i-flame"/></svg></span><h3>空调与充电</h3></div>
+    <p class="state">车内 21.5 °C · 未插枪 · 电量 72%</p>
+    <div class="btns">
+      <button class="btn primary" data-cmd="把车预热到 22 度"><span class="row"><svg class="ic"><use href="#i-flame"/></svg>预热空调</span></button>
+      <button class="btn" data-cmd="关闭空调"><span class="row"><svg class="ic"><use href="#i-wind"/></svg>关闭空调</span></button>
+      <button class="btn" data-cmd="空调主驾调到22度，副驾调到20度"><span class="row"><svg class="ic"><use href="#i-wind"/></svg>双区温度</span></button>
+      <button class="btn" data-cmd="空调双区都调到22度"><span class="row"><svg class="ic"><use href="#i-wind"/></svg>双区同步22°</span></button>
+      <button class="btn blue" data-cmd="开始充电，充到 80%"><span class="row"><svg class="ic"><use href="#i-zap"/></svg>开始充电</span></button>
+      <button class="btn" data-cmd="停止充电"><span class="row"><svg class="ic"><use href="#i-plug"/></svg>停止充电</span></button>
+      <button class="btn" data-cmd="打开哨兵模式"><span class="row"><svg class="ic"><use href="#i-shield"/></svg>哨兵开</span></button>
+      <button class="btn" data-cmd="锁车"><span class="row"><svg class="ic"><use href="#i-lock"/></svg>锁车</span></button>
+    </div>
+    <p class="hint">真实使用时对 Muse 说：「把车预热」「充电充到 80%」。</p>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><span class="icon-tile big tone-graphite"><svg class="ic"><use href="#i-car"/></svg></span><h3>锁车与车身</h3></div>
+    <p class="state">已锁车 · 前后备箱已关</p>
+    <div class="btns">
+      <button class="btn" data-cmd="解锁（敏感操作，请先确认）"><span class="row"><svg class="ic"><use href="#i-unlock"/></svg>解锁</span><span class="warn">需逐次确认</span></button>
+      <button class="btn" data-cmd="开前备箱（敏感操作，请先确认）"><span class="row"><svg class="ic"><use href="#i-car"/></svg>开前备箱</span><span class="warn">需逐次确认</span></button>
+      <button class="btn" data-cmd="开后备箱（敏感操作，请先确认）"><span class="row"><svg class="ic"><use href="#i-car"/></svg>开后备箱</span><span class="warn">需逐次确认</span></button>
+      <button class="btn" data-cmd="闪灯鸣笛找车"><span class="row"><svg class="ic"><use href="#i-horn"/></svg>闪灯鸣笛</span></button>
+    </div>
+    <p class="hint">解锁和开箱每次都要你确认，Muse 不会自己执行。</p>
+  </div>
+  <div class="sec-head" style="margin-top:26px"><h2>座椅与小控制</h2><span>点按复制一句话给 Muse</span></div>
+  <div class="mini-grid">
+    <button class="mini-btn" data-cmd="主驾座椅加热开2档"><svg class="ic"><use href="#i-seat"/></svg><span class="t">主驾座椅加热</span><span class="s">2档 · 可说0-3档</span></button>
+    <button class="mini-btn" data-cmd="副驾座椅加热开2档"><svg class="ic"><use href="#i-seat"/></svg><span class="t">副驾座椅加热</span><span class="s">2档 · 可说0-3档</span></button>
+    <button class="mini-btn" data-cmd="后排左座椅加热开2档"><svg class="ic"><use href="#i-seat"/></svg><span class="t">后排左座椅加热</span><span class="s">2档 · 可说0-3档</span></button>
+    <button class="mini-btn" data-cmd="后排中座椅加热开2档"><svg class="ic"><use href="#i-seat"/></svg><span class="t">后排中座椅加热</span><span class="s">2档 · 可说0-3档</span></button>
+    <button class="mini-btn" data-cmd="后排右座椅加热开2档"><svg class="ic"><use href="#i-seat"/></svg><span class="t">后排右座椅加热</span><span class="s">2档 · 可说0-3档</span></button>
+    <button class="mini-btn" data-cmd="打开方向盘加热"><svg class="ic"><use href="#i-steer"/></svg><span class="t">方向盘加热</span><span class="s">冬季小控制</span></button>
+    <button class="mini-btn" data-cmd="打开除雾"><svg class="ic"><use href="#i-defrost"/></svg><span class="t">除雾</span><span class="s">前挡风</span></button>
+    <button class="mini-btn" data-cmd="打开充电口"><svg class="ic"><use href="#i-plug"/></svg><span class="t">充电口</span><span class="s">开 / 关</span></button>
+    <button class="mini-btn" data-cmd="导航发到车上"><svg class="ic"><use href="#i-pin"/></svg><span class="t">发导航</span><span class="s">目的地到车</span></button>
+    <button class="mini-btn" data-cmd="车在哪"><svg class="ic"><use href="#i-route"/></svg><span class="t">车在哪</span><span class="s">位置查询</span></button>
+  </div>
+</section>
+
+<section id="sentry">
+  <div class="sec-head"><h2>哨兵视频</h2><span>示例画面 · 待同步设备接入</span></div>
+  <div class="player">
+    <div class="screen">
+      <button class="play-fab" id="fab" aria-label="播放"><svg class="ic"><use href="#i-play"/></svg></button>
+      <div class="cam" id="camName">前摄</div>
+      <div class="hint">真实视频需 Raspberry Pi Zero 2 W 同步后接入<br>车有 8 个摄像头，行车/哨兵录像实际记录 6 路</div>
+    </div>
+    <div class="cams" id="cams"></div>
+    <div class="controls">
+      <button id="playBtn"><svg class="ic sm"><use href="#i-play"/></svg>播放</button>
+      <button id="backBtn">−10 秒</button>
+      <button id="fwdBtn">+10 秒</button>
+      <input type="range" id="seek" min="0" max="600" value="0">
+      <span class="time"><span id="cur">0:00</span> / 10:00</span>
+    </div>
+    <div class="controls">
+      <input type="text" id="jump" placeholder="分:秒" inputmode="numeric">
+      <button id="jumpBtn">跳到这个时间</button>
+      <select id="speed"><option>0.5</option><option selected>1</option><option>1.5</option><option>2</option><option>4</option></select><span class="time">倍速</span>
+    </div>
+    <ul class="events" id="events">
+      <li class="on"><span>哨兵事件 · 有人靠近</span><span class="when">12月14日 21:32</span></li>
+      <li><span>哨兵事件 · 车辆经过</span><span class="when">12月14日 18:05</span></li>
+      <li><span>行车记录 · 手动保存</span><span class="when">12月13日 09:41</span></li>
+    </ul>
+  </div>
+  <p class="note" style="margin:10px 2px 0">车屏幕上本来就能回放哨兵录像；这里是手机远程看和自动备份用的。</p>
+</section>
+
+<section id="records">
+  <div class="sec-head"><h2>排班与提醒</h2><span>示例设置</span></div>
+  <div class="panel">
+    <div class="panel-head"><span class="icon-tile big tone-blue"><svg class="ic"><use href="#i-cal"/></svg></span><h3>自动预热 / 充电排班</h3></div>
+    <div class="row-item"><div><div class="t">工作日预热</div><div class="s">周一至周五，出发前暖好车</div></div><div class="v">07:30<small>America/Vancouver</small></div></div>
+    <div class="row-item"><div><div class="t">夜间充电</div><div class="s">插枪后自动在时段内充电</div></div><div class="v">23:00–07:00<small>上限 80%</small></div></div>
+    <p class="hint">对 Muse 说：「工作日早上 7 点半预热」即可设置。</p>
+  </div>
+  <div class="panel">
     <div class="panel-head"><span class="icon-tile big tone-graphite"><svg class="ic"><use href="#i-car"/></svg></span><h3>车内开关</h3></div>
     <p class="state">车窗能远程，后排屏/手套箱/儿童锁只能车机调</p>
     <div class="btns">
