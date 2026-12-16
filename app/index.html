@@ -754,7 +754,7 @@ document.getElementById('departBtn').addEventListener('click',async()=>{
 
 (function(){
   const inp=document.getElementById('departAddr'),box=document.getElementById('addrSug');
-  let timer=null,seq=0;
+  let timer=null,seq=0,geo={lat:49.28,lon:-123.12};if(navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>{geo={lat:p.coords.latitude,lon:p.coords.longitude}},()=>{},{timeout:5000});
   inp.addEventListener('input',()=>{
     clearTimeout(timer);
     const q=inp.value.trim();
@@ -762,7 +762,7 @@ document.getElementById('departBtn').addEventListener('click',async()=>{
     timer=setTimeout(async()=>{
       const my=++seq;
       try{
-        const url='https://photon.komoot.io/api/?limit=6&lat=49.28&lon=-123.12&q='+encodeURIComponent(q);
+        const url='https://photon.komoot.io/api/?limit=6&lat='+geo.lat+'&lon='+geo.lon+'&q='+encodeURIComponent(q);
         const r=await fetch(url);
         const data=await r.json();
         const list=(data.features||[]).map(f=>{const p=f.properties;const name=[p.name,(p.housenumber?p.housenumber+' ':'')+(p.street||''),p.city,p.state,p.country].filter(Boolean).join(', ');return{display_name:name,lat:f.geometry.coordinates[1],lon:f.geometry.coordinates[0]}}).filter(x=>x.display_name);
