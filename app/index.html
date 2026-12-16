@@ -378,6 +378,62 @@ nav.tabbar a.on{color:var(--red)}
     <div class="row-item"><div><div class="t">驾驶</div><div class="s">能见度差就自己开，别硬用 FSD；积水慢行，别冲深水</div></div><div class="v">随时接管</div></div>
     <p class="hint">对 Muse 说「开暴雨模式」即可。雨刮、雾灯、跟车距离 Tesla 官方 API 没有，Muse 不能远程改，在车机里调。</p>
   </div>
+  <div class="panel" id="fog">
+    <div class="panel-head"><span class="icon-tile big tone-cyan"><svg class="ic"><use href="#i-wind"/></svg></span><h3>大雾模式</h3></div>
+    <p class="state">一键：空调除湿 + 前挡最大除雾</p>
+    <div class="btns">
+      <button class="btn primary" data-cmd="开大雾模式"><span class="row"><svg class="ic"><use href="#i-wind"/></svg>开大雾模式</span></button>
+    </div>
+    <div class="row-item"><div><div class="t">前后雾灯</div><div class="s">打开，别人看得清你</div></div><div class="v">车机调<small>控制 → 车灯</small></div></div>
+    <div class="row-item"><div><div class="t">跟车距离</div><div class="s">拉大</div></div><div class="v">车机调<small>控制 → Autopilot</small></div></div>
+    <div class="row-item"><div><div class="t">驾驶</div><div class="s">能见度差就自己开，开近光别开远光</div></div><div class="v">随时接管</div></div>
+  </div>
+  <div class="panel" id="heat">
+    <div class="panel-head"><span class="icon-tile big tone-cyan"><svg class="ic"><use href="#i-flame"/></svg></span><h3>高温暴晒模式</h3></div>
+    <p class="state">一键：空调降温 21°C + 车窗通风散热</p>
+    <div class="btns">
+      <button class="btn primary" data-cmd="开高温模式"><span class="row"><svg class="ic"><use href="#i-flame"/></svg>开高温模式</span></button>
+    </div>
+    <div class="row-item"><div><div class="t">时机</div><div class="s">上车前 5 分钟开最有效</div></div><div class="v">Muse 远程开</div></div>
+    <div class="row-item"><div><div class="t">提醒</div><div class="s">车里别放易燃物和宠物</div></div><div class="v">注意</div></div>
+  </div>
+  <div class="panel" id="trip">
+    <div class="panel-head"><span class="icon-tile big tone-cyan"><svg class="ic"><use href="#i-route"/></svg></span><h3>长途模式</h3></div>
+    <p class="state">一键：充电上限 100%（长途才充满）</p>
+    <div class="btns">
+      <button class="btn primary" data-cmd="开长途模式"><span class="row"><svg class="ic"><use href="#i-route"/></svg>开长途模式</span></button>
+    </div>
+    <div class="row-item"><div><div class="t">出发前</div><div class="s">查胎压、电量，导航发到车上</div></div><div class="v">Muse 远程</div></div>
+    <div class="row-item"><div><div class="t">提醒</div><div class="s">平时 80% 护电池；规划沿途超充</div></div><div class="v">注意</div></div>
+  </div>
+  <div class="panel" id="camp">
+    <div class="panel-head"><span class="icon-tile big tone-cyan"><svg class="ic"><use href="#i-moon"/></svg></span><h3>露营/车宿模式</h3></div>
+    <p class="state">一键：保持空调 21°C 过夜</p>
+    <div class="btns">
+      <button class="btn primary" data-cmd="开露营模式"><span class="row"><svg class="ic"><use href="#i-moon"/></svg>开露营模式</span></button>
+    </div>
+    <div class="row-item"><div><div class="t">露营模式开关</div><div class="s">保持空调/灯光/电源</div></div><div class="v">车机调<small>空调界面</small></div></div>
+    <div class="row-item"><div><div class="t">电量</div><div class="s">低于 20% 自动关，睡前确认够过夜</div></div><div class="v">注意</div></div>
+  </div>
+  <div class="panel" id="wash">
+    <div class="panel-head"><span class="icon-tile big tone-cyan"><svg class="ic"><use href="#i-car"/></svg></span><h3>洗车模式</h3></div>
+    <p class="state">一键：关哨兵，洗车不报警</p>
+    <div class="btns">
+      <button class="btn primary" data-cmd="开洗车模式"><span class="row"><svg class="ic"><use href="#i-car"/></svg>开洗车模式</span></button>
+    </div>
+    <div class="row-item"><div><div class="t">洗车模式开关</div><div class="s">关雨刮自动、锁充电口、折后视镜</div></div><div class="v">车机调<small>控制 → 服务</small></div></div>
+    <div class="row-item"><div><div class="t">洗完</div><div class="s">关洗车模式，哨兵开回来</div></div><div class="v">记得</div></div>
+  </div>
+  <div class="panel" id="pickup">
+    <div class="panel-head"><span class="icon-tile big tone-cyan"><svg class="ic"><use href="#i-flash"/></svg></span><h3>接人模式</h3></div>
+    <p class="state">一键：闪灯 + 鸣笛，停车场找车</p>
+    <div class="btns">
+      <button class="btn primary" data-cmd="开接人模式"><span class="row"><svg class="ic"><use href="#i-flash"/></svg>开接人模式</span></button>
+    </div>
+    <div class="row-item"><div><div class="t">找车</div><div class="s">闪灯加鸣笛，对方一眼看到</div></div><div class="v">Muse 远程</div></div>
+    <div class="row-item"><div><div class="t">位置</div><div class="s">对 Muse 说「车在哪」发位置</div></div><div class="v">Muse 远程</div></div>
+  </div>
+
   <div class="panel">
     <div class="panel-head"><span class="icon-tile big tone-amber"><svg class="ic"><use href="#i-alert"/></svg></span><h3>智能驾驶提醒</h3></div>
     <p class="state">FSD / Autopilot 是辅助，不是自动驾驶，驾驶员始终负责，随时准备接管</p>
@@ -529,7 +585,7 @@ nav.tabbar a.on{color:var(--red)}
   <a href="#charging" data-tab="charging"><svg class="ic"><use href="#i-plug"/></svg>充电</a>
   <a href="#sentry" data-tab="sentry"><svg class="ic"><use href="#i-video"/></svg>哨兵</a>
   <a href="#safety" data-tab="safety"><svg class="ic"><use href="#i-shield"/></svg>安全</a>
-  <a href="#snow" data-tab="snow"><svg class="ic"><use href="#i-snow"/></svg>雪天</a>
+  <a href="#snow" data-tab="snow"><svg class="ic"><use href="#i-grid"/></svg>模式</a>
 </div></nav>
 <div id="toast"></div>
 <script>
