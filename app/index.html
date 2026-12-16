@@ -592,7 +592,9 @@ nav.tabbar a.on{color:var(--red)}
     </div>
     <div class="actions">
       <button class="btn primary" id="sendFeedbackBtn" type="button">发送反馈</button>
+      <button class="btn" id="viewFeedbackBtn" type="button">查看反馈（仅 Sam）</button>
     </div>
+    <div id="feedbackList"></div>
   </div>
 </section>
 <footer>© 2027 Fengyin He · TeHappy App<br>版权所有，未经授权不得复制或商用<br>TeHappy · 数据通过 Tesla 官方 API 获取<br>未填数据接入时为示例模式；填访问码并连接 Tesla 后按钮直接控制</footer>
@@ -1051,6 +1053,19 @@ document.getElementById('sendFeedbackBtn').addEventListener('click',async()=>{
     if(!response.ok)throw new Error((data&&data.message)||'发送失败');
     box.value='';showToast('反馈已发送，谢谢！');
   }catch(error){showToast(error.message||'发送失败')}
+});
+
+document.getElementById('viewFeedbackBtn').addEventListener('click',async()=>{
+  const config=loadDataConfig();
+  if(!config){showToast('先填访问码');return}
+  try{
+    const response=await fetch(config.serverUrl+'/api/feedback',{headers:{'X-Access-Code':config.accessCode},cache:'no-store'});
+    const data=await response.json().catch(()=>null);
+    if(!response.ok)throw new Error((data&&data.message)||'只有 Sam 能看反馈');
+    const list=document.getElementById('feedbackList');
+    if(!data.feedback.length){list.innerHTML='<p class="hint">暂无反馈。</p>';return}
+    list.innerHTML=data.feedback.map(f=>'<p class="hint" style="border-top:1px solid var(--border,#ddd);padding-top:8px"><b>'+f.name+'</b> · '+new Date(f.created_at).toLocaleString('zh-CN')+'<br>'+f.message.replace(/</g,'&lt;')+'</p>').join('');
+  }catch(error){showToast(error.message||'查看失败')}
 });
 if(initialDataConfig)fetchLiveStatus(false);
 if('serviceWorker' in navigator){
