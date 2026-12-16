@@ -36,7 +36,7 @@ svg.ic.sm{width:16px;height:16px}svg.ic.lg{width:22px;height:22px}
 .tag.live{color:var(--green);background:var(--green-bg);border-color:var(--green)}
 .data-settings .fields{display:grid;gap:12px;margin-top:12px}
 .data-settings label{display:grid;gap:6px;font-size:13.5px;font-weight:650;color:var(--muted)}
-.data-settings input[type=url],.data-settings input[type=password],.data-settings textarea{width:100%;background:var(--surface2);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:12px;font:inherit;font-size:15px;text-align:left;box-sizing:border-box}
+.data-settings input[type=url],.data-settings input[type=password],.data-settings input[type=text],.data-settings textarea{width:100%;background:var(--surface2);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:12px;font:inherit;font-size:15px;text-align:left;box-sizing:border-box}
 .data-settings .actions{display:grid;grid-template-columns:1fr auto;gap:10px;margin-top:14px}
 @media(max-width:520px){.data-settings .actions{grid-template-columns:1fr}}
 .hero{background:linear-gradient(160deg,#101214,#050607 46%,#0a0c0e);border-radius:24px;padding:22px 22px 14px;color:#fff;box-shadow:var(--shadow)}
@@ -233,7 +233,7 @@ nav.tabbar a.on{color:var(--red)}
     <div class="panel-head"><span class="icon-tile big tone-blue"><svg class="ic"><use href="#i-route"/></svg></span><h3>去一个地方</h3></div>
     <p class="state">填目的地，Muse 把导航发到车上，同时查天气开对应模式</p>
     <div class="data-settings"><div class="fields">
-      <label>目的地地址<input type="text" id="departAddr" placeholder="例如：1028 Nicola Ave, Port Coquitlam" autocomplete="street-address"></label>
+      <label>目的地地址<input type="text" id="departAddr" style="width:100%;min-height:52px;font-size:16px" placeholder="例如：1028 Nicola Ave, Port Coquitlam" autocomplete="street-address"></label>
     </div>
     <div class="actions">
       <button class="btn primary" id="departBtn"><span class="row"><svg class="ic"><use href="#i-route"/></svg>出发：发导航 + 按天气设模式</span></button>
