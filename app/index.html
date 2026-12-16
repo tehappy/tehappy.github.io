@@ -983,7 +983,8 @@ function showAuthorizedView(){
   document.getElementById('accessCodeLabel').style.display='none';
   document.getElementById('saveDataConfigBtn').style.display='none';
   document.getElementById('changeCodeBtn').style.display='';
-  document.getElementById('dataStateText').textContent='✅ 已授权。访问码已保存在本机，不用再填。';
+  document.getElementById('dataStateText').textContent='✅ 已授权。访问码已保存在本机，不用再填。下一步点下面红色按钮连接 Tesla。';
+  document.getElementById('connectTeslaBtn').className='btn primary';
 }
 document.getElementById('changeCodeBtn').addEventListener('click',()=>{
   document.getElementById('accessCodeLabel').style.display='';
