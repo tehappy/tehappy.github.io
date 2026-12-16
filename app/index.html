@@ -233,7 +233,7 @@ nav.tabbar a.on{color:var(--red)}
     <div class="panel-head"><span class="icon-tile big tone-blue"><svg class="ic"><use href="#i-route"/></svg></span><h3>去一个地方</h3></div>
     <p class="state">填目的地，Muse 把导航发到车上，同时查天气开对应模式</p>
     <div class="data-settings"><div class="fields">
-      <label>目的地地址<input type="text" id="departAddr" style="width:100%;min-height:52px;font-size:16px" placeholder="例如：1028 Nicola Ave, Port Coquitlam" autocomplete="off"></label>
+      <label>目的地地址<div style="position:relative"><input type="text" id="departAddr" style="width:100%;min-height:52px;font-size:16px" placeholder="例如：1028 Nicola Ave, Port Coquitlam" autocomplete="off"><div id="addrSug" style="display:none;position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:50;background:var(--panel,#1c1c22);border:1px solid var(--line,#333);border-radius:14px;overflow:hidden;box-shadow:0 12px 32px rgba(0,0,0,.45)"></div></div></label>
     </div>
     <div class="actions">
       <button class="btn primary" id="departBtn"><span class="row"><svg class="ic"><use href="#i-route"/></svg>出发：发导航 + 按天气设模式</span></button>
@@ -653,6 +653,37 @@ document.getElementById('departBtn').addEventListener('click',async()=>{
   try{await navigator.clipboard.writeText(text);showToast('已复制，粘贴给 Muse 即可')}
   catch(e){showToast('跟 Muse 说：「'+text+'」')}
 });
+
+(function(){
+  const inp=document.getElementById('departAddr'),box=document.getElementById('addrSug');
+  let timer=null,seq=0;
+  inp.addEventListener('input',()=>{
+    clearTimeout(timer);
+    const q=inp.value.trim();
+    if(q.length<3){box.style.display='none';return}
+    timer=setTimeout(async()=>{
+      const my=++seq;
+      try{
+        const url='https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&addressdetails=0&countrycodes=ca,us&viewbox=-123.35,49.35,-122.55,49.05&bounded=0&q='+encodeURIComponent(q);
+        const r=await fetch(url,{headers:{'Accept-Language':'en'}});
+        const list=await r.json();
+        if(my!==seq)return;
+        if(!list.length){box.style.display='none';return}
+        box.innerHTML='';
+        list.forEach(it=>{
+          const d=document.createElement('button');
+          d.type='button';
+          d.textContent=it.display_name;
+          d.style.cssText='display:block;width:100%;text-align:left;padding:12px 14px;background:none;border:none;border-bottom:1px solid rgba(128,128,128,.25);color:inherit;font-size:15px;line-height:1.35';
+          d.onclick=()=>{inp.value=it.display_name;box.style.display='none';inp.blur()};
+          box.appendChild(d);
+        });
+        box.style.display='block';
+      }catch(e){box.style.display='none'}
+    },350);
+  });
+  document.addEventListener('click',e=>{if(!box.contains(e.target)&&e.target!==inp)box.style.display='none'});
+})();
 const tabs=[...document.querySelectorAll('nav.tabbar a')];
 const tabBar=document.querySelector('nav.tabbar .inner');
 const anchors=['home','control','sentry','safety','snow','charging'].map(id=>document.getElementById(id)).filter(Boolean);
