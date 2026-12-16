@@ -712,9 +712,9 @@ function applyServerState(data){
   const updated=fmtDataTime(data.updated_at||new Date().toISOString());
   dataEls.updatedAt.textContent='服务器已连接 · '+updated+'（温哥华时间）';
   dataEls.statusMode.textContent=hasLiveData?'真实数据可能已过期':'暂无真实数值';
-  setConnectionPill('key',data.state==='asleep_or_offline'?'车辆睡觉/离线':'暂无车辆');
+  setConnectionPill('key',data.state==='not_authorized'?'访问码已授权 · 待连接 Tesla':data.state==='asleep_or_offline'?'车辆睡觉/离线':'暂无车辆');
   setDataNotice(false,
-    data.state==='asleep_or_offline'?'车辆正在睡觉或离线。':'暂无车辆数据。',
+    data.state==='not_authorized'?'授权访问码已通过。':data.state==='asleep_or_offline'?'车辆正在睡觉或离线。':'暂无车辆数据。',
     (data.message||'请稍后再刷新。')+
     (hasLiveData?' 页面保留上次读到的数据。':' 页面数字仍为示例。'));
 }
