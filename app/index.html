@@ -595,6 +595,7 @@ nav.tabbar a.on{color:var(--red)}
       <button class="btn" id="viewFeedbackBtn" type="button">查看反馈（版权作者）</button>
     </div>
     <div id="feedbackList"></div>
+    <div id="myFeedbackList"></div>
   </div>
 </section>
 <footer>© 2027 Fengyin He · TeHappy App<br>版权所有，未经授权不得复制或商用<br>TeHappy · 数据通过 Tesla 官方 API 获取<br>未填数据接入时为示例模式；填访问码并连接 Tesla 后按钮直接控制</footer>
@@ -1011,6 +1012,7 @@ dataEls.save.addEventListener('click',async()=>{
     showAuthorizedView();
     showToast('设置已保存，正在连接');
     await fetchLiveStatus(true);
+    loadMyFeedback();
   }catch(error){
     showToast(error.message||'设置不正确');
   }
@@ -1037,6 +1039,32 @@ document.getElementById('connectTeslaBtn').addEventListener('click',async()=>{
     location.href=data.authorize_url;
   }catch(error){showToast(error.message||'连接失败')}
 });
+function escapeHtml(value){
+  return String(value==null?'':value).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function feedbackTime(value){
+  const date=new Date(value);
+  return isNaN(date)?'':date.toLocaleString('zh-CN');
+}
+function feedbackReplyHtml(f){
+  if(!f.reply_message)return '';
+  return '<p class="hint">版权作者回复 · '+escapeHtml(feedbackTime(f.replied_at))+'<br>'+escapeHtml(f.reply_message)+'</p>';
+}
+async function loadMyFeedback(){
+  const config=loadDataConfig();
+  const list=document.getElementById('myFeedbackList');
+  if(!config||!list)return;
+  try{
+    const response=await fetch(config.serverUrl+'/api/feedback/mine',{headers:{'X-Access-Code':config.accessCode},cache:'no-store'});
+    const data=await response.json().catch(()=>null);
+    if(!response.ok||!data||!data.feedback||!data.feedback.length){list.innerHTML='';return}
+    list.innerHTML='<p class="hint"><b>我的反馈与回复</b></p>'+data.feedback.map(f=>
+      '<div style="border-top:1px solid var(--line,#ddd);padding-top:8px">'
+      +'<p class="hint">'+escapeHtml(feedbackTime(f.created_at))+'<br>'+escapeHtml(f.message)+'</p>'
+      +feedbackReplyHtml(f)
+      +'</div>').join('');
+  }catch(error){list.innerHTML=''}
+}
 document.getElementById('sendFeedbackBtn').addEventListener('click',async()=>{
   const config=loadDataConfig();
   if(!config){showToast('先填访问码，保存后再发反馈');return}
@@ -1052,22 +1080,55 @@ document.getElementById('sendFeedbackBtn').addEventListener('click',async()=>{
     const data=await response.json().catch(()=>null);
     if(!response.ok)throw new Error((data&&data.message)||'发送失败');
     box.value='';showToast('反馈已发送，谢谢！');
+    loadMyFeedback();
   }catch(error){showToast(error.message||'发送失败')}
 });
-
+async function loadAllFeedback(){
+  const config=loadDataConfig();
+  if(!config)throw new Error('先填访问码');
+  const response=await fetch(config.serverUrl+'/api/feedback',{headers:{'X-Access-Code':config.accessCode},cache:'no-store'});
+  const data=await response.json().catch(()=>null);
+  if(!response.ok)throw new Error((data&&data.message)||'只有版权作者能看反馈');
+  const list=document.getElementById('feedbackList');
+  if(!data.feedback.length){list.innerHTML='<p class="hint">暂无反馈。</p>';return}
+  list.innerHTML=data.feedback.map(f=>
+    '<div style="border-top:1px solid var(--line,#ddd);padding-top:8px">'
+    +'<p class="hint"><b>'+escapeHtml(f.name)+'</b> · '+escapeHtml(feedbackTime(f.created_at))+'<br>'+escapeHtml(f.message)+'</p>'
+    +feedbackReplyHtml(f)
+    +'<div class="fields"><label>回复<textarea class="feedback-reply-input" data-feedback-id="'+escapeHtml(f.id)+'" rows="2" maxlength="2000" placeholder="写回复，对方在 app 里能看到">'+escapeHtml(f.reply_message||'')+'</textarea></label></div>'
+    +'<div class="actions"><button class="btn primary feedback-reply-btn" type="button" data-feedback-id="'+escapeHtml(f.id)+'">'+(f.reply_message?'更新回复':'发送回复')+'</button></div>'
+    +'</div>').join('');
+}
 document.getElementById('viewFeedbackBtn').addEventListener('click',async()=>{
+  try{await loadAllFeedback()}catch(error){showToast(error.message||'查看失败')}
+});
+document.getElementById('feedbackList').addEventListener('click',async(event)=>{
+  const btn=event.target.closest('.feedback-reply-btn');
+  if(!btn)return;
   const config=loadDataConfig();
   if(!config){showToast('先填访问码');return}
+  const id=btn.dataset.feedbackId;
+  const input=document.querySelector('.feedback-reply-input[data-feedback-id="'+CSS.escape(id)+'"]');
+  const message=input?input.value.trim():'';
+  if(!message){showToast('先写回复内容');return}
+  btn.disabled=true;
   try{
-    const response=await fetch(config.serverUrl+'/api/feedback',{headers:{'X-Access-Code':config.accessCode},cache:'no-store'});
+    const response=await fetch(config.serverUrl+'/api/feedback/reply',{
+      method:'POST',
+      headers:{'X-Access-Code':config.accessCode,'Content-Type':'application/json'},
+      body:JSON.stringify({id,message}),cache:'no-store'
+    });
     const data=await response.json().catch(()=>null);
-    if(!response.ok)throw new Error((data&&data.message)||'只有版权作者能看反馈');
-    const list=document.getElementById('feedbackList');
-    if(!data.feedback.length){list.innerHTML='<p class="hint">暂无反馈。</p>';return}
-    list.innerHTML=data.feedback.map(f=>'<p class="hint" style="border-top:1px solid var(--border,#ddd);padding-top:8px"><b>'+f.name+'</b> · '+new Date(f.created_at).toLocaleString('zh-CN')+'<br>'+f.message.replace(/</g,'&lt;')+'</p>').join('');
-  }catch(error){showToast(error.message||'查看失败')}
+    if(!response.ok)throw new Error((data&&data.message)||'回复失败');
+    showToast('回复已发送');
+    await loadAllFeedback();
+    loadMyFeedback();
+  }catch(error){
+    showToast(error.message||'回复失败');
+    btn.disabled=false;
+  }
 });
-if(initialDataConfig)fetchLiveStatus(false);
+if(initialDataConfig){fetchLiveStatus(false);loadMyFeedback();}
 if('serviceWorker' in navigator){
   navigator.serviceWorker.register('sw.js').then(reg=>{
     reg.update();
