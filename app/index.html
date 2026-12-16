@@ -1096,13 +1096,22 @@ async function loadAllFeedback(){
     +'<p class="hint"><b>'+escapeHtml(f.name)+'</b> · '+escapeHtml(feedbackTime(f.created_at))+'<br>'+escapeHtml(f.message)+'</p>'
     +feedbackReplyHtml(f)
     +'<div class="fields"><label>回复<textarea class="feedback-reply-input" data-feedback-id="'+escapeHtml(f.id)+'" rows="2" maxlength="2000" placeholder="写回复，对方在 app 里能看到">'+escapeHtml(f.reply_message||'')+'</textarea></label></div>'
-    +'<div class="actions"><button class="btn primary feedback-reply-btn" type="button" data-feedback-id="'+escapeHtml(f.id)+'">'+(f.reply_message?'更新回复':'发送回复')+'</button></div>'
+    +'<div class="actions"><button class="btn feedback-draft-btn" type="button" data-feedback-id="'+escapeHtml(f.id)+'">帮我拟回复</button><button class="btn primary feedback-reply-btn" type="button" data-feedback-id="'+escapeHtml(f.id)+'">'+(f.reply_message?'更新回复':'发送回复')+'</button></div>'
     +'</div>').join('');
 }
-document.getElementById('viewFeedbackBtn').addEventListener('click',async()=>{
-  try{await loadAllFeedback()}catch(error){showToast(error.message||'查看失败')}
+document.getElementById('viewFeedbackBtn').addEventListener('click',async(event)=>{
+  const list=document.getElementById('feedbackList');
+  if(list.innerHTML){list.innerHTML='';event.currentTarget.textContent='查看反馈（版权作者）';return}
+  try{await loadAllFeedback();event.currentTarget.textContent='收起反馈'}catch(error){showToast(error.message||'查看失败')}
 });
 document.getElementById('feedbackList').addEventListener('click',async(event)=>{
+  const draftBtn=event.target.closest('.feedback-draft-btn');
+  if(draftBtn){
+    const input=document.querySelector('.feedback-reply-input[data-feedback-id="'+CSS.escape(draftBtn.dataset.feedbackId)+'"]');
+    if(input&&!input.value.trim())input.value='谢谢你的反馈！我记下了，会尽快看看，改好后在 app 里通知你。';
+    showToast('已拟好，你改一下再发送');
+    return;
+  }
   const btn=event.target.closest('.feedback-reply-btn');
   if(!btn)return;
   const config=loadDataConfig();
