@@ -470,11 +470,11 @@ nav.tabbar a.on{color:var(--red)}
   </div>
   <div class="sec-head" id="audio" style="margin-top:26px"><h2>媒体控制</h2><span>点按直接执行</span></div>
   <div class="panel">
-    <div class="btns" style="grid-template-columns:repeat(3,1fr)">
+    <div class="btns">
+      <button class="btn primary" style="grid-column:1/-1" data-cmd="播放或暂停音乐" data-action='media-play-pause'><span class="row"><svg class="ic"><use href="#i-play"/></svg>播放/暂停</span></button>
       <button class="btn" data-cmd="上一首" data-action='media-prev'><span class="row"><svg class="ic"><use href="#i-prev"/></svg>上一首</span></button>
-      <button class="btn primary" data-cmd="播放或暂停音乐" data-action='media-play-pause'><span class="row"><svg class="ic"><use href="#i-play"/></svg>播放/暂停</span></button>
       <button class="btn" data-cmd="下一首" data-action='media-next'><span class="row"><svg class="ic"><use href="#i-next"/></svg>下一首</span></button>
-      <button class="btn" style="grid-column:1/3" data-cmd="音量调小" data-action='volume-down'><span class="row"><svg class="ic"><use href="#i-horn"/></svg>音量-</span></button>
+      <button class="btn" data-cmd="音量调小" data-action='volume-down'><span class="row"><svg class="ic"><use href="#i-horn"/></svg>音量-</span></button>
       <button class="btn" data-cmd="音量调大" data-action='volume-up'><span class="row"><svg class="ic"><use href="#i-music"/></svg>音量+</span></button>
     </div>
   </div>
