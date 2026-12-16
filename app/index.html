@@ -762,9 +762,10 @@ document.getElementById('departBtn').addEventListener('click',async()=>{
     timer=setTimeout(async()=>{
       const my=++seq;
       try{
-        const url='https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&addressdetails=0&countrycodes=ca,us&viewbox=-123.35,49.35,-122.55,49.05&bounded=0&q='+encodeURIComponent(q);
-        const r=await fetch(url,{headers:{'Accept-Language':'en'}});
-        const list=await r.json();
+        const url='https://photon.komoot.io/api/?limit=6&lat=49.28&lon=-123.12&q='+encodeURIComponent(q);
+        const r=await fetch(url);
+        const data=await r.json();
+        const list=(data.features||[]).map(f=>{const p=f.properties;const name=[p.name,(p.housenumber?p.housenumber+' ':'')+(p.street||''),p.city,p.state,p.country].filter(Boolean).join(', ');return{display_name:name,lat:f.geometry.coordinates[1],lon:f.geometry.coordinates[0]}}).filter(x=>x.display_name);
         if(my!==seq)return;
         if(!list.length){box.style.display='none';return}
         box.innerHTML='';
