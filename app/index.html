@@ -436,7 +436,8 @@ nav.tabbar a.on{color:var(--red)}
   <p class="note" id="sentryState" style="margin:0 2px 10px;font-size:15px;font-weight:600;color:var(--ink)">当前状态：等真实数据</p>
   <button class="btn" id="sentryOnBtn" style="width:100%;margin-bottom:10px" data-cmd="打开哨兵模式" data-action='sentry-on'><span class="row"><svg class="ic"><use href="#i-shield"/></svg>哨兵开</span></button>
   <button class="btn" id="sentryOffBtn" style="width:100%;margin-bottom:14px" data-cmd="关闭哨兵模式" data-action='sentry-off'><span class="row"><svg class="ic"><use href="#i-shield"/></svg>哨兵关</span></button>
-  <div class="sec-head"><h2>哨兵视频</h2><span>示例画面 · 待同步设备接入</span></div>
+  <div class="sec-head"><h2>哨兵视频</h2><span id="piSentryLabel">示例画面 · 待同步设备接入</span></div>
+  <p class="note" id="piStatus" style="margin:0 2px 10px;font-size:14px;color:var(--muted)">Pi 未接入：装好车载 Pi 后，这里显示真实哨兵事件。</p>
   <div class="player">
     <div class="screen">
       <button class="play-fab" id="fab" aria-label="播放"><svg class="ic"><use href="#i-play"/></svg></button>
@@ -456,7 +457,7 @@ nav.tabbar a.on{color:var(--red)}
       <button id="jumpBtn">跳到这个时间</button>
       <select id="speed"><option>0.5</option><option selected>1</option><option>1.5</option><option>2</option><option>4</option></select><span class="time">倍速</span>
     </div>
-    <ul class="events" id="events">
+    <ul class="events" id="events" data-sample="1">
       <li class="on"><span>哨兵事件 · 有人靠近</span><span class="when">12月14日 21:32</span></li>
       <li><span>哨兵事件 · 车辆经过</span><span class="when">12月14日 18:05</span></li>
       <li><span>行车记录 · 手动保存</span><span class="when">12月13日 09:41</span></li>
@@ -689,6 +690,7 @@ nav.tabbar a.on{color:var(--red)}
   <div class="panel">
     <div class="panel-head"><span class="icon-tile big tone-blue"><svg class="ic"><use href="#i-wifioff"/></svg></span><h3>星链 Starlink</h3></div>
     <p class="state" id="starlinkState">等 Pi 接入后显示碟子状态、网速和遮挡。</p>
+    <p class="state" id="piStarlinkStatus" style="margin-top:6px">Pi：未接入</p>
     <div class="btns">
       <button class="btn" id="starlinkRefreshBtn"><span class="row">刷新星链状态</span></button>
       <button class="btn" data-starlink-cmd="reboot"><span class="row">重启碟子</span></button>
@@ -982,6 +984,44 @@ document.getElementById('starlinkRefreshBtn').addEventListener('click',async()=>
       ' · 更新于 '+new Date(r.reported_at).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'});
   }catch(e){showToast('❌ '+e.message)}
 });
+
+// Pi 伴侣：真实哨兵事件（没有 Pi 数据时保留示例标注，不编造）
+const SENTRY_REASONS={sentry_aware_object_detection:'有人/车靠近',sentry_aware_accel:'车辆被碰动',user_interaction_honk:'按喇叭保存',user_interaction_dashcam_panel_save:'手动保存',user_interaction_dashcam_icon_tapped:'手动保存'};
+async function refreshPiSentry(){
+  const config=getDataConfigSafe(); if(!config)return;
+  try{
+    const [piData,evData]=await Promise.all([
+      workerApi('/api/pi',{method:'GET'}),
+      workerApi('/api/pi/sentry-events',{method:'GET'}),
+    ]);
+    if(!piData||!evData)return;
+    const statusEl=document.getElementById('piStatus');
+    const labelEl=document.getElementById('piSentryLabel');
+    const piLine=document.getElementById('piStarlinkStatus');
+    if(piData.pi){
+      const seen=new Date(piData.pi.online_at).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
+      const txt=piData.online?'🟢 Pi 在线':'⚪ Pi 离线（最后上报 '+seen+'）';
+      if(statusEl)statusEl.textContent=txt+(piData.pi.sentry_events_count!=null?' · 车上哨兵事件 '+piData.pi.sentry_events_count+' 个':'');
+      if(piLine)piLine.textContent='Pi：'+(piData.online?'在线':'离线，最后上报 '+seen);
+    }
+    const events=evData.events||[];
+    if(events.length){
+      if(labelEl)labelEl.textContent='Pi 同步的真实事件';
+      const ul=document.getElementById('events');
+      ul.removeAttribute('data-sample');
+      ul.innerHTML=events.slice(0,20).map(e=>{
+        const when=new Date(e.timestamp).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
+        const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        const reason=esc(SENTRY_REASONS[e.reason]||e.reason||'哨兵事件');
+        const place=esc([e.city,e.street].filter(Boolean).join(' '));
+        return '<li><span>哨兵事件 · '+reason+(place?' · '+place:'')+'</span><span class="when">'+when+'</span></li>';
+      }).join('');
+    }
+  }catch(e){/* 没网或 Pi 未接入时保留示例标注，不打扰 */}
+}
+refreshPiSentry();
+setInterval(()=>{if(document.visibilityState==='visible')refreshPiSentry()},120000);
+
 document.querySelectorAll('[data-starlink-cmd]').forEach(b=>b.addEventListener('click',async()=>{
   if(!confirm('确认对星链碟子执行这个操作吗？'))return;
   try{
