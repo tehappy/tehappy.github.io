@@ -1416,6 +1416,19 @@ function setupSuggest(inp,box){
         const r=await fetch(url);
         const data=await r.json();
         const list=(data.features||[]).map(f=>{const p=f.properties;const name=[p.name,(p.housenumber?p.housenumber+' ':'')+(p.street||''),p.city,p.state,p.country].filter(Boolean).join(', ');return{display_name:name,lat:f.geometry.coordinates[1],lon:f.geometry.coordinates[0]}}).filter(x=>x.display_name);
+        const parts=q.split(/\s+(?:and|&)\s+/i);
+        if(parts.length===2){
+          const fix=t=>{t=t.trim();
+            if(/^\d+(st|nd|rd|th)$/i.test(t))return'W '+t+' Ave';
+            if(!/\b(st|ave|street|avenue|rd|road|dr|drive|blvd|hwy|way)\b/i.test(t))return t+' St';
+            return t};
+          const iq=fix(parts[0])+' & '+fix(parts[1])+', Vancouver';
+          try{
+            const nr=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(iq));
+            const nd=await nr.json();
+            if(nd&&nd[0])list.unshift({display_name:'路口：'+iq,lat:parseFloat(nd[0].lat),lon:parseFloat(nd[0].lon)});
+          }catch(e){}
+        }
         if(my!==seq)return;
         if(!list.length){box.style.display='none';return}
         box.innerHTML='';
