@@ -1554,11 +1554,26 @@ setupSuggest(document.getElementById('departAddr'),document.getElementById('addr
 setupSuggest(document.getElementById('placeAddr'),document.getElementById('placeSug'));
 const PLACES_KEY='tehappy-places';
 function loadPlaces(){try{return JSON.parse(localStorage.getItem(PLACES_KEY)||'[]')}catch(e){return[]}}
+const PRESET_PLACES=['家','爸妈家','岳父母家','自己公司','老婆公司','孩子学校'];
 function renderPlaces(){
   const box=document.getElementById('savedPlaces');box.innerHTML='';
-  loadPlaces().forEach((pl,i)=>{
+  const saved=loadPlaces();
+  PRESET_PLACES.forEach(name=>{
+    if(saved.some(pl=>pl.name===name))return;
+    const b=document.createElement('button');b.className='btn';b.style.flex='0 0 auto';b.style.opacity='.65';
+    const icon=name==='家'?'i-home':/公司/.test(name)?'i-building':/学校/.test(name)?'i-pin':'i-heart';
+    b.innerHTML='<span class="row"><svg class="ic"><use href="#'+icon+'"/></svg></span>';
+    b.querySelector('.row').append(document.createTextNode(name+'＋'));
+    b.onclick=()=>{
+      document.getElementById('placeName').value=name;
+      document.getElementById('placeAddr').focus();
+      showToast('填「'+name+'」的地址，选联想后保存');
+    };
+    box.appendChild(b);
+  });
+  saved.forEach((pl,i)=>{
     const b=document.createElement('button');b.className='btn';b.style.flex='0 0 auto';
-    const icon=/家|home/i.test(pl.name)&&!/爸妈|父母/.test(pl.name)?'i-home':/公司|单位|办公室|work|office/i.test(pl.name)?'i-building':/爸妈|父母|岳|家人/.test(pl.name)?'i-heart':'i-pin';
+    const icon=pl.name==='家'?'i-home':/公司|单位|办公室|work|office/i.test(pl.name)?'i-building':/爸妈|父母|岳|家人/.test(pl.name)?'i-heart':'i-pin';
     b.innerHTML='<span class="row"><svg class="ic"><use href="#'+icon+'"/></svg></span>';
     b.querySelector('.row').append(document.createTextNode(pl.name));
     b.onclick=()=>{
