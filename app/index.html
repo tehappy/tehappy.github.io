@@ -1477,10 +1477,20 @@ function setupSuggest(inp,box){
             if(/^\d+(st|nd|rd|th)$/i.test(t))return'W '+t+' Ave';
             if(!/\b(st|ave|street|avenue|rd|road|dr|drive|blvd|hwy|way)\b/i.test(t))return t+' St';
             return t};
-          const iq=fix(parts[0])+' & '+fix(parts[1]);
+          let city='';
           try{
-            const vb=(geo.lon-0.5)+','+(geo.lat+0.5)+','+(geo.lon+0.5)+','+(geo.lat-0.5);
-            const nr=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&bounded=1&viewbox='+vb+'&q='+encodeURIComponent(iq));
+            const ck='tehappy-city-'+geo.lat.toFixed(2)+','+geo.lon.toFixed(2);
+            city=sessionStorage.getItem(ck)||'';
+            if(!city){
+              const rr=await fetch('https://nominatim.openstreetmap.org/reverse?format=json&zoom=10&lat='+geo.lat+'&lon='+geo.lon);
+              const rd=await rr.json();
+              city=(rd.address&&(rd.address.city||rd.address.town||rd.address.village))||'';
+              if(city)sessionStorage.setItem(ck,city);
+            }
+          }catch(e){}
+          const iq=fix(parts[0])+' & '+fix(parts[1])+(city?', '+city:'');
+          try{
+            const nr=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(iq));
             const nd=await nr.json();
             if(nd&&nd[0])list.unshift({display_name:'路口：'+iq,lat:parseFloat(nd[0].lat),lon:parseFloat(nd[0].lon)});
           }catch(e){}
