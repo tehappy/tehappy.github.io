@@ -273,7 +273,7 @@ nav.tabbar a.on{color:var(--red)}
   </div>
   <div class="panel">
     <div class="panel-head"><span class="icon-tile big tone-cyan"><svg class="ic"><use href="#i-wind"/></svg></span><h3>更多控制</h3></div>
-    <p class="state">保持空调 / 狗狗 / 露营保持 / 生化防御 / 远程启动 / 车门</p>
+    <p class="state" id="moreControlState">当前状态：等真实数据</p>
     <div class="btns">
       <button class="btn" data-cmd="保持空调" data-action='keeper-on'><span class="row"><svg class="ic"><use href="#i-wind"/></svg>保持空调</span></button>
       <button class="btn" data-cmd="开狗狗模式" data-action='dog-mode'><span class="row"><svg class="ic"><use href="#i-heart"/></svg>狗狗模式</span></button>
@@ -1040,6 +1040,24 @@ function applyLiveStatus(data){
   const fullEst=document.getElementById('fullRangeEst');
   if(fullEst)fullEst.textContent=(battery.level_percent>0&&battery.range_km)
     ?Math.round(battery.range_km/battery.level_percent*100)+' km':'--';
+  // 更多控制状态
+  const keeperMap={off:'保持关',on:'保持空调',keep:'保持空调',dog:'狗狗模式',camp:'露营保持'};
+  const keeper=climate.keeper_mode||'off';
+  const doors=security.doors_open||{};
+  const openList=[['front_left','左前门'],['front_right','右前门'],['rear_left','左后门'],['rear_right','右后门'],['frunk','前备箱'],['trunk','后备箱']]
+    .filter(([k])=>doors[k]===true).map(([,label])=>label);
+  const mc=document.getElementById('moreControlState');
+  if(mc)mc.textContent='当前状态：'+(keeperMap[keeper]||keeper)+
+    ' · 生化防御'+boolText(climate.bioweapon_mode,'开','关')+
+    ' · 远程启动'+boolText(security.remote_start,'开','关')+
+    ' · '+(openList.length?openList.join('、')+'开着':'车门全关');
+  const activeAction={off:'keeper-off',on:'keeper-on',keep:'keeper-on',dog:'dog-mode',camp:'camp-keeper'}[keeper];
+  document.querySelectorAll('[data-action]').forEach(b=>{
+    const a=b.dataset.action;
+    if(['keeper-off','keeper-on','dog-mode','camp-keeper'].includes(a))b.classList.toggle('primary',a===activeAction);
+    if(a==='bioweapon-on')b.classList.toggle('primary',climate.bioweapon_mode===true);
+    if(a==='bioweapon-off')b.classList.toggle('primary',climate.bioweapon_mode===false);
+  });
   document.querySelectorAll('[data-live-tag]').forEach(tag=>{
     tag.textContent='实时';tag.classList.add('live');
   });
