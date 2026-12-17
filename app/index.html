@@ -165,6 +165,7 @@ nav.tabbar a.on{color:var(--red)}
 .session-row{padding:12px 2px;border-top:1px solid rgba(255,255,255,.08)}
 .session-row .t{font-weight:650;font-size:15px}
 .session-row .s{color:#9aa3ad;font-size:13.5px;margin-top:3px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 2px}.chip{font-size:12.5px;color:var(--muted);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);padding:4px 10px;border-radius:999px}
 .sec-head{margin-top:26px}
 </style>
 </head>
@@ -479,6 +480,7 @@ nav.tabbar a.on{color:var(--red)}
   <div class="panel" id="goddess">
     <div class="panel-head"><span class="icon-tile big" style="background:#5c2740;color:#ff8fb3"><svg class="ic"><use href="#i-heart"/></svg></span><h3>女神温暖舒适模式</h3></div>
     <p class="state">她坐哪边，哪边就暖</p>
+    <div class="chips"><span class="chip">她那边 24°</span><span class="chip">座椅加热 2 档</span><span class="chip">另一边 22°</span></div>
     <div class="btns">
       <button class="btn" data-cmd="女神在驾驶，开女神温暖舒适模式" data-action='climate-on|set-temp:{"temp":24,"passenger_temp":22}|seat-heat:{"seat":0,"level":2}'><span class="row"><svg class="ic"><use href="#i-heart"/></svg>女神在驾驶</span><small style="display:block;color:#ff8fb3;margin-top:4px">24° + 座椅加热</small></button>
       <button class="btn" data-cmd="女神在副驾，开女神温暖舒适模式" data-action='climate-on|set-temp:{"temp":22,"passenger_temp":24}|seat-heat:{"seat":1,"level":2}'><span class="row"><svg class="ic"><use href="#i-heart"/></svg>女神在副驾</span><small style="display:block;color:#ff8fb3;margin-top:4px">24° + 座椅加热</small></button>
@@ -487,6 +489,7 @@ nav.tabbar a.on{color:var(--red)}
   <div class="panel" id="snow">
     <div class="panel-head"><span class="icon-tile big tone-cyan"><svg class="ic"><use href="#i-snow"/></svg></span><h3>雪天模式</h3></div>
     <p class="state">温哥华冬天一键：预热 + 前挡除霜 + 座椅/方向盘加热 + 充电上限 90%</p>
+    <div class="chips"><span class="chip">预热空调 22°</span><span class="chip">前挡最大除霜</span><span class="chip">主驾座椅加热</span><span class="chip">方向盘加热</span><span class="chip">充电上限 90%</span></div>
     <div class="btns">
       <button class="btn" style="grid-column:1/-1" data-cmd="开雪天模式" data-action='snow-mode'><span class="row"><svg class="ic"><use href="#i-snow"/></svg>开雪天模式</span></button>
       <button class="btn" data-cmd="查一下四个轮胎气压"><span class="row"><svg class="ic"><use href="#i-tire"/></svg>查胎压</span></button>
@@ -498,6 +501,7 @@ nav.tabbar a.on{color:var(--red)}
   <div class="panel" id="rain">
     <div class="panel-head"><span class="icon-tile big tone-cyan"><svg class="ic"><use href="#i-defrost"/></svg></span><h3>暴雨模式</h3></div>
     <p class="state">一键：空调除湿 + 前挡最大除雾，玻璃不起雾</p>
+    <div class="chips"><span class="chip">空调除湿</span><span class="chip">前挡最大除雾</span></div>
     <div class="btns">
       <button class="btn" style="grid-column:1/-1" data-cmd="开暴雨模式" data-action='rain-mode'><span class="row"><svg class="ic"><use href="#i-defrost"/></svg>开暴雨模式</span></button>
       <button class="btn" data-cmd="打开前挡除雾" data-action='windshield-defrost'><span class="row"><svg class="ic"><use href="#i-defrost"/></svg>前挡除雾</span></button>
@@ -509,6 +513,7 @@ nav.tabbar a.on{color:var(--red)}
   <div class="panel" id="fog">
     <div class="panel-head"><span class="icon-tile big tone-cyan"><svg class="ic"><use href="#i-wind"/></svg></span><h3>大雾模式</h3></div>
     <p class="state">一键：空调除湿 + 前挡最大除雾</p>
+    <div class="chips"><span class="chip">空调除湿</span><span class="chip">前挡最大除雾</span></div>
     <div class="btns">
       <button class="btn" style="grid-column:1/-1" data-cmd="开大雾模式" data-action='fog-mode'><span class="row"><svg class="ic"><use href="#i-wind"/></svg>开大雾模式</span></button>
       <button class="btn" data-cmd="前挡除雾" data-action='windshield-defrost'><span class="row"><svg class="ic"><use href="#i-defrost"/></svg>前挡除雾</span></button>
@@ -518,6 +523,7 @@ nav.tabbar a.on{color:var(--red)}
   <div class="panel" id="heat">
     <div class="panel-head"><span class="icon-tile big tone-cyan"><svg class="ic"><use href="#i-flame"/></svg></span><h3>高温暴晒模式</h3></div>
     <p class="state">一键：空调降温 21°C + 车窗通风散热</p>
+    <div class="chips"><span class="chip">空调降温 21°</span><span class="chip">车窗通风散热</span></div>
     <div class="btns">
       <button class="btn" style="grid-column:1/-1" data-cmd="开高温模式" data-action='heat-mode'><span class="row"><svg class="ic"><use href="#i-flame"/></svg>开高温模式</span></button>
       <button class="btn" data-cmd="开空调降温" data-action='climate-on'><span class="row"><svg class="ic"><use href="#i-wind"/></svg>空调开</span></button>
@@ -527,6 +533,7 @@ nav.tabbar a.on{color:var(--red)}
   <div class="panel" id="trip">
     <div class="panel-head"><span class="icon-tile big tone-cyan"><svg class="ic"><use href="#i-route"/></svg></span><h3>长途模式</h3></div>
     <p class="state">一键：充电上限 100%（长途才充满）</p>
+    <div class="chips"><span class="chip">充电上限 100%</span></div>
     <div class="btns">
       <button class="btn" style="grid-column:1/-1" data-cmd="开长途模式" data-action='trip-mode'><span class="row"><svg class="ic"><use href="#i-route"/></svg>开长途模式</span></button>
       <button class="btn" data-cmd="充电上限100%" data-action='charge-limit:{"percent":100}'><span class="row"><svg class="ic"><use href="#i-battery"/></svg>充电上限 100%</span></button>
@@ -536,6 +543,7 @@ nav.tabbar a.on{color:var(--red)}
   <div class="panel" id="camp">
     <div class="panel-head"><span class="icon-tile big tone-cyan"><svg class="ic"><use href="#i-moon"/></svg></span><h3>露营/车宿模式</h3></div>
     <p class="state">一键：保持空调 21°C 过夜 + 锁车门 + 开哨兵</p>
+    <div class="chips"><span class="chip">保持空调 21°</span><span class="chip">锁车</span><span class="chip">哨兵开</span></div>
     <div class="btns">
       <button class="btn" style="grid-column:1/-1" data-cmd="开露营模式" data-action='camp-mode'><span class="row"><svg class="ic"><use href="#i-moon"/></svg>开露营模式</span></button>
       <button class="btn" data-cmd="保持空调" data-action='keeper-on'><span class="row"><svg class="ic"><use href="#i-moon"/></svg>保持空调</span></button>
@@ -545,6 +553,7 @@ nav.tabbar a.on{color:var(--red)}
   <div class="panel" id="wash">
     <div class="panel-head"><span class="icon-tile big tone-cyan"><svg class="ic"><use href="#i-car"/></svg></span><h3>洗车模式</h3></div>
     <p class="state">一键：关哨兵，洗车不报警</p>
+    <div class="chips"><span class="chip">哨兵关</span></div>
     <div class="btns">
       <button class="btn" style="grid-column:1/-1" data-cmd="开洗车模式" data-action='wash-mode'><span class="row"><svg class="ic"><use href="#i-car"/></svg>开洗车模式</span></button>
       <button class="btn" data-cmd="关闭哨兵模式" data-action='sentry-off'><span class="row"><svg class="ic"><use href="#i-shield"/></svg>哨兵关</span></button>
@@ -554,6 +563,7 @@ nav.tabbar a.on{color:var(--red)}
   <div class="panel" id="pickup">
     <div class="panel-head"><span class="icon-tile big tone-cyan"><svg class="ic"><use href="#i-flash"/></svg></span><h3>接人模式</h3></div>
     <p class="state">一键：闪灯 + 鸣笛，停车场找车</p>
+    <div class="chips"><span class="chip">闪灯</span><span class="chip">鸣笛</span></div>
     <div class="btns">
       <button class="btn" style="grid-column:1/-1" data-cmd="开接人模式" data-action='pickup-mode'><span class="row"><svg class="ic"><use href="#i-flash"/></svg>开接人模式</span></button>
       <button class="btn" data-cmd="闪灯找车" data-action='flash'><span class="row"><svg class="ic"><use href="#i-flash"/></svg>闪灯</span></button>
