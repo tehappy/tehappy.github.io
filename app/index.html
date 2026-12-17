@@ -310,7 +310,7 @@ nav.tabbar a.on{color:var(--red)}
       <button class="btn" data-cmd="弹开左后车门（敏感操作，请先确认）" data-action='door-open:{"door":3}'><span class="row"><svg class="ic"><use href="#i-car"/></svg>左后车门</span><span class="warn">需逐次确认</span></button>
       <button class="btn" data-cmd="弹开右后车门（敏感操作，请先确认）" data-action='door-open:{"door":4}'><span class="row"><svg class="ic"><use href="#i-car"/></svg>右后车门</span><span class="warn">需逐次确认</span></button>
     </div>
-    <p class="hint">狗狗/露营保持会持续耗电；HomeLink 需要车已配对车库门；车门弹开后要手动关好。放屁 Boombox 官方签名协议没有，做不了。</p>
+    <p class="hint">狗狗/露营保持会持续耗电；HomeLink 需要车已配对车库门；车门弹开后要手动关好。</p>
   </div>
   <div class="panel">
     <div class="panel-head"><span class="icon-tile big tone-graphite"><svg class="ic"><use href="#i-gauge"/></svg></span><h3>车辆设置</h3></div>
@@ -467,7 +467,6 @@ nav.tabbar a.on{color:var(--red)}
   </div>
   <div class="panel" id="safety">
     <div class="panel-head"><span class="icon-tile big tone-green"><svg class="ic"><use href="#i-shield"/></svg></span><h3>倒车安全</h3></div>
-    <p class="state">能远程控的点按钮；提示音等只能在车机调（见下面清单）</p>
     <div class="btns">
       <button class="btn" data-cmd="打开哨兵模式" data-action='sentry-on'><span class="row"><svg class="ic"><use href="#i-shield"/></svg>哨兵开</span></button>
       <button class="btn" data-cmd="锁车" data-action='lock'><span class="row"><svg class="ic"><use href="#i-lock"/></svg>锁车</span></button>
@@ -476,12 +475,6 @@ nav.tabbar a.on{color:var(--red)}
       <button class="btn" data-cmd="查一下四个轮胎气压"><span class="row"><svg class="ic"><use href="#i-tire"/></svg>查胎压</span></button>
       <button class="btn" data-cmd="开后备箱（敏感操作，请先确认）" data-action='trunk'><span class="row"><svg class="ic"><use href="#i-car"/></svg>开后备箱</span><span class="warn">需逐次确认</span></button>
     </div>
-    <div class="row-item"><div><div class="t">停车辅助提示音</div><div class="s">倒车靠近障碍物时响</div></div><div class="v">车机调<small>控制 → 安全</small></div></div>
-    <div class="row-item"><div><div class="t">后方横向来车提示音</div><div class="s">倒车时侧后方有车横穿提醒（如配备）</div></div><div class="v">车机调<small>控制 → 安全</small></div></div>
-    <div class="row-item"><div><div class="t">盲点警告提示音 / 警告灯</div><div class="s">盲点有车时提醒（如配备）</div></div><div class="v">车机调<small>控制 → 安全</small></div></div>
-    <div class="row-item"><div><div class="t">后视镜倒车自动下翻</div><div class="s">挂 R 挡镜子下翻看路缘</div></div><div class="v">车机调<small>控制 → 后视镜</small></div></div>
-    <div class="row-item"><div><div class="t">自动盲点摄像头</div><div class="s">打转向灯显示侧方画面</div></div><div class="v">车机调<small>控制 → 显示</small></div></div>
-    <p class="hint">倒车影像和停车辅助画面挂 R 挡自动出现。Tesla 官方 API 没有上面这些提示音/后视镜开关，Muse 不能远程改，也不能远程开倒车影像或选车位自动泊车；提车后在车机里一次调好即可。</p>
   </div>
   <div class="panel" id="snow">
     <div class="panel-head"><span class="icon-tile big tone-cyan"><svg class="ic"><use href="#i-snow"/></svg></span><h3>雪天模式</h3></div>
@@ -495,12 +488,9 @@ nav.tabbar a.on{color:var(--red)}
     <div class="row-item"><div><div class="t">出发前</div><div class="s">插着电预热不耗电池；前挡最大除霜；座椅/方向盘加热</div></div><div class="v">Muse 远程开</div></div>
     <div class="row-item"><div><div class="t">电量</div><div class="s">雪天续航打折，多留电量，充电上限临时提到 90%</div></div><div class="v">Muse 远程调</div></div>
     <div class="row-item"><div><div class="t">轮胎</div><div class="s">用冬胎；冷天胎压会掉，出发前查胎压</div></div><div class="v">Muse 查胎压</div></div>
-    <div class="row-item"><div><div class="t">驾驶</div><div class="s">FSD 雪天更谨慎、随时接管；摄像头保持干净；跟车距离拉大</div></div><div class="v">车机调<small>控制 → Autopilot</small></div></div>
     <div class="row-item"><div><div class="t">停车</div><div class="s">哨兵开（持续耗电，自家固定车位长停可关）；别让电量太低过夜，插着电最好</div></div><div class="v">Muse 远程开</div></div>
     <div class="row-item"><div><div class="t">蓝色雪花图标</div><div class="s">电池太冷，动力和能量回收受限；预热或充电后电池升温就消失</div></div><div class="v">正常现象</div></div>
-    <div class="row-item"><div><div class="t">雨刮防冻</div><div class="s">预报有雪，停车后开雨刮维修模式，防冻在玻璃上</div></div><div class="v">车机调<small>控制 → 服务</small></div></div>
     <div class="row-item"><div><div class="t">结冰处理</div><div class="s">门把手结冰用拳头底部轻敲；充电口冻结用除霜融化</div></div><div class="v">Muse 开除霜</div></div>
-    <p class="hint">对 Muse 说「开雪天模式」即可：预热、前挡最大除霜、座椅/方向盘加热、充电上限 90% 一起执行。跟车距离等驾驶设置 Tesla 官方 API 没有，Muse 不能远程改，在车机「控制 → Autopilot」里调。</p>
   </div>
   <div class="panel" id="rain">
     <div class="panel-head"><span class="icon-tile big tone-cyan"><svg class="ic"><use href="#i-defrost"/></svg></span><h3>暴雨模式</h3></div>
@@ -511,11 +501,7 @@ nav.tabbar a.on{color:var(--red)}
       <button class="btn" data-cmd="查一下四个轮胎气压"><span class="row"><svg class="ic"><use href="#i-tire"/></svg>查胎压</span></button>
       <button class="btn" data-cmd="打开哨兵模式" data-action='sentry-on'><span class="row"><svg class="ic"><use href="#i-shield"/></svg>哨兵开</span></button>
     </div>
-    <div class="row-item"><div><div class="t">雨刮</div><div class="s">设自动，雨大时手动调快</div></div><div class="v">车机调<small>控制 → 雨刮</small></div></div>
-    <div class="row-item"><div><div class="t">后雾灯</div><div class="s">暴雨打开，后车看得清</div></div><div class="v">车机调<small>控制 → 车灯</small></div></div>
-    <div class="row-item"><div><div class="t">跟车距离</div><div class="s">拉大，路面湿滑刹车距离长</div></div><div class="v">车机调<small>控制 → Autopilot</small></div></div>
     <div class="row-item"><div><div class="t">驾驶</div><div class="s">能见度差就自己开，别硬用 FSD；积水慢行，别冲深水</div></div><div class="v">随时接管</div></div>
-    <p class="hint">对 Muse 说「开暴雨模式」即可。雨刮、雾灯、跟车距离 Tesla 官方 API 没有，Muse 不能远程改，在车机里调。</p>
   </div>
   <div class="panel" id="fog">
     <div class="panel-head"><span class="icon-tile big tone-cyan"><svg class="ic"><use href="#i-wind"/></svg></span><h3>大雾模式</h3></div>
@@ -523,8 +509,6 @@ nav.tabbar a.on{color:var(--red)}
     <div class="btns">
       <button class="btn" style="grid-column:1/-1" data-cmd="开大雾模式" data-action='fog-mode'><span class="row"><svg class="ic"><use href="#i-wind"/></svg>开大雾模式</span></button>
     </div>
-    <div class="row-item"><div><div class="t">前后雾灯</div><div class="s">打开，别人看得清你</div></div><div class="v">车机调<small>控制 → 车灯</small></div></div>
-    <div class="row-item"><div><div class="t">跟车距离</div><div class="s">拉大</div></div><div class="v">车机调<small>控制 → Autopilot</small></div></div>
     <div class="row-item"><div><div class="t">驾驶</div><div class="s">能见度差就自己开，开近光别开远光</div></div><div class="v">随时接管</div></div>
   </div>
   <div class="panel" id="heat">
@@ -551,7 +535,6 @@ nav.tabbar a.on{color:var(--red)}
     <div class="btns">
       <button class="btn" style="grid-column:1/-1" data-cmd="开露营模式" data-action='camp-mode'><span class="row"><svg class="ic"><use href="#i-moon"/></svg>开露营模式</span></button>
     </div>
-    <div class="row-item"><div><div class="t">露营模式开关</div><div class="s">保持空调/灯光/电源</div></div><div class="v">车机调<small>空调界面</small></div></div>
     <div class="row-item"><div><div class="t">电量</div><div class="s">低于 20% 自动关，睡前确认够过夜</div></div><div class="v">注意</div></div>
   </div>
   <div class="panel" id="wash">
@@ -560,7 +543,6 @@ nav.tabbar a.on{color:var(--red)}
     <div class="btns">
       <button class="btn" style="grid-column:1/-1" data-cmd="开洗车模式" data-action='wash-mode'><span class="row"><svg class="ic"><use href="#i-car"/></svg>开洗车模式</span></button>
     </div>
-    <div class="row-item"><div><div class="t">洗车模式开关</div><div class="s">关雨刮自动、锁充电口、折后视镜</div></div><div class="v">车机调<small>控制 → 服务</small></div></div>
     <div class="row-item"><div><div class="t">洗完</div><div class="s">关洗车模式，哨兵开回来</div></div><div class="v">记得</div></div>
   </div>
   <div class="panel" id="pickup">
@@ -580,7 +562,6 @@ nav.tabbar a.on{color:var(--red)}
       <button class="btn" data-cmd="打开代客模式" data-action='valet-on'><span class="row"><svg class="ic"><use href="#i-lock"/></svg>代客模式开</span><span class="warn">需逐次确认</span></button>
       <button class="btn" data-cmd="关闭代客模式" data-action='valet-off'><span class="row"><svg class="ic"><use href="#i-shield"/></svg>代客模式关</span><span class="warn">需逐次确认</span></button>
     </div>
-    <div class="row-item"><div><div class="t">PIN 驾驶密码</div><div class="s">不输入4位密码不能挂挡行驶，防盗</div></div><div class="v">车机调<small>控制 → 安全 → PIN 驾驶</small></div></div>
     <p class="hint">代客模式 Muse 可远程开/关，开时要设4位 PIN；PIN 不要发到聊天里保存，提车后在车机里设好。</p>
   </div>
   <div class="sec-head" id="audio" style="margin-top:26px"><h2>媒体控制</h2><span>点按直接执行</span></div>
@@ -604,7 +585,6 @@ nav.tabbar a.on{color:var(--red)}
     <div class="row-item"><div><div class="t">发烧原味</div><div class="s">沉浸音效 Standard</div></div><div class="v">0 / -2 / 0 / 0 / 0 / -0.5</div></div>
     <div class="row-item"><div><div class="t">重低音（电子/嘻哈）</div></div><div class="v">+3 / +3 / -1 / -1 / 0 / +2</div></div>
     <div class="row-item"><div><div class="t">古典爵士</div><div class="s">全0，高音+1</div></div><div class="v">0 / 0 / 0 / 0 / 0 / +1</div></div>
-    <p class="hint">均衡器只能在车机「控制 → 音频」里调，调好存成预设后点一下切换；Muse 无法远程切换。</p>
   </div>
   <div class="panel">
     <div class="panel-head"><span class="icon-tile big tone-amber"><svg class="ic"><use href="#i-bell"/></svg></span><h3>提醒设置</h3></div>
@@ -657,7 +637,6 @@ nav.tabbar a.on{color:var(--red)}
       <div class="stat-tile"><div class="num" id="driveHours">--</div><div class="lab">驾驶时长 小时</div></div>
     </div>
     <p class="state" id="driveState">按数据记录计算中…</p>
-    <p class="hint">Tesla 官方接口不提供 FSD 是否开启的数据，所以这里统计的是总驾驶里程和时长；FSD 连续使用里程车机屏幕「行程」里能看。</p>
   </div>
   <div class="panel">
     <div class="panel-head"><span class="icon-tile big tone-blue"><svg class="ic"><use href="#i-list"/></svg></span><h3>数据记录与自动化</h3></div>
@@ -1610,8 +1589,9 @@ function applyLiveStatus(data){
   depBtn.querySelector('.row').textContent=depOn?('预热已开 '+depT):'设置预热';
   chgBtn.querySelector('.row').textContent=chgOn?('定时充电已开 '+chgT):'设置定时充电';
   const copMap={On:'空调',FanOnly:'风扇',Off:'关'};
-  setState('vehicleSettingsState','当前状态：充电 '+(charging.amps??'-')+'A'+
-    (charging.voltage?' · '+charging.voltage+'V':'')+
+  const plugged=charging.state&&charging.state!=='Disconnected';
+  setState('vehicleSettingsState','当前状态：'+(plugged?('充电 '+(charging.amps??'-')+'A'+
+    (charging.voltage?' · '+charging.voltage+'V':'')):'未插枪')+
     ' · 过热保护 '+(copMap[climate.cabin_overheat]||climate.cabin_overheat||'未知')+
     ' · 座椅通风 主驾'+((climate.seat_fans||{}).driver??'-')+'档'+
     ' · 限速 '+((vehicle.speed_limit&&vehicle.speed_limit.active)?('开 '+vehicle.speed_limit.limit_kmh+'km/h'):'关'));
