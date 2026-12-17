@@ -682,7 +682,11 @@ nav.tabbar a.on{color:var(--red)}
       <button class="btn" id="setHomeBtn"><span class="row">把车现在位置设为家</span></button>
       <button class="btn" id="automationSaveBtn"><span class="row">保存规则</span></button>
     </div>
-    <p class="hint" id="automationState">家的位置还没设：车停在家里时，点上面按钮设为家。</p>
+    <div style="position:relative;margin-top:10px">
+      <input id="homeAddr" type="text" autocomplete="off" placeholder="或输入家里地址设为家" style="width:100%;box-sizing:border-box;padding:12px 14px;border-radius:12px;border:1px solid rgba(128,128,128,.35);background:none;color:inherit;font-size:16px">
+      <div id="homeSug" style="display:none;position:absolute;left:0;right:0;top:100%;z-index:30;background:var(--card,#1c1c1e);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.35);overflow:hidden"></div>
+    </div>
+    <p class="hint" id="automationState">家的位置还没设：车停在家里时点上面按钮，或输入家里地址。</p>
   </div>
 <section>
   <div class="panel">
@@ -922,7 +926,7 @@ async function refreshAutomationState(){
       document.getElementById('ruleHomeSentry').checked=!!data.automation.rules?.home_sentry_off;
       document.getElementById('ruleAwaySentry').checked=!!data.automation.rules?.away_sentry_on;
       document.getElementById('ruleAutoLock').checked=!!data.automation.rules?.auto_lock;
-      document.getElementById('automationState').textContent=automationHome?'家的位置已设。':'家的位置还没设：车停在家里时，点上面按钮设为家。';
+      document.getElementById('automationState').textContent=automationHome?'家的位置已设。':'家的位置还没设：车停在家里时点上面按钮，或输入家里地址。';
     }
   }catch(e){}
 }
@@ -945,7 +949,7 @@ document.getElementById('datalogRefreshBtn').addEventListener('click',async()=>{
       document.getElementById('ruleHomeSentry').checked=!!data.automation.rules?.home_sentry_off;
       document.getElementById('ruleAwaySentry').checked=!!data.automation.rules?.away_sentry_on;
       document.getElementById('ruleAutoLock').checked=!!data.automation.rules?.auto_lock;
-      document.getElementById('automationState').textContent=automationHome?'家的位置已设。':'家的位置还没设：车停在家里时，点上面按钮设为家。';
+      document.getElementById('automationState').textContent=automationHome?'家的位置已设。':'家的位置还没设：车停在家里时点上面按钮，或输入家里地址。';
     }
   }catch(e){showToast('❌ '+e.message)}
 });
@@ -1514,6 +1518,14 @@ function setupSuggest(inp,box){
 }
 setupSuggest(document.getElementById('departAddr'),document.getElementById('addrSug'));
 [1,2,3].forEach(n=>setupSuggest(document.getElementById('viaAddr'+n),document.getElementById('viaSug'+n)));
+setupSuggest(document.getElementById('homeAddr'),document.getElementById('homeSug'));
+document.getElementById('homeAddr').addEventListener('change',()=>{
+  const inp=document.getElementById('homeAddr');
+  if(inp.dataset.lat&&inp.dataset.lon){
+    automationHome={lat:parseFloat(inp.dataset.lat),lon:parseFloat(inp.dataset.lon)};
+    document.getElementById('automationState').textContent='家的位置已选好，记得按「保存规则」。';
+  }
+});
 const tabs=[...document.querySelectorAll('nav.tabbar a')];
 const tabBar=document.querySelector('nav.tabbar .inner');
 const anchors=['home','depart','control','charging','sentry','safety','modes','more'].map(id=>document.getElementById(id)).filter(Boolean);
