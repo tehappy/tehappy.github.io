@@ -965,8 +965,10 @@ async function loadChargeStats(){
         // 按充电地点分国家估算电价
         const lat=entries[i].lat,lon=entries[i].lon;
         let country='加拿大',rate=0.1187,cur='CAD';
+        // 粗分国界：BC 纬度可低到 48.3（维多利亚），不能只看 49 度线
+        const inBC=lat!=null&&lon!=null&&lat>=48.3&&lon>=-139&&lon<=-114;
         if(lat!=null&&lat<32.5&&lon!=null&&lon>-118){country='墨西哥';rate=0.15;cur='USD';}
-        else if(lat!=null&&lat<49){country='美国';rate=0.182;cur='USD';}
+        else if(lat!=null&&lat<49&&!inBC){country='美国';rate=0.182;cur='USD';}
         byCountry[country]=byCountry[country]||{kwh:0,cost:0,cur};
         byCountry[country].kwh+=e;byCountry[country].cost+=e*rate;
       }
