@@ -501,7 +501,7 @@ nav.tabbar a.on{color:var(--red)}
   <div class="panel" id="freshair">
     <div class="panel-head"><span class="icon-tile big tone-blue"><svg class="ic"><use href="#i-shield"/></svg></span><h3>除异味模式</h3></div>
     <p class="state">车里有味、路过臭味路段，一键过滤空气</p>
-    <div class="chips"><span class="chip">生化防御过滤</span><span class="chip">空调开</span></div>
+    <div class="chips"><span class="chip">生化防御过滤</span><span class="chip">空调开</span><span class="chip">1小时自动关</span></div>
     <div class="btns">
       <button class="btn" style="grid-column:1/-1" data-cmd="开除异味模式" data-action='climate-on|bioweapon-on'><span class="row"><svg class="ic"><use href="#i-shield"/></svg>开除异味模式</span></button>
       <button class="btn" data-cmd="关生化武器防御" data-action='bioweapon-off'><span class="row">关过滤</span></button>
@@ -1229,7 +1229,13 @@ document.querySelectorAll('[data-cmd]').forEach(b=>b.addEventListener('click',as
         const merged=[...prev.filter(x=>!steps.some(y=>y.action===x.action&&JSON.stringify(y.params)===JSON.stringify(x.params))),...steps];
         localStorage.setItem('tehappy-comfort',JSON.stringify(merged.slice(-6)));}catch(e){}
     }
-    showToast(last?(last.ok?'✅ '+last.message:'❌ '+last.message):'执行完成');
+    if(last&&last.ok&&text.includes('除异味')){
+      const config=getDataConfigSafe();
+      fetch(config.serverUrl+'/api/freshair',{method:'POST',
+        headers:{'X-Access-Code':config.accessCode,'Content-Type':'application/json'},
+        body:JSON.stringify({minutes:60}),cache:'no-store'}).catch(()=>null);
+    }
+    showToast(last?(last.ok?'✅ '+last.message+(text.includes('除异味')?'，1小时后自动关':''):'❌ '+last.message):'执行完成');
     if(last&&last.ok)setTimeout(()=>fetchLiveStatus(false),2000);
   }catch(e){
     showToast('❌ '+(e.message==='no_access_code'?'先在数据接入填访问码':e.message));
