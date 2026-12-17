@@ -613,6 +613,17 @@ nav.tabbar a.on{color:var(--red)}
   </div>
 
 
+  <div class="panel" id="storage">
+    <div class="panel-head"><span class="icon-tile big tone-green"><svg class="ic"><use href="#i-battery"/></svg></span><h3>远行存放保护电池模式</h3></div>
+    <p class="state">去远门几星期到一个月：车插着电停着，自动维护电池</p>
+    <div class="chips"><span class="chip">充电上限50%</span><span class="chip">关哨兵</span><span class="chip">关过热保护</span><span class="chip">关空调保持</span><span class="chip">内循环关进风口</span><span class="chip">关窗锁车</span></div>
+    <div class="btns">
+      <button class="btn" style="grid-column:1/-1" data-cmd="开远行存放保护电池模式" data-action='storage-mode'><span class="row"><svg class="ic"><use href="#i-battery"/></svg>开远行存放模式</span></button>
+      <button class="btn" style="grid-column:1/-1" data-cmd="恢复日常" data-action='daily-restore'><span class="row">回来恢复日常（上限80%+开哨兵）</span></button>
+    </div>
+    <p class="hint">出发前插上充电枪再开。回来开车前检查胎压。</p>
+  </div>
+
   <div class="sec-head" id="more" style="margin-top:26px"><h2>更多</h2><span>行车 · 媒体 · 健康 · 数据</span></div>
   <div class="sec-head" style="margin-top:26px"><h2>行车与 FSD</h2><span>里程 · 行程 · 时长</span></div>
   <div class="panel">
