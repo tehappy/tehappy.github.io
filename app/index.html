@@ -203,7 +203,7 @@ nav.tabbar a.on{color:var(--red)}
 <symbol id="i-defrost" viewBox="0 0 24 24"><path d="M4.5 18.5L6.3 9A2 2 0 0 1 8.2 7.4h7.6A2 2 0 0 1 17.7 9l1.8 9.5"/><path d="M3 21h18"/><path d="M8.6 16.4c-.8-.9.8-1.4 0-2.5M12 16.4c-.8-.9.8-1.4 0-2.5M15.4 16.4c-.8-.9.8-1.4 0-2.5"/></symbol>
 <symbol id="i-flash" viewBox="0 0 24 24"><path d="M5 6.5a7 7 0 0 1 0 11z"/><path d="M9.5 8.5h4M10.5 12h5M9.5 15.5h4M15 5.5l2-2M16.5 12h4M15 18.5l2 2"/></symbol>
 <symbol id="i-horn" viewBox="0 0 24 24"><path d="M4 10v4h3l6 5V5L7 10H4zM16.5 9a4.5 4.5 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></symbol>
-<symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 9.5V20h12V9.5M10 20v-5h4v5"/></symbol>
+<symbol id="i-building" viewBox="0 0 24 24"><path d="M5 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M15 9h3a1 1 0 0 1 1 1v11M3 21h18M8 7h2M8 11h2M8 15h2M11 7h1M11 11h1M11 15h1"/></symbol><symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 9.5V20h12V9.5M10 20v-5h4v5"/></symbol>
 <symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10.5l5-3v9l-5-3"/></symbol>
 <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/></symbol>
 <symbol id="i-pause" viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor" stroke="none"/></symbol>
@@ -1558,7 +1558,9 @@ function renderPlaces(){
   const box=document.getElementById('savedPlaces');box.innerHTML='';
   loadPlaces().forEach((pl,i)=>{
     const b=document.createElement('button');b.className='btn';b.style.flex='0 0 auto';
-    b.innerHTML='<span class="row"></span>';b.querySelector('.row').textContent='🧭 '+pl.name;
+    const icon=/家|home/i.test(pl.name)&&!/爸妈|父母/.test(pl.name)?'i-home':/公司|单位|办公室|work|office/i.test(pl.name)?'i-building':/爸妈|父母|岳|家人/.test(pl.name)?'i-heart':'i-pin';
+    b.innerHTML='<span class="row"><svg class="ic"><use href="#'+icon+'"/></svg></span>';
+    b.querySelector('.row').append(document.createTextNode(pl.name));
     b.onclick=()=>{
       const inp=document.getElementById('departAddr');
       inp.value=pl.addr;inp.dataset.lat=pl.lat;inp.dataset.lon=pl.lon;
