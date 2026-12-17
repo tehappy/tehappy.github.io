@@ -682,7 +682,7 @@ nav.tabbar a.on{color:var(--red)}
       <button class="btn" id="setHomeBtn"><span class="row">把车现在位置设为家</span></button>
       <button class="btn" id="automationSaveBtn"><span class="row">保存规则</span></button>
     </div>
-    <p class="hint" id="automationState">家的位置还没设：在家时点上面按钮，或等系统自动识别（同一地点停3天）。</p>
+    <p class="hint" id="automationState">家的位置还没设：车停在家里时，点上面按钮设为家。</p>
   </div>
 <section>
   <div class="panel">
@@ -922,7 +922,7 @@ async function refreshAutomationState(){
       document.getElementById('ruleHomeSentry').checked=!!data.automation.rules?.home_sentry_off;
       document.getElementById('ruleAwaySentry').checked=!!data.automation.rules?.away_sentry_on;
       document.getElementById('ruleAutoLock').checked=!!data.automation.rules?.auto_lock;
-      document.getElementById('automationState').textContent=automationHome?'家的位置已设。':'家的位置还没设：在家时点上面按钮，或等系统自动识别（同一地点停3天）。';
+      document.getElementById('automationState').textContent=automationHome?'家的位置已设。':'家的位置还没设：车停在家里时，点上面按钮设为家。';
     }
   }catch(e){}
 }
@@ -945,7 +945,7 @@ document.getElementById('datalogRefreshBtn').addEventListener('click',async()=>{
       document.getElementById('ruleHomeSentry').checked=!!data.automation.rules?.home_sentry_off;
       document.getElementById('ruleAwaySentry').checked=!!data.automation.rules?.away_sentry_on;
       document.getElementById('ruleAutoLock').checked=!!data.automation.rules?.auto_lock;
-      document.getElementById('automationState').textContent=automationHome?'家的位置已设。':'家的位置还没设：在家时点上面按钮，或等系统自动识别（同一地点停3天）。';
+      document.getElementById('automationState').textContent=automationHome?'家的位置已设。':'家的位置还没设：车停在家里时，点上面按钮设为家。';
     }
   }catch(e){showToast('❌ '+e.message)}
 });
