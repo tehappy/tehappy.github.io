@@ -486,6 +486,8 @@ nav.tabbar a.on{color:var(--red)}
       <button class="btn" data-cmd="关闭对外借车模式" data-action='valet-off'><span class="row"><svg class="ic"><use href="#i-lock"/></svg>对外借车关</span><span class="warn">需逐次确认</span></button>
       <button class="btn" data-cmd="打开 PIN 驾驶" data-action='pin-to-drive-on'><span class="row"><svg class="ic"><use href="#i-lock"/></svg>PIN 驾驶开</span><span class="warn">需逐次确认</span></button>
       <button class="btn" data-cmd="关闭 PIN 驾驶" data-action='pin-to-drive-off'><span class="row"><svg class="ic"><use href="#i-unlock"/></svg>PIN 驾驶关</span><span class="warn">需逐次确认</span></button>
+      <button class="btn" data-cmd="重置对外借车 PIN" data-action='valet-pin-reset'><span class="row"><svg class="ic"><use href="#i-refresh"/></svg>忘记借车PIN</span><span class="warn">需逐次确认</span></button>
+      <button class="btn" data-cmd="重置 PIN 驾驶" data-action='pin-to-drive-reset'><span class="row"><svg class="ic"><use href="#i-refresh"/></svg>忘记驾驶PIN</span><span class="warn">需逐次确认</span></button>
     </div>
     <p class="hint">借车给别人开时开「对外借车」：限速、锁手套箱和前备箱、藏起家庭地址。PIN 驾驶是每次开车要输4位密码，防盗。点按钮时在app里输PIN设置，不保存，不要发到聊天里。</p>
   </div>
@@ -793,7 +795,7 @@ nav.tabbar a.on{color:var(--red)}
 const toast=document.getElementById('toast');let toastTimer;
 function showToast(msg){toast.textContent=msg;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),2600)}
 // 按钮直接执行：有访问码时调服务器 /api/command；没填访问码或查询类按钮仍复制一句话。
-const SENSITIVE_ACTIONS=new Set(['unlock','frunk','trunk','valet-on','valet-off','pin-to-drive-on','pin-to-drive-off','remote-start','door-open','homelink','speed-limit-on','speed-limit-off','speed-limit-clear-pin','speed-limit-set','software-update-install']);
+const SENSITIVE_ACTIONS=new Set(['unlock','frunk','trunk','valet-on','valet-off','pin-to-drive-on','pin-to-drive-off','valet-pin-reset','pin-to-drive-reset','remote-start','door-open','homelink','speed-limit-on','speed-limit-off','speed-limit-clear-pin','speed-limit-set','software-update-install']);
 function getDataConfigSafe(){
   try{
     const parsed=JSON.parse(localStorage.getItem('tehappy-data-config-v1')||'null');
