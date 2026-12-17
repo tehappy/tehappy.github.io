@@ -295,6 +295,40 @@ nav.tabbar a.on{color:var(--red)}
     </div>
     <p class="hint">狗狗/露营保持会持续耗电；HomeLink 需要车已配对车库门；车门弹开后要手动关好。放屁 Boombox 官方签名协议没有，做不了。</p>
   </div>
+  <div class="panel">
+    <div class="panel-head"><span class="icon-tile big tone-graphite"><svg class="ic"><use href="#i-gauge"/></svg></span><h3>车辆设置</h3></div>
+    <p class="state" id="vehicleSettingsState">当前状态：等真实数据</p>
+    <div class="sched-row"><div class="grow"><div style="font-weight:600">充电电流</div><div style="color:var(--muted);font-size:12.5px">电压掉得厉害就调小，插头不热再调大</div></div>
+      <select id="ampsSelect"><option>5</option><option selected>8</option><option>10</option><option>12</option><option>16</option><option>24</option><option>32</option></select>
+      <button class="btn" id="ampsSetBtn"><span class="row">设置电流</span></button></div>
+    <div class="btns">
+      <button class="btn" data-cmd="主驾座椅通风开2档" data-action='seat-cooler:{"seat":0,"level":2}'><span class="row">主驾座椅通风</span></button>
+      <button class="btn" data-cmd="副驾座椅通风开2档" data-action='seat-cooler:{"seat":1,"level":2}'><span class="row">副驾座椅通风</span></button>
+      <button class="btn" data-cmd="关座椅通风" data-action='seat-cooler:{"seat":0,"level":0}|seat-cooler:{"seat":1,"level":0}'><span class="row">关座椅通风</span></button>
+      <button class="btn" data-cmd="主驾座椅自动气候" data-action='auto-seat:{"seat":0,"on":true}'><span class="row">主驾座椅自动</span></button>
+      <button class="btn" data-cmd="座舱过热保护开空调" data-action='cabin-overheat:{"mode":"on"}'><span class="row">过热保护·空调</span></button>
+      <button class="btn" data-cmd="座舱过热保护只开风扇" data-action='cabin-overheat:{"mode":"fan"}'><span class="row">过热保护·风扇</span></button>
+      <button class="btn" data-cmd="关座舱过热保护" data-action='cabin-overheat:{"mode":"off"}'><span class="row">关过热保护</span></button>
+      <button class="btn" data-cmd="过热保护温度设低" data-action='cop-temp:{"level":1}'><span class="row">过热温度·低</span></button>
+      <button class="btn" data-cmd="开低功耗模式" data-action='low-power-on'><span class="row">低功耗开</span></button>
+      <button class="btn" data-cmd="关低功耗模式" data-action='low-power-off'><span class="row">低功耗关</span></button>
+      <button class="btn" data-cmd="开配件电源保持" data-action='accessory-power-on'><span class="row">配件电源保持</span></button>
+      <button class="btn" data-cmd="关配件电源保持" data-action='accessory-power-off'><span class="row">关配件电源</span></button>
+      <button class="btn" data-cmd="开访客模式" data-action='guest-mode-on'><span class="row">访客模式开</span></button>
+      <button class="btn" data-cmd="关访客模式" data-action='guest-mode-off'><span class="row">访客模式关</span></button>
+    </div>
+    <div class="sched-row"><div class="grow"><div style="font-weight:600">车辆名字</div></div>
+      <input type="text" id="vehicleNameInput" placeholder="如 特幸福" style="width:130px">
+      <button class="btn" id="vehicleNameBtn"><span class="row">改名</span></button></div>
+    <div class="sched-row"><div class="grow"><div style="font-weight:600">限速模式</div><div style="color:var(--muted);font-size:12.5px">给家人开时限最高速度，需 PIN</div></div>
+      <input type="text" id="speedLimitInput" inputmode="numeric" placeholder="km/h" style="width:80px">
+      <button class="btn" id="speedLimitSetBtn"><span class="row">设限速</span></button></div>
+    <div class="btns">
+      <button class="btn" data-cmd="开限速模式（敏感操作，请先确认）" data-action='speed-limit-on'><span class="row">限速开</span><span class="warn">需逐次确认</span></button>
+      <button class="btn" data-cmd="关限速模式（敏感操作，请先确认）" data-action='speed-limit-off'><span class="row">限速关</span><span class="warn">需逐次确认</span></button>
+    </div>
+    <p class="hint">低功耗：长停省电，但哨兵/远程唤醒受影响。配件电源保持：停车后 USB/12V 继续供电。访客模式：借车时隐藏个人数据。</p>
+  </div>
   <div class="sec-head" style="margin-top:26px"><h2>座椅与小控制</h2><span id="seatState">点按直接执行</span></div>
   <div class="mini-grid">
     <button class="mini-btn" data-cmd="主驾座椅加热开2档" data-action='seat-heat:{"seat":0,"level":2}'><svg class="ic"><use href="#i-seat"/></svg><span class="t">主驾座椅加热</span><span class="s">2档 · 可说0-3档</span></button>
@@ -509,6 +543,8 @@ nav.tabbar a.on{color:var(--red)}
       <button class="btn" data-cmd="下一首" data-action='media-next'><span class="row"><svg class="ic"><use href="#i-next"/></svg>下一首</span></button>
       <button class="btn" data-cmd="音量调小" data-action='volume-down'><span class="row"><svg class="ic"><use href="#i-horn"/></svg>音量-</span></button>
       <button class="btn" data-cmd="音量调大" data-action='volume-up'><span class="row"><svg class="ic"><use href="#i-music"/></svg>音量+</span></button>
+      <button class="btn" data-cmd="上一个收藏电台" data-action='media-fav-prev'><span class="row">收藏电台-</span></button>
+      <button class="btn" data-cmd="下一个收藏电台" data-action='media-fav-next'><span class="row">收藏电台+</span></button>
     </div>
   </div>
   <p class="note" id="mediaState" style="margin:10px 2px 0">当前状态：等真实数据</p>
@@ -560,7 +596,11 @@ nav.tabbar a.on{color:var(--red)}
   </div>
   <div class="panel">
     <div class="panel-head"><span class="icon-tile big tone-blue"><svg class="ic"><use href="#i-refresh"/></svg></span><h3>软件更新</h3></div>
-    <p class="state" id="softwareUpdateState" style="margin-bottom:0">等真实数据…</p>
+    <p class="state" id="softwareUpdateState">等真实数据…</p>
+    <div class="btns">
+      <button class="btn" data-cmd="现在安装软件更新（敏感操作，请先确认）" data-action='software-update-install:{"offset_sec":120}'><span class="row">现在安装更新</span><span class="warn">需逐次确认</span></button>
+      <button class="btn" data-cmd="取消软件更新" data-action='software-update-cancel'><span class="row">取消更新</span></button>
+    </div>
   </div>
   <div class="panel">
     <div class="panel-head"><span class="icon-tile big tone-red"><svg class="ic"><use href="#i-zap"/></svg></span><h3>附近超充站</h3></div>
@@ -633,7 +673,7 @@ nav.tabbar a.on{color:var(--red)}
 const toast=document.getElementById('toast');let toastTimer;
 function showToast(msg){toast.textContent=msg;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),2600)}
 // 按钮直接执行：有访问码时调服务器 /api/command；没填访问码或查询类按钮仍复制一句话。
-const SENSITIVE_ACTIONS=new Set(['unlock','frunk','trunk','valet-on','valet-off','pin-to-drive-on','pin-to-drive-off','remote-start','door-open','homelink']);
+const SENSITIVE_ACTIONS=new Set(['unlock','frunk','trunk','valet-on','valet-off','pin-to-drive-on','pin-to-drive-off','remote-start','door-open','homelink','speed-limit-on','speed-limit-off','speed-limit-clear-pin','speed-limit-set','software-update-install']);
 function getDataConfigSafe(){
   try{
     const parsed=JSON.parse(localStorage.getItem('tehappy-data-config-v1')||'null');
@@ -688,6 +728,28 @@ document.getElementById('chargeSetBtn').addEventListener('click',()=>{
 });
 document.getElementById('chargeOffBtn').addEventListener('click',()=>
   scheduleCmd('schedule-charge',{enabled:false,minutes:0},'关闭定时充电'));
+async function simpleCmd(action,params,label,confirmIt){
+  if(!getDataConfigSafe()){await copyCmdFallback(label);return}
+  if(confirmIt&&!confirm('确认执行「'+label+'」吗？'))return;
+  try{showToast('执行中…');const res=await sendCommand(action,params,confirmIt);
+    showToast(res.ok?'✅ '+label+'已执行':'❌ '+res.message);
+    if(res.ok)setTimeout(()=>fetchLiveStatus(false),2000);
+  }catch(e){showToast('❌ '+e.message)}
+}
+document.getElementById('ampsSetBtn').addEventListener('click',()=>{
+  const amps=Number(document.getElementById('ampsSelect').value);
+  simpleCmd('charge-amps',{amps},'充电电流设为 '+amps+'A');
+});
+document.getElementById('vehicleNameBtn').addEventListener('click',()=>{
+  const name=document.getElementById('vehicleNameInput').value.trim();
+  if(!name){showToast('先填车辆名字');return}
+  simpleCmd('vehicle-name',{name},'车辆改名为 '+name);
+});
+document.getElementById('speedLimitSetBtn').addEventListener('click',()=>{
+  const kmh=Number(document.getElementById('speedLimitInput').value);
+  if(!(kmh>=80&&kmh<=193)){showToast('限速填 80-193 km/h');return}
+  simpleCmd('speed-limit-set',{kmh},'限速设为 '+kmh+' km/h',true);
+});
 document.querySelectorAll('[data-cmd]').forEach(b=>b.addEventListener('click',async()=>{
   const text=b.dataset.cmd;
   const actionSpec=b.dataset.action;
@@ -700,7 +762,7 @@ document.querySelectorAll('[data-cmd]').forEach(b=>b.addEventListener('click',as
     if(SENSITIVE_ACTIONS.has(step.action)){
       if(!confirm('确认执行「'+text.replace(/（敏感操作，请先确认）/,'')+'」吗？'))return;
       step.confirm=true;
-      if(step.action.startsWith('valet-')||step.action.startsWith('pin-to-drive-')){
+      if(step.action.startsWith('valet-')||step.action.startsWith('pin-to-drive-')||['speed-limit-on','speed-limit-off','speed-limit-clear-pin'].includes(step.action)){
         const pin=prompt('请输入 4 位 PIN（不会保存）');
         if(!pin||!/^\d{4}$/.test(pin)){showToast('PIN 不对，已取消');return}
         step.params={...step.params,pin};
@@ -1147,6 +1209,12 @@ function applyLiveStatus(data){
   chgBtn.classList.toggle('primary',chgOn);
   depBtn.querySelector('.row').textContent=depOn?('预热已开 '+depT):'设置预热';
   chgBtn.querySelector('.row').textContent=chgOn?('定时充电已开 '+chgT):'设置定时充电';
+  const copMap={On:'空调',FanOnly:'风扇',Off:'关'};
+  setState('vehicleSettingsState','当前状态：充电 '+(charging.amps??'-')+'A'+
+    (charging.voltage?' · '+charging.voltage+'V':'')+
+    ' · 过热保护 '+(copMap[climate.cabin_overheat]||climate.cabin_overheat||'未知')+
+    ' · 座椅通风 主驾'+((climate.seat_fans||{}).driver??'-')+'档'+
+    ' · 限速 '+((vehicle.speed_limit&&vehicle.speed_limit.active)?('开 '+vehicle.speed_limit.limit_kmh+'km/h'):'关'));
   const cc=document.getElementById('climateChargeState');
   if(cc)cc.textContent='当前状态：空调'+boolText(climate.is_climate_on??climate.is_on,'开','关')+
     ' · '+(charging.state_label||'充电未知')+
