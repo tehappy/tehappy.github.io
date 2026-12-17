@@ -257,7 +257,9 @@ nav.tabbar a.on{color:var(--red)}
     <p class="state">填目的地，导航发到车上；自动切换为对应天气的模式</p>
     <div class="data-settings"><div class="fields">
       <label>目的地地址<div style="position:relative"><input type="text" id="departAddr" style="width:100%;min-height:52px;font-size:16px" placeholder="例如：1028 Nicola Ave, Port Coquitlam" autocomplete="off"><div id="addrSug" style="display:none;position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:50;background:var(--panel,#1c1c22);border:1px solid var(--line,#333);border-radius:14px;overflow:hidden;box-shadow:0 12px 32px rgba(0,0,0,.45)"></div></div></label>
-      <label>经过（选填，想走的那条路）<input type="text" id="viaAddr" style="width:100%;min-height:52px;font-size:16px" placeholder="例如：Cambie St &amp; W 41st Ave" autocomplete="off"></label>
+      <label>经过 1（选填）<input type="text" id="viaAddr1" style="width:100%;min-height:52px;font-size:16px" placeholder="想走的那条路" autocomplete="off"></label>
+      <label>经过 2（选填）<input type="text" id="viaAddr2" style="width:100%;min-height:52px;font-size:16px" placeholder="再经过这里" autocomplete="off"></label>
+      <label>经过 3（选填）<input type="text" id="viaAddr3" style="width:100%;min-height:52px;font-size:16px" placeholder="最后经过这里" autocomplete="off"></label>
     </div>
     <div class="actions">
       <button class="btn primary" id="departBtn"><span class="row"><svg class="ic"><use href="#i-route"/></svg>出发：导航 + 切换对应天气模式</span></button>
@@ -1312,17 +1314,21 @@ document.getElementById('departBtn').addEventListener('click',async()=>{
   btn.disabled=true;
   showToast('发导航中…');
   try{
-    const via=(document.getElementById('viaAddr')?.value||'').trim();
-    const nav=await sendCommand('navigate',{address:via||addr});
+    const vias=['viaAddr1','viaAddr2','viaAddr3'].map(id=>(document.getElementById(id)?.value||'').trim()).filter(Boolean);
+    const nav=await sendCommand('navigate',{address:vias[0]||addr});
     if(!nav.ok){showToast('❌ '+nav.message);return}
-    if(via){
-      const vg=await fetch('https://photon.komoot.io/api/?limit=1&q='+encodeURIComponent(via)).then(r=>r.json()).catch(()=>null);
-      const vf=vg&&vg.features&&vg.features[0];
-      if(vf){
+    if(vias.length){
+      const points=[];
+      for(const via of vias){
+        const vg=await fetch('https://photon.komoot.io/api/?limit=1&q='+encodeURIComponent(via)).then(r=>r.json()).catch(()=>null);
+        const vf=vg&&vg.features&&vg.features[0];
+        if(vf)points.push({address:via,lat:vf.geometry.coordinates[1],lon:vf.geometry.coordinates[0]});
+      }
+      if(points.length){
         const config=getDataConfigSafe();
         await fetch(config.serverUrl+'/api/via-watch',{method:'POST',
           headers:{'X-Access-Code':config.accessCode,'Content-Type':'application/json'},
-          body:JSON.stringify({via:{address:via,lat:vf.geometry.coordinates[1],lon:vf.geometry.coordinates[0]},destination:addr}),
+          body:JSON.stringify({vias:points,destination:addr}),
           cache:'no-store'}).catch(()=>null);
       }
     }
