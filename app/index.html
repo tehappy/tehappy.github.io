@@ -1565,10 +1565,11 @@ function renderPlaces(){
     if(!pl)b.style.opacity='.6';
     b.innerHTML='<span class="row"><svg class="ic"><use href="#'+iconFor(name)+'"/></svg></span>';
     b.querySelector('.row').append(document.createTextNode(pl?name:name+'＋'));
-    b.onclick=pl?()=>{
+    b.onclick=pl?async()=>{
       const inp=document.getElementById('departAddr');
       inp.value=pl.addr;inp.dataset.lat=pl.lat;inp.dataset.lon=pl.lon;
-      document.getElementById('departBtn').click();
+      try{showToast('发送导航中…');const res=await sendCommand('navigate',{address:pl.addr});showToast(res&&res.message?res.message:'导航已发送到车上');}
+      catch(e){showToast(e.message||'发送失败');}
     }:()=>{
       document.getElementById('placeName').value=name;
       document.getElementById('placeAddr').focus();
