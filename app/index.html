@@ -955,15 +955,28 @@ async function loadChargeStats(){
       return;
     }
     let kwh=0,sessions=0,wasCharging=false;
+    const byCountry={};
     for(let i=1;i<entries.length;i++){
       const dt=(Date.parse(entries[i].t)-Date.parse(entries[i-1].t))/3600e3;
       const charging=entries[i].charging==='Charging';
-      if(charging&&dt>0&&dt<1)kwh+=(entries[i].power_kw||0)*dt;
+      if(charging&&dt>0&&dt<1){
+        const e=(entries[i].power_kw||0)*dt;
+        kwh+=e;
+        // 按充电地点分国家估算电价
+        const lat=entries[i].lat,lon=entries[i].lon;
+        let country='加拿大',rate=0.1187,cur='CAD';
+        if(lat!=null&&lat<32.5&&lon!=null&&lon>-118){country='墨西哥';rate=0.15;cur='USD';}
+        else if(lat!=null&&lat<49){country='美国';rate=0.182;cur='USD';}
+        byCountry[country]=byCountry[country]||{kwh:0,cost:0,cur};
+        byCountry[country].kwh+=e;byCountry[country].cost+=e*rate;
+      }
       if(charging&&!wasCharging)sessions++;
       wasCharging=charging;
     }
-    const cost=kwh*0.1187;
-    chargeEl.textContent='记录期内充电 '+sessions+' 次 · 约 '+kwh.toFixed(1)+' kWh · 按 BC Hydro 估算约 CAD $'+cost.toFixed(2)+'（未含 GST）';
+    const parts=Object.entries(byCountry).map(([c,v])=>
+      c+' '+v.kwh.toFixed(1)+' kWh 约 '+v.cur+' $'+v.cost.toFixed(2));
+    chargeEl.textContent='记录期内充电 '+sessions+' 次 · 共约 '+kwh.toFixed(1)+' kWh'+
+      (parts.length?' · '+parts.join('；'):'')+'（按充电地点电价估算，未含税）';
     // 昨晚 22:00 到今早 6:00 的电量变化；没有就用最近 8 小时停放段
     const now=new Date();
     const nightStart=new Date(now);nightStart.setDate(now.getDate()-1);nightStart.setHours(22,0,0,0);
