@@ -598,13 +598,14 @@ nav.tabbar a.on{color:var(--red)}
   </div>
   <div class="panel" id="wash">
     <div class="panel-head"><span class="icon-tile big tone-cyan"><svg class="ic"><use href="#i-car"/></svg></span><h3>洗车模式</h3></div>
-    <p class="state">一键：关哨兵，洗车不报警</p>
-    <div class="chips"><span class="chip">哨兵关</span></div>
+    <p class="state">一键执行：关车窗 + 关充电口盖 + 锁车门 + 关哨兵，洗车不报警</p>
+    <div class="chips"><span class="chip">关车窗</span><span class="chip">关充电口盖</span><span class="chip">锁车门</span><span class="chip">哨兵关</span></div>
     <div class="btns">
       <button class="btn" style="grid-column:1/-1" data-cmd="开洗车模式" data-action='wash-mode'><span class="row"><svg class="ic"><use href="#i-car"/></svg>开洗车模式</span></button>
       <button class="btn" data-cmd="关闭哨兵模式" data-action='sentry-off'><span class="row"><svg class="ic"><use href="#i-shield"/></svg>哨兵关</span></button>
       <button class="btn" data-cmd="锁车" data-action='lock'><span class="row"><svg class="ic"><use href="#i-lock"/></svg>锁车</span></button>
     </div>
+    <p class="hint">洗车后1小时内哨兵保持关，之后停车防鼠虫自动恢复哨兵。</p>
   </div>
   <div class="panel" id="pickup">
     <div class="panel-head"><span class="icon-tile big tone-cyan"><svg class="ic"><use href="#i-flash"/></svg></span><h3>接人模式</h3></div>
