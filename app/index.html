@@ -247,7 +247,7 @@ nav.tabbar a.on{color:var(--red)}
   <div class="sec-head"><h2>常用控制</h2><span>点按直接执行</span></div>
   <div class="panel">
     <div class="panel-head"><span class="icon-tile big tone-red"><svg class="ic"><use href="#i-flame"/></svg></span><h3>空调与充电</h3></div>
-    <p class="state">车内 21.5 °C · 未插枪 · 电量 72%</p>
+    <p class="state">空调与充电控制</p>
     <div class="btns">
       <button class="btn primary" data-cmd="把车预热到 22 度" data-action='climate-on|set-temp:{"temp":22}'><span class="row"><svg class="ic"><use href="#i-flame"/></svg>预热空调</span></button>
       <button class="btn" data-cmd="关闭空调" data-action='climate-off'><span class="row"><svg class="ic"><use href="#i-wind"/></svg>关闭空调</span></button>
@@ -262,7 +262,7 @@ nav.tabbar a.on{color:var(--red)}
   </div>
   <div class="panel">
     <div class="panel-head"><span class="icon-tile big tone-graphite"><svg class="ic"><use href="#i-car"/></svg></span><h3>锁车与车身</h3></div>
-    <p class="state">已锁车 · 前后备箱已关</p>
+    <p class="state">锁车状态见上方车辆状态</p>
     <div class="btns">
       <button class="btn" data-cmd="解锁（敏感操作，请先确认）" data-action='unlock'><span class="row"><svg class="ic"><use href="#i-unlock"/></svg>解锁</span><span class="warn">需逐次确认</span></button>
       <button class="btn" data-cmd="开前备箱（敏感操作，请先确认）" data-action='frunk'><span class="row"><svg class="ic"><use href="#i-car"/></svg>开前备箱</span><span class="warn">需逐次确认</span></button>
@@ -270,6 +270,25 @@ nav.tabbar a.on{color:var(--red)}
       <button class="btn" data-cmd="闪灯鸣笛找车" data-action='pickup-mode'><span class="row"><svg class="ic"><use href="#i-horn"/></svg>闪灯鸣笛</span></button>
     </div>
     <p class="hint">解锁和开箱每次都要你确认，Muse 不会自己执行。</p>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><span class="icon-tile big tone-cyan"><svg class="ic"><use href="#i-wind"/></svg></span><h3>更多控制</h3></div>
+    <p class="state">保持空调 / 狗狗 / 露营保持 / 生化防御 / 远程启动 / 车门</p>
+    <div class="btns">
+      <button class="btn" data-cmd="保持空调" data-action='keeper-on'><span class="row"><svg class="ic"><use href="#i-wind"/></svg>保持空调</span></button>
+      <button class="btn" data-cmd="开狗狗模式" data-action='dog-mode'><span class="row"><svg class="ic"><use href="#i-heart"/></svg>狗狗模式</span></button>
+      <button class="btn" data-cmd="开露营保持" data-action='camp-keeper'><span class="row"><svg class="ic"><use href="#i-moon"/></svg>露营保持</span></button>
+      <button class="btn" data-cmd="关保持空调" data-action='keeper-off'><span class="row"><svg class="ic"><use href="#i-wind"/></svg>关保持</span></button>
+      <button class="btn" data-cmd="开生化武器防御" data-action='bioweapon-on'><span class="row"><svg class="ic"><use href="#i-shield"/></svg>生化防御开</span></button>
+      <button class="btn" data-cmd="关生化武器防御" data-action='bioweapon-off'><span class="row"><svg class="ic"><use href="#i-shield"/></svg>生化防御关</span></button>
+      <button class="btn" data-cmd="远程启动（敏感操作，请先确认）" data-action='remote-start'><span class="row"><svg class="ic"><use href="#i-key"/></svg>远程启动</span><span class="warn">需逐次确认</span></button>
+      <button class="btn" data-cmd="HomeLink车库门（敏感操作，请先确认）" data-action='homelink'><span class="row"><svg class="ic"><use href="#i-home"/></svg>HomeLink</span><span class="warn">需逐次确认</span></button>
+      <button class="btn" data-cmd="弹开左前车门（敏感操作，请先确认）" data-action='door-open:{"door":1}'><span class="row"><svg class="ic"><use href="#i-car"/></svg>左前车门</span><span class="warn">需逐次确认</span></button>
+      <button class="btn" data-cmd="弹开右前车门（敏感操作，请先确认）" data-action='door-open:{"door":2}'><span class="row"><svg class="ic"><use href="#i-car"/></svg>右前车门</span><span class="warn">需逐次确认</span></button>
+      <button class="btn" data-cmd="弹开左后车门（敏感操作，请先确认）" data-action='door-open:{"door":3}'><span class="row"><svg class="ic"><use href="#i-car"/></svg>左后车门</span><span class="warn">需逐次确认</span></button>
+      <button class="btn" data-cmd="弹开右后车门（敏感操作，请先确认）" data-action='door-open:{"door":4}'><span class="row"><svg class="ic"><use href="#i-car"/></svg>右后车门</span><span class="warn">需逐次确认</span></button>
+    </div>
+    <p class="hint">狗狗/露营保持会持续耗电；HomeLink 需要车已配对车库门；车门弹开后要手动关好。放屁 Boombox 官方签名协议没有，做不了。</p>
   </div>
   <div class="sec-head" style="margin-top:26px"><h2>座椅与小控制</h2><span>点按直接执行</span></div>
   <div class="mini-grid">
@@ -597,7 +616,7 @@ nav.tabbar a.on{color:var(--red)}
 const toast=document.getElementById('toast');let toastTimer;
 function showToast(msg){toast.textContent=msg;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),2600)}
 // 按钮直接执行：有访问码时调服务器 /api/command；没填访问码或查询类按钮仍复制一句话。
-const SENSITIVE_ACTIONS=new Set(['unlock','frunk','trunk','valet-on','valet-off','pin-to-drive-on','pin-to-drive-off']);
+const SENSITIVE_ACTIONS=new Set(['unlock','frunk','trunk','valet-on','valet-off','pin-to-drive-on','pin-to-drive-off','remote-start','door-open','homelink']);
 function getDataConfigSafe(){
   try{
     const parsed=JSON.parse(localStorage.getItem('tehappy-data-config-v1')||'null');
@@ -654,6 +673,11 @@ document.querySelectorAll('[data-cmd]').forEach(b=>b.addEventListener('click',as
   try{
     let last=null;
     for(const step of steps){
+      if(step.action==='homelink'){
+        const loc=window.__vehicleLoc||await geoOnDemand();
+        if(!loc){showToast('❌ 拿不到车辆位置，HomeLink 没发');return}
+        step.params={lat:loc.lat,lon:loc.lon};
+      }
       last=await sendCommand(step.action,step.params,step.confirm);
       if(!last.ok)break;
     }
