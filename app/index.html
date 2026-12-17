@@ -210,6 +210,8 @@ nav.tabbar a.on{color:var(--red)}
 <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/></symbol>
 <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></symbol>
 <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M5 7h9M18 7h1M5 12h3M12 12h7M5 17h11M20 17h-1"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="12" r="2.2"/><circle cx="18" cy="17" r="2.2"/></symbol>
+<symbol id="i-window" viewBox="0 0 24 24"><path d="M5 20V9.5C5 6 8 3.5 12 3.5S19 6 19 9.5V20"/><path d="M3.5 20h17"/><path d="M12 3.5V20"/></symbol>
+<symbol id="i-window-open" viewBox="0 0 24 24"><path d="M5 20V9.5C5 6 8 3.5 12 3.5S19 6 19 9.5V20"/><path d="M3.5 20h17"/><path d="M12 8v6M9.5 11.5 12 14l2.5-2.5"/></symbol>
 <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" stroke-width="2.2"/></symbol>
 </defs></svg>
 
@@ -369,22 +371,22 @@ nav.tabbar a.on{color:var(--red)}
 
 <section>
   <div class="panel">
-    <div class="panel-head"><span class="icon-tile big tone-graphite"><svg class="ic"><use href="#i-car"/></svg></span><h3>车内开关</h3></div>
+    <div class="panel-head"><span class="icon-tile big tone-graphite"><svg class="ic"><use href="#i-window"/></svg></span><h3>车窗开关</h3></div>
     <p class="state" id="windowsState">当前状态：等真实数据</p>
     <div class="btns">
-      <button class="btn" data-cmd="把车窗打开通风" data-action='windows-vent'><span class="row"><svg class="ic"><use href="#i-wind"/></svg>车窗通风</span></button>
-      <button class="btn" data-cmd="关闭所有车窗" data-action='windows-close'><span class="row"><svg class="ic"><use href="#i-wind"/></svg>关闭车窗</span></button>
+      <button class="btn" data-cmd="把车窗打开通风" data-action='windows-vent'><span class="row"><svg class="ic"><use href="#i-window-open"/></svg>车窗通风</span></button>
+      <button class="btn" data-cmd="关闭所有车窗" data-action='windows-close'><span class="row"><svg class="ic"><use href="#i-window"/></svg>关闭车窗</span></button>
     </div>
   </div>
   <div class="panel">
     <div class="panel-head"><span class="icon-tile big tone-cyan"><svg class="ic"><use href="#i-defrost"/></svg></span><h3>前挡风玻璃除雾</h3></div>
     <p class="state" id="defrostState">当前状态：等真实数据</p>
     <div class="btns">
-      <button class="btn" data-cmd="把前挡风玻璃除雾开到最大" data-action='windshield-defrost'><span class="row"><svg class="ic"><use href="#i-defrost"/></svg>一键最大除霜</span></button>
-      <button class="btn" data-cmd="关闭前挡风玻璃除霜" data-action='windshield-defrost-off'><span class="row"><svg class="ic"><use href="#i-wind"/></svg>关闭除霜</span></button>
+      <button class="btn" style="grid-column:1/-1" data-cmd="把前挡风玻璃除雾开到最大" data-action='windshield-defrost'><span class="row"><svg class="ic"><use href="#i-defrost"/></svg>一键最大除霜</span></button>
       <button class="btn" data-cmd="预热空调并打开前挡风玻璃除雾" data-action='rain-mode'><span class="row"><svg class="ic"><use href="#i-flame"/></svg>预热+除雾</span></button>
+      <button class="btn" data-cmd="关闭前挡风玻璃除霜" data-action='windshield-defrost-off'><span class="row"><svg class="ic"><use href="#i-defrost"/></svg>关闭除霜</span></button>
     </div>
-    <p class="hint">走 Tesla 官方最大除霜命令（Max Defrost），热风直吹前挡，几分钟后车会自动关掉恢复原设定；也可以对 Muse 说「前挡起雾了」。</p>
+    <p class="hint">热风直吹前挡，几分钟后自动恢复。</p>
   </div>
   <div class="sec-head" id="charging" style="margin-top:26px"><h2>充电与电池</h2><span>按定位自动切换费率</span></div>
   <div class="panel">
