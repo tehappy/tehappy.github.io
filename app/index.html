@@ -1044,9 +1044,13 @@ function renderSessions(entries){
     (sessions.length?sessions.slice(-5).reverse().map(x=>{
       const rangeAdded=(x.end.range_km!=null&&x.start.range_km!=null)?
         Math.round(x.end.range_km-x.start.range_km):null;
+      const carKwh=(x.end.energy_added_kwh!=null&&x.start.energy_added_kwh!=null&&
+        x.end.energy_added_kwh>=x.start.energy_added_kwh)?
+        (x.end.energy_added_kwh-x.start.energy_added_kwh):null;
       return '<div class="row-item"><div><div class="t">'+fmt(x.start.t)+' → '+(x.ongoing?'充电中':fmt(x.end.t))+'</div>'+
         '<div class="s">电量 '+x.start.battery+'% → '+x.end.battery+'%</div></div>'+
-        '<div class="v">'+x.kwh.toFixed(1)+' kWh'+(rangeAdded!=null?' · +'+rangeAdded+' km':'')+'</div></div>';
+        '<div class="v">'+(carKwh!=null?carKwh.toFixed(1)+' kWh（车载读数）':'约 '+x.kwh.toFixed(1)+' kWh（估算）')+
+        (rangeAdded!=null?' · 续航 +'+rangeAdded+' km':'')+'</div></div>';
     }).join(''):'<p class="state">还没有完整充电记录。</p>');
 }
 
