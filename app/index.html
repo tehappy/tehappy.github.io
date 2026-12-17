@@ -236,6 +236,7 @@ nav.tabbar a.on{color:var(--red)}
     <button class="btn quick" data-cmd="锁车" data-action='lock'><span class="row">锁车</span></button>
     <button class="btn quick" data-cmd="打开哨兵模式" data-action='sentry-on'><span class="row">哨兵</span></button>
     <button class="btn quick" data-cmd="开始充电" data-action='charge-start'><span class="row">充电</span></button>
+    <button class="btn quick" data-cmd="唤醒车辆" data-action='wake'><span class="row">唤醒</span></button>
   </div>
 </header>
 
@@ -1831,14 +1832,17 @@ function applyLiveStatus(data){
     '下面车辆状态来自 Tesla 官方 API。敏感操作每次先确认。');
 }
 function applyServerState(data){
+  if(data.state==='asleep_or_offline'&&data.last_status&&!hasLiveData){
+    try{applyLiveData(data.last_status);}catch(e){}
+  }
   const updated=fmtDataTime(data.updated_at||new Date().toISOString());
   dataEls.updatedAt.textContent='服务器已连接 · '+updated+'';
   dataEls.statusMode.textContent=hasLiveData?'真实数据可能已过期':'暂无真实数值';
-  setConnectionPill('key',data.state==='not_authorized'?'访问码已授权 · 待连接 Tesla':data.state==='asleep_or_offline'?'车辆睡觉/离线':'暂无车辆');
+  setConnectionPill('key',data.state==='not_authorized'?'访问码已授权 · 待连接 Tesla':data.state==='asleep_or_offline'?'车辆睡觉（省电）':'暂无车辆');
   setDataNotice(false,
-    data.state==='not_authorized'?'授权访问码已通过。':data.state==='asleep_or_offline'?'车辆正在睡觉或离线。':'暂无车辆数据。',
+    data.state==='not_authorized'?'授权访问码已通过。':data.state==='asleep_or_offline'?'车辆正在睡觉省电。':'暂无车辆数据。',
     (data.message||'请稍后再刷新。')+
-    (hasLiveData?' 页面保留上次读到的数据。':' 页面数字仍为示例。'));
+    (hasLiveData?' 页面是最后一次数据。':''));
 }
 setInterval(()=>{if(!document.hidden)fetchLiveStatus(false);},60000);
 async function fetchLiveStatus(showResultToast){
