@@ -1827,7 +1827,16 @@ function applyLiveStatus(data){
   const updated=fmtDataTime(data.updated_at||data.fetched_at);
   dataEls.statusMode.textContent='真实数据 · '+updated;
   dataEls.updatedAt.textContent='更新于 '+updated+'';
-  setConnectionPill('refresh','已连接 · 真实数据');
+  const shift=(data.location||{}).shift_state;
+  const keeperMode=(data.climate||{}).keeper_mode;
+  const statusLabel=
+    (shift==='D'||shift==='R')?'🚗 行驶中 · 已连接':
+    (data.charging||{}).state==='Charging'?'⚡ 充电中 · 已连接':
+    keeperMode==='dog'?'🐶 爱犬模式 · 已连接':
+    keeperMode==='camp'?'🏕️ 露营模式 · 已连接':
+    keeperMode==='on'?'🌡️ 空调保持 · 已连接':
+    '🟢 在线 · 真实数据';
+  setConnectionPill('refresh',statusLabel);
   setDataNotice(true,'真实数据已连接。',
     '下面车辆状态来自 Tesla 官方 API。敏感操作每次先确认。');
 }
