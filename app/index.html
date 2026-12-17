@@ -476,6 +476,14 @@ nav.tabbar a.on{color:var(--red)}
       <button class="btn" data-cmd="开后备箱（敏感操作，请先确认）" data-action='trunk'><span class="row"><svg class="ic"><use href="#i-car"/></svg>开后备箱</span><span class="warn">需逐次确认</span></button>
     </div>
   </div>
+  <div class="panel" id="goddess">
+    <div class="panel-head"><span class="icon-tile big" style="background:#5c2740;color:#ff8fb3"><svg class="ic"><use href="#i-heart"/></svg></span><h3>女神温暖舒适模式</h3></div>
+    <p class="state">她坐哪边，哪边就暖</p>
+    <div class="btns">
+      <button class="btn" data-cmd="女神在驾驶，开女神温暖舒适模式" data-action='climate-on|set-temp:{"temp":24,"passenger_temp":22}|seat-heat:{"seat":0,"level":2}'><span class="row"><svg class="ic"><use href="#i-heart"/></svg>女神在驾驶</span><small style="display:block;color:#ff8fb3;margin-top:4px">24° + 座椅加热</small></button>
+      <button class="btn" data-cmd="女神在副驾，开女神温暖舒适模式" data-action='climate-on|set-temp:{"temp":22,"passenger_temp":24}|seat-heat:{"seat":1,"level":2}'><span class="row"><svg class="ic"><use href="#i-heart"/></svg>女神在副驾</span><small style="display:block;color:#ff8fb3;margin-top:4px">24° + 座椅加热</small></button>
+    </div>
+  </div>
   <div class="panel" id="snow">
     <div class="panel-head"><span class="icon-tile big tone-cyan"><svg class="ic"><use href="#i-snow"/></svg></span><h3>雪天模式</h3></div>
     <p class="state">温哥华冬天一键：预热 + 前挡除霜 + 座椅/方向盘加热 + 充电上限 90%</p>
@@ -555,14 +563,6 @@ nav.tabbar a.on{color:var(--red)}
     <div class="row-item"><div><div class="t">位置</div><div class="s">对 Muse 说「车在哪」发位置</div></div><div class="v">Muse 远程</div></div>
   </div>
 
-  <div class="panel" id="goddess" style="background:linear-gradient(135deg,#3a1626,#24121e);border-color:#5c2740">
-    <div class="panel-head"><span class="icon-tile big" style="background:#5c2740;color:#ff8fb3"><svg class="ic"><use href="#i-heart"/></svg></span><h3>女神温暖舒适模式</h3></div>
-    <p class="state">她坐哪边，哪边就暖</p>
-    <div class="btns">
-      <button class="btn" data-cmd="女神在驾驶，开女神温暖舒适模式" data-action='climate-on|set-temp:{"temp":24,"passenger_temp":22}|seat-heat:{"seat":0,"level":2}'><span class="row"><svg class="ic"><use href="#i-heart"/></svg>女神在驾驶</span><small style="display:block;color:#ff8fb3;margin-top:4px">24° + 座椅加热</small></button>
-      <button class="btn" data-cmd="女神在副驾，开女神温暖舒适模式" data-action='climate-on|set-temp:{"temp":22,"passenger_temp":24}|seat-heat:{"seat":1,"level":2}'><span class="row"><svg class="ic"><use href="#i-heart"/></svg>女神在副驾</span><small style="display:block;color:#ff8fb3;margin-top:4px">24° + 座椅加热</small></button>
-    </div>
-  </div>
 
   <div class="panel">
     <div class="panel-head"><span class="icon-tile big tone-green"><svg class="ic"><use href="#i-lock"/></svg></span><h3>代客模式与 PIN 驾驶</h3></div>
