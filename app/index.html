@@ -479,13 +479,15 @@ nav.tabbar a.on{color:var(--red)}
     </div>
   </div>
   <div class="panel">
-    <div class="panel-head"><span class="icon-tile big tone-green"><svg class="ic"><use href="#i-lock"/></svg></span><h3>代客模式与 PIN 驾驶</h3></div>
+    <div class="panel-head"><span class="icon-tile big tone-green"><svg class="ic"><use href="#i-key"/></svg></span><h3>对外借车与 PIN 驾驶</h3></div>
     <p class="state" id="valetState">当前状态：等真实数据</p>
     <div class="btns">
-      <button class="btn" data-cmd="打开代客模式" data-action='valet-on'><span class="row"><svg class="ic"><use href="#i-lock"/></svg>代客模式开</span><span class="warn">需逐次确认</span></button>
-      <button class="btn" data-cmd="关闭代客模式" data-action='valet-off'><span class="row"><svg class="ic"><use href="#i-shield"/></svg>代客模式关</span><span class="warn">需逐次确认</span></button>
+      <button class="btn" data-cmd="打开对外借车模式" data-action='valet-on'><span class="row"><svg class="ic"><use href="#i-key"/></svg>对外借车开</span><span class="warn">需逐次确认</span></button>
+      <button class="btn" data-cmd="关闭对外借车模式" data-action='valet-off'><span class="row"><svg class="ic"><use href="#i-lock"/></svg>对外借车关</span><span class="warn">需逐次确认</span></button>
+      <button class="btn" data-cmd="打开 PIN 驾驶" data-action='pin-to-drive-on'><span class="row"><svg class="ic"><use href="#i-lock"/></svg>PIN 驾驶开</span><span class="warn">需逐次确认</span></button>
+      <button class="btn" data-cmd="关闭 PIN 驾驶" data-action='pin-to-drive-off'><span class="row"><svg class="ic"><use href="#i-unlock"/></svg>PIN 驾驶关</span><span class="warn">需逐次确认</span></button>
     </div>
-    <p class="hint">借车给别人开时用：限速、锁手套箱和前备箱、藏起家庭地址。PIN 驾驶是每次开车要输4位密码，防盗。PIN 在车机里设，不要发到聊天里。</p>
+    <p class="hint">借车给别人开时开「对外借车」：限速、锁手套箱和前备箱、藏起家庭地址。PIN 驾驶是每次开车要输4位密码，防盗。点按钮时在app里输PIN设置，不保存，不要发到聊天里。</p>
   </div>
   <div class="panel">
     <div class="panel-head"><span class="icon-tile big tone-amber"><svg class="ic"><use href="#i-bell"/></svg></span><h3>提醒设置</h3></div>
@@ -1688,7 +1690,7 @@ function applyLiveStatus(data){
   setState('windowsState','当前状态：'+(winOpen.length?winOpen.join('、')+'开着':'车窗全关'));
   setState('defrostState','当前状态：前挡除雾'+boolText(climate.front_defroster,'开','关')+
     ' · 后挡除雾'+boolText(climate.rear_defroster,'开','关'));
-  setState('valetState','当前状态：代客模式'+boolText(security.valet_mode,'开','关'));
+  setState('valetState','当前状态：对外借车'+boolText(security.valet_mode,'开','关'));
   const media=security.media||{};
   setState('mediaState','当前状态：'+({Playing:'播放中',Paused:'已暂停',Stopped:'已停止'}[media.status]||'未知')+
     (media.title?' · '+media.title+(media.artist?' - '+media.artist:''):'')+
