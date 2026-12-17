@@ -555,6 +555,15 @@ nav.tabbar a.on{color:var(--red)}
     <div class="row-item"><div><div class="t">位置</div><div class="s">对 Muse 说「车在哪」发位置</div></div><div class="v">Muse 远程</div></div>
   </div>
 
+  <div class="panel" id="goddess">
+    <div class="panel-head"><span class="icon-tile big tone-red"><svg class="ic"><use href="#i-flame"/></svg></span><h3>女神温暖舒适模式</h3></div>
+    <p class="state">一键：副驾 24° + 副驾座椅加热 2 档，主驾保持 22°</p>
+    <div class="btns">
+      <button class="btn" style="grid-column:1/-1" data-cmd="开女神温暖舒适模式" data-action='climate-on|set-temp:{"temp":22,"passenger_temp":24}|seat-heat:{"seat":1,"level":2}'><span class="row"><svg class="ic"><use href="#i-flame"/></svg>开女神温暖舒适模式</span></button>
+    </div>
+    <div class="row-item"><div><div class="t">省电</div><div class="s">座椅加热贴身暖，比空调升温省电</div></div><div class="v">推荐</div></div>
+  </div>
+
   <div class="panel">
     <div class="panel-head"><span class="icon-tile big tone-green"><svg class="ic"><use href="#i-lock"/></svg></span><h3>代客模式与 PIN 驾驶</h3></div>
     <p class="state" id="valetState">当前状态：等真实数据</p>
