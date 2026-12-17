@@ -1138,11 +1138,15 @@ function applyLiveStatus(data){
   const fmtMin=m=>(m===null||m===undefined||m<0||m>1439)?null:
     String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
   const depT=fmtMin(sched.departure_minutes),chgT=fmtMin(sched.charging_start_minutes);
-  setState('scheduleState','当前状态：出发预热'+
-    (sched.preconditioning_enabled&&depT?('开 · '+(sched.preconditioning_times==='weekdays'?'工作日':'每天')+' '+depT):'关')+
-    ' · 定时充电'+((sched.charging_mode==='StartAt'&&chgT)?('开 · '+chgT+'开始'):'关'));
-  document.getElementById('departSetBtn').classList.toggle('primary',!!(sched.preconditioning_enabled&&depT));
-  document.getElementById('chargeSetBtn').classList.toggle('primary',sched.charging_mode==='StartAt'&&!!chgT);
+  const depOn=!!(sched.preconditioning_enabled&&depT);
+  const chgOn=sched.charging_mode==='StartAt'&&!!chgT;
+  setState('scheduleState','出发预热：'+(depOn?('🟢 开（'+(sched.preconditioning_times==='weekdays'?'工作日':'每天')+' '+depT+'）'):'⚪ 关')+
+    '　定时充电：'+(chgOn?('🟢 开（'+chgT+'开始充）'):'⚪ 关（插枪马上充）'));
+  const depBtn=document.getElementById('departSetBtn'),chgBtn=document.getElementById('chargeSetBtn');
+  depBtn.classList.toggle('primary',depOn);
+  chgBtn.classList.toggle('primary',chgOn);
+  depBtn.querySelector('.row').textContent=depOn?('预热已开 '+depT):'设置预热';
+  chgBtn.querySelector('.row').textContent=chgOn?('定时充电已开 '+chgT):'设置定时充电';
   const cc=document.getElementById('climateChargeState');
   if(cc)cc.textContent='当前状态：空调'+boolText(climate.is_climate_on??climate.is_on,'开','关')+
     ' · '+(charging.state_label||'充电未知')+
