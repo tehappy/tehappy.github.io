@@ -45,6 +45,12 @@ svg.ic.sm{width:16px;height:16px}svg.ic.lg{width:22px;height:22px}
 .hero .sub{color:#ccd5de;font-size:14px;margin-top:4px;line-height:1.55}
 .pill{display:inline-flex;align-items:center;gap:7px;border:1px solid rgba(255,255,255,.34);background:rgba(255,255,255,.07);border-radius:999px;padding:7px 12px;font-size:13px;color:#fff;white-space:nowrap}
 .pill .ic{color:#f5c04e;width:15px;height:15px}
+.pill .dot{width:9px;height:9px;border-radius:50%;flex:0 0 auto;box-shadow:0 0 8px currentColor}
+.pill.st-online{border-color:rgba(52,199,89,.55);background:rgba(52,199,89,.14);color:#7ee2a0}
+.pill.st-asleep{border-color:rgba(100,150,255,.5);background:rgba(100,150,255,.13);color:#a8c6ff}
+.pill.st-charging{border-color:rgba(50,173,230,.55);background:rgba(50,173,230,.14);color:#8fd8f7}
+.pill.st-driving{border-color:rgba(52,199,89,.55);background:rgba(52,199,89,.16);color:#7ee2a0}
+.pill.st-keeper{border-color:rgba(255,159,10,.5);background:rgba(255,159,10,.13);color:#ffcf87}
 .hero{overflow:hidden}.hero img{width:calc(100% + 44px);max-width:none;display:block;margin:12px -22px 2px;height:auto;object-fit:cover;object-position:center;background:#050607}
 .battbar{height:8px;background:rgba(255,255,255,.2);border-radius:99px;overflow:hidden;margin:14px 0}
 .battbar i{display:block;height:100%;width:72%;background:linear-gradient(90deg,#37b26d,#6fd598);border-radius:99px}
@@ -1637,8 +1643,13 @@ function setDataNotice(live,title,body){
   dataEls.noticeText.querySelector('b').textContent=title;
   dataEls.noticeText.querySelector('span').textContent=body;
 }
-function setConnectionPill(icon,text){
-  dataEls.pill.innerHTML='<svg class="ic"><use href="#i-'+icon+'"/></svg>';
+function setConnectionPill(icon,text,state){
+  dataEls.pill.className='pill'+(state?' st-'+state:'');
+  if(state){
+    dataEls.pill.innerHTML='<span class="dot" style="background:currentColor"></span>';
+  }else{
+    dataEls.pill.innerHTML='<svg class="ic"><use href="#i-'+icon+'"/></svg>';
+  }
   dataEls.pill.append(document.createTextNode(text));
 }
 function valueOrDash(value){
@@ -1829,14 +1840,14 @@ function applyLiveStatus(data){
   dataEls.updatedAt.textContent='更新于 '+updated+'';
   const shift=(data.location||{}).shift_state;
   const keeperMode=(data.climate||{}).keeper_mode;
-  const statusLabel=
-    (shift==='D'||shift==='R')?'🚗 行驶中 · 已连接':
-    (data.charging||{}).state==='Charging'?'⚡ 充电中 · 已连接':
-    keeperMode==='dog'?'🐶 爱犬模式 · 已连接':
-    keeperMode==='camp'?'🏕️ 露营模式 · 已连接':
-    keeperMode==='on'?'🌡️ 空调保持 · 已连接':
-    '🟢 在线 · 真实数据';
-  setConnectionPill('refresh',statusLabel);
+  const statusInfo=
+    (shift==='D'||shift==='R')?['行驶中 · 已连接','driving']:
+    (data.charging||{}).state==='Charging'?['充电中 · 已连接','charging']:
+    keeperMode==='dog'?['爱犬模式 · 已连接','keeper']:
+    keeperMode==='camp'?['露营模式 · 已连接','keeper']:
+    keeperMode==='on'?['空调保持 · 已连接','keeper']:
+    ['在线 · 真实数据','online'];
+  setConnectionPill('refresh',statusInfo[0],statusInfo[1]);
   setDataNotice(true,'真实数据已连接。',
     '下面车辆状态来自 Tesla 官方 API。敏感操作每次先确认。');
 }
@@ -1847,9 +1858,9 @@ function applyServerState(data){
   const updated=fmtDataTime(data.updated_at||new Date().toISOString());
   dataEls.updatedAt.textContent='服务器已连接 · '+updated+'';
   dataEls.statusMode.textContent=hasLiveData?'真实数据可能已过期':'暂无真实数值';
-  setConnectionPill('key',data.state==='not_authorized'?'访问码已授权 · 待连接 Tesla':data.state==='asleep_or_offline'?'💤 车辆休眠中 · 已连接':'暂无车辆');
+  setConnectionPill('key',data.state==='not_authorized'?'访问码已授权 · 待连接 Tesla':data.state==='asleep_or_offline'?'车辆休眠中 · 已连接':'暂无车辆',data.state==='asleep_or_offline'?'asleep':null);
   setDataNotice(data.state==='asleep_or_offline',
-    data.state==='not_authorized'?'授权访问码已通过。':data.state==='asleep_or_offline'?'💤 车辆休眠中（省电），已连接。':'暂无车辆数据。',
+    data.state==='not_authorized'?'授权访问码已通过。':data.state==='asleep_or_offline'?'车辆休眠中（省电），已连接。':'暂无车辆数据。',
     data.state==='asleep_or_offline'
       ? ('下面是最后一次数据（'+fmtDataTime((data.last_status&&data.last_status.updated_at)||data.updated_at)+'），点「唤醒」看实时。')
       : ((data.message||'请稍后再刷新。')+(hasLiveData?' 页面是最后一次数据。':'')));
