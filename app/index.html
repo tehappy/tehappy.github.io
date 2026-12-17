@@ -438,12 +438,12 @@ nav.tabbar a.on{color:var(--red)}
   <button class="btn" id="sentryOnBtn" style="width:100%;margin-bottom:10px" data-cmd="打开哨兵模式" data-action='sentry-on'><span class="row"><svg class="ic"><use href="#i-shield"/></svg>哨兵开</span></button>
   <button class="btn" id="sentryOffBtn" style="width:100%;margin-bottom:14px" data-cmd="关闭哨兵模式" data-action='sentry-off'><span class="row"><svg class="ic"><use href="#i-shield"/></svg>哨兵关</span></button>
   <div class="sec-head"><h2>哨兵视频</h2><span id="piSentryLabel">示例画面 · 待同步设备接入</span></div>
-  <p class="note" id="piStatus" style="margin:0 2px 10px;font-size:14px;color:var(--muted)">Pi 未接入：装好车载 Pi 后，这里显示真实哨兵事件。</p>
+  <p class="note" id="piStatus" style="margin:0 2px 10px;font-size:14px;color:var(--muted)">车载盒子未接入：装好 TeHappy 车载盒子后，这里显示真实哨兵事件。</p>
   <div class="player">
     <div class="screen">
       <button class="play-fab" id="fab" aria-label="播放"><svg class="ic"><use href="#i-play"/></svg></button>
       <div class="cam" id="camName">前摄</div>
-      <div class="hint">真实视频需 Raspberry Pi Zero 2 W 同步后接入<br>车有 8 个摄像头，行车/哨兵录像实际记录 6 路</div>
+      <div class="hint">真实视频需 TeHappy 车载盒子同步后接入<br>车有 8 个摄像头，行车/哨兵录像实际记录 6 路</div>
     </div>
     <div class="cams" id="cams"></div>
     <div class="controls">
@@ -690,13 +690,13 @@ nav.tabbar a.on{color:var(--red)}
 <section>
   <div class="panel">
     <div class="panel-head"><span class="icon-tile big tone-blue"><svg class="ic"><use href="#i-wifioff"/></svg></span><h3>星链 Starlink</h3></div>
-    <p class="state" id="starlinkState">等 Pi 接入后显示碟子状态、网速和遮挡。</p>
-    <p class="state" id="piStarlinkStatus" style="margin-top:6px">Pi：未接入</p>
+    <p class="state" id="starlinkState">等车载盒子接入后显示碟子状态、网速和遮挡。</p>
+    <p class="state" id="piStarlinkStatus" style="margin-top:6px">车载盒子：未接入</p>
     <div class="btns">
       <button class="btn" id="starlinkRefreshBtn"><span class="row">刷新星链状态</span></button>
       <button class="btn" data-starlink-cmd="reboot"><span class="row">重启碟子</span></button>
     </div>
-    <p class="hint">车载 WiFi：ModelY-Starlink。Pi 到货装好后，它在车里读星链数据上报到这里，命令也由 Pi 执行。</p>
+    <p class="hint">车载 WiFi：ModelY-Starlink。车载盒子装好后，它在车里读星链数据上报到这里，命令也由车载盒子执行。</p>
     <div class="btns" style="margin-top:10px">
       <a class="btn" href="https://starlink.com/?referral=RC-DF-17325236-96795-11" target="_blank" rel="noopener" style="grid-column:1/-1;text-decoration:none"><span class="row"><span style="letter-spacing:.35em;font-weight:700">STARLINK</span> 推荐链接买 Mini（返 $150）</span></a>
     </div>
@@ -980,7 +980,7 @@ document.getElementById('starlinkRefreshBtn').addEventListener('click',async()=>
     const data=await workerApi('/api/starlink',{method:'GET'});
     if(!data)return;
     const el=document.getElementById('starlinkState');
-    if(!data.report){el.textContent='还没有数据：Pi 还没接入上报。';return}
+    if(!data.report){el.textContent='还没有数据：车载盒子还没接入上报。';return}
     const r=data.report;
     el.textContent='状态 '+r.state+
       ' · 下载 '+(r.down_mbps??'-')+' Mbps · 上传 '+(r.up_mbps??'-')+' Mbps'+
@@ -1004,13 +1004,13 @@ async function refreshPiSentry(){
     const piLine=document.getElementById('piStarlinkStatus');
     if(piData.pi){
       const seen=new Date(piData.pi.online_at).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
-      const txt=piData.online?'🟢 Pi 在线':'⚪ Pi 离线（最后上报 '+seen+'）';
+      const txt=piData.online?'🟢 车载盒子在线':'⚪ 车载盒子离线（最后上报 '+seen+'）';
       if(statusEl)statusEl.textContent=txt+(piData.pi.sentry_events_count!=null?' · 车上哨兵事件 '+piData.pi.sentry_events_count+' 个':'');
-      if(piLine)piLine.textContent='Pi：'+(piData.online?'在线':'离线，最后上报 '+seen);
+      if(piLine)piLine.textContent='车载盒子：'+(piData.online?'在线':'离线，最后上报 '+seen);
     }
     const events=evData.events||[];
     if(events.length){
-      if(labelEl)labelEl.textContent='Pi 同步的真实事件';
+      if(labelEl)labelEl.textContent='车载盒子同步的真实事件';
       const ul=document.getElementById('events');
       ul.removeAttribute('data-sample');
       ul.innerHTML=events.slice(0,20).map(e=>{
