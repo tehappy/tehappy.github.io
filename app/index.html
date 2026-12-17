@@ -250,17 +250,17 @@ nav.tabbar a.on{color:var(--red)}
 
 
 <section id="depart">
-  <div class="sec-head"><h2>出发</h2><span>填地址，一键发导航 + 按天气开模式</span></div>
+  <div class="sec-head"><h2>出发</h2><span>按定位天气自动设模式</span></div>
   <div class="panel">
     <div class="panel-head"><span class="icon-tile big tone-blue"><svg class="ic"><use href="#i-route"/></svg></span><h3>去一个地方</h3></div>
-    <p class="state">填目的地，导航直接发到车上，同时按天气开对应模式</p>
+    <p class="state">填目的地，导航发到车上；模式按定位和沿途天气自动切换</p>
     <div class="data-settings"><div class="fields">
       <label>目的地地址<div style="position:relative"><input type="text" id="departAddr" style="width:100%;min-height:52px;font-size:16px" placeholder="例如：1028 Nicola Ave, Port Coquitlam" autocomplete="off"><div id="addrSug" style="display:none;position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:50;background:var(--panel,#1c1c22);border:1px solid var(--line,#333);border-radius:14px;overflow:hidden;box-shadow:0 12px 32px rgba(0,0,0,.45)"></div></div></label>
     </div>
     <div class="actions">
-      <button class="btn primary" id="departBtn"><span class="row"><svg class="ic"><use href="#i-route"/></svg>出发：发导航 + 按天气设模式</span></button>
+      <button class="btn primary" id="departBtn"><span class="row"><svg class="ic"><use href="#i-route"/></svg>出发：导航 + 天气模式</span></button>
     </div></div>
-    <p class="hint">按出发地天气开模式，沿途天气分段看，后台会在进入雨区前自动切换。</p>
+    <p class="hint">出发地天气立即生效，沿途分段自动切换。</p>
     <div id="departTimeline" style="display:none;margin-top:10px"></div>
   </div>
 </section>
