@@ -635,6 +635,16 @@ nav.tabbar a.on{color:var(--red)}
 </section>
 
   <div class="panel">
+    <div class="panel-head"><span class="icon-tile big tone-blue"><svg class="ic"><use href="#i-route"/></svg></span><h3>行车统计</h3></div>
+    <div class="stat-grid">
+      <div class="stat-tile"><div class="num" id="driveKm">--</div><div class="lab">记录期里程 km</div></div>
+      <div class="stat-tile"><div class="num" id="driveTrips">--</div><div class="lab">行程次数</div></div>
+      <div class="stat-tile"><div class="num" id="driveHours">--</div><div class="lab">驾驶时长 小时</div></div>
+    </div>
+    <p class="state" id="driveState">按数据记录计算中…</p>
+    <p class="hint">Tesla 官方接口不提供 FSD 是否开启的数据，所以这里统计的是总驾驶里程和时长；FSD 连续使用里程车机屏幕「行程」里能看。</p>
+  </div>
+  <div class="panel">
     <div class="panel-head"><span class="icon-tile big tone-blue"><svg class="ic"><use href="#i-list"/></svg></span><h3>数据记录与自动化</h3></div>
     <p class="state" id="datalogState">每 10 分钟自动记录电量、里程、充电和位置（车休眠时跳过，不唤醒）。</p>
     <div id="datalogList" style="font-size:13px;color:var(--muted);line-height:1.7"></div>
@@ -1039,6 +1049,22 @@ function renderSessions(entries){
         '<div class="v">'+x.kwh.toFixed(1)+' kWh'+(rangeAdded!=null?' · +'+rangeAdded+' km':'')+'</div></div>';
     }).join(''):'<p class="state">还没有完整充电记录。</p>');
 }
+
+function renderDriveStats(entries){
+  const el=document.getElementById('driveState');if(!el||!entries.length)return;
+  const km=(entries[entries.length-1].odometer_km||0)-(entries[0].odometer_km||0);
+  let trips=0,drivingMin=0,wasDriving=false;
+  entries.forEach(e=>{
+    const driving=e.shift==='D'||e.shift==='R';
+    if(driving&&!wasDriving)trips++;
+    if(driving)drivingMin+=10;
+    wasDriving=driving;
+  });
+  document.getElementById('driveKm').textContent=km;
+  document.getElementById('driveTrips').textContent=trips;
+  document.getElementById('driveHours').textContent=(drivingMin/60).toFixed(1);
+  el.textContent='记录期内开了 '+km+' km，共 '+trips+' 次行程，驾驶约 '+(drivingMin/60).toFixed(1)+' 小时。';
+}
 async function loadChargeStats(){
   try{
     const data=await workerApi('/api/datalog',{method:'GET'});
@@ -1081,6 +1107,7 @@ async function loadChargeStats(){
     document.getElementById('statPerKm').textContent=kmDriven>1?('$'+(totalCost/kmDriven).toFixed(3)):'--';
     drawChargeCharts(entries);
     renderSessions(entries);
+    renderDriveStats(entries);
     chargeEl.textContent='记录期内充电 '+sessions+' 次 · 共约 '+kwh.toFixed(1)+' kWh'+
       (parts.length?' · '+parts.join('；'):'')+'（按充电地点电价估算，未含税）';
     // 昨晚 22:00 到今早 6:00 的电量变化；没有就用最近 8 小时停放段
