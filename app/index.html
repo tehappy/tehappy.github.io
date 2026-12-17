@@ -912,6 +912,21 @@ async function workerApi(path,options){
   if(!res.ok||!data||data.ok===false)throw new Error((data&&data.message)||'服务器返回异常');
   return data;
 }
+async function refreshAutomationState(){
+  try{
+    const data=await workerApi('/api/datalog',{method:'GET'});
+    if(data&&data.automation){
+      automationHome=data.automation.home;
+      document.getElementById('ruleParkProtect').checked=!!data.automation.rules?.park_protect;
+      document.getElementById('parkProtectState').textContent=data.automation.rules?.park_protect?'🟢 开着：停车离开后自动内循环+关窗+锁车+哨兵':'⚪ 关着：停车离开不会自动执行';
+      document.getElementById('ruleHomeSentry').checked=!!data.automation.rules?.home_sentry_off;
+      document.getElementById('ruleAwaySentry').checked=!!data.automation.rules?.away_sentry_on;
+      document.getElementById('ruleAutoLock').checked=!!data.automation.rules?.auto_lock;
+      document.getElementById('automationState').textContent=automationHome?'家的位置已设。':'家的位置还没设。';
+    }
+  }catch(e){}
+}
+refreshAutomationState();
 document.getElementById('datalogRefreshBtn').addEventListener('click',async()=>{
   try{
     const data=await workerApi('/api/datalog',{method:'GET'});
