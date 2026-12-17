@@ -498,6 +498,16 @@ nav.tabbar a.on{color:var(--red)}
       <button class="btn" style="grid-column:1/-1" data-cmd="开后排温暖模式" data-action='seat-heat:{"seat":2,"level":2}|seat-heat:{"seat":5,"level":2}'><span class="row"><svg class="ic"><use href="#i-seat"/></svg>开后排温暖模式</span><small style="display:block;color:#ff8fb3;margin-top:4px">后排左右座椅加热</small></button>
     </div>
   </div>
+  <div class="panel" id="freshair">
+    <div class="panel-head"><span class="icon-tile big tone-blue"><svg class="ic"><use href="#i-shield"/></svg></span><h3>除异味模式</h3></div>
+    <p class="state">车里有味、路过臭味路段，一键过滤空气</p>
+    <div class="chips"><span class="chip">生化防御过滤</span><span class="chip">空调开</span></div>
+    <div class="btns">
+      <button class="btn" style="grid-column:1/-1" data-cmd="开除异味模式" data-action='climate-on|bioweapon-on'><span class="row"><svg class="ic"><use href="#i-shield"/></svg>开除异味模式</span></button>
+      <button class="btn" data-cmd="关生化武器防御" data-action='bioweapon-off'><span class="row">关过滤</span></button>
+      <button class="btn" data-cmd="关空调" data-action='climate-off'><span class="row">关空调</span></button>
+    </div>
+  </div>
   <div class="panel" id="snow">
     <div class="panel-head"><span class="icon-tile big tone-cyan"><svg class="ic"><use href="#i-snow"/></svg></span><h3>雪天模式</h3></div>
     <p class="state">温哥华冬天一键：预热 + 前挡除霜 + 座椅/方向盘加热 + 充电上限 90%</p>
