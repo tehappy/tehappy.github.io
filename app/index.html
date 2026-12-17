@@ -217,7 +217,7 @@ nav.tabbar a.on{color:var(--red)}
 </defs></svg>
 
 <div class="wrap">
-<div class="notice" id="dataNotice"><span class="tile"><svg class="ic"><use href="#i-alert"/></svg></span><div id="dataNoticeText"><b>示例模式 · 未连接车辆。</b>这里的数字都是示例，提车配对后接真实数据。真实控制请跟 Muse 说话；解锁、开前备箱等敏感操作，每次都会先让你确认。</div></div>
+<div class="notice" id="dataNotice"><span class="tile"><svg class="ic"><use href="#i-alert"/></svg></span><div id="dataNoticeText"><b>示例模式 · 未连接车辆。</b>这里的数字都是示例，提车配对后接真实数据。解锁、开前备箱等敏感操作，每次都会先让你确认。</div></div>
 
 <header class="hero" id="home">
   <div class="hero-top">
@@ -289,7 +289,6 @@ nav.tabbar a.on{color:var(--red)}
       <button class="btn" data-cmd="打开哨兵模式" data-action='sentry-on'><span class="row"><svg class="ic"><use href="#i-shield"/></svg>哨兵开</span></button>
       <button class="btn" data-cmd="锁车" data-action='lock'><span class="row"><svg class="ic"><use href="#i-lock"/></svg>锁车</span></button>
     </div>
-    <p class="hint">真实使用时对 Muse 说：「把车预热」「充电充到 80%」。</p>
   </div>
   <div class="panel">
     <div class="panel-head"><span class="icon-tile big tone-graphite"><svg class="ic"><use href="#i-car"/></svg></span><h3>锁车与车身</h3></div>
@@ -303,7 +302,7 @@ nav.tabbar a.on{color:var(--red)}
       <button class="btn" data-cmd="关闭所有车窗" data-action='windows-close'><span class="row"><svg class="ic"><use href="#i-window"/></svg>关闭车窗</span></button>
     </div>
     <p class="state" id="windowsState" style="margin:12px 0 0">车窗：等真实数据</p>
-    <p class="hint">解锁和开箱每次都要你确认，Muse 不会自己执行。</p>
+    <p class="hint">解锁和开箱每次都要你确认，不会自己执行。</p>
   </div>
   <div class="panel">
     <div class="panel-head"><span class="icon-tile big tone-cyan"><svg class="ic"><use href="#i-wind"/></svg></span><h3>更多控制</h3></div>
@@ -430,7 +429,6 @@ nav.tabbar a.on{color:var(--red)}
       <button class="btn" id="chargeSetBtn"><span class="row">设置定时充电</span></button>
       <button class="btn" id="chargeOffBtn"><span class="row">关闭定时充电</span></button>
     </div>
-    <p class="hint">也可以对 Muse 说：「工作日早上 7 点半预热」「晚上 11 点开始充电」。</p>
   </div>
   <section id="sentry">
   <div class="sec-head"><h2>哨兵</h2><span>点按直接执行</span></div>
@@ -653,8 +651,7 @@ nav.tabbar a.on{color:var(--red)}
   </div>
   <div class="panel">
     <div class="panel-head"><span class="icon-tile big tone-red"><svg class="ic"><use href="#i-zap"/></svg></span><h3>附近超充站</h3></div>
-    <p class="state">原生app接地图和实时空位；现在出发前对 Muse 说「附近超充哪有空位」，按车辆位置查。</p>
-    <p class="hint">出发前对 Muse 说：「附近超充哪有空位」。</p>
+    <p class="state">原生app接地图和实时空位。</p>
   </div>
 </section>
 
@@ -716,22 +713,13 @@ nav.tabbar a.on{color:var(--red)}
   </div>
 </section>
 
-<section>
-  <div class="sec-head"><h2>这样对 Muse 说</h2><span>点按复制</span></div>
-  <div class="cmds">
-    <button class="cmd" data-cmd="把车预热到 22 度" data-action='climate-on|set-temp:{"temp":22}'><svg class="ic"><use href="#i-copy"/></svg>把车预热到 22 度</button>
-    <button class="cmd" data-cmd="充电充到 80%" data-action='charge-limit:{"percent":80}|charge-start'><svg class="ic"><use href="#i-copy"/></svg>充电充到 80%</button>
-    <button class="cmd" data-cmd="车在哪，电量多少"><svg class="ic"><use href="#i-copy"/></svg>车在哪，电量多少</button>
-    <button class="cmd" data-cmd="这个月充电花了多少钱"><svg class="ic"><use href="#i-copy"/></svg>这个月充电花了多少钱</button>
-    <button class="cmd" data-cmd="附近超充哪有空位"><svg class="ic"><use href="#i-copy"/></svg>附近超充哪有空位</button>
-  </div>
-</section>
+
 
 <section>
   <div class="sec-head"><h2>真实数据怎么接入</h2><span>提车当天三步</span></div>
   <div class="steps">
     <div class="step"><span class="no">1</span><div><div class="t">配对虚拟钥匙</div><div class="s">提车后在手机打开配对链接，在 Tesla App 里批准。</div></div></div>
-    <div class="step"><span class="no">2</span><div><div class="t">告诉 Muse 已配对</div><div class="s">Muse 依次实测状态、预热、充电控制。</div></div></div>
+    <div class="step"><span class="no">2</span><div><div class="t">回到 app 刷新</div><div class="s">依次实测状态、预热、充电控制。</div></div></div>
     <div class="step"><span class="no">3</span><div><div class="t">定你的参数</div><div class="s">预热时间、充电时段、电量低提醒阈值，按你的习惯设。</div></div></div>
   </div>
 </section>
@@ -797,8 +785,8 @@ function requestGeo(){return new Promise(res=>{if(!navigator.geolocation)return 
 async function geoIfGranted(){const c=cachedGeo();if(c)return c;try{if(navigator.permissions){const s=await navigator.permissions.query({name:'geolocation'});if(s.state==='granted')return await requestGeo()}}catch(e){}return null}
 async function geoOnDemand(){const c=cachedGeo();if(c)return c;if(geoAsked)return null;geoAsked=true;return await requestGeo()}
 async function copyCmdFallback(text){
-  try{await navigator.clipboard.writeText(text);showToast('已复制：'+text+'，粘贴给 Muse 即可')}
-  catch(e){showToast('跟 Muse 说：「'+text+'」')}
+  try{await navigator.clipboard.writeText(text);showToast('已复制：'+text)}
+  catch(e){showToast(text)}
 }
 async function sendCommand(action,params,confirm){
   const config=getDataConfigSafe();
@@ -1757,7 +1745,7 @@ function applyLiveStatus(data){
   dataEls.updatedAt.textContent='更新于 '+updated+'（温哥华时间）';
   setConnectionPill('refresh','已连接 · 真实数据');
   setDataNotice(true,'真实数据已连接。',
-    '下面车辆状态来自 Tesla 官方 API。网页版只看数据；控制请跟 Muse 说话，敏感操作每次先确认。');
+    '下面车辆状态来自 Tesla 官方 API。敏感操作每次先确认。');
 }
 function applyServerState(data){
   const updated=fmtDataTime(data.updated_at||new Date().toISOString());
