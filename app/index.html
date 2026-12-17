@@ -386,7 +386,7 @@ nav.tabbar a.on{color:var(--red)}
   <div class="panel">
     <div class="panel-head"><span class="icon-tile big tone-red"><svg class="ic"><use href="#i-heart"/></svg></span><h3>电池健康</h3></div>
     <div class="row-item"><div><div class="t">满电续航估算</div><div class="s">按当前电量和续航推算，见上方续航卡</div></div><div class="v" id="fullRangeEst">--</div></div>
-    <div class="row-item"><div><div class="t">最近行程</div><div class="s">对 Muse 说「最近行程」查询记录</div></div><div class="v">Muse 查</div></div>
+    <div id="tripList"><p class="state">最近行程按记录计算中…</p></div>
     <p class="hint">行程记录里程、耗电和效率；电池趋势卖车和保修都有据。</p>
   </div>
 
@@ -1065,6 +1065,25 @@ function renderDriveStats(entries){
   document.getElementById('driveHours').textContent=(drivingMin/60).toFixed(1);
   el.textContent='记录期内开了 '+km+' km，共 '+trips+' 次行程，驾驶约 '+(drivingMin/60).toFixed(1)+' 小时。';
 }
+
+function renderTrips(entries){
+  const el=document.getElementById('tripList');if(!el)return;
+  const trips=[];let cur=null;
+  entries.forEach(e=>{
+    const driving=e.shift==='D'||e.shift==='R';
+    if(driving&&!cur)cur={start:e,end:e};
+    if(cur){cur.end=e;if(!driving){trips.push(cur);cur=null;}}
+  });
+  if(cur)trips.push({...cur,ongoing:true});
+  const fmt=t=>new Date(t).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});
+  el.innerHTML='<p class="hint" style="margin-top:14px">最近行程（最近5次）</p>'+
+    (trips.length?trips.slice(-5).reverse().map(x=>{
+      const km=(x.end.odometer_km!=null&&x.start.odometer_km!=null)?
+        Math.max(0,x.end.odometer_km-x.start.odometer_km):null;
+      return '<div class="session-row"><div class="t">'+fmt(x.start.t)+' → '+(x.ongoing?'行驶中':fmt(x.end.t))+'</div>'+
+        '<div class="s">'+(km!=null?'里程 '+km+' km · ':'')+'电量 '+x.start.battery+'% → '+x.end.battery+'%</div></div>';
+    }).join(''):'<p class="state">还没有行程记录，开一次车就有了。</p>');
+}
 async function loadChargeStats(){
   try{
     const data=await workerApi('/api/datalog',{method:'GET'});
@@ -1108,6 +1127,7 @@ async function loadChargeStats(){
     drawChargeCharts(entries);
     renderSessions(entries);
     renderDriveStats(entries);
+    renderTrips(entries);
     chargeEl.textContent='记录期内充电 '+sessions+' 次 · 共约 '+kwh.toFixed(1)+' kWh'+
       (parts.length?' · '+parts.join('；'):'')+'（按充电地点电价估算，未含税）';
     // 昨晚 22:00 到今早 6:00 的电量变化；没有就用最近 8 小时停放段
