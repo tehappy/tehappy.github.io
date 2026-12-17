@@ -582,6 +582,7 @@ nav.tabbar a.on{color:var(--red)}
     <canvas class="chart" id="chargeChart" width="640" height="280"></canvas>
     <p class="hint">上图：近7天每天充电量（kWh）。下图：近24小时电量曲线。</p>
     <canvas class="chart" id="batteryChart" width="640" height="280"></canvas>
+    <div id="sessionList"></div>
     <div class="btns"><button class="btn" id="chargeStatsBtn"><span class="row">刷新充电统计</span></button></div>
     <p class="hint">根据定位自动切换：加拿大按 CAD / BC Hydro 电价估算（未含 GST），开到美国自动切 USD 美国平均电价估算；超充按账单。月底出中文月报。日常充电上限80%对电池更友好，长途才充满；超充少用、家充为主，长期高频快充会加速衰减。</p>
   </div>
@@ -1005,6 +1006,31 @@ function drawChargeCharts(entries){
     ctx2.fillText('现在 '+last.battery+'%',W-14,34);
   }
 }
+
+function renderSessions(entries){
+  const el=document.getElementById('sessionList');if(!el)return;
+  const sessions=[];let cur=null;
+  for(let i=0;i<entries.length;i++){
+    const e=entries[i],charging=e.charging==='Charging';
+    if(charging&&!cur)cur={start:e,end:e,kwh:0};
+    if(cur){
+      cur.end=e;
+      if(i>0){const dt=(Date.parse(e.t)-Date.parse(entries[i-1].t))/3600e3;
+        if(dt>0&&dt<1)cur.kwh+=(e.power_kw||0)*dt;}
+      if(!charging){sessions.push(cur);cur=null;}
+    }
+  }
+  if(cur)sessions.push({...cur,ongoing:true});
+  const fmt=t=>new Date(t).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});
+  el.innerHTML='<p class="hint" style="margin-top:14px">每次充电记录（最近5次）</p>'+
+    (sessions.length?sessions.slice(-5).reverse().map(x=>{
+      const rangeAdded=(x.end.range_km!=null&&x.start.range_km!=null)?
+        Math.round(x.end.range_km-x.start.range_km):null;
+      return '<div class="row-item"><div><div class="t">'+fmt(x.start.t)+' → '+(x.ongoing?'充电中':fmt(x.end.t))+'</div>'+
+        '<div class="s">电量 '+x.start.battery+'% → '+x.end.battery+'%</div></div>'+
+        '<div class="v">'+x.kwh.toFixed(1)+' kWh'+(rangeAdded!=null?' · +'+rangeAdded+' km':'')+'</div></div>';
+    }).join(''):'<p class="state">还没有完整充电记录。</p>');
+}
 async function loadChargeStats(){
   try{
     const data=await workerApi('/api/datalog',{method:'GET'});
@@ -1046,6 +1072,7 @@ async function loadChargeStats(){
     const kmDriven=(entries[entries.length-1].odometer_km||0)-(entries[0].odometer_km||0);
     document.getElementById('statPerKm').textContent=kmDriven>1?('$'+(totalCost/kmDriven).toFixed(3)):'--';
     drawChargeCharts(entries);
+    renderSessions(entries);
     chargeEl.textContent='记录期内充电 '+sessions+' 次 · 共约 '+kwh.toFixed(1)+' kWh'+
       (parts.length?' · '+parts.join('；'):'')+'（按充电地点电价估算，未含税）';
     // 昨晚 22:00 到今早 6:00 的电量变化；没有就用最近 8 小时停放段
