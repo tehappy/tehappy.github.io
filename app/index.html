@@ -1838,11 +1838,12 @@ function applyServerState(data){
   const updated=fmtDataTime(data.updated_at||new Date().toISOString());
   dataEls.updatedAt.textContent='服务器已连接 · '+updated+'';
   dataEls.statusMode.textContent=hasLiveData?'真实数据可能已过期':'暂无真实数值';
-  setConnectionPill('key',data.state==='not_authorized'?'访问码已授权 · 待连接 Tesla':data.state==='asleep_or_offline'?'车辆睡觉（省电）':'暂无车辆');
-  setDataNotice(false,
-    data.state==='not_authorized'?'授权访问码已通过。':data.state==='asleep_or_offline'?'车辆正在睡觉省电。':'暂无车辆数据。',
-    (data.message||'请稍后再刷新。')+
-    (hasLiveData?' 页面是最后一次数据。':''));
+  setConnectionPill('key',data.state==='not_authorized'?'访问码已授权 · 待连接 Tesla':data.state==='asleep_or_offline'?'💤 车辆休眠中 · 已连接':'暂无车辆');
+  setDataNotice(data.state==='asleep_or_offline',
+    data.state==='not_authorized'?'授权访问码已通过。':data.state==='asleep_or_offline'?'💤 车辆休眠中（省电），已连接。':'暂无车辆数据。',
+    data.state==='asleep_or_offline'
+      ? ('下面是最后一次数据（'+fmtDataTime((data.last_status&&data.last_status.updated_at)||data.updated_at)+'），点「唤醒」看实时。')
+      : ((data.message||'请稍后再刷新。')+(hasLiveData?' 页面是最后一次数据。':'')));
 }
 setInterval(()=>{if(!document.hidden)fetchLiveStatus(false);},60000);
 async function fetchLiveStatus(showResultToast){
