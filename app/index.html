@@ -160,6 +160,12 @@ nav.tabbar a.on{color:var(--red)}
 .stat-tile .num{font-size:20px;font-weight:700;color:#fff}
 .stat-tile .lab{font-size:12px;color:#9aa3ad;margin-top:4px}
 .chart{width:100%;height:140px;display:block;margin-top:8px}
+.quick-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+.btn.quick{padding:12px 4px;font-size:15px}
+.session-row{padding:12px 2px;border-top:1px solid rgba(255,255,255,.08)}
+.session-row .t{font-weight:650;font-size:15px}
+.session-row .s{color:#9aa3ad;font-size:13.5px;margin-top:3px}
+.sec-head{margin-top:26px}
 </style>
 </head>
 <body>
@@ -219,6 +225,12 @@ nav.tabbar a.on{color:var(--red)}
     <div><div class="num" id="heroBattery">72<small> %</small></div><div class="lab"><svg class="ic sm"><use href="#i-battery"/></svg>电量</div></div>
     <div><div class="num" id="heroRange">386<small> km</small></div><div class="lab"><svg class="ic sm"><use href="#i-route"/></svg>预估续航</div></div>
     <div><div class="num" id="heroLock" style="font-size:24px">已锁车</div><div class="lab"><svg class="ic sm"><use href="#i-lock"/></svg><span id="heroLockLabel">哨兵开 · 在家</span></div></div>
+  </div>
+  <div class="quick-row">
+    <button class="btn quick" data-cmd="预热空调" data-action='climate-on'><span class="row">预热</span></button>
+    <button class="btn quick" data-cmd="锁车" data-action='lock'><span class="row">锁车</span></button>
+    <button class="btn quick" data-cmd="打开哨兵模式" data-action='sentry-on'><span class="row">哨兵</span></button>
+    <button class="btn quick" data-cmd="开始充电" data-action='charge-start'><span class="row">充电</span></button>
   </div>
 </header>
 
@@ -347,6 +359,37 @@ nav.tabbar a.on{color:var(--red)}
     <button class="mini-btn" data-cmd="导航发到车上"><svg class="ic"><use href="#i-pin"/></svg><span class="t">发导航</span><span class="s">目的地到车</span></button>
     <button class="mini-btn" data-cmd="车在哪"><svg class="ic"><use href="#i-route"/></svg><span class="t">车在哪</span><span class="s">位置查询</span></button>
   </div>
+</section>
+
+<section>
+  <div class="sec-head" id="charging" style="margin-top:26px"><h2>充电与电池</h2><span>按定位自动切换费率</span></div>
+  <div class="panel">
+    <div class="panel-head"><span class="icon-tile big tone-green"><svg class="ic"><use href="#i-receipt"/></svg></span><h3>充电记录与费用</h3></div>
+    <p class="state" id="chargingRecordState">正在按记录计算…</p>
+    <div class="stat-grid">
+      <div class="stat-tile"><div class="num" id="statKwh">--</div><div class="lab">充电量 kWh</div></div>
+      <div class="stat-tile"><div class="num" id="statCost">--</div><div class="lab">估算费用</div></div>
+      <div class="stat-tile"><div class="num" id="statPerKm">--</div><div class="lab">每公里成本</div></div>
+    </div>
+    <canvas class="chart" id="chargeChart" width="640" height="280"></canvas>
+    <p class="hint">上图：近7天每天充电量（kWh）。下图：近24小时电量曲线。</p>
+    <canvas class="chart" id="batteryChart" width="640" height="280"></canvas>
+    <div id="sessionList"></div>
+    <div class="btns"><button class="btn" id="chargeStatsBtn"><span class="row">刷新充电统计</span></button></div>
+    <p class="hint">费用按充电地点电价估算（加拿大 CAD / 美国 USD，未含税）；超充按账单。日常上限80%，长途才充满。</p>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><span class="icon-tile big tone-cyan"><svg class="ic"><use href="#i-moon"/></svg></span><h3>停放掉电</h3></div>
+    <p class="state" id="drainState">正在按记录计算昨晚掉电…</p>
+    <p class="hint">哨兵持续耗电：露天或陌生路段开，自家固定车位长停可关。长期统计帮你决定。</p>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><span class="icon-tile big tone-red"><svg class="ic"><use href="#i-heart"/></svg></span><h3>电池健康</h3></div>
+    <div class="row-item"><div><div class="t">满电续航估算</div><div class="s">按当前电量和续航推算，见上方续航卡</div></div><div class="v" id="fullRangeEst">--</div></div>
+    <div class="row-item"><div><div class="t">最近行程</div><div class="s">对 Muse 说「最近行程」查询记录</div></div><div class="v">Muse 查</div></div>
+    <p class="hint">行程记录里程、耗电和效率；电池趋势卖车和保修都有据。</p>
+  </div>
+
 </section>
 
 <section id="sentry">
@@ -568,34 +611,6 @@ nav.tabbar a.on{color:var(--red)}
     <div class="row-item"><div><div class="t">电量低未插枪</div><div class="s">晚上电量低又没插枪时提醒</div></div><div class="v">低于 30%</div></div>
     <div class="row-item"><div><div class="t">充电完成 / 忘锁车 / 胎压低</div><div class="s">有情况才提醒，不打扰</div></div><div class="v">对 Muse 说设置</div></div>
     <div class="row-item"><div><div class="t">到家 / 离家</div><div class="s">围栏提醒</div></div><div class="v">对 Muse 说设置</div></div>
-  </div>
-
-  <div class="sec-head" id="charging" style="margin-top:26px"><h2>充电与电池</h2><span>按定位自动切换费率</span></div>
-  <div class="panel">
-    <div class="panel-head"><span class="icon-tile big tone-green"><svg class="ic"><use href="#i-receipt"/></svg></span><h3>充电记录与费用</h3></div>
-    <p class="state" id="chargingRecordState">正在按记录计算…</p>
-    <div class="stat-grid">
-      <div class="stat-tile"><div class="num" id="statKwh">--</div><div class="lab">充电量 kWh</div></div>
-      <div class="stat-tile"><div class="num" id="statCost">--</div><div class="lab">估算费用</div></div>
-      <div class="stat-tile"><div class="num" id="statPerKm">--</div><div class="lab">每公里成本</div></div>
-    </div>
-    <canvas class="chart" id="chargeChart" width="640" height="280"></canvas>
-    <p class="hint">上图：近7天每天充电量（kWh）。下图：近24小时电量曲线。</p>
-    <canvas class="chart" id="batteryChart" width="640" height="280"></canvas>
-    <div id="sessionList"></div>
-    <div class="btns"><button class="btn" id="chargeStatsBtn"><span class="row">刷新充电统计</span></button></div>
-    <p class="hint">根据定位自动切换：加拿大按 CAD / BC Hydro 电价估算（未含 GST），开到美国自动切 USD 美国平均电价估算；超充按账单。月底出中文月报。日常充电上限80%对电池更友好，长途才充满；超充少用、家充为主，长期高频快充会加速衰减。</p>
-  </div>
-  <div class="panel">
-    <div class="panel-head"><span class="icon-tile big tone-cyan"><svg class="ic"><use href="#i-moon"/></svg></span><h3>停放掉电</h3></div>
-    <p class="state" id="drainState">正在按记录计算昨晚掉电…</p>
-    <p class="hint">哨兵持续耗电：露天或陌生路段开，自家固定车位长停可关。长期统计帮你决定。</p>
-  </div>
-  <div class="panel">
-    <div class="panel-head"><span class="icon-tile big tone-red"><svg class="ic"><use href="#i-heart"/></svg></span><h3>电池健康</h3></div>
-    <div class="row-item"><div><div class="t">满电续航估算</div><div class="s">按当前电量和续航推算，见上方续航卡</div></div><div class="v" id="fullRangeEst">--</div></div>
-    <div class="row-item"><div><div class="t">最近行程</div><div class="s">对 Muse 说「最近行程」查询记录</div></div><div class="v">Muse 查</div></div>
-    <p class="hint">行程记录里程、耗电和效率；电池趋势卖车和保修都有据。</p>
   </div>
 
   <div class="sec-head" style="margin-top:26px"><h2>车辆健康</h2><span>真实数据</span></div>
@@ -986,7 +1001,7 @@ function drawChargeCharts(entries){
   const max=Math.max(...days.map(d=>d.kwh),1);
   const bw=W/7;
   days.forEach((d,i)=>{
-    const h=(H-60)*(d.kwh/max);
+    const h=(H-110)*(d.kwh/max);
     ctx.fillStyle='#2ecc71';
     ctx.beginPath();ctx.roundRect(i*bw+18,H-40-h,bw-36,Math.max(h,3),8);ctx.fill();
     ctx.fillStyle='#fff';ctx.font='bold 24px sans-serif';ctx.textAlign='center';
@@ -1000,13 +1015,13 @@ function drawChargeCharts(entries){
   const ctx2=c2.getContext('2d');ctx2.clearRect(0,0,W,H);
   ctx2.strokeStyle='rgba(255,255,255,.15)';ctx2.lineWidth=1;
   [0,25,50,75,100].forEach(v=>{const y=H-40-(H-70)*v/100;
-    ctx2.beginPath();ctx2.moveTo(44,y);ctx2.lineTo(W-10,y);ctx2.stroke();
+    ctx2.beginPath();ctx2.moveTo(58,y);ctx2.lineTo(W-10,y);ctx2.stroke();
     ctx2.fillStyle='#9aa3ad';ctx2.font='20px sans-serif';ctx2.textAlign='right';
-    ctx2.fillText(v+'%',40,y+7);});
+    ctx2.fillText(v+'%',54,y+7);});
   if(pts.length>1){
     ctx2.strokeStyle='#3498db';ctx2.lineWidth=4;ctx2.beginPath();
     pts.forEach((e,i)=>{
-      const x=44+(W-60)*(Date.parse(e.t)-since)/(24*3600e3);
+      const x=58+(W-72)*(Date.parse(e.t)-since)/(24*3600e3);
       const y=H-40-(H-70)*e.battery/100;
       i?ctx2.lineTo(x,y):ctx2.moveTo(x,y);
     });
@@ -1047,9 +1062,9 @@ function renderSessions(entries){
       const carKwh=(x.end.energy_added_kwh!=null&&x.start.energy_added_kwh!=null&&
         x.end.energy_added_kwh>=x.start.energy_added_kwh)?
         (x.end.energy_added_kwh-x.start.energy_added_kwh):null;
-      return '<div class="row-item"><div><div class="t">'+fmt(x.start.t)+' → '+(x.ongoing?'充电中':fmt(x.end.t))+'</div>'+
-        '<div class="s">电量 '+x.start.battery+'% → '+x.end.battery+'%</div></div>'+
-        '<div class="v">'+(carKwh!=null?carKwh.toFixed(1)+' kWh（车载读数）':'约 '+x.kwh.toFixed(1)+' kWh（估算）')+
+      return '<div class="session-row"><div class="t">'+fmt(x.start.t)+' → '+(x.ongoing?'充电中':fmt(x.end.t))+'</div>'+
+        '<div class="s">电量 '+x.start.battery+'% → '+x.end.battery+'% · '+
+        (carKwh!=null?carKwh.toFixed(1)+' kWh（车载读数）':'约 '+x.kwh.toFixed(1)+' kWh（估算）')+
         (rangeAdded!=null?' · 续航 +'+rangeAdded+' km':'')+'</div></div>';
     }).join(''):'<p class="state">还没有完整充电记录。</p>');
 }
