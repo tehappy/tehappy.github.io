@@ -1055,9 +1055,8 @@ function applyLiveStatus(data){
   const activeAction={off:'keeper-off',on:'keeper-on',keep:'keeper-on',dog:'dog-mode',camp:'camp-keeper'}[keeper];
   document.querySelectorAll('[data-action]').forEach(b=>{
     const a=b.dataset.action;
-    if(['keeper-off','keeper-on','dog-mode','camp-keeper'].includes(a))b.classList.toggle('primary',a===activeAction);
+    if(['keeper-on','dog-mode','camp-keeper'].includes(a))b.classList.toggle('primary',a===activeAction);
     if(a==='bioweapon-on')b.classList.toggle('primary',climate.bioweapon_mode===true);
-    if(a==='bioweapon-off')b.classList.toggle('primary',climate.bioweapon_mode===false);
   });
   document.querySelectorAll('[data-live-tag]').forEach(tag=>{
     tag.textContent='实时';tag.classList.add('live');
