@@ -466,18 +466,7 @@ nav.tabbar a.on{color:var(--red)}
 </section>
 
 <section id="records">
-  <div class="sec-head" id="safety" style="margin-top:26px"><h2>安全</h2><span>倒车 · 代客 · 提醒</span></div>
-  <div class="panel">
-    <div class="panel-head"><span class="icon-tile big tone-green"><svg class="ic"><use href="#i-shield"/></svg></span><h3>倒车安全</h3></div>
-    <div class="btns">
-      <button class="btn" data-cmd="打开哨兵模式" data-action='sentry-on'><span class="row"><svg class="ic"><use href="#i-shield"/></svg>哨兵开</span></button>
-      <button class="btn" data-cmd="锁车" data-action='lock'><span class="row"><svg class="ic"><use href="#i-lock"/></svg>锁车</span></button>
-      <button class="btn" data-cmd="闪灯找车" data-action='flash'><span class="row"><svg class="ic"><use href="#i-flash"/></svg>闪灯</span></button>
-      <button class="btn" data-cmd="鸣笛找车" data-action='honk'><span class="row"><svg class="ic"><use href="#i-horn"/></svg>鸣笛</span></button>
-      <button class="btn" data-cmd="查一下四个轮胎气压"><span class="row"><svg class="ic"><use href="#i-tire"/></svg>查胎压</span></button>
-      <button class="btn" data-cmd="开后备箱（敏感操作，请先确认）" data-action='trunk'><span class="row"><svg class="ic"><use href="#i-car"/></svg>开后备箱</span><span class="warn">需逐次确认</span></button>
-    </div>
-  </div>
+  <div class="sec-head" id="safety" style="margin-top:26px"><h2>安全</h2><span>对外借车 · 提醒</span></div>
   <div class="panel">
     <div class="panel-head"><span class="icon-tile big tone-green"><svg class="ic"><use href="#i-key"/></svg></span><h3>对外借车与 PIN 驾驶</h3></div>
     <p class="state" id="valetState">当前状态：等真实数据</p>
@@ -494,8 +483,8 @@ nav.tabbar a.on{color:var(--red)}
   <div class="panel">
     <div class="panel-head"><span class="icon-tile big tone-amber"><svg class="ic"><use href="#i-bell"/></svg></span><h3>提醒设置</h3></div>
     <div class="row-item"><div><div class="t">电量低未插枪</div><div class="s">晚上电量低又没插枪时提醒</div></div><div class="v">低于 30%</div></div>
-    <div class="row-item"><div><div class="t">充电完成 / 忘锁车 / 胎压低</div><div class="s">有情况才提醒，不打扰</div></div><div class="v">对 Muse 说设置</div></div>
-    <div class="row-item"><div><div class="t">到家 / 离家</div><div class="s">围栏提醒</div></div><div class="v">对 Muse 说设置</div></div>
+    <div class="row-item"><div><div class="t">充电完成 / 忘锁车 / 胎压低</div><div class="s">有情况才提醒，不打扰</div></div><div class="v">原生app推送</div></div>
+    <div class="row-item"><div><div class="t">到家 / 离家</div><div class="s">围栏提醒</div></div><div class="v">原生app推送</div></div>
   </div>
 
   <div class="sec-head" id="modes" style="margin-top:26px"><h2>模式</h2><span>一键执行</span></div>
@@ -662,13 +651,13 @@ nav.tabbar a.on{color:var(--red)}
   </div>
   <div class="panel">
     <div class="panel-head"><span class="icon-tile big tone-red"><svg class="ic"><use href="#i-zap"/></svg></span><h3>附近超充站</h3></div>
-    <p class="state">空位实时变化，出发前对 Muse 说「附近超充哪有空位」，按车辆位置查。</p>
+    <p class="state">原生app接地图和实时空位；现在出发前对 Muse 说「附近超充哪有空位」，按车辆位置查。</p>
     <p class="hint">出发前对 Muse 说：「附近超充哪有空位」。</p>
   </div>
 </section>
 
 <section>
-  <div class="sec-head"><h2>驾驶仪表盘</h2><span>横屏放着看</span></div>
+  <div class="sec-head"><h2>驾驶仪表盘</h2><span>横屏放着看 · 原生app上锁屏</span></div>
   <div class="panel" style="text-align:center">
     <div id="dashSpeed" style="font-size:96px;font-weight:800;line-height:1">--</div>
     <div style="color:var(--muted)">km/h · <span id="dashSource">点下面开始，用手机 GPS 测速</span></div>
