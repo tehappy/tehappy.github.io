@@ -619,6 +619,24 @@ nav.tabbar a.on{color:var(--red)}
   </div>
 </section>
 
+  <div class="panel">
+    <div class="panel-head"><span class="icon-tile big tone-blue"><svg class="ic"><use href="#i-list"/></svg></span><h3>数据记录与自动化</h3></div>
+    <p class="state" id="datalogState">每 10 分钟自动记录电量、里程、充电和位置（车休眠时跳过，不唤醒）。</p>
+    <div id="datalogList" style="font-size:13px;color:var(--muted);line-height:1.7"></div>
+    <div class="btns">
+      <button class="btn" id="datalogRefreshBtn"><span class="row">看记录</span></button>
+      <button class="btn" id="datalogCsvBtn"><span class="row">导出 CSV</span></button>
+    </div>
+    <div style="margin-top:14px;font-weight:600">自动化规则</div>
+    <label class="sched-row"><input type="checkbox" id="ruleHomeSentry" style="width:22px;height:22px"><span class="grow">到家自动关哨兵（省电）</span></label>
+    <label class="sched-row"><input type="checkbox" id="ruleAwaySentry" style="width:22px;height:22px"><span class="grow">离家停车自动开哨兵</span></label>
+    <label class="sched-row"><input type="checkbox" id="ruleAutoLock" style="width:22px;height:22px"><span class="grow">忘锁 10 分钟自动锁车</span></label>
+    <div class="btns">
+      <button class="btn" id="setHomeBtn"><span class="row">把车现在位置设为家</span></button>
+      <button class="btn" id="automationSaveBtn"><span class="row">保存规则</span></button>
+    </div>
+    <p class="hint" id="automationState">家的位置还没设。</p>
+  </div>
 <section>
   <div class="sec-head"><h2>数字车衣</h2><span>车机 Paint Shop 用</span></div>
   <div class="panel">
@@ -875,6 +893,64 @@ document.getElementById('chimeFile').addEventListener('change',async e=>{
       samples.push(ch[Math.floor(i)]||0);
     downloadChime(samples.slice(0,5*sr));
   }catch(err){showToast('这个音频读不了，换一个试试')}
+});
+
+// 数据记录与自动化
+let automationHome=null,datalogEntries=[];
+async function workerApi(path,options){
+  const config=getDataConfigSafe();
+  if(!config){showToast('先在数据接入填访问码');return null}
+  const res=await fetch(config.serverUrl+path,{...options,
+    headers:{'X-Access-Code':config.accessCode,'Content-Type':'application/json'}});
+  const data=await res.json().catch(()=>null);
+  if(!res.ok||!data||data.ok===false)throw new Error((data&&data.message)||'服务器返回异常');
+  return data;
+}
+document.getElementById('datalogRefreshBtn').addEventListener('click',async()=>{
+  try{
+    const data=await workerApi('/api/datalog',{method:'GET'});
+    if(!data)return;
+    datalogEntries=data.entries||[];
+    const list=document.getElementById('datalogList');
+    if(!datalogEntries.length){list.textContent='还没有记录，10 分钟后开始有。';}
+    else list.innerHTML=datalogEntries.slice(-8).reverse().map(e=>
+      new Date(e.t).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})+
+      ' · 电量 '+(e.battery??'-')+'% · 里程 '+(e.odometer_km??'-')+' km'+
+      (e.charging==='Charging'?' · 充电中 '+(e.power_kw??'-')+'kW':'')).join('<br>');
+    if(data.automation){
+      automationHome=data.automation.home;
+      document.getElementById('ruleHomeSentry').checked=!!data.automation.rules?.home_sentry_off;
+      document.getElementById('ruleAwaySentry').checked=!!data.automation.rules?.away_sentry_on;
+      document.getElementById('ruleAutoLock').checked=!!data.automation.rules?.auto_lock;
+      document.getElementById('automationState').textContent=automationHome?'家的位置已设。':'家的位置还没设。';
+    }
+  }catch(e){showToast('❌ '+e.message)}
+});
+document.getElementById('datalogCsvBtn').addEventListener('click',()=>{
+  if(!datalogEntries.length){showToast('先点「看记录」');return}
+  const head='time,battery,range_km,charging,power_kw,odometer_km,inside_c,locked,sentry,shift,lat,lon';
+  const rows=datalogEntries.map(e=>[e.t,e.battery,e.range_km,e.charging,e.power_kw,e.odometer_km,e.inside_c,e.locked,e.sentry,e.shift,e.lat,e.lon].join(','));
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([head+'\n'+rows.join('\n')],{type:'text/csv'}));
+  a.download='tehappy-datalog.csv';a.click();
+});
+document.getElementById('setHomeBtn').addEventListener('click',()=>{
+  const loc=window.__vehicleLoc;
+  if(!loc){showToast('先刷新车辆状态拿到位置');return}
+  automationHome={lat:loc.lat,lon:loc.lon};
+  document.getElementById('automationState').textContent='家的位置已设（车现在的位置），记得保存规则。';
+});
+document.getElementById('automationSaveBtn').addEventListener('click',async()=>{
+  try{
+    const data=await workerApi('/api/automation',{method:'POST',body:JSON.stringify({
+      home:automationHome,
+      rules:{
+        home_sentry_off:document.getElementById('ruleHomeSentry').checked,
+        away_sentry_on:document.getElementById('ruleAwaySentry').checked,
+        auto_lock:document.getElementById('ruleAutoLock').checked,
+      }})});
+    if(data)showToast('✅ '+data.message);
+  }catch(e){showToast('❌ '+e.message)}
 });
 document.querySelectorAll('[data-cmd]').forEach(b=>b.addEventListener('click',async()=>{
   const text=b.dataset.cmd;
