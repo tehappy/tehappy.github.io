@@ -682,6 +682,7 @@ document.querySelectorAll('[data-cmd]').forEach(b=>b.addEventListener('click',as
       if(!last.ok)break;
     }
     showToast(last?(last.ok?'✅ '+last.message:'❌ '+last.message):'执行完成');
+    if(last&&last.ok)setTimeout(()=>fetchLiveStatus(false),2000);
   }catch(e){
     showToast('❌ '+(e.message==='no_access_code'?'先在数据接入填访问码':e.message));
   }finally{b.disabled=false}
