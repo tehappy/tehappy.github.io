@@ -564,6 +564,16 @@ nav.tabbar a.on{color:var(--red)}
     </div>
     <p class="hint">代客模式 Muse 可远程开/关，开时要设4位 PIN；PIN 不要发到聊天里保存，提车后在车机里设好。</p>
   </div>
+  <div class="sec-head" style="margin-top:26px"><h2>行车与 FSD</h2><span>里程 · 行程 · 时长</span></div>
+  <div class="panel">
+    <div class="panel-head"><span class="icon-tile big tone-blue"><svg class="ic"><use href="#i-route"/></svg></span><h3>行车统计（FSD 使用参考）</h3></div>
+    <div class="stat-grid">
+      <div class="stat-tile"><div class="num" id="driveKm">--</div><div class="lab">记录期里程 km</div></div>
+      <div class="stat-tile"><div class="num" id="driveTrips">--</div><div class="lab">行程次数</div></div>
+      <div class="stat-tile"><div class="num" id="driveHours">--</div><div class="lab">驾驶时长 小时</div></div>
+    </div>
+    <p class="state" id="driveState">按数据记录计算中…</p>
+  </div>
   <div class="sec-head" id="audio" style="margin-top:26px"><h2>媒体控制</h2><span>点按直接执行</span></div>
   <div class="panel">
     <div class="btns">
@@ -629,15 +639,6 @@ nav.tabbar a.on{color:var(--red)}
   </div>
 </section>
 
-  <div class="panel">
-    <div class="panel-head"><span class="icon-tile big tone-blue"><svg class="ic"><use href="#i-route"/></svg></span><h3>行车统计</h3></div>
-    <div class="stat-grid">
-      <div class="stat-tile"><div class="num" id="driveKm">--</div><div class="lab">记录期里程 km</div></div>
-      <div class="stat-tile"><div class="num" id="driveTrips">--</div><div class="lab">行程次数</div></div>
-      <div class="stat-tile"><div class="num" id="driveHours">--</div><div class="lab">驾驶时长 小时</div></div>
-    </div>
-    <p class="state" id="driveState">按数据记录计算中…</p>
-  </div>
   <div class="panel">
     <div class="panel-head"><span class="icon-tile big tone-blue"><svg class="ic"><use href="#i-list"/></svg></span><h3>数据记录与自动化</h3></div>
     <p class="state" id="datalogState">每 5 分钟自动记录电量、里程、充电和位置（车休眠时跳过，不唤醒）。</p>
