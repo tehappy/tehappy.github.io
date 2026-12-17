@@ -107,7 +107,10 @@ section{margin-top:26px;scroll-margin-top:16px}
 .controls button{min-height:44px;background:var(--surface2);border:1px solid var(--line);border-radius:12px;color:var(--ink);padding:0 14px;font-size:14px;font-weight:600;font-family:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
 .controls button:active{transform:scale(.97)}
 input[type=range]{flex:1;min-width:110px;accent-color:var(--blue);height:44px}
-input[type=text]{background:var(--surface2);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:11px;width:88px;font-size:15px;text-align:center;font-family:inherit}
+input[type=text],input[type=time]{background:var(--surface2);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:11px;width:88px;font-size:15px;text-align:center;font-family:inherit}
+.sched-row{display:flex;align-items:center;gap:10px;margin:10px 0}
+.sched-row .grow{flex:1}
+.sched-row select{background:var(--surface2);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:11px;font-family:inherit;font-size:14px}
 select{background:var(--surface2);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:11px;font-family:inherit;font-size:14px}
 .time{font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px}
 ul.events{list-style:none;margin:0;padding:8px 14px 16px}
@@ -345,9 +348,21 @@ nav.tabbar a.on{color:var(--red)}
   <div class="sec-head"><h2>排班与提醒</h2><span>对 Muse 说即可设置</span></div>
   <div class="panel">
     <div class="panel-head"><span class="icon-tile big tone-blue"><svg class="ic"><use href="#i-cal"/></svg></span><h3>自动预热 / 充电排班</h3></div>
-    <div class="row-item"><div><div class="t">工作日预热</div><div class="s">周一至周五，出发前暖好车</div></div><div class="v">未设置</div></div>
-    <div class="row-item"><div><div class="t">夜间充电</div><div class="s">插枪后自动在时段内充电</div></div><div class="v">未设置</div></div>
-    <p class="hint">对 Muse 说：「工作日早上 7 点半预热」即可设置。</p>
+    <p class="state" id="scheduleState">当前状态：等真实数据</p>
+    <div class="sched-row"><div class="grow"><div class="t" style="font-weight:600">出发预热</div><div class="s" style="color:var(--muted);font-size:12.5px">出发时间前自动暖好车</div></div>
+      <input type="time" id="departTime" value="07:30">
+      <select id="departDays"><option value="weekdays">工作日</option><option value="all">每天</option></select></div>
+    <div class="btns">
+      <button class="btn" id="departSetBtn"><span class="row">设置预热</span></button>
+      <button class="btn" id="departOffBtn"><span class="row">关闭预热</span></button>
+    </div>
+    <div class="sched-row"><div class="grow"><div class="t" style="font-weight:600">定时充电</div><div class="s" style="color:var(--muted);font-size:12.5px">插枪后等到这个时间才开始充</div></div>
+      <input type="time" id="chargeTime" value="23:00"></div>
+    <div class="btns">
+      <button class="btn" id="chargeSetBtn"><span class="row">设置定时充电</span></button>
+      <button class="btn" id="chargeOffBtn"><span class="row">关闭定时充电</span></button>
+    </div>
+    <p class="hint">也可以对 Muse 说：「工作日早上 7 点半预热」「晚上 11 点开始充电」。</p>
   </div>
   <div class="panel">
     <div class="panel-head"><span class="icon-tile big tone-graphite"><svg class="ic"><use href="#i-car"/></svg></span><h3>车内开关</h3></div>
@@ -650,6 +665,29 @@ async function sendCommand(action,params,confirm){
   if(!data)throw new Error('服务器没响应，请稍后再试');
   return data;
 }
+const timeToMinutes=(id)=>{const v=document.getElementById(id).value;const m=/^(\d{1,2}):(\d{2})$/.exec(v||'');return m?Number(m[1])*60+Number(m[2]):null};
+async function scheduleCmd(action,params,label){
+  if(!getDataConfigSafe()){await copyCmdFallback(label);return}
+  try{
+    showToast('设置中…');
+    const res=await sendCommand(action,params);
+    showToast(res.ok?'✅ '+label+'已设置':'❌ '+res.message);
+    if(res.ok)setTimeout(()=>fetchLiveStatus(false),2000);
+  }catch(e){showToast('❌ '+e.message)}
+}
+document.getElementById('departSetBtn').addEventListener('click',()=>{
+  const minutes=timeToMinutes('departTime');if(minutes===null){showToast('先选出发时间');return}
+  const weekdays=document.getElementById('departDays').value==='weekdays';
+  scheduleCmd('schedule-departure',{enabled:true,minutes,weekdays},(weekdays?'工作日':'每天')+document.getElementById('departTime').value+'出发预热');
+});
+document.getElementById('departOffBtn').addEventListener('click',()=>
+  scheduleCmd('schedule-departure',{enabled:false,minutes:0},'关闭出发预热'));
+document.getElementById('chargeSetBtn').addEventListener('click',()=>{
+  const minutes=timeToMinutes('chargeTime');if(minutes===null){showToast('先选充电时间');return}
+  scheduleCmd('schedule-charge',{enabled:true,minutes},document.getElementById('chargeTime').value+'定时充电');
+});
+document.getElementById('chargeOffBtn').addEventListener('click',()=>
+  scheduleCmd('schedule-charge',{enabled:false,minutes:0},'关闭定时充电'));
 document.querySelectorAll('[data-cmd]').forEach(b=>b.addEventListener('click',async()=>{
   const text=b.dataset.cmd;
   const actionSpec=b.dataset.action;
@@ -1096,6 +1134,15 @@ function applyLiveStatus(data){
   const sh=climate.seat_heaters||{};
   setState('seatState','座椅加热 主驾'+(sh.driver??'-')+'档 · 副驾'+(sh.passenger??'-')+
     '档 · 方向盘'+(climate.steering_heat_level??'-')+'档');
+  const sched=charging.schedule||{};
+  const fmtMin=m=>(m===null||m===undefined||m<0||m>1439)?null:
+    String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+  const depT=fmtMin(sched.departure_minutes),chgT=fmtMin(sched.charging_start_minutes);
+  setState('scheduleState','当前状态：出发预热'+
+    (sched.preconditioning_enabled&&depT?('开 · '+(sched.preconditioning_times==='weekdays'?'工作日':'每天')+' '+depT):'关')+
+    ' · 定时充电'+((sched.charging_mode==='StartAt'&&chgT)?('开 · '+chgT+'开始'):'关'));
+  document.getElementById('departSetBtn').classList.toggle('primary',!!(sched.preconditioning_enabled&&depT));
+  document.getElementById('chargeSetBtn').classList.toggle('primary',sched.charging_mode==='StartAt'&&!!chgT);
   const cc=document.getElementById('climateChargeState');
   if(cc)cc.textContent='当前状态：空调'+boolText(climate.is_climate_on??climate.is_on,'开','关')+
     ' · '+(charging.state_label||'充电未知')+
