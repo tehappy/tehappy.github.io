@@ -259,6 +259,15 @@ nav.tabbar a.on{color:var(--red)}
   <div class="panel">
     <div class="panel-head"><span class="icon-tile big tone-blue"><svg class="ic"><use href="#i-route"/></svg></span><h3>去一个地方</h3></div>
     <p class="state">填目的地，导航发到车上；自动切换为对应天气的模式</p>
+    <div id="savedPlaces" style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0"></div>
+    <div style="display:flex;gap:8px;margin-bottom:10px">
+      <input id="placeName" type="text" autocomplete="off" placeholder="名称，如：家/公司/爸妈家" style="flex:0 0 38%;box-sizing:border-box;padding:12px;border-radius:12px;border:1px solid rgba(128,128,128,.35);background:none;color:inherit;font-size:16px">
+      <div style="position:relative;flex:1">
+        <input id="placeAddr" type="text" autocomplete="off" placeholder="地址" style="width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:1px solid rgba(128,128,128,.35);background:none;color:inherit;font-size:16px">
+        <div id="placeSug" style="display:none;position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:50;background:var(--panel,#1c1c22);border:1px solid var(--line,#333);border-radius:14px;overflow:hidden;box-shadow:0 12px 32px rgba(0,0,0,.45)"></div>
+      </div>
+      <button class="btn" id="placeSaveBtn" style="flex:0 0 auto"><span class="row">保存</span></button>
+    </div>
     <div class="data-settings"><div class="fields">
       <label>目的地地址<div style="position:relative"><input type="text" id="departAddr" style="width:100%;min-height:52px;font-size:16px" placeholder="例如：1028 Nicola Ave, Port Coquitlam" autocomplete="off"><div id="addrSug" style="display:none;position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:50;background:var(--panel,#1c1c22);border:1px solid var(--line,#333);border-radius:14px;overflow:hidden;box-shadow:0 12px 32px rgba(0,0,0,.45)"></div></div></label>
       <p class="hint" style="margin:2px 0 0">经过：填路口或地点引导路线，例如 Cambie St &amp; W 41st Ave；不填直接导航。</p>
@@ -1522,6 +1531,37 @@ function setupSuggest(inp,box){
   document.addEventListener('click',e=>{if(!box.contains(e.target)&&e.target!==inp)box.style.display='none'});
 }
 setupSuggest(document.getElementById('departAddr'),document.getElementById('addrSug'));
+setupSuggest(document.getElementById('placeAddr'),document.getElementById('placeSug'));
+const PLACES_KEY='tehappy-places';
+function loadPlaces(){try{return JSON.parse(localStorage.getItem(PLACES_KEY)||'[]')}catch(e){return[]}}
+function renderPlaces(){
+  const box=document.getElementById('savedPlaces');box.innerHTML='';
+  loadPlaces().forEach((pl,i)=>{
+    const b=document.createElement('button');b.className='btn';b.style.flex='0 0 auto';
+    b.innerHTML='<span class="row"></span>';b.querySelector('.row').textContent='🧭 '+pl.name;
+    b.onclick=()=>{
+      const inp=document.getElementById('departAddr');
+      inp.value=pl.addr;inp.dataset.lat=pl.lat;inp.dataset.lon=pl.lon;
+      document.getElementById('departBtn').click();
+    };
+    const del=document.createElement('button');del.className='btn';del.style.flex='0 0 auto';
+    del.innerHTML='<span class="row">✕</span>';
+    del.onclick=()=>{const a=loadPlaces();a.splice(i,1);localStorage.setItem(PLACES_KEY,JSON.stringify(a));renderPlaces();};
+    box.appendChild(b);box.appendChild(del);
+  });
+}
+renderPlaces();
+document.getElementById('placeSaveBtn').addEventListener('click',()=>{
+  const name=document.getElementById('placeName').value.trim();
+  const inp=document.getElementById('placeAddr');
+  if(!name||!inp.value.trim()){showToast('填名称和地址');return}
+  if(!inp.dataset.lat){showToast('从联想里选一个地址');return}
+  const a=loadPlaces().filter(pl=>pl.name!==name);
+  a.push({name,addr:inp.value.trim(),lat:parseFloat(inp.dataset.lat),lon:parseFloat(inp.dataset.lon)});
+  localStorage.setItem(PLACES_KEY,JSON.stringify(a.slice(-10)));
+  document.getElementById('placeName').value='';inp.value='';delete inp.dataset.lat;delete inp.dataset.lon;
+  renderPlaces();showToast('✅ 已保存「'+name+'」，点它一键导航');
+});
 [1,2,3].forEach(n=>setupSuggest(document.getElementById('viaAddr'+n),document.getElementById('viaSug'+n)));
 setupSuggest(document.getElementById('homeAddr'),document.getElementById('homeSug'));
 document.getElementById('homeAddr').addEventListener('change',()=>{
