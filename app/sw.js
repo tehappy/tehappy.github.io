@@ -1,4 +1,4 @@
-const CACHE = 'tehappy-v69-vehicle-settings';
+const CACHE = 'tehappy-v70-dashboard-wrap-chime';
 const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));

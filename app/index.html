@@ -610,6 +610,45 @@ nav.tabbar a.on{color:var(--red)}
 </section>
 
 <section>
+  <div class="sec-head"><h2>驾驶仪表盘</h2><span>横屏放着看</span></div>
+  <div class="panel" style="text-align:center">
+    <div id="dashSpeed" style="font-size:96px;font-weight:800;line-height:1">--</div>
+    <div style="color:var(--muted)">km/h · <span id="dashSource">点下面开始，用手机 GPS 测速</span></div>
+    <div id="dashInfo" style="margin:12px 0;color:var(--muted)">电量 -- · 续航 -- · 档位 --</div>
+    <button class="btn" id="dashBtn" style="width:100%"><span class="row">开始仪表盘</span></button>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><h2>数字车衣</h2><span>车机 Paint Shop 用</span></div>
+  <div class="panel">
+    <p class="state">做一张 1024×1024 PNG，导出后在 Tesla App「Creations → Wrap → Upload」上传，或放 USB 的 Wraps 文件夹，车机 Toybox → Paint Shop → Wraps 里选。</p>
+    <canvas id="wrapCanvas" width="1024" height="1024" style="width:100%;border-radius:14px;border:1px solid var(--line);background:#888"></canvas>
+    <div class="sched-row"><span>底色</span><input type="color" id="wrapColor" value="#3a3f44">
+      <span>文字</span><input type="text" id="wrapText" placeholder="如 特幸福" style="flex:1;width:auto"></div>
+    <div class="sched-row"><span>图片</span><input type="file" id="wrapImg" accept="image/*" style="flex:1">
+      <span>大小</span><input type="range" id="wrapScale" min="20" max="150" value="80"></div>
+    <div class="btns">
+      <button class="btn" id="wrapDrawBtn"><span class="row">预览</span></button>
+      <button class="btn" id="wrapDownloadBtn"><span class="row">导出 PNG</span></button>
+    </div>
+    <p class="hint">图片拖动位置：点画布任意处，图片中心移到那里。复杂对位设计建议用官方模板在电脑上做，这个适合纯色+文字+图片。</p>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><span class="icon-tile big tone-amber"><svg class="ic"><use href="#i-bell"/></svg></span><h3>锁车提示音</h3></div>
+    <p class="state">选一个音效导出 LockChime.wav，放 USB 根目录（不要放文件夹里），插车上后 Toybox → Boombox → Lock Sound 选 USB。</p>
+    <div class="btns">
+      <button class="btn" data-chime="ding"><span class="row">叮咚</span></button>
+      <button class="btn" data-chime="coin"><span class="row">金币</span></button>
+      <button class="btn" data-chime="bird"><span class="row">鸟叫</span></button>
+      <button class="btn" data-chime="horn"><span class="row">小喇叭</span></button>
+    </div>
+    <div class="sched-row"><span>自己的音频</span><input type="file" id="chimeFile" accept="audio/*" style="flex:1"></div>
+    <p class="hint">自己的音频会自动截前 5 秒转成 LockChime.wav 下载。</p>
+  </div>
+</section>
+
+<section>
   <div class="sec-head"><h2>这样对 Muse 说</h2><span>点按复制</span></div>
   <div class="cmds">
     <button class="cmd" data-cmd="把车预热到 22 度" data-action='climate-on|set-temp:{"temp":22}'><svg class="ic"><use href="#i-copy"/></svg>把车预热到 22 度</button>
@@ -749,6 +788,93 @@ document.getElementById('speedLimitSetBtn').addEventListener('click',()=>{
   const kmh=Number(document.getElementById('speedLimitInput').value);
   if(!(kmh>=80&&kmh<=193)){showToast('限速填 80-193 km/h');return}
   simpleCmd('speed-limit-set',{kmh},'限速设为 '+kmh+' km/h',true);
+});
+
+// 驾驶仪表盘（手机 GPS 测速）
+let dashWatch=null;
+document.getElementById('dashBtn').addEventListener('click',()=>{
+  const btn=document.getElementById('dashBtn');
+  if(dashWatch!==null){navigator.geolocation.clearWatch(dashWatch);dashWatch=null;
+    btn.querySelector('.row').textContent='开始仪表盘';return}
+  if(!navigator.geolocation){showToast('这个浏览器不支持定位');return}
+  btn.querySelector('.row').textContent='停止仪表盘';
+  dashWatch=navigator.geolocation.watchPosition(pos=>{
+    const sp=pos.coords.speed;
+    document.getElementById('dashSpeed').textContent=(sp===null||sp===undefined)?'--':Math.round(sp*3.6);
+    document.getElementById('dashSource').textContent='手机 GPS';
+    const d=window.__lastStatus;
+    if(d)document.getElementById('dashInfo').textContent='电量 '+(d.battery.level_percent??'--')+'% · 续航 '+(d.battery.range_km??'--')+' km · 档位 '+((d.location||{}).shift_state||'--');
+  },()=>showToast('定位没开，仪表盘用不了'),{enableHighAccuracy:true});
+});
+// 数字车衣
+const wrapState={img:null,x:512,y:512};
+function drawWrap(){
+  const c=document.getElementById('wrapCanvas'),ctx=c.getContext('2d');
+  ctx.fillStyle=document.getElementById('wrapColor').value;ctx.fillRect(0,0,1024,1024);
+  if(wrapState.img){
+    const scale=Number(document.getElementById('wrapScale').value)/100;
+    const w=1024*scale,h=w*wrapState.img.height/wrapState.img.width;
+    ctx.drawImage(wrapState.img,wrapState.x-w/2,wrapState.y-h/2,w,h);
+  }
+  const text=document.getElementById('wrapText').value.trim();
+  if(text){ctx.fillStyle='#fff';ctx.font='bold 110px sans-serif';ctx.textAlign='center';
+    ctx.shadowColor='rgba(0,0,0,.5)';ctx.shadowBlur=12;ctx.fillText(text,512,920);}
+}
+document.getElementById('wrapImg').addEventListener('change',e=>{
+  const f=e.target.files[0];if(!f)return;
+  const img=new Image();img.onload=()=>{wrapState.img=img;drawWrap()};
+  img.src=URL.createObjectURL(f);
+});
+document.getElementById('wrapCanvas').addEventListener('click',e=>{
+  const r=e.target.getBoundingClientRect();
+  wrapState.x=(e.clientX-r.left)/r.width*1024;wrapState.y=(e.clientY-r.top)/r.height*1024;drawWrap();
+});
+document.getElementById('wrapDrawBtn').addEventListener('click',drawWrap);
+document.getElementById('wrapDownloadBtn').addEventListener('click',()=>{
+  drawWrap();
+  document.getElementById('wrapCanvas').toBlob(b=>{
+    const a=document.createElement('a');a.href=URL.createObjectURL(b);
+    a.download='tehappy-wrap.png';a.click();
+    showToast('已导出，去 Tesla App 上传');
+  },'image/png');
+});
+drawWrap();
+// 锁车提示音
+function wavBlob(samples,sampleRate){
+  const buf=new ArrayBuffer(44+samples.length*2),v=new DataView(buf);
+  const wstr=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+  wstr(0,'RIFF');v.setUint32(4,36+samples.length*2,true);wstr(8,'WAVEfmt ');
+  v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+  v.setUint32(24,sampleRate,true);v.setUint32(28,sampleRate*2,true);
+  v.setUint16(32,2,true);v.setUint16(34,16,true);wstr(36,'data');
+  v.setUint32(40,samples.length*2,true);
+  samples.forEach((x,i)=>v.setInt16(44+i*2,Math.max(-1,Math.min(1,x))*32767,true));
+  return new Blob([buf],{type:'audio/wav'});
+}
+function downloadChime(samples){
+  const a=document.createElement('a');a.href=URL.createObjectURL(wavBlob(samples,44100));
+  a.download='LockChime.wav';a.click();showToast('已导出 LockChime.wav，放 USB 根目录');
+}
+const CHIMES={ding:[[880,.18],[1318,.35]],coin:[[988,.1],[1319,.45]],bird:[[2400,.09],[2900,.09],[2400,.16]],horn:[[392,.16],[523,.16],[659,.3]]};
+document.querySelectorAll('[data-chime]').forEach(b=>b.addEventListener('click',()=>{
+  const notes=CHIMES[b.dataset.chime],sr=44100,samples=[];
+  notes.forEach(([freq,dur])=>{
+    for(let i=0;i<sr*dur;i++){const t=i/sr;
+      samples.push(Math.sin(2*Math.PI*freq*t)*Math.exp(-3*t)*0.7);}
+  });
+  downloadChime(samples);
+}));
+document.getElementById('chimeFile').addEventListener('change',async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{
+    const ctx=new (window.AudioContext||window.webkitAudioContext)();
+    const audio=await ctx.decodeAudioData(await f.arrayBuffer());
+    const sr=44100,len=Math.min(audio.length,5*audio.sampleRate),samples=[];
+    const ch=audio.getChannelData(0);
+    for(let i=0;i<len*audio.sampleRate/sr;i+=audio.sampleRate/sr)
+      samples.push(ch[Math.floor(i)]||0);
+    downloadChime(samples.slice(0,5*sr));
+  }catch(err){showToast('这个音频读不了，换一个试试')}
 });
 document.querySelectorAll('[data-cmd]').forEach(b=>b.addEventListener('click',async()=>{
   const text=b.dataset.cmd;
@@ -1057,7 +1183,7 @@ function boolText(value,onText,offText){
   return value===true?onText:value===false?offText:'未知';
 }
 function applyLiveStatus(data){
-  hasLiveData=true;
+  hasLiveData=true;window.__lastStatus=data;
   const battery=data.battery||{},charging=data.charging||{},climate=data.climate||{};
   const security=data.security||{},location=data.location||{},vehicle=data.vehicle||{};
   if(location.latitude!=null&&location.longitude!=null)window.__vehicleLoc={lat:location.latitude,lon:location.longitude};
