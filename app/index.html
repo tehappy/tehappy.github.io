@@ -557,9 +557,10 @@ nav.tabbar a.on{color:var(--red)}
 
   <div class="panel" id="goddess">
     <div class="panel-head"><span class="icon-tile big tone-red"><svg class="ic"><use href="#i-flame"/></svg></span><h3>女神温暖舒适模式</h3></div>
-    <p class="state">一键：副驾 24° + 副驾座椅加热 2 档，主驾保持 22°</p>
+    <p class="state">女神坐哪边点哪边：她那边 24° + 座椅加热 2 档，另一边保持 22°</p>
     <div class="btns">
-      <button class="btn" style="grid-column:1/-1" data-cmd="开女神温暖舒适模式" data-action='climate-on|set-temp:{"temp":22,"passenger_temp":24}|seat-heat:{"seat":1,"level":2}'><span class="row"><svg class="ic"><use href="#i-flame"/></svg>开女神温暖舒适模式</span></button>
+      <button class="btn" data-cmd="女神坐副驾，开女神温暖舒适模式" data-action='climate-on|set-temp:{"temp":22,"passenger_temp":24}|seat-heat:{"seat":1,"level":2}'><span class="row"><svg class="ic"><use href="#i-flame"/></svg>女神坐副驾</span></button>
+      <button class="btn" data-cmd="女神开车，开女神温暖舒适模式" data-action='climate-on|set-temp:{"temp":24,"passenger_temp":22}|seat-heat:{"seat":0,"level":2}'><span class="row"><svg class="ic"><use href="#i-flame"/></svg>女神开车</span></button>
     </div>
     <div class="row-item"><div><div class="t">省电</div><div class="s">座椅加热贴身暖，比空调升温省电</div></div><div class="v">推荐</div></div>
   </div>
