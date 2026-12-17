@@ -1034,7 +1034,9 @@ function renderSessions(entries){
     }else sessions.push({...cur,ongoing:true});
   }
   const fmt=t=>new Date(t).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});
-  el.innerHTML='<p class="hint" style="margin-top:14px">每次充电记录（最近5次）</p>'+
+  const partial=entries.length&&entries[0].charging==='Charging';
+  el.innerHTML='<p class="hint" style="margin-top:14px">每次充电记录（最近5次）'+
+    (partial?' · 最早一次记录不完整（记录开始时已在充电）':'')+'</p>'+
     (sessions.length?sessions.slice(-5).reverse().map(x=>{
       const rangeAdded=(x.end.range_km!=null&&x.start.range_km!=null)?
         Math.round(x.end.range_km-x.start.range_km):null;
