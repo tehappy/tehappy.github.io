@@ -247,13 +247,13 @@ nav.tabbar a.on{color:var(--red)}
   <div class="sec-head"><h2>常用控制</h2><span>点按直接执行</span></div>
   <div class="panel">
     <div class="panel-head"><span class="icon-tile big tone-red"><svg class="ic"><use href="#i-flame"/></svg></span><h3>空调与充电</h3></div>
-    <p class="state">空调与充电控制</p>
+    <p class="state" id="climateChargeState">空调与充电控制</p>
     <div class="btns">
-      <button class="btn primary" data-cmd="把车预热到 22 度" data-action='climate-on|set-temp:{"temp":22}'><span class="row"><svg class="ic"><use href="#i-flame"/></svg>预热空调</span></button>
+      <button class="btn" data-cmd="把车预热到 22 度" data-action='climate-on|set-temp:{"temp":22}'><span class="row"><svg class="ic"><use href="#i-flame"/></svg>预热空调</span></button>
       <button class="btn" data-cmd="关闭空调" data-action='climate-off'><span class="row"><svg class="ic"><use href="#i-wind"/></svg>关闭空调</span></button>
       <button class="btn" data-cmd="空调主驾调到22度，副驾调到20度" data-action='set-temp:{"temp":22,"passenger_temp":20}'><span class="row"><svg class="ic"><use href="#i-wind"/></svg>双区温度</span></button>
       <button class="btn" data-cmd="空调双区都调到22度" data-action='set-temp:{"temp":22,"passenger_temp":22}'><span class="row"><svg class="ic"><use href="#i-wind"/></svg>双区同步22°</span></button>
-      <button class="btn blue" data-cmd="开始充电，充到 80%" data-action='charge-limit:{"percent":80}|charge-start'><span class="row"><svg class="ic"><use href="#i-zap"/></svg>开始充电</span></button>
+      <button class="btn" data-cmd="开始充电，充到 80%" data-action='charge-limit:{"percent":80}|charge-start'><span class="row"><svg class="ic"><use href="#i-zap"/></svg>开始充电</span></button>
       <button class="btn" data-cmd="停止充电" data-action='charge-stop'><span class="row"><svg class="ic"><use href="#i-plug"/></svg>停止充电</span></button>
       <button class="btn" data-cmd="打开哨兵模式" data-action='sentry-on'><span class="row"><svg class="ic"><use href="#i-shield"/></svg>哨兵开</span></button>
       <button class="btn" data-cmd="锁车" data-action='lock'><span class="row"><svg class="ic"><use href="#i-lock"/></svg>锁车</span></button>
@@ -971,7 +971,7 @@ function applyLiveStatus(data){
   document.getElementById('sentryState').textContent=
     '当前状态：'+boolText(security.sentry_mode,'哨兵开','哨兵关');
   document.getElementById('sentryOnBtn').classList.toggle('primary',security.sentry_mode===true);
-  document.getElementById('sentryOffBtn').classList.toggle('primary',security.sentry_mode===false);
+  document.getElementById('sentryOffBtn').classList.remove('primary');
   setMetric('cardBattery',battery.level_percent,'%');
   document.getElementById('cardBatteryNote').textContent=
     '充电上限 '+valueOrDash(battery.charge_limit_percent)+'%'+
@@ -1057,7 +1057,16 @@ function applyLiveStatus(data){
     const a=b.dataset.action;
     if(['keeper-on','dog-mode','camp-keeper'].includes(a))b.classList.toggle('primary',a===activeAction);
     if(a==='bioweapon-on')b.classList.toggle('primary',climate.bioweapon_mode===true);
+    if(a.startsWith('climate-on'))b.classList.toggle('primary',(climate.is_climate_on??climate.is_on)===true);
+    if(a.includes('charge-start'))b.classList.toggle('blue',charging.state==='Charging');
+    if(a==='sentry-on')b.classList.toggle('primary',security.sentry_mode===true);
+    if(a==='lock')b.classList.toggle('primary',security.locked===true);
   });
+  const cc=document.getElementById('climateChargeState');
+  if(cc)cc.textContent='当前状态：空调'+boolText(climate.is_climate_on??climate.is_on,'开','关')+
+    ' · '+(charging.state_label||'充电未知')+
+    ' · 哨兵'+boolText(security.sentry_mode,'开','关')+
+    ' · '+boolText(security.locked,'已锁车','未锁车');
   document.querySelectorAll('[data-live-tag]').forEach(tag=>{
     tag.textContent='实时';tag.classList.add('live');
   });
