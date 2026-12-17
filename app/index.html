@@ -1020,7 +1020,15 @@ function renderSessions(entries){
       if(!charging){sessions.push(cur);cur=null;}
     }
   }
-  if(cur)sessions.push({...cur,ongoing:true});
+  if(cur){
+    const live=window.__lastStatus&&window.__lastStatus.charging;
+    if(live&&live.state&&live.state!=='Charging'){
+      // 实时状态已拔枪/停止，记录还没更新到，按已结束显示
+      sessions.push({...cur,end:{...cur.end,t:new Date().toISOString(),
+        battery:window.__lastStatus.battery?.level_percent??cur.end.battery,
+        range_km:window.__lastStatus.battery?.range_km??cur.end.range_km}});
+    }else sessions.push({...cur,ongoing:true});
+  }
   const fmt=t=>new Date(t).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});
   el.innerHTML='<p class="hint" style="margin-top:14px">每次充电记录（最近5次）</p>'+
     (sessions.length?sessions.slice(-5).reverse().map(x=>{
@@ -1095,6 +1103,7 @@ document.getElementById('chargeStatsBtn').addEventListener('click',async()=>{
   await loadChargeStats();showToast('充电统计已刷新');
 });
 setTimeout(loadChargeStats,2500);
+setTimeout(loadChargeStats,7000);
 document.querySelectorAll('[data-cmd]').forEach(b=>b.addEventListener('click',async()=>{
   const text=b.dataset.cmd;
   const actionSpec=b.dataset.action;
@@ -1585,6 +1594,7 @@ function applyServerState(data){
     (data.message||'请稍后再刷新。')+
     (hasLiveData?' 页面保留上次读到的数据。':' 页面数字仍为示例。'));
 }
+setInterval(()=>{if(!document.hidden)fetchLiveStatus(false);},60000);
 async function fetchLiveStatus(showResultToast){
   const config=loadDataConfig();
   if(!config){
