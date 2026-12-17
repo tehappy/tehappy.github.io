@@ -268,7 +268,7 @@ nav.tabbar a.on{color:var(--red)}
   <div class="panel">
     <div class="panel-head"><span class="icon-tile big tone-blue"><svg class="ic"><use href="#i-route"/></svg></span><h3>去一个地方</h3></div>
     <p class="state">填目的地，导航发到车上；自动切换为对应天气的模式</p>
-    <div id="savedPlaces" style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0"></div>
+    <div id="savedPlaces" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0"></div>
     <div style="display:flex;gap:8px;margin-bottom:10px">
       <input id="placeName" type="text" autocomplete="off" placeholder="名称" style="flex:0 0 26%;box-sizing:border-box;padding:12px;border-radius:12px;border:1px solid rgba(128,128,128,.35);background:none;color:inherit;font-size:16px">
       <div style="position:relative;flex:1">
@@ -1558,34 +1558,34 @@ const PRESET_PLACES=['家','爸妈家','岳父母家','自己公司','老婆公�
 function renderPlaces(){
   const box=document.getElementById('savedPlaces');box.innerHTML='';
   const saved=loadPlaces();
-  PRESET_PLACES.forEach(name=>{
-    if(saved.some(pl=>pl.name===name))return;
-    const b=document.createElement('button');b.className='btn';b.style.flex='0 0 auto';b.style.opacity='.65';
-    const icon=name==='家'?'i-home':/公司/.test(name)?'i-building':/学校/.test(name)?'i-pin':'i-heart';
-    b.innerHTML='<span class="row"><svg class="ic"><use href="#'+icon+'"/></svg></span>';
-    b.querySelector('.row').append(document.createTextNode(name+'＋'));
-    b.onclick=()=>{
+  const iconFor=name=>name==='家'?'i-home':/公司|单位|办公室|work|office/i.test(name)?'i-building':/爸妈|父母|岳|家人/.test(name)?'i-heart':'i-pin';
+  const makeBtn=(name,pl)=>{
+    const wrap=document.createElement('div');wrap.style.position='relative';
+    const b=document.createElement('button');b.className='btn';b.style.width='100%';
+    if(!pl)b.style.opacity='.6';
+    b.innerHTML='<span class="row"><svg class="ic"><use href="#'+iconFor(name)+'"/></svg></span>';
+    b.querySelector('.row').append(document.createTextNode(pl?name:name+'＋'));
+    b.onclick=pl?()=>{
+      const inp=document.getElementById('departAddr');
+      inp.value=pl.addr;inp.dataset.lat=pl.lat;inp.dataset.lon=pl.lon;
+      document.getElementById('departBtn').click();
+    }:()=>{
       document.getElementById('placeName').value=name;
       document.getElementById('placeAddr').focus();
       showToast('填「'+name+'」的地址，选联想后保存');
     };
-    box.appendChild(b);
-  });
-  saved.forEach((pl,i)=>{
-    const b=document.createElement('button');b.className='btn';b.style.flex='0 0 auto';
-    const icon=pl.name==='家'?'i-home':/公司|单位|办公室|work|office/i.test(pl.name)?'i-building':/爸妈|父母|岳|家人/.test(pl.name)?'i-heart':'i-pin';
-    b.innerHTML='<span class="row"><svg class="ic"><use href="#'+icon+'"/></svg></span>';
-    b.querySelector('.row').append(document.createTextNode(pl.name));
-    b.onclick=()=>{
-      const inp=document.getElementById('departAddr');
-      inp.value=pl.addr;inp.dataset.lat=pl.lat;inp.dataset.lon=pl.lon;
-      document.getElementById('departBtn').click();
-    };
-    const del=document.createElement('button');del.className='btn';del.style.flex='0 0 auto';
-    del.innerHTML='<span class="row">✕</span>';
-    del.onclick=()=>{const a=loadPlaces();a.splice(i,1);localStorage.setItem(PLACES_KEY,JSON.stringify(a));renderPlaces();};
-    box.appendChild(b);box.appendChild(del);
-  });
+    wrap.appendChild(b);
+    if(pl){
+      const del=document.createElement('button');
+      del.textContent='✕';
+      del.style.cssText='position:absolute;top:4px;right:6px;background:none;border:none;color:var(--muted,#999);font-size:13px;padding:4px;cursor:pointer';
+      del.onclick=e=>{e.stopPropagation();const a=loadPlaces().filter(x=>x.name!==name);localStorage.setItem(PLACES_KEY,JSON.stringify(a));renderPlaces();};
+      wrap.appendChild(del);
+    }
+    box.appendChild(wrap);
+  };
+  PRESET_PLACES.forEach(name=>makeBtn(name,saved.find(pl=>pl.name===name)));
+  saved.filter(pl=>!PRESET_PLACES.includes(pl.name)).forEach(pl=>makeBtn(pl.name,pl));
 }
 renderPlaces();
 document.getElementById('placeSaveBtn').addEventListener('click',()=>{
