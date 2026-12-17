@@ -510,13 +510,8 @@ nav.tabbar a.on{color:var(--red)}
   </div>
   <div class="panel" id="parkprotect">
     <div class="panel-head"><span class="icon-tile big tone-blue"><svg class="ic"><use href="#i-shield"/></svg></span><h3>停车场防鼠虫模式</h3></div>
-    <p class="state" id="parkProtectState">停车离开后自动执行，不用记着关进风口</p>
+    <p class="state" id="parkProtectState">🟢 开着：停车离开后自动执行，不用按</p>
     <div class="chips"><span class="chip">内循环关进风口</span><span class="chip">关车窗</span><span class="chip">锁车</span><span class="chip">哨兵开</span></div>
-    <div class="btns">
-      <button class="btn" style="grid-column:1/-1" id="parkProtectOnBtn"><span class="row"><svg class="ic"><use href="#i-shield"/></svg>开停车场防鼠虫模式</span></button>
-      <button class="btn" id="parkProtectOffBtn"><span class="row">关这个模式</span></button>
-      <button class="btn" data-cmd="打开哨兵模式" data-action='sentry-on'><span class="row"><svg class="ic"><use href="#i-shield"/></svg>哨兵开</span></button>
-    </div>
   </div>
   <div class="panel" id="snow">
     <div class="panel-head"><span class="icon-tile big tone-cyan"><svg class="ic"><use href="#i-snow"/></svg></span><h3>雪天模式</h3></div>
@@ -989,25 +984,6 @@ document.getElementById('automationSaveBtn').addEventListener('click',async()=>{
     if(data)showToast('✅ '+data.message);
   }catch(e){showToast('❌ '+e.message)}
 });
-
-// 停车场防鼠虫模式开关（保留其他自动化规则和家的位置）
-async function setParkProtect(on){
-  try{
-    const cur=await workerApi('/api/datalog',{method:'GET'});
-    if(!cur)return;
-    const a=cur.automation||{};
-    const data=await workerApi('/api/automation',{method:'POST',body:JSON.stringify({
-      home:a.home||automationHome,
-      rules:{...(a.rules||{}),park_protect:on}})});
-    if(data){
-      document.getElementById('ruleParkProtect').checked=on;
-      document.getElementById('parkProtectState').textContent=on?'🟢 开着：停车离开后自动内循环+关窗+锁车+哨兵':'⚪ 关着：停车离开不会自动执行';
-      showToast(on?'✅ 停车场防鼠虫模式已开':'✅ 停车场防鼠虫模式已关');
-    }
-  }catch(e){showToast('❌ '+e.message)}
-}
-document.getElementById('parkProtectOnBtn').addEventListener('click',()=>setParkProtect(true));
-document.getElementById('parkProtectOffBtn').addEventListener('click',()=>setParkProtect(false));
 
 // 星链
 document.getElementById('starlinkRefreshBtn').addEventListener('click',async()=>{
