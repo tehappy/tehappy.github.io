@@ -298,7 +298,10 @@ nav.tabbar a.on{color:var(--red)}
       <button class="btn" data-cmd="开前备箱（敏感操作，请先确认）" data-action='frunk'><span class="row"><svg class="ic"><use href="#i-car"/></svg>开前备箱</span><span class="warn">需逐次确认</span></button>
       <button class="btn" data-cmd="开后备箱（敏感操作，请先确认）" data-action='trunk'><span class="row"><svg class="ic"><use href="#i-car"/></svg>开后备箱</span><span class="warn">需逐次确认</span></button>
       <button class="btn" data-cmd="闪灯鸣笛找车" data-action='pickup-mode'><span class="row"><svg class="ic"><use href="#i-horn"/></svg>闪灯鸣笛</span></button>
+      <button class="btn" data-cmd="把车窗打开通风" data-action='windows-vent'><span class="row"><svg class="ic"><use href="#i-window-open"/></svg>车窗通风</span></button>
+      <button class="btn" data-cmd="关闭所有车窗" data-action='windows-close'><span class="row"><svg class="ic"><use href="#i-window"/></svg>关闭车窗</span></button>
     </div>
+    <p class="state" id="windowsState" style="margin:12px 0 0">车窗：等真实数据</p>
     <p class="hint">解锁和开箱每次都要你确认，Muse 不会自己执行。</p>
   </div>
   <div class="panel">
@@ -370,14 +373,6 @@ nav.tabbar a.on{color:var(--red)}
 </section>
 
 <section>
-  <div class="panel">
-    <div class="panel-head"><span class="icon-tile big tone-graphite"><svg class="ic"><use href="#i-window"/></svg></span><h3>车窗开关</h3></div>
-    <p class="state" id="windowsState">当前状态：等真实数据</p>
-    <div class="btns">
-      <button class="btn" data-cmd="把车窗打开通风" data-action='windows-vent'><span class="row"><svg class="ic"><use href="#i-window-open"/></svg>车窗通风</span></button>
-      <button class="btn" data-cmd="关闭所有车窗" data-action='windows-close'><span class="row"><svg class="ic"><use href="#i-window"/></svg>关闭车窗</span></button>
-    </div>
-  </div>
   <div class="panel">
     <div class="panel-head"><span class="icon-tile big tone-cyan"><svg class="ic"><use href="#i-defrost"/></svg></span><h3>前挡风玻璃除雾</h3></div>
     <p class="state" id="defrostState">当前状态：等真实数据</p>
