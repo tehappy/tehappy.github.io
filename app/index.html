@@ -217,7 +217,7 @@ nav.tabbar a.on{color:var(--red)}
 </defs></svg>
 
 <div class="wrap">
-<div class="notice" id="dataNotice"><span class="tile"><svg class="ic"><use href="#i-alert"/></svg></span><div id="dataNoticeText"><b>示例模式 · 未连接车辆。</b>这里的数字都是示例，提车配对后接真实数据。解锁、开前备箱等敏感操作，每次都会先让你确认。</div></div>
+<div class="notice" id="dataNotice"><span class="tile"><svg class="ic"><use href="#i-alert"/></svg></span><div id="dataNoticeText"><b>示例模式 · 未连接车辆。</b>这里的数字都是示例，连接车辆后接真实数据。解锁、开前备箱等敏感操作，每次都会先让你确认。</div></div>
 
 <header class="hero" id="home">
   <div class="hero-top">
@@ -522,7 +522,7 @@ nav.tabbar a.on{color:var(--red)}
   </div>
   <div class="panel" id="snow">
     <div class="panel-head"><span class="icon-tile big tone-cyan"><svg class="ic"><use href="#i-snow"/></svg></span><h3>雪天模式</h3></div>
-    <p class="state">温哥华冬天一键：预热 + 前挡除霜 + 座椅/方向盘加热 + 充电上限 90%</p>
+    <p class="state">冬天一键：预热 + 前挡除霜 + 座椅/方向盘加热 + 充电上限 90%</p>
     <div class="chips"><span class="chip">预热空调 22°</span><span class="chip">前挡最大除霜</span><span class="chip">倒后镜加热</span><span class="chip">主驾座椅加热</span><span class="chip">方向盘加热</span><span class="chip">充电上限 90%</span></div>
     <div class="btns">
       <button class="btn" style="grid-column:1/-1" data-cmd="开雪天模式" data-action='snow-mode'><span class="row"><svg class="ic"><use href="#i-snow"/></svg>开雪天模式</span></button>
@@ -693,7 +693,7 @@ nav.tabbar a.on{color:var(--red)}
       <button class="btn" id="starlinkRefreshBtn"><span class="row">刷新星链状态</span></button>
       <button class="btn" data-starlink-cmd="reboot"><span class="row">重启碟子</span></button>
     </div>
-    <p class="hint">车载 WiFi：ModelY-Starlink。车载盒子装好后，它在车里读星链数据上报到这里，命令也由车载盒子执行。</p>
+    <p class="hint">车载 WiFi 名字在星链 app 里设置。车载盒子装好后，它在车里读星链数据上报到这里，命令也由车载盒子执行。</p>
     <div class="btns" style="margin-top:10px">
       <a class="btn" href="https://starlink.com/?referral=RC-DF-17325236-96795-11" target="_blank" rel="noopener" style="grid-column:1/-1;text-decoration:none"><span class="row"><span style="letter-spacing:.35em;font-weight:700">STARLINK</span> 推荐链接买 Mini（返 $150）</span></a>
     </div>
@@ -1477,9 +1477,10 @@ function setupSuggest(inp,box){
             if(/^\d+(st|nd|rd|th)$/i.test(t))return'W '+t+' Ave';
             if(!/\b(st|ave|street|avenue|rd|road|dr|drive|blvd|hwy|way)\b/i.test(t))return t+' St';
             return t};
-          const iq=fix(parts[0])+' & '+fix(parts[1])+', Vancouver';
+          const iq=fix(parts[0])+' & '+fix(parts[1]);
           try{
-            const nr=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(iq));
+            const vb=(geo.lon-0.5)+','+(geo.lat+0.5)+','+(geo.lon+0.5)+','+(geo.lat-0.5);
+            const nr=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&bounded=1&viewbox='+vb+'&q='+encodeURIComponent(iq));
             const nd=await nr.json();
             if(nd&&nd[0])list.unshift({display_name:'路口：'+iq,lat:parseFloat(nd[0].lat),lon:parseFloat(nd[0].lon)});
           }catch(e){}
@@ -1558,7 +1559,7 @@ function fmtDataTime(value){
   const date=new Date(value);
   if(Number.isNaN(date.getTime()))return '未知时间';
   return new Intl.DateTimeFormat('zh-CN',{
-    timeZone:'America/Vancouver',month:'numeric',day:'numeric',
+    month:'numeric',day:'numeric',
     hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false
   }).format(date);
 }
@@ -1756,15 +1757,15 @@ function applyLiveStatus(data){
     tag.textContent='实时';tag.classList.add('live');
   });
   const updated=fmtDataTime(data.updated_at||data.fetched_at);
-  dataEls.statusMode.textContent='真实数据 · 温哥华时间 '+updated;
-  dataEls.updatedAt.textContent='更新于 '+updated+'（温哥华时间）';
+  dataEls.statusMode.textContent='真实数据 · '+updated;
+  dataEls.updatedAt.textContent='更新于 '+updated+'';
   setConnectionPill('refresh','已连接 · 真实数据');
   setDataNotice(true,'真实数据已连接。',
     '下面车辆状态来自 Tesla 官方 API。敏感操作每次先确认。');
 }
 function applyServerState(data){
   const updated=fmtDataTime(data.updated_at||new Date().toISOString());
-  dataEls.updatedAt.textContent='服务器已连接 · '+updated+'（温哥华时间）';
+  dataEls.updatedAt.textContent='服务器已连接 · '+updated+'';
   dataEls.statusMode.textContent=hasLiveData?'真实数据可能已过期':'暂无真实数值';
   setConnectionPill('key',data.state==='not_authorized'?'访问码已授权 · 待连接 Tesla':data.state==='asleep_or_offline'?'车辆睡觉/离线':'暂无车辆');
   setDataNotice(false,
@@ -1804,7 +1805,7 @@ async function fetchLiveStatus(showResultToast){
     const message=error&&error.name==='AbortError'
       ?'连接超时，请稍后重试'
       :(error&&error.message)||'连接失败';
-    dataEls.updatedAt.textContent='刷新失败 · '+fmtDataTime(new Date().toISOString())+'（温哥华时间）';
+    dataEls.updatedAt.textContent='刷新失败 · '+fmtDataTime(new Date().toISOString())+'';
     dataEls.statusMode.textContent=hasLiveData?'真实数据可能已过期':'连接失败 · 仍为示例';
     setConnectionPill('wifioff','连接失败');
     setDataNotice(false,'真实数据连接失败。',message+'。'+
