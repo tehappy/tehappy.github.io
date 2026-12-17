@@ -339,11 +339,11 @@ nav.tabbar a.on{color:var(--red)}
       <button class="btn" data-cmd="开访客模式" data-action='guest-mode-on'><span class="row">访客模式开</span></button>
       <button class="btn" data-cmd="关访客模式" data-action='guest-mode-off'><span class="row">访客模式关</span></button>
     </div>
-    <div class="sched-row"><div class="grow"><div style="font-weight:600">车辆名字</div></div>
-      <input type="text" id="vehicleNameInput" placeholder="如 特幸福" style="width:130px">
+    <div class="sched-row"><div class="grow"><div style="font-weight:600">车辆名字</div><div style="font-size:12px;color:var(--muted)">Tesla app 和车机上显示的名字</div></div>
+      <input type="text" id="vehicleNameInput" placeholder="如 特幸福" style="width:130px" autocomplete="off">
       <button class="btn" id="vehicleNameBtn"><span class="row">改名</span></button></div>
     <div class="sched-row"><div class="grow"><div style="font-weight:600">限速模式</div><div style="color:var(--muted);font-size:12.5px">给家人开时限最高速度，需 PIN</div></div>
-      <input type="text" id="speedLimitInput" inputmode="numeric" placeholder="km/h" style="width:80px">
+      <input type="text" id="speedLimitInput" inputmode="numeric" placeholder="km/h" style="width:80px" autocomplete="off">
       <button class="btn" id="speedLimitSetBtn"><span class="row">设限速</span></button></div>
     <div class="btns">
       <button class="btn" data-cmd="开限速模式（敏感操作，请先确认）" data-action='speed-limit-on'><span class="row">限速开</span><span class="warn">需逐次确认</span></button>
@@ -455,7 +455,7 @@ nav.tabbar a.on{color:var(--red)}
       <span class="time"><span id="cur">0:00</span> / 10:00</span>
     </div>
     <div class="controls">
-      <input type="text" id="jump" placeholder="分:秒" inputmode="numeric">
+      <input type="text" id="jump" placeholder="分:秒" inputmode="numeric" autocomplete="off">
       <button id="jumpBtn">跳到这个时间</button>
       <select id="speed"><option>0.5</option><option selected>1</option><option>1.5</option><option>2</option><option>4</option></select><span class="time">倍速</span>
     </div>
