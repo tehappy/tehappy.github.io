@@ -492,13 +492,8 @@ nav.tabbar a.on{color:var(--red)}
       <button class="btn" data-cmd="查一下四个轮胎气压"><span class="row"><svg class="ic"><use href="#i-tire"/></svg>查胎压</span></button>
       <button class="btn" data-cmd="充电上限调到90%" data-action='charge-limit:{"percent":90}'><span class="row"><svg class="ic"><use href="#i-battery"/></svg>充电上限 90%</span></button>
       <button class="btn" data-cmd="打开哨兵模式" data-action='sentry-on'><span class="row"><svg class="ic"><use href="#i-shield"/></svg>哨兵开</span></button>
+      <button class="btn" data-cmd="锁车" data-action='lock'><span class="row"><svg class="ic"><use href="#i-lock"/></svg>锁车</span></button>
     </div>
-    <div class="row-item"><div><div class="t">出发前</div><div class="s">插着电预热不耗电池；前挡最大除霜；座椅/方向盘加热</div></div><div class="v">Muse 远程开</div></div>
-    <div class="row-item"><div><div class="t">电量</div><div class="s">雪天续航打折，多留电量，充电上限临时提到 90%</div></div><div class="v">Muse 远程调</div></div>
-    <div class="row-item"><div><div class="t">轮胎</div><div class="s">用冬胎；冷天胎压会掉，出发前查胎压</div></div><div class="v">Muse 查胎压</div></div>
-    <div class="row-item"><div><div class="t">停车</div><div class="s">哨兵开（持续耗电，自家固定车位长停可关）；别让电量太低过夜，插着电最好</div></div><div class="v">Muse 远程开</div></div>
-    <div class="row-item"><div><div class="t">蓝色雪花图标</div><div class="s">电池太冷，动力和能量回收受限；预热或充电后电池升温就消失</div></div><div class="v">正常现象</div></div>
-    <div class="row-item"><div><div class="t">结冰处理</div><div class="s">门把手结冰用拳头底部轻敲；充电口冻结用除霜融化</div></div><div class="v">Muse 开除霜</div></div>
   </div>
   <div class="panel" id="rain">
     <div class="panel-head"><span class="icon-tile big tone-cyan"><svg class="ic"><use href="#i-defrost"/></svg></span><h3>暴雨模式</h3></div>
@@ -508,59 +503,62 @@ nav.tabbar a.on{color:var(--red)}
       <button class="btn" data-cmd="打开前挡除雾" data-action='windshield-defrost'><span class="row"><svg class="ic"><use href="#i-defrost"/></svg>前挡除雾</span></button>
       <button class="btn" data-cmd="查一下四个轮胎气压"><span class="row"><svg class="ic"><use href="#i-tire"/></svg>查胎压</span></button>
       <button class="btn" data-cmd="打开哨兵模式" data-action='sentry-on'><span class="row"><svg class="ic"><use href="#i-shield"/></svg>哨兵开</span></button>
+      <button class="btn" data-cmd="锁车" data-action='lock'><span class="row"><svg class="ic"><use href="#i-lock"/></svg>锁车</span></button>
     </div>
-    <div class="row-item"><div><div class="t">驾驶</div><div class="s">能见度差就自己开，别硬用 FSD；积水慢行，别冲深水</div></div><div class="v">随时接管</div></div>
   </div>
   <div class="panel" id="fog">
     <div class="panel-head"><span class="icon-tile big tone-cyan"><svg class="ic"><use href="#i-wind"/></svg></span><h3>大雾模式</h3></div>
     <p class="state">一键：空调除湿 + 前挡最大除雾</p>
     <div class="btns">
       <button class="btn" style="grid-column:1/-1" data-cmd="开大雾模式" data-action='fog-mode'><span class="row"><svg class="ic"><use href="#i-wind"/></svg>开大雾模式</span></button>
+      <button class="btn" data-cmd="前挡除雾" data-action='windshield-defrost'><span class="row"><svg class="ic"><use href="#i-defrost"/></svg>前挡除雾</span></button>
+      <button class="btn" data-cmd="打开哨兵模式" data-action='sentry-on'><span class="row"><svg class="ic"><use href="#i-shield"/></svg>哨兵开</span></button>
     </div>
-    <div class="row-item"><div><div class="t">驾驶</div><div class="s">能见度差就自己开，开近光别开远光</div></div><div class="v">随时接管</div></div>
   </div>
   <div class="panel" id="heat">
     <div class="panel-head"><span class="icon-tile big tone-cyan"><svg class="ic"><use href="#i-flame"/></svg></span><h3>高温暴晒模式</h3></div>
     <p class="state">一键：空调降温 21°C + 车窗通风散热</p>
     <div class="btns">
       <button class="btn" style="grid-column:1/-1" data-cmd="开高温模式" data-action='heat-mode'><span class="row"><svg class="ic"><use href="#i-flame"/></svg>开高温模式</span></button>
+      <button class="btn" data-cmd="开空调降温" data-action='climate-on'><span class="row"><svg class="ic"><use href="#i-wind"/></svg>空调开</span></button>
+      <button class="btn" data-cmd="车窗通风" data-action='windows-vent'><span class="row"><svg class="ic"><use href="#i-wind"/></svg>车窗通风</span></button>
     </div>
-    <div class="row-item"><div><div class="t">时机</div><div class="s">上车前 5 分钟开最有效</div></div><div class="v">Muse 远程开</div></div>
-    <div class="row-item"><div><div class="t">提醒</div><div class="s">车里别放易燃物和宠物</div></div><div class="v">注意</div></div>
   </div>
   <div class="panel" id="trip">
     <div class="panel-head"><span class="icon-tile big tone-cyan"><svg class="ic"><use href="#i-route"/></svg></span><h3>长途模式</h3></div>
     <p class="state">一键：充电上限 100%（长途才充满）</p>
     <div class="btns">
       <button class="btn" style="grid-column:1/-1" data-cmd="开长途模式" data-action='trip-mode'><span class="row"><svg class="ic"><use href="#i-route"/></svg>开长途模式</span></button>
+      <button class="btn" data-cmd="充电上限100%" data-action='charge-limit:{"percent":100}'><span class="row"><svg class="ic"><use href="#i-battery"/></svg>充电上限 100%</span></button>
+      <button class="btn" data-cmd="打开哨兵模式" data-action='sentry-on'><span class="row"><svg class="ic"><use href="#i-shield"/></svg>哨兵开</span></button>
     </div>
-    <div class="row-item"><div><div class="t">出发前</div><div class="s">查胎压、电量，导航发到车上</div></div><div class="v">Muse 远程</div></div>
-    <div class="row-item"><div><div class="t">提醒</div><div class="s">平时 80% 护电池；规划沿途超充</div></div><div class="v">注意</div></div>
   </div>
   <div class="panel" id="camp">
     <div class="panel-head"><span class="icon-tile big tone-cyan"><svg class="ic"><use href="#i-moon"/></svg></span><h3>露营/车宿模式</h3></div>
     <p class="state">一键：保持空调 21°C 过夜 + 锁车门 + 开哨兵</p>
     <div class="btns">
       <button class="btn" style="grid-column:1/-1" data-cmd="开露营模式" data-action='camp-mode'><span class="row"><svg class="ic"><use href="#i-moon"/></svg>开露营模式</span></button>
+      <button class="btn" data-cmd="保持空调" data-action='keeper-on'><span class="row"><svg class="ic"><use href="#i-moon"/></svg>保持空调</span></button>
+      <button class="btn" data-cmd="锁车" data-action='lock'><span class="row"><svg class="ic"><use href="#i-lock"/></svg>锁车</span></button>
     </div>
-    <div class="row-item"><div><div class="t">电量</div><div class="s">低于 20% 自动关，睡前确认够过夜</div></div><div class="v">注意</div></div>
   </div>
   <div class="panel" id="wash">
     <div class="panel-head"><span class="icon-tile big tone-cyan"><svg class="ic"><use href="#i-car"/></svg></span><h3>洗车模式</h3></div>
     <p class="state">一键：关哨兵，洗车不报警</p>
     <div class="btns">
       <button class="btn" style="grid-column:1/-1" data-cmd="开洗车模式" data-action='wash-mode'><span class="row"><svg class="ic"><use href="#i-car"/></svg>开洗车模式</span></button>
+      <button class="btn" data-cmd="关闭哨兵模式" data-action='sentry-off'><span class="row"><svg class="ic"><use href="#i-shield"/></svg>哨兵关</span></button>
+      <button class="btn" data-cmd="锁车" data-action='lock'><span class="row"><svg class="ic"><use href="#i-lock"/></svg>锁车</span></button>
     </div>
-    <div class="row-item"><div><div class="t">洗完</div><div class="s">关洗车模式，哨兵开回来</div></div><div class="v">记得</div></div>
   </div>
   <div class="panel" id="pickup">
     <div class="panel-head"><span class="icon-tile big tone-cyan"><svg class="ic"><use href="#i-flash"/></svg></span><h3>接人模式</h3></div>
     <p class="state">一键：闪灯 + 鸣笛，停车场找车</p>
     <div class="btns">
       <button class="btn" style="grid-column:1/-1" data-cmd="开接人模式" data-action='pickup-mode'><span class="row"><svg class="ic"><use href="#i-flash"/></svg>开接人模式</span></button>
+      <button class="btn" data-cmd="闪灯找车" data-action='flash'><span class="row"><svg class="ic"><use href="#i-flash"/></svg>闪灯</span></button>
+      <button class="btn" data-cmd="鸣笛找车" data-action='honk'><span class="row"><svg class="ic"><use href="#i-horn"/></svg>鸣笛</span></button>
     </div>
-    <div class="row-item"><div><div class="t">找车</div><div class="s">闪灯加鸣笛，对方一眼看到</div></div><div class="v">Muse 远程</div></div>
-    <div class="row-item"><div><div class="t">位置</div><div class="s">对 Muse 说「车在哪」发位置</div></div><div class="v">Muse 远程</div></div>
   </div>
 
 
