@@ -568,12 +568,13 @@ nav.tabbar a.on{color:var(--red)}
   <div class="sec-head" id="charging" style="margin-top:26px"><h2>充电与电池</h2><span>按定位自动切换费率</span></div>
   <div class="panel">
     <div class="panel-head"><span class="icon-tile big tone-green"><svg class="ic"><use href="#i-receipt"/></svg></span><h3>充电记录与费用</h3></div>
-    <p class="state" id="chargingRecordState">本次充电数据在上方「充电」卡实时显示；历史记录对 Muse 说「这个月充电花了多少钱」查询。</p>
+    <p class="state" id="chargingRecordState">正在按记录计算…</p>
+    <div class="btns"><button class="btn" id="chargeStatsBtn"><span class="row">刷新充电统计</span></button></div>
     <p class="hint">根据定位自动切换：加拿大按 CAD / BC Hydro 电价估算（未含 GST），开到美国自动切 USD 美国平均电价估算；超充按账单。月底出中文月报。日常充电上限80%对电池更友好，长途才充满；超充少用、家充为主，长期高频快充会加速衰减。</p>
   </div>
   <div class="panel">
     <div class="panel-head"><span class="icon-tile big tone-cyan"><svg class="ic"><use href="#i-moon"/></svg></span><h3>停放掉电</h3></div>
-    <p class="state">哨兵开着一晚大约掉几个百分点；对 Muse 说「昨晚掉电多少」按记录查询。</p>
+    <p class="state" id="drainState">正在按记录计算昨晚掉电…</p>
     <p class="hint">哨兵持续耗电：露天或陌生路段开，自家固定车位长停可关。长期统计帮你决定。</p>
   </div>
   <div class="panel">
@@ -939,6 +940,50 @@ document.querySelectorAll('[data-starlink-cmd]').forEach(b=>b.addEventListener('
     if(data)showToast('✅ '+data.message);
   }catch(e){showToast('❌ '+e.message)}
 }));
+
+// 充电统计与停放掉电（按数据记录计算）
+async function loadChargeStats(){
+  try{
+    const data=await workerApi('/api/datalog',{method:'GET'});
+    if(!data)return;
+    const entries=(data.entries||[]).filter(e=>e.battery!=null);
+    const chargeEl=document.getElementById('chargingRecordState');
+    const drainEl=document.getElementById('drainState');
+    if(entries.length<2){
+      chargeEl.textContent='记录刚开始，充电一段时间后这里显示电量和费用。';
+      drainEl.textContent='记录刚开始，明早这里显示昨晚掉电。';
+      return;
+    }
+    let kwh=0,sessions=0,wasCharging=false;
+    for(let i=1;i<entries.length;i++){
+      const dt=(Date.parse(entries[i].t)-Date.parse(entries[i-1].t))/3600e3;
+      const charging=entries[i].charging==='Charging';
+      if(charging&&dt>0&&dt<1)kwh+=(entries[i].power_kw||0)*dt;
+      if(charging&&!wasCharging)sessions++;
+      wasCharging=charging;
+    }
+    const cost=kwh*0.1187;
+    chargeEl.textContent='记录期内充电 '+sessions+' 次 · 约 '+kwh.toFixed(1)+' kWh · 按 BC Hydro 估算约 CAD $'+cost.toFixed(2)+'（未含 GST）';
+    // 昨晚 22:00 到今早 6:00 的电量变化；没有就用最近 8 小时停放段
+    const now=new Date();
+    const nightStart=new Date(now);nightStart.setDate(now.getDate()-1);nightStart.setHours(22,0,0,0);
+    const nightEnd=new Date(now);nightEnd.setHours(6,0,0,0);
+    const near=(target)=>entries.reduce((best,e)=>
+      Math.abs(Date.parse(e.t)-target)<Math.abs(Date.parse(best.t)-target)?e:best,entries[0]);
+    const a=near(nightStart.getTime()),b=near(nightEnd.getTime());
+    if(Math.abs(Date.parse(a.t)-nightStart.getTime())<3*3600e3&&
+       Math.abs(Date.parse(b.t)-nightEnd.getTime())<3*3600e3&&Date.parse(b.t)>Date.parse(a.t)){
+      const drop=a.battery-b.battery;
+      drainEl.textContent='昨晚 22:00 到今早 6:00：'+a.battery+'% → '+b.battery+'%，掉电 '+drop+' 个百分点'+(b.sentry?'（哨兵开着）':'');
+    }else{
+      drainEl.textContent='昨晚记录还不完整，明早显示完整掉电。当前电量 '+entries[entries.length-1].battery+'%。';
+    }
+  }catch(e){/* 静默，点按钮时再提示 */}
+}
+document.getElementById('chargeStatsBtn').addEventListener('click',async()=>{
+  await loadChargeStats();showToast('充电统计已刷新');
+});
+setTimeout(loadChargeStats,2500);
 document.querySelectorAll('[data-cmd]').forEach(b=>b.addEventListener('click',async()=>{
   const text=b.dataset.cmd;
   const actionSpec=b.dataset.action;
