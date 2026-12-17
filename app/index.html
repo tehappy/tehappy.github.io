@@ -1210,6 +1210,11 @@ document.querySelectorAll('[data-cmd]').forEach(b=>b.addEventListener('click',as
       last=await sendCommand(step.action,step.params,step.confirm);
       if(!last.ok)break;
     }
+    if(last&&last.ok&&/女神|后排温暖/.test(text)){
+      try{const prev=JSON.parse(localStorage.getItem('tehappy-comfort')||'[]');
+        const merged=[...prev.filter(x=>!steps.some(y=>y.action===x.action&&JSON.stringify(y.params)===JSON.stringify(x.params))),...steps];
+        localStorage.setItem('tehappy-comfort',JSON.stringify(merged.slice(-6)));}catch(e){}
+    }
     showToast(last?(last.ok?'✅ '+last.message:'❌ '+last.message):'执行完成');
     if(last&&last.ok)setTimeout(()=>fetchLiveStatus(false),2000);
   }catch(e){
@@ -1349,13 +1354,19 @@ document.getElementById('departBtn').addEventListener('click',async()=>{
       const res=await sendCommand(originMode,{});
       msg+=res.ok?'，已开对应模式':'，模式：'+res.message;
     }else msg+='，不用开模式';
+    let comfort=[];
+    try{comfort=JSON.parse(localStorage.getItem('tehappy-comfort')||'[]')}catch(e){}
+    if(originMode&&comfort.length){
+      for(const st of comfort)await sendCommand(st.action,st.params).catch(()=>null);
+      msg+='，女神温暖已补回';
+    }
     // 沿途有变化才挂后台盯守。
     if(segments.length>1){
       const config=getDataConfigSafe();
       const watch=await fetch(config.serverUrl+'/api/trip-watch',{
         method:'POST',
         headers:{'X-Access-Code':config.accessCode,'Content-Type':'application/json'},
-        body:JSON.stringify({destination:{address:addr,lat:dLat,lon:dLon},origin_mode:originMode,segments}),
+        body:JSON.stringify({destination:{address:addr,lat:dLat,lon:dLon},origin_mode:originMode,segments,comfort}),
         cache:'no-store'
       }).then(r=>r.json()).catch(()=>null);
       msg+=watch&&watch.ok?'；沿途自动切换已开启':'；沿途自动切换没挂上，路上留意天气';
