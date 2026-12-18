@@ -478,7 +478,7 @@ nav.tabbar a.on{color:var(--red)}
       <p class="state">电池保修：8年/192,000km，容量低于70%官方免费修/换</p>
       <div style="height:8px;background:rgba(128,128,128,.25);border-radius:5px"><div style="height:100%;width:1%;background:#30d158;border-radius:5px"></div></div>
     </div>
-    <p class="hint">电池损耗：满电续航对比新车542km，损耗%自动计算。低于70%（约379km）可申请官方免费更换。</p>
+    <button class="btn" style="width:100%" onclick="const v=prompt('上次保养里程 km');if(v)localStorage.setItem('tehappy-last-service',v);location.reload()"><span class="row">填写上次保养里程</span></button><p class="hint">电池损耗：满电续航对比新车542km，损耗%自动计算。低于70%（约379km）可申请官方免费更换。</p>
   </div>
 
 
