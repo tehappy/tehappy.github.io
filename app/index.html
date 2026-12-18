@@ -2222,5 +2222,10 @@ document.getElementById('updateNotesModal').addEventListener('click',e=>{if(e.ta
   localStorage.setItem('tehappy-region',region);
 })();
 </script>
-<button onclick="location.reload(true)" style="position:fixed;right:16px;bottom:90px;z-index:150;width:52px;height:52px;border-radius:50%;border:none;background:#0a84ff;color:#fff;font-size:22px;box-shadow:0 4px 14px rgba(0,0,0,.4)">↻</button></body>
+
+<script>
+(function(){let y=0;addEventListener('touchstart',e=>{y=e.touches[0].clientY;},{passive:true});
+addEventListener('touchend',e=>{if(scrollY===0&&e.changedTouches[0].clientY-y>120)location.reload();},{passive:true});})();
+</script>
+</body>
 </html>
