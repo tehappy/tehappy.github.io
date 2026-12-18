@@ -276,6 +276,7 @@ nav.tabbar a.on{color:var(--red)}
     <div class="btns">
       <button class="btn" data-cmd="现在安装软件更新（敏感操作，请先确认）" data-action='software-update-install:{"offset_sec":120}'><span class="row">现在安装更新</span><span class="warn">需逐次确认</span></button>
       <button class="btn" data-cmd="取消软件更新" data-action='software-update-cancel'><span class="row">取消更新</span></button>
+      <button class="btn" style="grid-column:1/-1" id="updateNotesBtn"><span class="row">更新内容说明</span></button>
     </div>
 
   </div>
@@ -2135,6 +2136,28 @@ if('serviceWorker' in navigator){
     sessionStorage.setItem('tehappy-sw-reloaded','1');location.reload();
   });
 }
+</script>
+
+<div id="updateNotesModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:200;align-items:center;justify-content:center;padding:20px">
+  <div style="background:var(--panel,#1c1c22);color:inherit;border-radius:18px;max-width:520px;width:100%;max-height:85vh;overflow:auto;padding:20px">
+    <h3 style="margin:0 0 10px">2026.44.25.7 更新内容</h3>
+    <p class="state">对比上一版本 2026.44.3.2，新增：</p>
+    <ul style="line-height:1.9;margin:8px 0;padding-left:20px">
+      <li>FSD v15.1.2：视觉升级，接管更少，停车路口更顺</li>
+      <li>Reality View：FSD 新画面显示</li>
+      <li>Grok 读发短信，声音更多</li>
+      <li>圣诞模式 Santa Mode</li>
+      <li>后视+侧视摄像头同屏</li>
+      <li>测速摄像头自动减速</li>
+    </ul>
+    <p class="hint">流程：连 WiFi 自动下载 → 显示已下载完 → 你决定点不点手动安装。下载好没装又有新版本时，车会下载更新的那个替代旧的。</p>
+    <button class="btn" style="width:100%" id="updateNotesClose"><span class="row">关闭</span></button>
+  </div>
+</div>
+<script>
+document.getElementById('updateNotesBtn').addEventListener('click',()=>{document.getElementById('updateNotesModal').style.display='flex';});
+document.getElementById('updateNotesClose').addEventListener('click',()=>{document.getElementById('updateNotesModal').style.display='none';});
+document.getElementById('updateNotesModal').addEventListener('click',e=>{if(e.target.id==='updateNotesModal')e.target.style.display='none';});
 </script>
 </body>
 </html>
