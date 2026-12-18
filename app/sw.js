@@ -1,4 +1,4 @@
-const CACHE = 'tehappy-v205-maintenance-pull';
+const CACHE = 'tehappy-v206-tire-eval';
 const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
