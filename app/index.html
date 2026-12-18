@@ -259,6 +259,16 @@ nav.tabbar a.on{color:var(--red)}
     <div class="card"><div class="card-head"><span class="icon-tile tone-cyan"><svg class="ic"><use href="#i-wind"/></svg></span><span class="label">空调</span><span class="tag" data-live-tag>示例</span></div><div class="big-num" id="cardClimate">--<small> °C</small></div><div class="note" id="cardClimateNote">等真实数据</div></div>
     <div class="card"><div class="card-head"><span class="icon-tile tone-red"><svg class="ic"><use href="#i-pin"/></svg></span><span class="label">位置</span><span class="tag" data-live-tag>示例</span></div><div class="big-num txt" id="cardLocation">--</div><div class="note" id="cardLocationNote">等真实数据</div></div>
     <div class="card"><div class="card-head"><span class="icon-tile tone-graphite"><svg class="ic"><use href="#i-gauge"/></svg></span><span class="label">里程</span><span class="tag" data-live-tag>示例</span></div><div class="big-num txt" id="cardOdometer">--<small> km</small></div><div class="note" id="cardOdometerNote">等真实数据</div></div>
+  <div class="panel">
+    <div class="panel-head"><span class="icon-tile big tone-graphite"><svg class="ic"><use href="#i-tire"/></svg></span><h3>轮胎气压</h3></div>
+    <div class="tire-grid">
+      <div class="tire" id="tireFL"><div class="pos">左前</div><div class="psi">--<small> psi</small></div><div class="kpa">等真实数据</div></div>
+      <div class="tire" id="tireFR"><div class="pos">右前</div><div class="psi">--<small> psi</small></div><div class="kpa">等真实数据</div></div>
+      <div class="tire" id="tireRL"><div class="pos">左后</div><div class="psi">--<small> psi</small></div><div class="kpa">等真实数据</div></div>
+      <div class="tire" id="tireRR"><div class="pos">右后</div><div class="psi">--<small> psi</small></div><div class="kpa">等真实数据</div></div>
+    </div>
+    <p class="hint" id="tireNote">胎压来自车辆实时数据；冬天胎压容易偏低。</p>
+  </div>
   </div>
 </section>
 
@@ -671,16 +681,6 @@ nav.tabbar a.on{color:var(--red)}
     <div class="row-item"><div><div class="t">古典爵士</div><div class="s">全0，高音+1</div></div><div class="v">0 / 0 / 0 / 0 / 0 / +1</div></div>
   </div>
   <div class="sec-head" style="margin-top:26px"><h2>车辆健康</h2><span>真实数据</span></div>
-  <div class="panel">
-    <div class="panel-head"><span class="icon-tile big tone-graphite"><svg class="ic"><use href="#i-tire"/></svg></span><h3>轮胎气压</h3></div>
-    <div class="tire-grid">
-      <div class="tire" id="tireFL"><div class="pos">左前</div><div class="psi">--<small> psi</small></div><div class="kpa">等真实数据</div></div>
-      <div class="tire" id="tireFR"><div class="pos">右前</div><div class="psi">--<small> psi</small></div><div class="kpa">等真实数据</div></div>
-      <div class="tire" id="tireRL"><div class="pos">左后</div><div class="psi">--<small> psi</small></div><div class="kpa">等真实数据</div></div>
-      <div class="tire" id="tireRR"><div class="pos">右后</div><div class="psi">--<small> psi</small></div><div class="kpa">等真实数据</div></div>
-    </div>
-    <p class="hint" id="tireNote">胎压来自车辆实时数据；冬天胎压容易偏低。</p>
-  </div>
   <div class="panel">
     <div class="panel-head"><span class="icon-tile big tone-blue"><svg class="ic"><use href="#i-refresh"/></svg></span><h3>软件更新</h3></div>
     <p class="state" id="softwareUpdateState">等真实数据…</p>
