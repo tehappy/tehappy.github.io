@@ -1800,8 +1800,8 @@ function applyLiveStatus(data){
   if(swState)swState.innerHTML='当前版本：'+(vehicle.software_version||'未知')+(fsdMap[vehicle.software_version]?'（'+fsdMap[vehicle.software_version]+'）':'')+
     (upd&&(upd.status||upd.version)?'<br><span style="color:#ff453a;font-weight:700">有新版本 '+(upd.version||'')+(fsdMap[upd.version]?'（'+fsdMap[upd.version]+'）':'')+'</span>'+(upd.status==='downloading_wifi_wait'?'<br>等 WiFi 下载中，连上 WiFi 后自动下载。':upd.status==='downloading'?'<br>下载中…':upd.status==='available'?'<br>已下载完，点下面手动安装。':upd.status==='installing'?'<br>安装中…':'<br>点下面手动安装。'):'<br>暂无升级。');
   const up=document.getElementById('updateProgress'),ub=document.getElementById('updateProgressBar');
-  if(up&&ub&&upd){const pct=upd.install_percent>0?upd.install_percent:(upd.download_percent>0&&upd.download_percent<100?upd.download_percent:0);
-    if(pct>0){up.style.display='block';ub.style.width=pct+'%';if(swState)swState.innerHTML+='<br>'+(upd.install_percent>0?'安装中 ':'下载中 ')+pct+'%';}
+  if(up&&ub&&upd){const pct=upd.status==='installing'&&upd.install_percent>0?upd.install_percent:(upd.status==='downloading'&&upd.download_percent>0&&upd.download_percent<100?upd.download_percent:0);
+    if(pct>0){up.style.display='block';ub.style.width=pct+'%';if(swState)swState.innerHTML+='<br>'+(upd.status==='installing'?'安装中 ':'下载中 ')+pct+'%';}
     else up.style.display='none';}
   const fullEst=document.getElementById('fullRangeEst');
   if(fullEst)fullEst.textContent=(battery.level_percent>0&&battery.range_km)
