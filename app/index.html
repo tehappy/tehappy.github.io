@@ -321,7 +321,7 @@ nav.tabbar a.on{color:var(--red)}
     <div class="actions">
       <button class="btn primary" id="departBtn"><span class="row"><svg class="ic"><use href="#i-route"/></svg>出发：导航 + 切换对应天气模式</span></button>
     </div></div>
-    <p class="hint">出发地天气立即生效，沿途分段自动切换。</p><button class="btn" style="width:100%" onclick="const n=prompt('路线名称，如：公司');if(n){const d=document.querySelector('#destAddr')?.value||'';localStorage.setItem('tehappy-route-'+n,JSON.stringify({dest:d}));alert('已保存路线：'+n)}"><span class="row">保存这条路线</span></button><div id="navHistory" style="margin-top:14px"><div style="font-weight:600">导航历史</div><div id="navHistoryList" style="color:var(--muted);font-size:14px;line-height:1.7">暂无记录，出发后自动保存</div></div>
+    <p class="hint">出发地天气立即生效，沿途分段自动切换。</p><button class="btn" id="saveRouteBtn" style="width:100%"><span class="row">保存这条路线（目的地 + 经过点）</span></button><div id="savedRoutes" style="margin-top:14px"><div style="font-weight:600">已保存路线</div><div id="savedRoutesList" style="margin-top:8px"></div></div><div id="navHistory" style="margin-top:14px"><div style="font-weight:600">导航历史</div><div id="navHistoryList" style="margin-top:8px"></div></div>
     <div id="departTimeline" style="display:none;margin-top:10px"></div>
   </div>
 </section>
@@ -1451,6 +1451,79 @@ async function routeSamples(oLat,oLon,dLat,dLon){
   for(let k=0;k<n;k++){const f=k/(n-1);samples.push({lat:oLat+(dLat-oLat)*f,lon:oLon+(dLon-oLon)*f,frac:f,etaMs:Date.now()+durS*1000*f})}
   return{samples,totalKm,durS};
 }
+// 保存路线与导航历史：目的地和全部经过点一起存，点一下填回。
+const ROUTES_KEY='tehappy-routes',HISTORY_KEY='tehappy-nav-history';
+function loadJsonList(key){try{const v=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(v)?v:[]}catch(e){return[]}}
+function collectRoute(){
+  const destEl=document.getElementById('departAddr');
+  const vias=[1,2,3].map(n=>document.getElementById('viaAddr'+n)).filter(el=>el&&el.value.trim())
+    .map(el=>({address:el.value.trim(),lat:el.dataset.lat||'',lon:el.dataset.lon||''}));
+  return{dest:destEl.value.trim(),destLat:destEl.dataset.lat||'',destLon:destEl.dataset.lon||'',vias};
+}
+function fillRoute(r){
+  const destEl=document.getElementById('departAddr');
+  destEl.value=r.dest||'';
+  if(r.destLat&&r.destLon){destEl.dataset.lat=r.destLat;destEl.dataset.lon=r.destLon}else{delete destEl.dataset.lat;delete destEl.dataset.lon}
+  [1,2,3].forEach(n=>{
+    const el=document.getElementById('viaAddr'+n),v=(r.vias||[])[n-1];
+    el.value=v?v.address:'';
+    if(v&&v.lat&&v.lon){el.dataset.lat=v.lat;el.dataset.lon=v.lon}else{delete el.dataset.lat;delete el.dataset.lon}
+  });
+  showToast('已填好，点出发就按这条路走');
+  destEl.scrollIntoView({behavior:'smooth',block:'center'});
+}
+function routeRow(label,sub,onPick,onDelete){
+  const row=document.createElement('div');
+  row.style.cssText='display:flex;gap:8px;margin-bottom:8px';
+  const pick=document.createElement('button');
+  pick.type='button';pick.className='btn';pick.style.cssText='flex:1;text-align:left;min-width:0';
+  const main=document.createElement('div');main.textContent=label;main.style.cssText='font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
+  pick.appendChild(main);
+  if(sub){const s=document.createElement('div');s.textContent=sub;s.style.cssText='color:var(--muted);font-size:13px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';pick.appendChild(s)}
+  pick.onclick=onPick;row.appendChild(pick);
+  const del=document.createElement('button');
+  del.type='button';del.className='btn';del.textContent='删除';del.style.cssText='flex:0 0 auto';
+  del.onclick=onDelete;row.appendChild(del);
+  return row;
+}
+function routeSub(r){return[r.dest,...(r.vias||[]).map(v=>'经过 '+v.address)].filter(Boolean).join(' · ')}
+function renderSavedRoutes(){
+  const box=document.getElementById('savedRoutesList');if(!box)return;
+  const routes=loadJsonList(ROUTES_KEY);box.innerHTML='';
+  if(!routes.length){box.innerHTML='<div style="color:var(--muted);font-size:14px">暂无，填好目的地和经过点后点上面保存</div>';return}
+  routes.forEach((r,i)=>box.appendChild(routeRow(r.name||'路线',routeSub(r),()=>fillRoute(r),()=>{
+    if(!confirm('删除路线「'+(r.name||'路线')+'」？'))return;
+    const list=loadJsonList(ROUTES_KEY);list.splice(i,1);localStorage.setItem(ROUTES_KEY,JSON.stringify(list));renderSavedRoutes();
+  })));
+}
+function renderNavHistory(){
+  const box=document.getElementById('navHistoryList');if(!box)return;
+  const hist=loadJsonList(HISTORY_KEY);box.innerHTML='';
+  if(!hist.length){box.innerHTML='<div style="color:var(--muted);font-size:14px">暂无记录，出发后自动保存</div>';return}
+  hist.forEach((r,i)=>box.appendChild(routeRow(r.dest||'导航',routeSub(r),()=>fillRoute(r),()=>{
+    const list=loadJsonList(HISTORY_KEY);list.splice(i,1);localStorage.setItem(HISTORY_KEY,JSON.stringify(list));renderNavHistory();
+  })));
+}
+function recordNavHistory(){
+  const r=collectRoute();if(!r.dest)return;
+  const key=JSON.stringify([r.dest,...r.vias.map(v=>v.address)]);
+  const hist=loadJsonList(HISTORY_KEY).filter(h=>JSON.stringify([h.dest,...(h.vias||[]).map(v=>v.address)])!==key);
+  hist.unshift({...r,ts:Date.now()});
+  localStorage.setItem(HISTORY_KEY,JSON.stringify(hist.slice(0,20)));
+  renderNavHistory();
+}
+document.getElementById('saveRouteBtn').addEventListener('click',()=>{
+  const r=collectRoute();
+  if(!r.dest){showToast('先填目的地地址再保存');return}
+  const name=(prompt('路线名称，如：公司')||'').trim();
+  if(!name)return;
+  const routes=loadJsonList(ROUTES_KEY).filter(x=>x.name!==name);
+  routes.unshift({name,...r,ts:Date.now()});
+  localStorage.setItem(ROUTES_KEY,JSON.stringify(routes));
+  renderSavedRoutes();
+  showToast('已保存路线：'+name+'（含 '+r.vias.length+' 个经过点）');
+});
+renderSavedRoutes();renderNavHistory();
 document.getElementById('departBtn').addEventListener('click',async()=>{
   const inp=document.getElementById('departAddr');
   const addr=inp.value.trim();
@@ -1467,6 +1540,7 @@ document.getElementById('departBtn').addEventListener('click',async()=>{
     const vias=['viaAddr1','viaAddr2','viaAddr3'].map(id=>(document.getElementById(id)?.value||'').trim()).filter(Boolean);
     const nav=await sendCommand('navigate',{address:vias[0]||addr});
     if(!nav.ok){showToast('❌ '+nav.message);return}
+    recordNavHistory();
     if(vias.length){
       const points=[];
       const viaEls=['viaAddr1','viaAddr2','viaAddr3'].map(id=>document.getElementById(id)).filter(el=>el&&el.value.trim());
@@ -1838,8 +1912,11 @@ function applyLiveStatus(data){
   if(swState)swState.innerHTML='当前版本：'+(vehicle.software_version||'未知')+(fsdMap[vehicle.software_version]?'（'+fsdMap[vehicle.software_version]+'）':'')+
     (upd&&(upd.status||upd.version)?'<br><span style="color:#ff453a;font-weight:700">有新版本 '+(upd.version||'')+(fsdMap[upd.version]?'（'+fsdMap[upd.version]+'）':'')+'</span>'+(upd.status==='downloading_wifi_wait'?'<br>等 WiFi 下载中，连上 WiFi 后自动下载。':upd.status==='downloading'?'<br>下载中…':upd.status==='available'?'<br>已下载完，点下面手动安装。':upd.status==='installing'?'<br>安装中…':'<br>点下面手动安装。'):'<br>暂无升级。');
   const up=document.getElementById('updateProgress'),ub=document.getElementById('updateProgressBar');
-  if(up&&ub&&upd){const pct=upd.status==='installing'&&upd.install_percent>0?upd.install_percent:(upd.status==='downloading'&&upd.download_percent>0&&upd.download_percent<100?upd.download_percent:0);
-    if(pct>0){up.style.display='block';ub.style.width=pct+'%';if(swState)swState.innerHTML+='<br>'+(upd.status==='installing'?'安装中 ':'下载中 ')+pct+'%';}
+  window.tehappyUpdateActive=!!(upd&&(upd.status==='downloading'||upd.status==='installing'));
+  if(up&&ub&&upd){const rawPct=upd.status==='installing'?upd.install_percent:(upd.status==='downloading'?upd.download_percent:null);
+    if(rawPct!==null&&rawPct!==undefined){const pct=Math.max(0,Math.min(100,Math.round(rawPct)));
+      up.style.display='block';ub.style.width=pct+'%';
+      if(swState)swState.innerHTML+='<br><b>'+(upd.status==='installing'?'安装进度 ':'下载进度 ')+pct+'%</b>（每15秒自动刷新）';}
     else up.style.display='none';}
   const fullEst=document.getElementById('fullRangeEst');
   if(fullEst)fullEst.textContent=(battery.level_percent>0&&battery.range_km)
@@ -1955,7 +2032,12 @@ function applyServerState(data){
       ? ('下面是最后一次数据（'+fmtDataTime((data.last_status&&data.last_status.updated_at)||data.updated_at)+'），点「唤醒」看实时。')
       : ((data.message||'请稍后再刷新。')+(hasLiveData?' 页面是最后一次数据。':'')));
 }
-setInterval(()=>{if(!document.hidden)fetchLiveStatus(false);},60000);
+setInterval(()=>{if(document.hidden)return;
+  const fast=window.tehappyUpdateActive||!hasLiveData;
+  const now=Date.now();
+  if(fast||now-(window.__lastStatusFetch||0)>=60000){
+    window.__lastStatusFetch=now;fetchLiveStatus(false);
+  }},15000);
 async function fetchLiveStatus(showResultToast){
   const config=loadDataConfig();
   if(!config){
