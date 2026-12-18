@@ -2176,7 +2176,7 @@ document.getElementById('updateNotesModal').addEventListener('click',e=>{if(e.ta
   function render(){
     const buy=localStorage.getItem('tehappy-buy-price'),resale=localStorage.getItem('tehappy-resale-price');
     const market=resale?Number(resale):77000; const autoBuy=75636; const buyVal=buy?Number(buy):autoBuy;
-    let t='购买价：$'+buyVal.toLocaleString()+(buy?'':'（按VIN年份型号当年定价估算）')+'<br>二手估价：$'+market.toLocaleString()+'（网上同类参考，2026款BC约$66k-77k）';
+    let t='购买价：$'+buyVal.toLocaleString()+(buy?'':'（按VIN年份型号当年定价估算）')+'<br>二手估价：$'+market.toLocaleString()+'（网上同类参考）<br>为什么这个价：2026款Premium AWD BC二手挂牌$65,999（22,500km）到$76,880（12,170km），你的车里程低，按高位估$77,000';
     {const d=buyVal-market;t+='<br>已贬值 $'+d.toLocaleString()+'（'+(d/buyVal*100).toFixed(1)+'%）';}
     document.getElementById('valueState').innerHTML=t;
   }
