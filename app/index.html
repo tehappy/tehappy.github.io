@@ -2187,5 +2187,15 @@ document.getElementById('updateNotesModal').addEventListener('click',e=>{if(e.ta
   render();
 })();
 </script>
+
+<script>
+(function(){
+  const loc=navigator.language||'en-CA';
+  const region=loc.split('-')[1]||'CA';
+  const units={CA:{cur:'CAD',dist:'km',temp:'°C'},US:{cur:'USD',dist:'mile',temp:'°F'},MX:{cur:'MXN',dist:'km',temp:'°C'},GB:{cur:'GBP',dist:'mile',temp:'°C'}};
+  window.tehappyUnits=units[region]||{cur:'EUR',dist:'km',temp:'°C'};
+  localStorage.setItem('tehappy-region',region);
+})();
+</script>
 </body>
 </html>
