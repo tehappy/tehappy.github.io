@@ -272,7 +272,7 @@ nav.tabbar a.on{color:var(--red)}
   </div>
   <div class="panel tire-panel">
     <div class="panel-head"><span class="icon-tile big tone-blue"><svg class="ic"><use href="#i-refresh"/></svg></span><h3>软件更新</h3></div>
-    <p class="state" id="softwareUpdateState">等真实数据…</p>
+    <p class="state" id="softwareUpdateState">等真实数据…</p><div id="updateProgress" style="display:none;height:10px;border-radius:6px;background:rgba(128,128,128,.25);overflow:hidden;margin:8px 0"><div id="updateProgressBar" style="height:100%;width:0;background:#30d158;border-radius:6px;transition:width .5s"></div></div>
     <div class="btns">
       <button class="btn" data-cmd="现在安装软件更新（敏感操作，请先确认）" data-action='software-update-install:{"offset_sec":120}'><span class="row">现在安装更新</span><span class="warn">需逐次确认</span></button>
       <button class="btn" data-cmd="取消软件更新" data-action='software-update-cancel'><span class="row">取消更新</span></button>
@@ -1811,6 +1811,10 @@ function applyLiveStatus(data){
   const fsdMap={'2026.44.25.7':'FSD v15.1.2 · 圣诞大更新','2026.44.25.6':'FSD v15.1.1 · 圣诞大更新','2026.44.3.2':'提车版本'};
   if(swState)swState.innerHTML='当前版本：'+(vehicle.software_version||'未知')+(fsdMap[vehicle.software_version]?'（'+fsdMap[vehicle.software_version]+'）':'')+
     (upd&&(upd.status||upd.version)?'<br><span style="color:#ff453a;font-weight:700">有新版本 '+(upd.version||'')+(fsdMap[upd.version]?'（'+fsdMap[upd.version]+'）':'')+'</span>，点下面安装或在 Tesla App 安装。':'<br>暂无升级。');
+  const up=document.getElementById('updateProgress'),ub=document.getElementById('updateProgressBar');
+  if(up&&ub&&upd){const pct=upd.install_percent>0?upd.install_percent:(upd.download_percent>0&&upd.download_percent<100?upd.download_percent:0);
+    if(pct>0){up.style.display='block';ub.style.width=pct+'%';if(swState)swState.innerHTML+='<br>'+(upd.install_percent>0?'安装中 ':'下载中 ')+pct+'%';}
+    else up.style.display='none';}
   const fullEst=document.getElementById('fullRangeEst');
   if(fullEst)fullEst.textContent=(battery.level_percent>0&&battery.range_km)
     ?Math.round(battery.range_km/battery.level_percent*100)+' km':'--';
