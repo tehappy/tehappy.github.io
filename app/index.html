@@ -135,11 +135,12 @@ ul.events .when{color:var(--muted);font-size:12.5px;white-space:nowrap}
 .stat-trio .n{font-size:21px;font-weight:680;font-variant-numeric:tabular-nums}
 .stat-trio .n small{font-size:12px;color:var(--muted);font-weight:400}
 .stat-trio .l{font-size:12px;color:var(--muted);margin-top:2px}
-.tire-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px}
-.tire{background:var(--surface2);border-radius:14px;padding:14px;text-align:center}
+.tire-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.tire-panel{grid-column:1/-1}
+.tire{background:var(--surface2);border-radius:12px;padding:10px 4px;text-align:center}
 .tire.warn{background:var(--amber-bg)}
 .tire .pos{font-size:12.5px;color:var(--muted)}
-.tire .psi{font-size:28px;font-weight:680;font-variant-numeric:tabular-nums;margin:3px 0}
+.tire .psi{font-size:20px;font-weight:680;font-variant-numeric:tabular-nums;margin:3px 0}
 .tire .psi small{font-size:13px;color:var(--muted);font-weight:400}
 .tire .kpa{font-size:12px;color:var(--muted)}
 .cmds{display:flex;flex-wrap:wrap;gap:9px}
@@ -259,7 +260,7 @@ nav.tabbar a.on{color:var(--red)}
     <div class="card"><div class="card-head"><span class="icon-tile tone-cyan"><svg class="ic"><use href="#i-wind"/></svg></span><span class="label">空调</span><span class="tag" data-live-tag>示例</span></div><div class="big-num" id="cardClimate">--<small> °C</small></div><div class="note" id="cardClimateNote">等真实数据</div></div>
     <div class="card"><div class="card-head"><span class="icon-tile tone-red"><svg class="ic"><use href="#i-pin"/></svg></span><span class="label">位置</span><span class="tag" data-live-tag>示例</span></div><div class="big-num txt" id="cardLocation">--</div><div class="note" id="cardLocationNote">等真实数据</div></div>
     <div class="card"><div class="card-head"><span class="icon-tile tone-graphite"><svg class="ic"><use href="#i-gauge"/></svg></span><span class="label">里程</span><span class="tag" data-live-tag>示例</span></div><div class="big-num txt" id="cardOdometer">--<small> km</small></div><div class="note" id="cardOdometerNote">等真实数据</div></div>
-  <div class="panel">
+  <div class="panel tire-panel">
     <div class="panel-head"><span class="icon-tile big tone-graphite"><svg class="ic"><use href="#i-tire"/></svg></span><h3>轮胎气压</h3></div>
     <div class="tire-grid">
       <div class="tire" id="tireFL"><div class="pos">左前</div><div class="psi">--<small> psi</small></div><div class="kpa">等真实数据</div></div>
