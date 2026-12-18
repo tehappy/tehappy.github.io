@@ -1808,8 +1808,9 @@ function applyLiveStatus(data){
   const rec=data.tire_recommended||{};const tn=document.getElementById('tireNote');
   if(tn&&rec.front_bar)tn.textContent='官方推荐：前轮 '+Math.round(rec.front_bar*14.5037738)+' psi / 后轮 '+Math.round(rec.rear_bar*14.5037738)+' psi（按你的车型轮胎尺寸，车回传）';
   const swState=document.getElementById('softwareUpdateState');
-  if(swState)swState.textContent=(vehicle.software_version?'当前 '+vehicle.software_version:'当前版本未知')+
-    (upd&&(upd.status||upd.version)?'，有新版本 '+(upd.version||'')+'，在 Tesla App 或车上安装。':'，暂无升级。');
+  const fsdMap={'2026.44.25.7':'FSD v15.1.2 · 圣诞大更新','2026.44.25.6':'FSD v15.1.1 · 圣诞大更新','2026.44.3.2':'提车版本'};
+  if(swState)swState.innerHTML='当前版本：'+(vehicle.software_version||'未知')+(fsdMap[vehicle.software_version]?'（'+fsdMap[vehicle.software_version]+'）':'')+
+    (upd&&(upd.status||upd.version)?'<br><span style="color:#ff453a;font-weight:700">有新版本 '+(upd.version||'')+(fsdMap[upd.version]?'（'+fsdMap[upd.version]+'）':'')+'</span>，点下面安装或在 Tesla App 安装。':'<br>暂无升级。');
   const fullEst=document.getElementById('fullRangeEst');
   if(fullEst)fullEst.textContent=(battery.level_percent>0&&battery.range_km)
     ?Math.round(battery.range_km/battery.level_percent*100)+' km':'--';
