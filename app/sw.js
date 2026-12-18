@@ -1,4 +1,4 @@
-const CACHE = 'tehappy-v196-region-units';
+const CACHE = 'tehappy-v197-maintenance';
 const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));

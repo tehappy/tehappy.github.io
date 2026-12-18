@@ -461,7 +461,26 @@ nav.tabbar a.on{color:var(--red)}
     <div class="row-item"><div><div class="t">满电续航估算</div><div class="s">按当前电量和续航推算，见上方续航卡</div></div><div class="v" id="fullRangeEst">--</div></div>
     <div id="tripList"><p class="state">最近行程按记录计算中…</p></div>
     <p class="hint">行程记录里程、耗电和效率；电池趋势卖车和保修都有据。</p>
+    <p class="state" id="batteryLoss">电池损耗：计算中…</p>
   </div>
+  <div class="panel">
+    <div class="panel-head"><span class="icon-tile big tone-green"><svg class="ic"><use href="#i-heart"/></svg></span><h3>保养</h3></div>
+    <p class="state">按 Tesla 官方指导，结合里程进度：</p>
+    <div id="maintenanceList">
+      <p class="state">空调滤网：每2年换 <span style="float:right">新车</span></p>
+      <div style="height:8px;background:rgba(128,128,128,.25);border-radius:5px"><div style="height:100%;width:2%;background:#30d158;border-radius:5px"></div></div>
+      <p class="state">HEPA滤网：每3年换 <span style="float:right">新车</span></p>
+      <div style="height:8px;background:rgba(128,128,128,.25);border-radius:5px"><div style="height:100%;width:1%;background:#30d158;border-radius:5px"></div></div>
+      <p class="state">轮胎换位：每10,000km <span style="float:right">58km</span></p>
+      <div style="height:8px;background:rgba(128,128,128,.25);border-radius:5px"><div style="height:100%;width:1%;background:#30d158;border-radius:5px"></div></div>
+      <p class="state">刹车油检测：每4年 <span style="float:right">新车</span></p>
+      <div style="height:8px;background:rgba(128,128,128,.25);border-radius:5px"><div style="height:100%;width:1%;background:#30d158;border-radius:5px"></div></div>
+      <p class="state">电池保修：8年/192,000km，容量低于70%官方免费修/换</p>
+      <div style="height:8px;background:rgba(128,128,128,.25);border-radius:5px"><div style="height:100%;width:1%;background:#30d158;border-radius:5px"></div></div>
+    </div>
+    <p class="hint">电池损耗：满电续航对比新车542km，损耗%自动计算。低于70%（约379km）可申请官方免费更换。</p>
+  </div>
+
 
 </section>
 
