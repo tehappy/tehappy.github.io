@@ -2227,5 +2227,17 @@ document.getElementById('updateNotesModal').addEventListener('click',e=>{if(e.ta
 (function(){let y=0;addEventListener('touchstart',e=>{y=e.touches[0].clientY;},{passive:true});
 addEventListener('touchend',e=>{if(scrollY===0&&e.changedTouches[0].clientY-y>120){document.body.insertAdjacentHTML('beforeend','<div style="position:fixed;top:60px;left:50%;transform:translateX(-50%);background:#0a84ff;color:#fff;padding:10px 20px;border-radius:20px;z-index:200">刷新中…</div>');setTimeout(()=>location.reload(),400);}},{passive:true});})();
 </script>
+
+<div id="moreMenu" style="display:none;position:fixed;right:12px;bottom:86px;z-index:180;background:var(--panel,#1c1c22);border-radius:16px;padding:10px;box-shadow:0 8px 30px rgba(0,0,0,.5);width:200px">
+  <a href="#more" class="btn" style="display:block;text-align:center;text-decoration:none;color:inherit;margin-bottom:8px"><span class="row">行车与FSD</span></a>
+  <a href="#audio" class="btn" style="display:block;text-align:center;text-decoration:none;color:inherit;margin-bottom:8px"><span class="row">媒体</span></a>
+  <a href="#charging" class="btn" style="display:block;text-align:center;text-decoration:none;color:inherit;margin-bottom:8px"><span class="row">保养</span></a>
+  <a href="#more" class="btn" style="display:block;text-align:center;text-decoration:none;color:inherit"><span class="row">数据与自动化</span></a>
+</div>
+<script>
+(function(){const tab=document.querySelector('[data-tab="more"]'),menu=document.getElementById('moreMenu');
+if(tab&&menu){tab.addEventListener('click',e=>{e.preventDefault();menu.style.display=menu.style.display==='block'?'none':'block';});
+menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.style.display='none'));}})();
+</script>
 </body>
 </html>
