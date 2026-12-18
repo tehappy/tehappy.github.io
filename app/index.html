@@ -252,7 +252,7 @@ nav.tabbar a.on{color:var(--red)}
 
 <section>
   <div class="sec-head"><h2>车辆状态</h2><span id="statusModeLabel">全部为示例数值</span></div>
-  <div class="data-toolbar"><span id="dataUpdatedAt">尚未连接真实数据</span><button class="refresh-btn" id="refreshDataBtn" type="button"><svg class="ic sm"><use href="#i-refresh"/></svg>刷新数据</button></div>
+  <div class="data-toolbar"><span id="dataUpdatedAt">尚未连接真实数据</span><span id="refreshDataBtn" style="color:var(--muted);font-size:13px">首页下拉刷新</span></div>
   <div class="grid">
     <div class="card"><div class="card-head"><span class="icon-tile tone-green"><svg class="ic"><use href="#i-battery"/></svg></span><span class="label">电量</span><span class="tag" data-live-tag>示例</span></div><div class="big-num" id="cardBattery">--<small> %</small></div><div class="note" id="cardBatteryNote">等真实数据</div></div>
     <div class="card"><div class="card-head"><span class="icon-tile tone-blue"><svg class="ic"><use href="#i-route"/></svg></span><span class="label">续航</span><span class="tag" data-live-tag>示例</span></div><div class="big-num" id="cardRange">--<small> km</small></div><div class="note" id="cardRangeNote">等真实数据</div></div>
@@ -435,7 +435,7 @@ nav.tabbar a.on{color:var(--red)}
     </div>
     <p class="hint">热风直吹前挡，几分钟后自动恢复。</p>
   </div>
-  <div class="sec-head" id="charging" style="margin-top:26px"><h2>充电与电池</h2><span>按定位自动切换费率</span></div>
+  <div class="sec-head" id="charging" style="margin-top:26px"><h2>充电</h2><span>充电 · 放电 · 费用</span></div>
   <div class="panel">
     <div class="panel-head"><span class="icon-tile big tone-green"><svg class="ic"><use href="#i-receipt"/></svg></span><h3>充电记录与费用</h3></div>
     <p class="state" id="chargingRecordState">正在按记录计算…</p>
@@ -456,6 +456,7 @@ nav.tabbar a.on{color:var(--red)}
     <p class="state" id="drainState">正在按记录计算昨晚掉电…</p>
     <p class="hint">哨兵持续耗电：露天或陌生路段开，自家固定车位长停可关。长期统计帮你决定。</p>
   </div>
+  <div class="sec-head" id="maintenance" style="margin-top:26px"><h2>保养</h2><span>保养 · 电池健康</span></div>
   <div class="panel">
     <div class="panel-head"><span class="icon-tile big tone-red"><svg class="ic"><use href="#i-heart"/></svg></span><h3>电池健康</h3></div>
     <div class="row-item"><div><div class="t">满电续航估算</div><div class="s">按当前电量和续航推算，见上方续航卡</div></div><div class="v" id="fullRangeEst">--</div></div>
@@ -691,12 +692,12 @@ nav.tabbar a.on{color:var(--red)}
 
   <div class="sec-head" id="more" style="margin-top:26px"><h2>更多</h2><span>分类查找</span></div>
   <div class="btns" style="margin-bottom:16px">
-    <a class="btn" href="#more" style="text-align:center;text-decoration:none;color:inherit"><span class="row">行车与FSD</span></a>
+    <a class="btn" href="#driving" style="text-align:center;text-decoration:none;color:inherit"><span class="row">行车与FSD</span></a>
     <a class="btn" href="#audio" style="text-align:center;text-decoration:none;color:inherit"><span class="row">媒体</span></a>
-    <a class="btn" href="#more" style="text-align:center;text-decoration:none;color:inherit"><span class="row">保养</span></a>
-    <a class="btn" href="#more" style="text-align:center;text-decoration:none;color:inherit"><span class="row">数据与自动化</span></a>
+    <a class="btn" href="#maintenance" style="text-align:center;text-decoration:none;color:inherit"><span class="row">保养</span></a>
+    <a class="btn" href="#data-auto" style="text-align:center;text-decoration:none;color:inherit"><span class="row">数据与自动化</span></a>
   </div>
-  <div class="sec-head" style="margin-top:26px"><h2>行车与 FSD</h2><span>里程 · 行程 · 时长</span></div>
+  <div class="sec-head" id="driving" style="margin-top:26px"><h2>行车与 FSD</h2><span>里程 · 行程 · 时长</span></div>
   <div class="panel">
     <div class="panel-head"><span class="icon-tile big tone-blue"><svg class="ic"><use href="#i-route"/></svg></span><h3>行车统计（FSD 使用参考）</h3></div>
     <div class="stat-grid">
@@ -745,7 +746,7 @@ nav.tabbar a.on{color:var(--red)}
   </div>
 </section>
 
-  <div class="panel">
+  <div class="panel" id="data-auto">
     <div class="panel-head"><span class="icon-tile big tone-blue"><svg class="ic"><use href="#i-list"/></svg></span><h3>数据记录与自动化</h3></div>
     <p class="state" id="datalogState">每 5 分钟自动记录电量、里程、充电和位置（车休眠时跳过，不唤醒）。</p>
     <div id="datalogList" style="font-size:13px;color:var(--muted);line-height:1.7"></div>
@@ -1970,7 +1971,7 @@ async function fetchLiveStatus(showResultToast){
   if(dataFetchInFlight)return;
   dataFetchInFlight=true;
   dataEls.refresh.disabled=true;
-  dataEls.refresh.innerHTML='<svg class="ic sm"><use href="#i-refresh"/></svg>刷新中…';
+  dataEls.refresh.textContent='刷新中…';
   const controller=new AbortController();
   const timeout=setTimeout(()=>controller.abort(),20000);
   try{
@@ -1998,7 +1999,7 @@ async function fetchLiveStatus(showResultToast){
     clearTimeout(timeout);
     dataFetchInFlight=false;
     dataEls.refresh.disabled=false;
-    dataEls.refresh.innerHTML='<svg class="ic sm"><use href="#i-refresh"/></svg>刷新数据';
+    dataEls.refresh.textContent='首页下拉刷新';
   }
 }
 
@@ -2223,16 +2224,26 @@ document.getElementById('updateNotesModal').addEventListener('click',e=>{if(e.ta
 })();
 </script>
 
+<div id="pullRefresh" style="display:none;position:fixed;top:14px;left:50%;transform:translate(-50%,-70px);background:#0a84ff;color:#fff;padding:10px 22px;border-radius:22px;z-index:300;font-size:15px;font-weight:600;box-shadow:0 6px 24px rgba(0,0,0,.35);transition:transform .18s">下拉刷新</div>
 <script>
-(function(){let y=0;addEventListener('touchstart',e=>{y=e.touches[0].clientY;},{passive:true});
-addEventListener('touchend',e=>{if(scrollY===0&&e.changedTouches[0].clientY-y>120){document.body.insertAdjacentHTML('beforeend','<div style="position:fixed;top:60px;left:50%;transform:translateX(-50%);background:#0a84ff;color:#fff;padding:10px 20px;border-radius:20px;z-index:200">刷新中…</div>');setTimeout(()=>location.reload(),400);}},{passive:true});})();
+(function(){const bar=document.getElementById('pullRefresh');let y=null,pulling=false,busy=false;
+function show(t,dy){bar.textContent=t;bar.style.display='block';bar.style.transform='translate(-50%,'+Math.min(dy,64)+'px)';}
+function hide(){bar.style.transform='translate(-50%,-70px)';setTimeout(()=>bar.style.display='none',200);}
+addEventListener('touchstart',e=>{if(!busy&&scrollY<=0){y=e.touches[0].clientY;pulling=true;}},{passive:true});
+addEventListener('touchmove',e=>{if(!pulling||y===null)return;const d=e.touches[0].clientY-y;if(d>24)show(d>84?'松开刷新':'下拉刷新',d-24);},{passive:true});
+addEventListener('touchend',async e=>{if(!pulling||y===null)return;const d=e.changedTouches[0].clientY-y;pulling=false;y=null;
+if(d<=84){hide();return;}
+busy=true;show('刷新中…',64);
+try{if(typeof fetchLiveStatus==='function')await fetchLiveStatus(true);show('已刷新 ✓',64);}catch(_){show('刷新失败，再试一次',64);}
+setTimeout(()=>{hide();busy=false;},900);},{passive:true});
+addEventListener('touchcancel',()=>{pulling=false;y=null;if(!busy)hide();},{passive:true});})();
 </script>
 
 <div id="moreMenu" style="display:none;position:fixed;right:12px;bottom:86px;z-index:180;background:var(--panel,#1c1c22);border-radius:16px;padding:10px;box-shadow:0 8px 30px rgba(0,0,0,.5);width:200px">
-  <a href="#more" class="btn" style="display:block;text-align:center;text-decoration:none;color:inherit;margin-bottom:8px"><span class="row">行车与FSD</span></a>
+  <a href="#driving" class="btn" style="display:block;text-align:center;text-decoration:none;color:inherit;margin-bottom:8px"><span class="row">行车与FSD</span></a>
   <a href="#audio" class="btn" style="display:block;text-align:center;text-decoration:none;color:inherit;margin-bottom:8px"><span class="row">媒体</span></a>
-  <a href="#charging" class="btn" style="display:block;text-align:center;text-decoration:none;color:inherit;margin-bottom:8px"><span class="row">保养</span></a>
-  <a href="#more" class="btn" style="display:block;text-align:center;text-decoration:none;color:inherit"><span class="row">数据与自动化</span></a>
+  <a href="#maintenance" class="btn" style="display:block;text-align:center;text-decoration:none;color:inherit;margin-bottom:8px"><span class="row">保养</span></a>
+  <a href="#data-auto" class="btn" style="display:block;text-align:center;text-decoration:none;color:inherit"><span class="row">数据与自动化</span></a>
 </div>
 <script>
 (function(){const tab=document.querySelector('[data-tab="more"]'),menu=document.getElementById('moreMenu');
