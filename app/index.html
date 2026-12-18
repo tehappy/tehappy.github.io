@@ -1466,13 +1466,20 @@ document.getElementById('departBtn').addEventListener('click',async()=>{
     // 现在只按出发地天气开模式。
     const originMode=segments[0].mode;
     let msg='✅ 导航已发，出发地'+segments[0].label;
-    const wantMode=originMode&&confirm('出发地'+segments[0].label+'，开启对应天气模式吗？\n（最高22°C，15分钟没开车自动关空调）');
+    const wantMode=originMode&&confirm('出发地'+segments[0].label+'，开启对应天气模式吗？\n（最高22°C，10分钟没开车自动关空调）');
     if(wantMode){
       const res=await sendCommand(originMode,{});
       const cfg=getDataConfigSafe();
-      fetch(cfg.serverUrl+'/api/depart-guard',{method:'POST',headers:{'X-Access-Code':cfg.accessCode,'Content-Type':'application/json'},body:JSON.stringify({minutes:15}),cache:'no-store'}).catch(()=>null);
+      fetch(cfg.serverUrl+'/api/depart-guard',{method:'POST',headers:{'X-Access-Code':cfg.accessCode,'Content-Type':'application/json'},body:JSON.stringify({minutes:10}),cache:'no-store'}).catch(()=>null);
       msg+=res.ok?'，已开对应模式':'，模式：'+res.message;
-    }else msg+=originMode?'，没开天气模式':'，不用开模式';
+    }else{
+      msg+=originMode?'，没开天气模式':'，不用开模式';
+      // 正常导航不用模式：空调自动 + 左右座椅自动气候
+      await sendCommand('climate-on',{}).catch(()=>null);
+      await sendCommand('auto-seat',{seat:0,on:true}).catch(()=>null);
+      await sendCommand('auto-seat',{seat:1,on:true}).catch(()=>null);
+      msg+='，空调和座椅已设自动';
+    }
     let comfort=[];
     try{comfort=JSON.parse(localStorage.getItem('tehappy-comfort')||'[]')}catch(e){}
     if(wantMode&&comfort.length){
