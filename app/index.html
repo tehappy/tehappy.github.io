@@ -2175,9 +2175,9 @@ document.getElementById('updateNotesModal').addEventListener('click',e=>{if(e.ta
 (function(){
   function render(){
     const buy=localStorage.getItem('tehappy-buy-price'),resale=localStorage.getItem('tehappy-resale-price');
-    const market=resale?Number(resale):77000;
-    let t='购买价：'+(buy?'$'+Number(buy).toLocaleString():'待填写')+'<br>二手估价：$'+market.toLocaleString()+'（网上同类参考，2026款BC约$66k-77k）';
-    if(buy){const d=Number(buy)-market;t+='<br>已贬值 $'+d.toLocaleString()+'（'+(d/Number(buy)*100).toFixed(1)+'%）';}
+    const market=resale?Number(resale):77000; const autoBuy=75636; const buyVal=buy?Number(buy):autoBuy;
+    let t='购买价：$'+buyVal.toLocaleString()+(buy?'':'（按VIN年份型号当年定价估算）')+'<br>二手估价：$'+market.toLocaleString()+'（网上同类参考，2026款BC约$66k-77k）';
+    {const d=buyVal-market;t+='<br>已贬值 $'+d.toLocaleString()+'（'+(d/buyVal*100).toFixed(1)+'%）';}
     document.getElementById('valueState').innerHTML=t;
   }
   document.getElementById('setBuyPrice').addEventListener('click',()=>{const v=prompt('当时购买价（加币）');if(v&&!isNaN(v)){localStorage.setItem('tehappy-buy-price',v);render();}});
