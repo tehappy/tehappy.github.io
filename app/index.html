@@ -1468,6 +1468,8 @@ document.getElementById('departBtn').addEventListener('click',async()=>{
     let msg='✅ 导航已发，出发地'+segments[0].label;
     if(originMode){
       const res=await sendCommand(originMode,{});
+      const cfg=getDataConfigSafe();
+      fetch(cfg.serverUrl+'/api/depart-guard',{method:'POST',headers:{'X-Access-Code':cfg.accessCode,'Content-Type':'application/json'},body:JSON.stringify({minutes:15}),cache:'no-store'}).catch(()=>null);
       msg+=res.ok?'，已开对应模式':'，模式：'+res.message;
     }else msg+='，不用开模式';
     let comfort=[];
