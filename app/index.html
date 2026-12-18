@@ -2225,7 +2225,7 @@ document.getElementById('updateNotesModal').addEventListener('click',e=>{if(e.ta
 
 <script>
 (function(){let y=0;addEventListener('touchstart',e=>{y=e.touches[0].clientY;},{passive:true});
-addEventListener('touchend',e=>{if(scrollY===0&&e.changedTouches[0].clientY-y>120)location.reload();},{passive:true});})();
+addEventListener('touchend',e=>{if(scrollY===0&&e.changedTouches[0].clientY-y>120){document.body.insertAdjacentHTML('beforeend','<div style="position:fixed;top:60px;left:50%;transform:translateX(-50%);background:#0a84ff;color:#fff;padding:10px 20px;border-radius:20px;z-index:200">刷新中…</div>');setTimeout(()=>location.reload(),400);}},{passive:true});})();
 </script>
 </body>
 </html>
