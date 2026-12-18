@@ -280,7 +280,7 @@ nav.tabbar a.on{color:var(--red)}
     </div>
 
 
-  <div class="panel tire-panel" id="vehicleValue">
+  <div class="panel tire-panel" id="vehicleValue" style="margin-top:16px">
     <div class="panel-head"><span class="icon-tile big tone-green"><svg class="ic"><use href="#i-gauge"/></svg></span><h3>车辆价值</h3></div>
     <p class="state" id="valueState">购买价：待填写<br>二手估价：按网上同类二手价估算</p>
     <div class="btn-grid">
@@ -2177,7 +2177,7 @@ document.getElementById('updateNotesModal').addEventListener('click',e=>{if(e.ta
     const buy=localStorage.getItem('tehappy-buy-price'),resale=localStorage.getItem('tehappy-resale-price');
     const market=resale?Number(resale):77000; const autoBuy=75636; const buyVal=buy?Number(buy):autoBuy;
     let t='购买价：$'+buyVal.toLocaleString()+(buy?'':'（按VIN年份型号当年定价估算）')+'<br>二手估价：$'+market.toLocaleString()+'（网上同类参考）<br>为什么这个价：2026款Premium AWD BC二手挂牌$65,999（22,500km）到$76,880（12,170km），你的车里程低，按高位估$77,000';
-    {const d=buyVal-market;t+='<br>已贬值 $'+d.toLocaleString()+'（'+(d/buyVal*100).toFixed(1)+'%）';}
+    {const d=buyVal-market;t+='<br>'+(d>=0?'已贬值 $'+d.toLocaleString():'估价高于购买价 $'+Math.abs(d).toLocaleString())+'（'+Math.abs(d/buyVal*100).toFixed(1)+'%）';}
     document.getElementById('valueState').innerHTML=t;
   }
   document.getElementById('setBuyPrice').addEventListener('click',()=>{const v=prompt('当时购买价（加币）');if(v&&!isNaN(v)){localStorage.setItem('tehappy-buy-price',v);render();}});
