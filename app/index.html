@@ -1805,6 +1805,8 @@ function applyLiveStatus(data){
     el.querySelector('.psi').innerHTML=(t.psi??'--')+'<small> psi</small>';
     el.querySelector('.kpa').textContent=t.kpa!=null?t.kpa+' kPa':'暂无数据';
   });
+  const rec=data.tire_recommended||{};const tn=document.getElementById('tireNote');
+  if(tn&&rec.front_bar)tn.textContent='官方推荐：前轮 '+Math.round(rec.front_bar*14.5037738)+' psi / 后轮 '+Math.round(rec.rear_bar*14.5037738)+' psi（按你的车型轮胎尺寸，车回传）';
   const swState=document.getElementById('softwareUpdateState');
   if(swState)swState.textContent=(vehicle.software_version?'当前 '+vehicle.software_version:'当前版本未知')+
     (upd&&(upd.status||upd.version)?'，有新版本 '+(upd.version||'')+'，在 Tesla App 或车上安装。':'，暂无升级。');
