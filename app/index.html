@@ -321,7 +321,7 @@ nav.tabbar a.on{color:var(--red)}
     <div class="actions">
       <button class="btn primary" id="departBtn"><span class="row"><svg class="ic"><use href="#i-route"/></svg>出发：导航 + 切换对应天气模式</span></button>
     </div></div>
-    <p class="hint">出发地天气立即生效，沿途分段自动切换。</p><button class="btn" style="width:100%" onclick="const n=prompt('路线名称，如：公司');if(n){const d=document.querySelector('#destAddr')?.value||'';localStorage.setItem('tehappy-route-'+n,JSON.stringify({dest:d}));alert('已保存路线：'+n)}"><span class="row">保存这条路线</span></button>
+    <p class="hint">出发地天气立即生效，沿途分段自动切换。</p><button class="btn" style="width:100%" onclick="const n=prompt('路线名称，如：公司');if(n){const d=document.querySelector('#destAddr')?.value||'';localStorage.setItem('tehappy-route-'+n,JSON.stringify({dest:d}));alert('已保存路线：'+n)}"><span class="row">保存这条路线</span></button><div id="navHistory" style="margin-top:14px"><div style="font-weight:600">导航历史</div><div id="navHistoryList" style="color:var(--muted);font-size:14px;line-height:1.7">暂无记录，出发后自动保存</div></div>
     <div id="departTimeline" style="display:none;margin-top:10px"></div>
   </div>
 </section>
