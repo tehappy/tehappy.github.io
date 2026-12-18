@@ -1466,20 +1466,21 @@ document.getElementById('departBtn').addEventListener('click',async()=>{
     // 现在只按出发地天气开模式。
     const originMode=segments[0].mode;
     let msg='✅ 导航已发，出发地'+segments[0].label;
-    if(originMode){
+    const wantMode=originMode&&confirm('出发地'+segments[0].label+'，开启对应天气模式吗？\n（最高22°C，15分钟没开车自动关空调）');
+    if(wantMode){
       const res=await sendCommand(originMode,{});
       const cfg=getDataConfigSafe();
       fetch(cfg.serverUrl+'/api/depart-guard',{method:'POST',headers:{'X-Access-Code':cfg.accessCode,'Content-Type':'application/json'},body:JSON.stringify({minutes:15}),cache:'no-store'}).catch(()=>null);
       msg+=res.ok?'，已开对应模式':'，模式：'+res.message;
-    }else msg+='，不用开模式';
+    }else msg+=originMode?'，没开天气模式':'，不用开模式';
     let comfort=[];
     try{comfort=JSON.parse(localStorage.getItem('tehappy-comfort')||'[]')}catch(e){}
-    if(originMode&&comfort.length){
+    if(wantMode&&comfort.length){
       for(const st of comfort)await sendCommand(st.action,st.params).catch(()=>null);
       msg+='，女神温暖已补回';
     }
     // 沿途有变化才挂后台盯守。
-    if(segments.length>1){
+    if(wantMode&&segments.length>1){
       const config=getDataConfigSafe();
       const watch=await fetch(config.serverUrl+'/api/trip-watch',{
         method:'POST',
