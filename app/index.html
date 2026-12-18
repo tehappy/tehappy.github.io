@@ -270,6 +270,14 @@ nav.tabbar a.on{color:var(--red)}
     </div>
     <p class="hint" id="tireNote">胎压来自车辆实时数据；冬天胎压容易偏低。</p>
   </div>
+  <div class="panel tire-panel">
+    <div class="panel-head"><span class="icon-tile big tone-blue"><svg class="ic"><use href="#i-refresh"/></svg></span><h3>软件更新</h3></div>
+    <p class="state" id="softwareUpdateState">等真实数据…</p>
+    <div class="btns">
+      <button class="btn" data-cmd="现在安装软件更新（敏感操作，请先确认）" data-action='software-update-install:{"offset_sec":120}'><span class="row">现在安装更新</span><span class="warn">需逐次确认</span></button>
+      <button class="btn" data-cmd="取消软件更新" data-action='software-update-cancel'><span class="row">取消更新</span></button>
+    </div>
+  </div>
   </div>
 </section>
 
@@ -682,14 +690,6 @@ nav.tabbar a.on{color:var(--red)}
     <div class="row-item"><div><div class="t">古典爵士</div><div class="s">全0，高音+1</div></div><div class="v">0 / 0 / 0 / 0 / 0 / +1</div></div>
   </div>
   <div class="sec-head" style="margin-top:26px"><h2>车辆健康</h2><span>真实数据</span></div>
-  <div class="panel">
-    <div class="panel-head"><span class="icon-tile big tone-blue"><svg class="ic"><use href="#i-refresh"/></svg></span><h3>软件更新</h3></div>
-    <p class="state" id="softwareUpdateState">等真实数据…</p>
-    <div class="btns">
-      <button class="btn" data-cmd="现在安装软件更新（敏感操作，请先确认）" data-action='software-update-install:{"offset_sec":120}'><span class="row">现在安装更新</span><span class="warn">需逐次确认</span></button>
-      <button class="btn" data-cmd="取消软件更新" data-action='software-update-cancel'><span class="row">取消更新</span></button>
-    </div>
-  </div>
   <div class="panel">
     <div class="panel-head"><span class="icon-tile big tone-red"><svg class="ic"><use href="#i-zap"/></svg></span><h3>附近超充站</h3></div>
     <p class="state">原生app接地图和实时空位。</p>
