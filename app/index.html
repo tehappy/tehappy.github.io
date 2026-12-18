@@ -282,10 +282,10 @@ nav.tabbar a.on{color:var(--red)}
 
   <div class="panel tire-panel" id="vehicleValue">
     <div class="panel-head"><span class="icon-tile big tone-green"><svg class="ic"><use href="#i-gauge"/></svg></span><h3>车辆价值</h3></div>
-    <p class="state" id="valueState">购买价：待填写<br>二手估价：参考价，定期更新</p>
+    <p class="state" id="valueState">购买价：待填写<br>二手估价：按网上同类二手价估算</p>
     <div class="btn-grid">
       <button class="btn" id="setBuyPrice"><span class="row">填写购买价</span></button>
-      <button class="btn" id="setResalePrice"><span class="row">填写二手估价</span></button>
+      <button class="btn" id="setResalePrice"><span class="row">更新二手估价</span></button>
     </div>
     <p class="hint">估价为市场参考，不保证成交价。卖车时可对比。</p>
   </div>
@@ -2175,8 +2175,9 @@ document.getElementById('updateNotesModal').addEventListener('click',e=>{if(e.ta
 (function(){
   function render(){
     const buy=localStorage.getItem('tehappy-buy-price'),resale=localStorage.getItem('tehappy-resale-price');
-    let t='购买价：'+(buy?'$'+Number(buy).toLocaleString():'待填写')+'<br>二手估价：'+(resale?'$'+Number(resale).toLocaleString()+'（参考）':'待填写');
-    if(buy&&resale){const d=Number(buy)-Number(resale);t+='<br>已贬值 $'+d.toLocaleString()+'（'+(d/Number(buy)*100).toFixed(1)+'%）';}
+    const market=resale?Number(resale):77000;
+    let t='购买价：'+(buy?'$'+Number(buy).toLocaleString():'待填写')+'<br>二手估价：$'+market.toLocaleString()+'（网上同类参考，2026款BC约$66k-77k）';
+    if(buy){const d=Number(buy)-market;t+='<br>已贬值 $'+d.toLocaleString()+'（'+(d/Number(buy)*100).toFixed(1)+'%）';}
     document.getElementById('valueState').innerHTML=t;
   }
   document.getElementById('setBuyPrice').addEventListener('click',()=>{const v=prompt('当时购买价（加币）');if(v&&!isNaN(v)){localStorage.setItem('tehappy-buy-price',v);render();}});
