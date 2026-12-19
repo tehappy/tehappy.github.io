@@ -176,15 +176,16 @@ nav.tabbar a.on{color:var(--red)}
 .session-row .s{color:#9aa3ad;font-size:13.5px;margin-top:3px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 2px}.chip{font-size:12.5px;color:var(--muted);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);padding:4px 10px;border-radius:999px}
 .sec-head{margin-top:26px}
-.charge-hero{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.charge-main{background:var(--surface2);border:1px solid var(--line);border-radius:16px;padding:16px 8px;text-align:center}
-.charge-main .n{font-size:36px;font-weight:720;font-variant-numeric:tabular-nums;color:var(--blue)}
-.charge-main .n small{font-size:16px;color:var(--muted);font-weight:500}
-.charge-main .l{font-size:13px;color:var(--muted);margin-top:3px}
-.charge-tiles{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
-.charge-tile{flex:1 1 42%;background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
-.charge-tile .v{font-size:19px;font-weight:680;font-variant-numeric:tabular-nums}
+.charge-pct{font-size:30px;font-weight:720;font-variant-numeric:tabular-nums;color:var(--blue);text-align:center;white-space:nowrap;margin-top:2px}
+.charge-pct small{font-size:15px;color:var(--muted);font-weight:550}
+.charge-bar{position:relative;height:8px;border-radius:999px;background:rgba(255,255,255,.10);margin:10px 2px 2px}
+.charge-fill{height:100%;border-radius:999px;background:var(--blue);width:0;transition:width .4s}
+.charge-limit-mark{position:absolute;top:-3px;width:2px;height:14px;background:#fff;border-radius:2px;transform:translateX(-1px)}
+.charge-tiles3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:12px}
+.charge-tile{background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:10px 4px;text-align:center;min-width:0}
+.charge-tile .v{font-size:17px;font-weight:680;font-variant-numeric:tabular-nums;white-space:nowrap}
 .charge-tile .l{font-size:12.5px;color:var(--muted);margin-top:2px}
+.charge-meta{text-align:center;color:var(--muted);font-size:13.5px;margin:10px 0 0}
 </style>
 <script>
 /* 单位按浏览器语言地区判断：CA CAD+km / US USD+mile+°F / MX MXN+km / GB GBP+mile / 欧洲 EUR+km+bar。
@@ -491,18 +492,14 @@ document.addEventListener('DOMContentLoaded',function(){
   <div class="panel" id="chargeBigCard">
     <div class="panel-head"><span class="icon-tile big tone-blue"><svg class="ic"><use href="#i-zap"/></svg></span><h3>充电状态</h3></div>
     <p class="state" id="chargeBigState">等真实数据</p>
-    <div class="charge-hero">
-      <div class="charge-main"><div class="n" id="chargePower">--<small> kW</small></div><div class="l">当前功率</div></div>
-      <div class="charge-main"><div class="n" id="chargePct">--</div><div class="l">电量 → 上限</div></div>
+    <div class="charge-pct" id="chargePct">--</div>
+    <div class="charge-bar"><div class="charge-fill" id="chargeBarFill"></div><div class="charge-limit-mark" id="chargeLimitMark" style="display:none"></div></div>
+    <div class="charge-tiles3">
+      <div class="charge-tile"><div class="v" id="chargePower">--</div><div class="l">当前功率</div></div>
+      <div class="charge-tile"><div class="v" id="chargeEta">--</div><div class="l">到充电上限</div></div>
+      <div class="charge-tile"><div class="v" id="chargeAdded">--</div><div class="l">本次已充</div></div>
     </div>
-    <div class="charge-tiles">
-      <div class="charge-tile" id="tileEta"><div class="v" id="chargeEta">--</div><div class="l">到充电上限</div></div>
-      <div class="charge-tile" id="tileAdded"><div class="v" id="chargeAdded">--</div><div class="l">本次已充</div></div>
-      <div class="charge-tile" id="tileHeater" style="display:none"><div class="v" id="chargeHeater">--</div><div class="l">电池加热</div></div>
-      <div class="charge-tile" id="tilePrecond" style="display:none"><div class="v" id="chargePrecond">--</div><div class="l">电池预热中</div></div>
-      <div class="charge-tile" id="tilePlug" style="display:none"><div class="v" id="chargePlug">--</div><div class="l">电流 · 电压</div></div>
-      <div class="charge-tile" id="tileType" style="display:none"><div class="v" id="chargeType">--</div><div class="l">充电类型</div></div>
-    </div>
+    <p class="charge-meta" id="chargeMeta" style="display:none"></p>
     <p class="hint">去超充前，在车机导航里选超充站，车会自动预热电池，充电更快。</p>
   </div>
   <div class="panel">
@@ -1917,9 +1914,22 @@ function renderChargeCard(data){
   const isCharging=charging.state==='Charging';
   set('chargeBigState','当前状态：'+(charging.state_label||'未知')+
     (charging.fast_charger_present===true?' · 超级充电':charging.fast_charger_present===false&&charging.state&&charging.state!=='Disconnected'?' · 交流充电':''));
-  const pw=document.getElementById('chargePower');
-  if(pw)pw.innerHTML=(charging.power_kw!==null&&charging.power_kw!==undefined?charging.power_kw:'--')+'<small> kW</small>';
-  set('chargePct',(battery.level_percent??'--')+'% → '+(battery.charge_limit_percent??'--')+'%');
+  const lvl=battery.level_percent,lim=battery.charge_limit_percent;
+  const pctEl=document.getElementById('chargePct');
+  if(pctEl){
+    if(lvl===null||lvl===undefined)pctEl.textContent='--';
+    else if(charging.state==='Disconnected')pctEl.innerHTML=lvl+'% <small>未充电</small>';
+    else if(lim!==null&&lim!==undefined)pctEl.innerHTML=lvl+'% <small>→ 上限</small> '+lim+'%';
+    else pctEl.textContent=lvl+'%';
+  }
+  const fill=document.getElementById('chargeBarFill');
+  if(fill)fill.style.width=Math.max(0,Math.min(100,Number(lvl)||0))+'%';
+  const mark=document.getElementById('chargeLimitMark');
+  if(mark){
+    if(lim!==null&&lim!==undefined){mark.style.display='';mark.style.left=Math.max(0,Math.min(100,Number(lim)||0))+'%';}
+    else mark.style.display='none';
+  }
+  set('chargePower',charging.power_kw!==null&&charging.power_kw!==undefined?charging.power_kw+' kW':'--');
   let eta='--';
   const fmtEta=min=>min>180?'约 '+(min/60).toFixed(1)+' 小时':'约 '+Math.round(min)+' 分钟';
   if(isCharging){
@@ -1930,15 +1940,15 @@ function renderChargeCard(data){
   }else if(charging.state==='Complete')eta='已到上限';
   set('chargeEta',eta);
   set('chargeAdded',charging.energy_added_kwh!==null&&charging.energy_added_kwh!==undefined?charging.energy_added_kwh+' kWh':'--');
-  show('tileHeater',typeof charging.battery_heater_on==='boolean');
-  if(typeof charging.battery_heater_on==='boolean')set('chargeHeater',charging.battery_heater_on?'开':'关');
-  show('tilePrecond',typeof charging.is_preconditioning==='boolean');
-  if(typeof charging.is_preconditioning==='boolean')set('chargePrecond',charging.is_preconditioning?'是':'否');
-  const hasPlug=charging.amps!==null&&charging.amps!==undefined||charging.voltage;
-  show('tilePlug',!!hasPlug&&charging.state!=='Disconnected');
-  if(hasPlug)set('chargePlug',(charging.amps??'-')+' A'+(charging.voltage?' · '+charging.voltage+' V':''));
-  show('tileType',typeof charging.fast_charger_present==='boolean'&&charging.state&&charging.state!=='Disconnected');
-  if(typeof charging.fast_charger_present==='boolean')set('chargeType',charging.fast_charger_present?'超级充电':'交流充电');
+  const meta=[];
+  const plugged=charging.state&&charging.state!=='Disconnected';
+  if(plugged&&(charging.amps!==null&&charging.amps!==undefined||charging.voltage))
+    meta.push([charging.amps!==null&&charging.amps!==undefined?charging.amps+'A':null,charging.voltage?charging.voltage+'V':null].filter(Boolean).join('·'));
+  if(plugged&&typeof charging.fast_charger_present==='boolean')meta.push(charging.fast_charger_present?'超级充电':'交流充电');
+  if(typeof charging.battery_heater_on==='boolean')meta.push('电池加热'+(charging.battery_heater_on?'开':'关'));
+  if(typeof charging.is_preconditioning==='boolean')meta.push('预热中'+(charging.is_preconditioning?'是':'否'));
+  const metaEl=document.getElementById('chargeMeta');
+  if(metaEl){metaEl.textContent=meta.join(' · ');metaEl.style.display=meta.length?'':'none';}
 }
 function applyLiveStatus(data){
   hasLiveData=true;window.__lastStatus=data;
