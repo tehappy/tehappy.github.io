@@ -2454,14 +2454,22 @@ function consumableDue(prof,item,todayUtc){
   return {base,due,leftDays:Math.round((due-todayUtc)/86400000),
     elapsed:Math.max(0,Math.round((todayUtc-base)/86400000))};
 }
+// 胎压分级 v227：推荐值读车数据（Worker 顶层 tire_recommended，兼容 vehicle 内），读不到用 42 psi。
+// 过低（<推荐-4）或四轮差>3 才弹窗；推荐-4~推荐-1 只在保养栏温和提示；>=推荐正常，热胎高不放气。
 function tirePressureInfo(data){
   const tp=(data&&data.tire_pressure)||{};
   const vals=['front_left','front_right','rear_left','rear_right']
     .map(k=>tp[k]&&tp[k].psi!=null?Number(tp[k].psi):null);
-  const recBar=data&&data.vehicle&&data.vehicle.tire_recommended&&data.vehicle.tire_recommended.front_bar;
-  const recPsi=recBar?Math.round(recBar*14.5037738):42;
+  const rec=(data&&data.tire_recommended)||(data&&data.vehicle&&data.vehicle.tire_recommended)||{};
+  const recPsi=rec.front_bar?Math.round(Number(rec.front_bar)*14.5037738):42; // 取整：2.9bar=42psi，避免42.06误判
   const known=vals.filter(v=>v!=null);
-  return {vals,recPsi,min:known.length?Math.min.apply(null,known):null};
+  const min=known.length?Math.min.apply(null,known):null;
+  const max=known.length?Math.max.apply(null,known):null;
+  const spread=(min!=null&&max!=null)?max-min:null;
+  const level=min==null?null:(min<recPsi-4?'low':(spread>3?'spread':(min<recPsi?'mild':'ok')));
+  const fmt=v=>v==null?'--':(TU.tire==='bar'?(v*0.0689476).toFixed(2)+' bar':Math.round(v)+' psi');
+  return {vals,recPsi,min,max,spread,level,fmt,recText:fmt(recPsi),
+    valsText:vals.map(v=>v==null?'--':fmt(v).replace(/ (psi|bar)$/,'')).join('/')+' '+(TU.tire==='bar'?'bar':'psi')};
 }
 function renderBrakePadItem(prof,odo,setItem,todayUtc,hasProfile){
   const DAY=86400000,mm=brakePadMm(prof);
@@ -2502,8 +2510,14 @@ function renderConsumables(prof,odo,data,setItem,todayUtc){
     }
     if(item.key==='tireCheck'){
       const info=tirePressureInfo(data);
-      extra=info.min!=null?('；实时四轮 '+info.vals.map(v=>v==null?'--':Math.round(v)).join('/')+
-        ' psi，推荐 '+info.recPsi+' psi'+(info.min<info.recPsi?'，低于推荐请补气':'')):'；实时胎压等真实数据';
+      if(info.min==null)extra='；实时胎压等真实数据';
+      else{
+        extra='；实时四轮 '+info.valsText+'，推荐 '+info.recText;
+        if(info.level==='low')extra+='；胎压过低，请尽快冷胎补到 '+info.recText;
+        else if(info.level==='spread')extra+='；四轮差 '+info.fmt(info.spread)+'，可能扎钉漏气，请检查最低的那轮';
+        else if(info.level==='mild')extra+='；冷胎补到 '+info.recText+' 更省电（冬天早上偏低多半温度影响，冷胎补气、换季检查；热胎读数高不要放气）';
+        else extra+='，正常（热胎读数高不要放气）';
+      }
     }
     if(!d){setItem(cap(item.key),'请先填写开始日期/上次日期'+extra,null);return;}
     const pct=d.elapsed/item.days*100;
@@ -2592,10 +2606,14 @@ function maintAlerts(data,nowMs){
   });
   (function(){
     const info=tirePressureInfo(data);
-    if(info.min!=null&&info.min<info.recPsi)
-      out.push({key:'tire-pressure-low',label:'胎压偏低，请补气',overdue:true,kind:'now',
-        text:'最低 '+Math.round(info.min)+' psi，低于推荐 '+info.recPsi+' psi（四轮 '+
-          info.vals.map(v=>v==null?'--':Math.round(v)).join('/')+' psi）。现在就可以补到 '+info.recPsi+' psi（冷胎）'});
+    if(info.level==='low')
+      out.push({key:'tire-pressure-low',label:'胎压过低，请补气',overdue:true,kind:'now',
+        text:'最低 '+info.fmt(info.min)+'，低于推荐 '+info.recText+'（四轮 '+info.valsText+
+          '）。现在冷胎补到 '+info.recText+'；补完很快又低，检查是否扎钉漏气'});
+    else if(info.level==='spread')
+      out.push({key:'tire-pressure-spread',label:'四轮胎压差太大，请检查',overdue:true,kind:'now',
+        text:'四轮 '+info.valsText+'，最大差 '+info.fmt(info.spread)+'，推荐 '+info.recText+
+          '。差太多可能扎钉漏气，请检查最低的那轮，冷胎补到 '+info.recText});
     if(caliperNeededAuto(prof,data.vehicle&&data.vehicle.vin_model)){
       const base=maintParseDate(prof.caliperDate)||maintParseDate(prof.startDate);
       const baseOdo=(prof.caliperOdo!=null&&prof.caliperOdo!=='')?Number(prof.caliperOdo):
@@ -2716,6 +2734,11 @@ function maintSummary(){
     if(cBase!=null)c.due_odo_km=cBase+20000;
     if(c.due_ms!=null||c.due_odo_km!=null)out.push(c);
   }
+  (function(){
+    const info=tirePressureInfo(window.__lastStatus||{});
+    if(info.level==='low')out.push({key:'tire-pressure-low',label:'胎压过低，请补气',due_ms:Date.now()});
+    else if(info.level==='spread')out.push({key:'tire-pressure-spread',label:'四轮胎压差太大，请检查',due_ms:Date.now()});
+  })();
   const w={key:'warranty',label:'电池保修'};
   const wDate=maintParseDate(prof.warrantyDate)||maintParseDate(prof.startDate);
   if(wDate!=null)w.due_ms=wDate+8*365*DAY;
@@ -2990,7 +3013,8 @@ function applyLiveStatus(data){
   [['tireFL','front_left','左前'],['tireFR','front_right','右前'],['tireRL','rear_left','左后'],['tireRR','rear_right','右后']].forEach(([id,key,label])=>{
     const el=document.getElementById(id);if(!el)return;
     const t=tires[key]||{};
-    const low=t.psi!==null&&t.psi!==undefined&&t.psi<38;
+    const recPsiHome=(data.tire_recommended&&data.tire_recommended.front_bar)?Math.round(Number(data.tire_recommended.front_bar)*14.5037738):42;
+    const low=t.psi!==null&&t.psi!==undefined&&t.psi<recPsiHome-4;
     el.classList.toggle('warn',!!low);
     el.querySelector('.pos').textContent=label+(low?' · 偏低':'');
     const tf=TU.fmtTire(t.psi,t.kpa);
@@ -2998,6 +3022,13 @@ function applyLiveStatus(data){
     el.querySelector('.kpa').textContent=tf[1];
   });
   const rec=data.tire_recommended||{};const tn=document.getElementById('tireNote');
+  const te=document.getElementById('tireEval');
+  if(te){const info=tirePressureInfo(data);
+    te.textContent=info.min==null?'胎压评估：等数据（开动后传感器才更新，停着是上次读数）':
+      info.level==='low'?'胎压评估：过低，冷胎补到 '+info.recText+'；补完很快又低查扎钉漏气':
+      info.level==='spread'?'胎压评估：四轮差太大，可能扎钉漏气，请检查最低的那轮':
+      info.level==='mild'?'胎压评估：略低，冷胎补到 '+info.recText+' 更省电（冬天早上多半温度影响，换季检查）':
+      '胎压评估：正常（热胎读数高不要放气）';}
   if(tn&&rec.front_bar)tn.textContent='官方推荐：前轮 '+TU.fmtTireBar(rec.front_bar)+' / 后轮 '+TU.fmtTireBar(rec.rear_bar)+'（按你的车型轮胎尺寸，车回传）';
   const swState=document.getElementById('softwareUpdateState');
   const fsdMap={'2026.44.25.7':'FSD v15.1.2 · 圣诞大更新','2026.44.25.6':'FSD v15.1.1 · 圣诞大更新','2026.44.3.2':'提车版本'};
