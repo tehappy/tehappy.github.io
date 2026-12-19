@@ -197,10 +197,18 @@ nav.tabbar a.on{color:var(--red)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 2px}.chip{font-size:12.5px;color:var(--muted);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);padding:4px 10px;border-radius:999px}
 .sec-head{margin-top:26px}
 /* 充电卡 v238：同类功能显示（绿色电量/剩余时间/限制滑杆/实时行/提示），自有样式图标 */
+/* v239 闪电按充电口指示灯：充电中绿闪、充完绿常亮、插枪未充蓝、错误红、未插枪灰 */
 .charge-top{display:flex;align-items:center;gap:10px;margin-top:6px}
 .charge-pct{font-size:34px;font-weight:760;font-variant-numeric:tabular-nums;color:var(--green);white-space:nowrap;line-height:1.1}
 .charge-pct small{font-size:15px;color:var(--muted);font-weight:550}
-.charge-bolt{width:26px;height:26px;color:var(--green);flex:0 0 auto}
+.charge-bolt{width:26px;height:26px;color:var(--muted);fill:currentColor;stroke:currentColor;stroke-width:1.4;stroke-linejoin:round;flex:0 0 auto}
+.charge-bolt.bolt-green{color:var(--green)}
+.charge-bolt.bolt-blue{color:var(--blue)}
+.charge-bolt.bolt-red{color:var(--red)}
+.charge-bolt.bolt-grey{color:var(--muted);opacity:.55}
+.charge-bolt.bolt-blinking{animation:charge-bolt-blink 1.6s ease-in-out infinite}
+@keyframes charge-bolt-blink{0%,100%{opacity:1;filter:drop-shadow(0 0 5px currentColor)}50%{opacity:.3;filter:none}}
+@media (prefers-reduced-motion:reduce){.charge-bolt.bolt-blinking{animation:none;opacity:1;filter:none}}
 .charge-eta-line{color:var(--muted);font-size:14px;margin:2px 0 0}
 .charge-limit-row{display:flex;align-items:baseline;gap:6px;margin-top:16px;font-size:15px;flex-wrap:wrap}
 .charge-limit-row b{font-variant-numeric:tabular-nums}
@@ -2472,7 +2480,16 @@ function renderChargeCard(data){
     else if(!plugged)pctEl.innerHTML=lvl+'% <small>未充电</small>';
     else pctEl.textContent=lvl+'%';
   }
-  show('chargeBolt',isCharging);
+  // v239 闪电颜色/闪烁按真实 charging_state（充电口指示灯逻辑），无状态不显示、不编
+  const bolt=document.getElementById('chargeBolt');
+  if(bolt){
+    const boltCls={Charging:'bolt-green bolt-blinking',Complete:'bolt-green',
+      Stopped:'bolt-blue',Starting:'bolt-blue',NoPower:'bolt-red',
+      Disconnected:'bolt-grey'}[charging.state]
+      ||(/error|fault|interrupt/i.test(String(charging.state||''))?'bolt-red':'');
+    bolt.setAttribute('class','charge-bolt'+(boltCls?' '+boltCls:''));
+    bolt.style.display=boltCls?'':'none';
+  }
   // 离充电上限剩余时间（真实 minutes_to_full_charge，无数据不编）
   const mins=charging.minutes_to_full_charge!=null?Number(charging.minutes_to_full_charge)
     :(charging.time_to_full_hours?Number(charging.time_to_full_hours)*60:null);
