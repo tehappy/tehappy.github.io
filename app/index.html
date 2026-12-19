@@ -2217,7 +2217,7 @@ function brakePadMm(prof){
 }
 function brakePadThicknessAlert(prof){
   const mm=brakePadMm(prof);if(mm==null)return null;
-  if(mm<3)return {key:'brake-pad-thickness',label:'刹车片厚度',overdue:true,
+  if(mm<3)return {key:'brake-pad-thickness',label:'刹车片太薄',overdue:true,kind:'now',
     text:'厚度 '+mm+' mm，已低于3 mm，请尽快预约更换'};
   if(mm<=4)return {key:'brake-pad-thickness',label:'刹车片厚度',overdue:false,
     text:'厚度 '+mm+' mm（3–4 mm），请提前预约检查/更换'};
@@ -2512,9 +2512,9 @@ function maintAlerts(data,nowMs){
   (function(){
     const info=tirePressureInfo(data);
     if(info.min!=null&&info.min<info.recPsi)
-      out.push({key:'tire-pressure-low',label:'胎压偏低',overdue:true,
-        text:'最低 '+Math.round(info.min)+' psi，低于推荐 '+info.recPsi+' psi，请补气（四轮 '+
-          info.vals.map(v=>v==null?'--':Math.round(v)).join('/')+' psi）'});
+      out.push({key:'tire-pressure-low',label:'胎压偏低，请补气',overdue:true,kind:'now',
+        text:'最低 '+Math.round(info.min)+' psi，低于推荐 '+info.recPsi+' psi（四轮 '+
+          info.vals.map(v=>v==null?'--':Math.round(v)).join('/')+' psi）。现在就可以补到 '+info.recPsi+' psi（冷胎）'});
     if(prof.caliperNeeded!=='no'){
       const base=maintParseDate(prof.caliperDate)||maintParseDate(prof.startDate);
       const baseOdo=(prof.caliperOdo!=null&&prof.caliperOdo!=='')?Number(prof.caliperOdo):
@@ -2558,7 +2558,7 @@ async function maintSystemNotify(alerts){
     try{
       const reg=await navigator.serviceWorker.ready;
       await reg.showNotification('TeHappy 保养提醒',{
-        body:a.label+'：'+a.text+'，建议预约。',tag:'maint-'+a.key,
+        body:a.label+'：'+a.text+(a.kind==='now'?'。':'，建议预约。'),tag:'maint-'+a.key,
         icon:'icons/icon-192.png',data:{url:'./#maintenance'}});
       notified[a.key]=today;changed=true;
     }catch(e){}
@@ -2573,7 +2573,8 @@ function checkMaintAlerts(data,nowMs){
   if(!alerts.length){modal.style.display='none';return alerts;}
   const list=document.getElementById('maintAlertList');
   if(list)list.innerHTML=alerts.map(a=>'<div class="maint-alert-item'+(a.overdue?' overdue':'')+'">'+
-    '<div class="t">'+a.label+(a.overdue?'（已到期）':'')+'</div><div class="s">'+a.text+'，建议预约做这个项目。</div></div>').join('');
+    '<div class="t">'+a.label+((a.overdue&&a.kind!=='now')?'（已到期）':'')+'</div><div class="s">'+a.text+
+    (a.kind==='now'?'。':'，建议预约做这个项目。')+'</div></div>').join('');
   modal.style.display='flex';
   maintSystemNotify(alerts);
   return alerts;
@@ -2692,7 +2693,8 @@ async function maintEnableNotify(){
     checkMaintAlerts(window.__lastStatus||{});
   }catch(e){if(note)note.textContent='开启通知失败：'+(e&&e.message?e.message:e);}
 }
-(function(){
+// 弹窗 HTML 在本脚本之后，须等 DOM 解析完再绑定，否则按钮元素不存在、点了没反应
+document.addEventListener('DOMContentLoaded',function(){
   const note=document.getElementById('maintNotifyNote');
   if(note)note.textContent=maintNotifyNoteText();
   const btn=document.getElementById('maintNotifyBtn');
@@ -2748,7 +2750,7 @@ async function maintEnableNotify(){
     renderMaintenance(window.__lastStatus||{});
     maintSyncPushSummary();
   });
-})();
+});
 // 保养资料表单
 (function(){
   const FIELDS=['startDate','startOdo','cabinDate','hepaDate',
@@ -3252,13 +3254,13 @@ if('serviceWorker' in navigator){
 <div id="maintAlertModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:210;align-items:center;justify-content:center;padding:20px;box-sizing:border-box">
   <div style="background:var(--panel,#1c1c22);color:inherit;border-radius:18px;max-width:520px;width:100%;max-height:85vh;overflow:auto;padding:20px;box-sizing:border-box">
     <h3 style="margin:0 0 6px">保养提醒</h3>
-    <p class="state">以下项目快到期或已到期，建议提前预约：</p>
+    <p class="state">以下项目需要处理：</p>
     <div id="maintAlertList"></div>
     <div class="btns" style="margin-top:14px">
-      <button class="btn" id="maintAlertSnooze"><span class="row">知道了，7天后再提醒</span></button>
-      <button class="btn blue" id="maintAlertDone"><span class="row">已完成，更新资料</span></button>
+      <button class="btn" id="maintAlertSnooze" style="min-height:52px"><span class="row" style="white-space:normal;text-align:center">7天后再提醒</span></button>
+      <button class="btn blue" id="maintAlertDone" style="min-height:52px"><span class="row" style="white-space:normal;text-align:center">已完成</span></button>
     </div>
-    <button class="btn" style="width:100%;margin-top:10px" id="maintAlertClose"><span class="row">关闭</span></button>
+    <button class="btn" style="width:100%;margin-top:10px;min-height:52px" id="maintAlertClose"><span class="row" style="white-space:normal;text-align:center">关闭</span></button>
   </div>
 </div>
 <div id="updateNotesModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:200;align-items:center;justify-content:center;padding:20px">
