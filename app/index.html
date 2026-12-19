@@ -2454,8 +2454,8 @@ function consumableDue(prof,item,todayUtc){
   return {base,due,leftDays:Math.round((due-todayUtc)/86400000),
     elapsed:Math.max(0,Math.round((todayUtc-base)/86400000))};
 }
-// 胎压分级 v227：推荐值读车数据（Worker 顶层 tire_recommended，兼容 vehicle 内），读不到用 42 psi。
-// 过低（<推荐-4）或四轮差>3 才弹窗；推荐-4~推荐-1 只在保养栏温和提示；>=推荐正常，热胎高不放气。
+// 胎压分级 v228：推荐值读车数据（Worker 顶层 tire_recommended，兼容 vehicle 内），读不到用 42 psi。
+// 过低（<推荐-4）或四轮差>3 才弹窗；推荐-4~推荐-3（如38-39）只在保养栏温和提示；>=推荐-2（如40-41）正常不提示，热胎高不放气。
 function tirePressureInfo(data){
   const tp=(data&&data.tire_pressure)||{};
   const vals=['front_left','front_right','rear_left','rear_right']
@@ -2466,7 +2466,7 @@ function tirePressureInfo(data){
   const min=known.length?Math.min.apply(null,known):null;
   const max=known.length?Math.max.apply(null,known):null;
   const spread=(min!=null&&max!=null)?max-min:null;
-  const level=min==null?null:(min<recPsi-4?'low':(spread>3?'spread':(min<recPsi?'mild':'ok')));
+  const level=min==null?null:(min<recPsi-4?'low':(spread>3?'spread':(min<recPsi-2?'mild':'ok')));
   const fmt=v=>v==null?'--':(TU.tire==='bar'?(v*0.0689476).toFixed(2)+' bar':Math.round(v)+' psi');
   return {vals,recPsi,min,max,spread,level,fmt,recText:fmt(recPsi),
     valsText:vals.map(v=>v==null?'--':fmt(v).replace(/ (psi|bar)$/,'')).join('/')+' '+(TU.tire==='bar'?'bar':'psi')};
