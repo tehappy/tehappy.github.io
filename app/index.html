@@ -1458,6 +1458,47 @@ function renderTrips(entries){
         '<div class="s">'+(km!=null?'里程 '+TU.fmtDist(km)+' · ':'')+'电量 '+x.start.battery+'% → '+x.end.battery+'%</div></div>';
     }).join(''):'<p class="state">还没有行程记录，开一次车就有了。</p>');
 }
+
+// 停放掉电：只算昨晚真正停放、没充电、里程不变的连续时段。
+// 车休眠时记录有间隔不断开——休眠正是要测的。
+function parkedDrainText(entries,nowMs){
+  var now=new Date(nowMs||Date.now());
+  var start=new Date(now),end=new Date(now);
+  if(now.getHours()>=22){start.setHours(22,0,0,0);end.setDate(end.getDate()+1);end.setHours(6,0,0,0);}
+  else{start.setDate(start.getDate()-1);start.setHours(22,0,0,0);end.setHours(6,0,0,0);}
+  var win=(entries||[]).filter(function(e){var t=Date.parse(e.t);return e.battery!=null&&t>=start.getTime()&&t<=end.getTime();})
+    .sort(function(a,b){return Date.parse(a.t)-Date.parse(b.t);});
+  if(win.length<2)return '昨晚记录不足，测不出停放掉电。当前电量 '+((entries&&entries.length)?entries[entries.length-1].battery:'--')+'%。';
+  function isParked(e){return e.charging!=='Charging'&&(!e.shift||e.shift==='P');}
+  var segs=[],cur=null;
+  win.forEach(function(e){
+    if(!isParked(e)){if(cur){segs.push(cur);cur=null;}return;}
+    if(cur&&cur.odo!=null&&e.odometer_km!=null&&e.odometer_km!==cur.odo){segs.push(cur);cur=null;}
+    if(!cur)cur={start:e,end:e,odo:e.odometer_km!=null?e.odometer_km:null,sentry:!!e.sentry,count:1};
+    else{cur.end=e;cur.sentry=cur.sentry||!!e.sentry;cur.count++;if(cur.odo==null&&e.odometer_km!=null)cur.odo=e.odometer_km;}
+  });
+  if(cur)segs.push(cur);
+  segs.forEach(function(x){x.hours=(Date.parse(x.end.t)-Date.parse(x.start.t))/3600e3;});
+  segs.sort(function(a,b){return b.hours-a.hours||b.count-a.count;});
+  var best=segs[0];
+  var charging=win.filter(function(e){return e.charging==='Charging';});
+  if(!best||best.hours<2){
+    if(charging.length>=2){
+      var cHours=(Date.parse(charging[charging.length-1].t)-Date.parse(charging[0].t))/3600e3;
+      if(cHours>=2||charging.length>=win.length/2){
+        return '昨晚在充电，测不出停放掉电。充电电量 '+win[0].battery+'% → '+win[win.length-1].battery+'%。';
+      }
+    }
+    if(best&&best.count>=2)return '昨晚停放时段太短（最长约 '+best.hours.toFixed(1)+' 小时），测不出可靠掉电。';
+    return '昨晚记录不足，测不出停放掉电。当前电量 '+win[win.length-1].battery+'%。';
+  }
+  var fmt=function(t){var d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');};
+  var drop=best.start.battery-best.end.battery;
+  var when='昨晚停放 '+fmt(best.start.t)+' → '+fmt(best.end.t)+'（约 '+best.hours.toFixed(1)+' 小时）：'+best.start.battery+'% → '+best.end.battery+'%';
+  if(drop<0)return when+'，电量反而涨了 '+(-drop)+' 个百分点但没有充电记录，可能是记录缺失，不算掉电。';
+  return when+'，掉电 '+drop+' 个百分点（'+(best.sentry?'哨兵开着':'哨兵关')+'）。';
+}
+
 async function loadChargeStats(refreshBills){
   try{
     const [data,billData]=await Promise.all([
@@ -1505,19 +1546,7 @@ async function loadChargeStats(refreshBills){
     chargeEl.textContent='记录期内充电 '+sessions.length+' 次 · 共 '+totalKwh.toFixed(1)+' kWh'+
       (parts.length?' · '+parts.join('；'):'')+
       (unpricedKwh>0?'。其中 '+unpricedKwh.toFixed(1)+' kWh 无实际价格依据，未计入总费用':'。费用均有实际价格依据');
-    const now=new Date();
-    const nightStart=new Date(now);nightStart.setDate(now.getDate()-1);nightStart.setHours(22,0,0,0);
-    const nightEnd=new Date(now);nightEnd.setHours(6,0,0,0);
-    const near=(target)=>entries.reduce((best,e)=>
-      Math.abs(Date.parse(e.t)-target)<Math.abs(Date.parse(best.t)-target)?e:best,entries[0]);
-    const a=near(nightStart.getTime()),b=near(nightEnd.getTime());
-    if(Math.abs(Date.parse(a.t)-nightStart.getTime())<3*3600e3&&
-       Math.abs(Date.parse(b.t)-nightEnd.getTime())<3*3600e3&&Date.parse(b.t)>Date.parse(a.t)){
-      const drop=a.battery-b.battery;
-      drainEl.textContent='昨晚 22:00 到今早 6:00：'+a.battery+'% → '+b.battery+'%，掉电 '+drop+' 个百分点'+(b.sentry?'（哨兵开着）':'');
-    }else{
-      drainEl.textContent='昨晚记录还不完整，明早显示完整掉电。当前电量 '+entries[entries.length-1].battery+'%。';
-    }
+    drainEl.textContent=parkedDrainText(entries,Date.now());
   }catch(e){/* 静默，点按钮时再提示 */}
 }
 
