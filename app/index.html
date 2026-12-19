@@ -637,25 +637,26 @@ document.addEventListener('DOMContentLoaded',function(){
   <div class="sec-head" id="maintenance" style="margin-top:26px"><h2>保养</h2><span>保养 · 电池健康</span></div>
   <div class="panel">
     <div class="panel-head"><span class="icon-tile big tone-red"><svg class="ic"><use href="#i-heart"/></svg></span><h3>电池健康</h3></div>
+    <p class="state" id="maintenanceLive">实时数据：等真实数据…</p>
     <div class="row-item"><div><div class="t">满电续航估算</div><div class="s">按当前电量和续航推算，见上方续航卡</div></div><div class="v" id="fullRangeEst">--</div></div>
     <div id="tripList"><p class="state">最近行程按记录计算中…</p></div>
     <p class="hint">行程记录里程、耗电和效率；电池趋势卖车和保修都有据。</p>
-    <p class="state" id="batteryLoss">电池损耗：新车约0%，满电续航对比<span data-km="542"></span>计算</p>
+    <p class="state" id="batteryLoss">电池损耗：等真实数据（满电续航对比官方标定<span data-km="542"></span>计算）</p>
   </div>
   <div class="panel">
     <div class="panel-head"><span class="icon-tile big tone-green"><svg class="ic"><use href="#i-heart"/></svg></span><h3>保养</h3></div>
     <p class="state">按 Tesla 官方指导，结合里程进度：</p>
     <div id="maintenanceList">
-      <p class="state">空调滤网：每2年换 <span style="float:right">新车</span></p>
-      <div style="height:8px;background:rgba(128,128,128,.25);border-radius:5px"><div style="height:100%;width:2%;background:#30d158;border-radius:5px"></div></div>
-      <p class="state">HEPA滤网：每3年换 <span style="float:right">新车</span></p>
-      <div style="height:8px;background:rgba(128,128,128,.25);border-radius:5px"><div style="height:100%;width:1%;background:#30d158;border-radius:5px"></div></div>
-      <p class="state">轮胎换位：每<span data-km="10000"></span> <span style="float:right" data-km="58"></span></p>
-      <div style="height:8px;background:rgba(128,128,128,.25);border-radius:5px"><div style="height:100%;width:1%;background:#30d158;border-radius:5px"></div></div>
-      <p class="state">刹车油检测：每4年 <span style="float:right">新车</span></p>
-      <div style="height:8px;background:rgba(128,128,128,.25);border-radius:5px"><div style="height:100%;width:1%;background:#30d158;border-radius:5px"></div></div>
-      <p class="state">电池保修：8年/<span data-km="192000"></span>，容量低于70%官方免费修/换</p>
-      <div style="height:8px;background:rgba(128,128,128,.25);border-radius:5px"><div style="height:100%;width:1%;background:#30d158;border-radius:5px"></div></div>
+      <p class="state">空调滤网：每2年换（按时间） <span style="float:right" id="maintCabinVal">等真实数据</span></p>
+      <div style="height:8px;background:rgba(128,128,128,.25);border-radius:5px"><div id="maintCabinBar" style="height:100%;width:0%;background:#30d158;border-radius:5px"></div></div>
+      <p class="state">HEPA滤网：每3年换（按时间） <span style="float:right" id="maintHepaVal">等真实数据</span></p>
+      <div style="height:8px;background:rgba(128,128,128,.25);border-radius:5px"><div id="maintHepaBar" style="height:100%;width:0%;background:#30d158;border-radius:5px"></div></div>
+      <p class="state">轮胎换位：每<span data-km="10000"></span> <span style="float:right" id="maintTireVal">等真实数据</span></p>
+      <div style="height:8px;background:rgba(128,128,128,.25);border-radius:5px"><div id="maintTireBar" style="height:100%;width:0%;background:#30d158;border-radius:5px"></div></div>
+      <p class="state">刹车油检测：每4年（按时间） <span style="float:right" id="maintBrakeVal">等真实数据</span></p>
+      <div style="height:8px;background:rgba(128,128,128,.25);border-radius:5px"><div id="maintBrakeBar" style="height:100%;width:0%;background:#30d158;border-radius:5px"></div></div>
+      <p class="state">电池保修：8年/<span data-km="192000"></span>，容量低于70%官方免费修/换 <span style="float:right" id="maintWarrantyVal">等真实数据</span></p>
+      <div style="height:8px;background:rgba(128,128,128,.25);border-radius:5px"><div id="maintWarrantyBar" style="height:100%;width:0%;background:#30d158;border-radius:5px"></div></div>
     </div>
     <button class="btn" style="width:100%" onclick="const v=prompt('上次保养里程 '+TU.dist);if(v&&!isNaN(v))localStorage.setItem('tehappy-last-service',TU.dist==='mi'?Math.round(v/0.621371):v);location.reload()"><span class="row">填写上次保养里程</span></button><p class="hint">电池损耗：满电续航对比新车<span data-km="542"></span>，损耗%自动计算。低于70%（约<span data-km="379"></span>）可申请官方免费更换。</p>
   </div>
@@ -2080,6 +2081,46 @@ function renderChargeCard(data){
   const metaEl=document.getElementById('chargeMeta');
   if(metaEl){metaEl.textContent=meta.join(' · ');metaEl.style.display=meta.length?'':'none';}
 }
+// 保养栏实时化：全部用车回传的 odometer_km / 电量 / 续航，无数据显 --，不写死。
+function renderMaintenance(data){
+  const vehicle=(data&&data.vehicle)||{},battery=(data&&data.battery)||{};
+  const odo=(vehicle.odometer_km===null||vehicle.odometer_km===undefined)?null:Number(vehicle.odometer_km);
+  const lastService=Number(localStorage.getItem('tehappy-last-service'))||0;
+  const setBar=(id,pct)=>{const el=document.getElementById(id);if(!el)return;
+    el.style.width=(pct==null?0:Math.max(0,Math.min(100,pct)))+'%';
+    el.style.background=(pct!=null&&pct>=100)?'#ff453a':(pct!=null&&pct>=80)?'#ff9f0a':'#30d158';};
+  const setVal=(id,txt)=>{const el=document.getElementById(id);if(el)el.textContent=txt;};
+  const kmItem=(valId,barId,intervalKm)=>{
+    if(odo==null){setVal(valId,'-- 等真实数据');setBar(barId,null);return;}
+    const driven=Math.max(0,odo-lastService),pct=driven/intervalKm*100;
+    setVal(valId,TU.fmtDist(Math.round(driven))+' / '+TU.fmtDist(intervalKm)+' · '+pct.toFixed(pct<10?1:0)+'%');
+    setBar(barId,pct);};
+  const timeItem=(valId,barId)=>{
+    // 按时间的项目没有里程间隔：显示实时里程，进度条不冒充。
+    setVal(valId,odo==null?'-- 等真实数据':'当前 '+TU.fmtDist(Math.round(odo)));
+    setBar(barId,null);};
+  timeItem('maintCabinVal','maintCabinBar');
+  timeItem('maintHepaVal','maintHepaBar');
+  kmItem('maintTireVal','maintTireBar',10000);
+  timeItem('maintBrakeVal','maintBrakeBar');
+  kmItem('maintWarrantyVal','maintWarrantyBar',192000);
+  const when=(typeof fmtDataTime==='function')?fmtDataTime(data.updated_at||data.fetched_at||new Date().toISOString()):'';
+  setVal('maintenanceLive','实时数据：里程 '+(odo==null?'--':TU.fmtDist(Math.round(odo)))+
+    ' · 电量 '+(battery.level_percent==null?'--':battery.level_percent+'%')+
+    ' · 续航 '+(battery.range_km==null?'--':TU.fmtDist(Math.round(battery.range_km)))+
+    (when?' · 更新 '+when:''));
+  const bl=document.getElementById('batteryLoss');
+  if(bl){
+    if(battery.level_percent>0&&battery.range_km!=null){
+      const full=battery.range_km/battery.level_percent*100;
+      const loss=Math.max(0,(542-full)/542*100);
+      bl.textContent='电池损耗：约 '+loss.toFixed(1)+'%（当前满电续航约 '+TU.fmtDist(Math.round(full))+
+        '，官方标定 '+TU.fmtDist(542)+'；低于70%约 '+TU.fmtDist(379)+' 可申请官方免费更换）'+
+        (battery.level_percent<20?'。电量低，推算为估算，不太准':'');
+    }else bl.textContent='电池损耗：-- 等真实数据（满电续航对比官方标定 '+TU.fmtDist(542)+' 计算）';
+  }
+}
+
 function applyLiveStatus(data){
   hasLiveData=true;window.__lastStatus=data;
   const battery=data.battery||{},charging=data.charging||{},climate=data.climate||{};
@@ -2176,6 +2217,7 @@ function applyLiveStatus(data){
   const fullEst=document.getElementById('fullRangeEst');
   if(fullEst)fullEst.textContent=(battery.level_percent>0&&battery.range_km)
     ?TU.fmtDist(Math.round(battery.range_km/battery.level_percent*100)):'--';
+  renderMaintenance(data);
   // 更多控制状态
   const keeperMap={off:'保持关',on:'保持空调',keep:'保持空调',dog:'狗狗模式',camp:'露营保持'};
   const keeper=climate.keeper_mode||'off';
