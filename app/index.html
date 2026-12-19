@@ -93,7 +93,7 @@ section{margin-top:26px;scroll-margin-top:16px}
 .maint-form{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
 .maint-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px;align-items:stretch;min-width:0;max-width:100%}
 .maint-grid label{font-size:12.5px;line-height:1.45;color:var(--muted);display:flex;flex-direction:column;gap:5px;min-width:0;max-width:100%;overflow-wrap:break-word}
-.maint-input{display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box;background:var(--surface2);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:11px;font-size:16px;font-family:inherit;margin-top:auto;min-height:48px;text-overflow:ellipsis}
+.maint-input{display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box;background:var(--surface2);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:11px 14px;font-size:16px;font-family:inherit;margin-top:auto;min-height:48px;text-align:left}
 .maint-input[type=date]{-webkit-appearance:none;appearance:none;text-align:left}
 .maint-input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
 select.maint-input{white-space:nowrap;overflow:hidden}
@@ -206,19 +206,27 @@ nav.tabbar a.on{color:var(--red)}
 .charge-tile .v{font-size:17px;font-weight:680;font-variant-numeric:tabular-nums;white-space:nowrap}
 .charge-tile .l{font-size:12.5px;color:var(--muted);margin-top:2px}
 .charge-meta{text-align:center;color:var(--muted);font-size:13.5px;margin:10px 0 0}
-/* 急救 SOS v230 */
+/* 急救 SOS v230；资料表单 v231 优化 */
+.sos-form{grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:14px 12px}
+.sos-form label{font-size:13px;gap:6px}
+.sos-form .maint-input{min-height:52px;padding:12px 14px;text-align:left}
+.sos-form .maint-input::placeholder{color:var(--muted);opacity:.85}
+.sos-form .span2{grid-column:1/-1}
+.sos-form-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+.sos-form-actions .btn{width:100%;min-width:0;min-height:52px;box-sizing:border-box}
+.sos-form-actions .btn .row{white-space:normal;text-align:center}
 .sos-home{width:100%;margin-top:12px;min-height:64px;border:none;border-radius:16px;background:#c81e1e;color:#fff;font:inherit;font-size:21px;font-weight:800;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .sos-home small{display:block;font-size:13.5px;font-weight:600;opacity:.92;margin-top:2px}
 .sos-home.holding{background:#8f1212}
 .sos-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:260;align-items:flex-start;justify-content:center;padding:14px;box-sizing:border-box;overflow:auto}
-.sos-card{background:var(--surface);color:var(--ink);border-radius:20px;max-width:560px;width:100%;padding:20px;box-sizing:border-box;margin:auto}
+.sos-card{background:var(--surface);color:var(--ink);border-radius:20px;max-width:560px;width:100%;min-width:0;padding:20px;box-sizing:border-box;margin:auto;overflow-wrap:anywhere}
 .sos-steps{font-size:21px;line-height:1.55;font-weight:700;margin:12px 0;padding-left:28px}
 .sos-steps li{margin:8px 0}
-.sos-action{display:block;width:100%;min-height:64px;margin-top:12px;border-radius:16px;border:1px solid var(--line);background:var(--surface2);color:var(--ink);font:inherit;font-size:20px;font-weight:750;text-align:center;text-decoration:none;padding:16px 12px;box-sizing:border-box;cursor:pointer}
+.sos-action{display:block;width:100%;max-width:100%;min-width:0;min-height:64px;margin-top:12px;border-radius:16px;border:1px solid var(--line);background:var(--surface2);color:var(--ink);font:inherit;font-size:20px;font-weight:750;text-align:center;text-decoration:none;padding:16px 12px;box-sizing:border-box;cursor:pointer;overflow-wrap:anywhere}
 .sos-action small{display:block;font-size:14px;font-weight:550;color:var(--muted);margin-top:4px;line-height:1.45}
 .sos-call{background:#c81e1e;color:#fff;border:none;font-size:26px}
 .sos-call small{color:#ffe1e1}
-.sos-med{margin-top:16px;border:2px solid #c81e1e;border-radius:16px;padding:16px;font-size:20px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
+.sos-med{margin-top:16px;border:2px solid #c81e1e;border-radius:16px;padding:16px;font-size:20px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;box-sizing:border-box;max-width:100%}
 .sos-boundary{font-size:15px;line-height:1.65;color:var(--muted);margin:14px 0 0}
 </style>
 <script>
@@ -836,17 +844,18 @@ document.addEventListener('DOMContentLoaded',function(){
   <div class="panel" id="emergencyProfilePanel">
     <div class="panel-head"><span class="icon-tile big" style="background:#5c1a1a;color:#ff8a8a"><svg class="ic"><use href="#i-heart"/></svg></span><h3>急救资料</h3></div>
     <p class="state">提前填好，SOS 时大字显示给救援人员，并可发位置短信给家人。只存在这台手机里，不上传。</p>
-    <div class="maint-grid">
-      <label>家人1称呼<input class="maint-input" id="sosFamily1Name" type="text" autocomplete="off" placeholder="如 老婆"></label>
-      <label>家人1手机号<input class="maint-input" id="sosFamily1Phone" type="tel" autocomplete="off" placeholder="如 +1 778 000 0000"></label>
-      <label>家人2称呼<input class="maint-input" id="sosFamily2Name" type="text" autocomplete="off"></label>
-      <label>家人2手机号<input class="maint-input" id="sosFamily2Phone" type="tel" autocomplete="off"></label>
-      <label>血型<input class="maint-input" id="sosBlood" type="text" autocomplete="off" placeholder="如 O+"></label>
-      <label>过敏<input class="maint-input" id="sosAllergy" type="text" autocomplete="off" placeholder="如 青霉素"></label>
-      <label>常用药<input class="maint-input" id="sosMeds" type="text" autocomplete="off"></label>
-      <label>紧急联系人<input class="maint-input" id="sosContact" type="text" autocomplete="off" placeholder="姓名 + 电话"></label>
+    <div class="maint-grid sos-form">
+      <label>家人1称呼<input class="maint-input" id="sosFamily1Name" type="text" autocomplete="off" placeholder="如：老婆"></label>
+      <label>家人1手机号<input class="maint-input" id="sosFamily1Phone" type="tel" inputmode="tel" autocomplete="off" placeholder="如：778 000 0000"></label>
+      <label>家人2称呼<input class="maint-input" id="sosFamily2Name" type="text" autocomplete="off" placeholder="如：爸爸"></label>
+      <label>家人2手机号<input class="maint-input" id="sosFamily2Phone" type="tel" inputmode="tel" autocomplete="off" placeholder="如：778 000 0000"></label>
+      <label>血型<select class="maint-input" id="sosBlood" autocomplete="off"><option value="">请选择</option><option value="A+">A+</option><option value="A-">A-</option><option value="B+">B+</option><option value="B-">B-</option><option value="AB+">AB+</option><option value="AB-">AB-</option><option value="O+">O+</option><option value="O-">O-</option><option value="A">A（Rh 不知道）</option><option value="B">B（Rh 不知道）</option><option value="AB">AB（Rh 不知道）</option><option value="O">O（Rh 不知道）</option><option value="不知道">不知道</option></select></label>
+      <label>过敏<input class="maint-input" id="sosAllergy" type="text" autocomplete="off" placeholder="没有填：无" list="sosAllergyList"><datalist id="sosAllergyList"><option value="无"></option><option value="青霉素"></option></datalist></label>
+      <label class="span2">常用药<input class="maint-input" id="sosMeds" type="text" autocomplete="off" placeholder="没有填：无"></label>
+      <label>紧急联系人姓名<input class="maint-input" id="sosContactName" type="text" autocomplete="off" placeholder="如：老婆"></label>
+      <label>紧急联系人电话<input class="maint-input" id="sosContactPhone" type="tel" inputmode="tel" autocomplete="off" placeholder="如：778 000 0000"></label>
     </div>
-    <div class="btns" style="margin-top:12px">
+    <div class="sos-form-actions">
       <button class="btn primary" id="sosProfileSave" type="button"><span class="row">保存急救资料</span></button>
       <button class="btn" id="sosProfileClear" type="button"><span class="row">清除</span></button>
     </div>
@@ -3555,8 +3564,21 @@ menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.style.
 
   var $=function(id){return document.getElementById(id);};
   var fields={family1Name:'sosFamily1Name',family1Phone:'sosFamily1Phone',family2Name:'sosFamily2Name',
-    family2Phone:'sosFamily2Phone',blood:'sosBlood',allergy:'sosAllergy',meds:'sosMeds',contact:'sosContact'};
-  function fillForm(){var p=profile();Object.keys(fields).forEach(function(k){var el=$(fields[k]);if(el)el.value=p[k]||'';});}
+    family2Phone:'sosFamily2Phone',blood:'sosBlood',allergy:'sosAllergy',meds:'sosMeds',contactName:'sosContactName',contactPhone:'sosContactPhone'};
+  function splitContact(p){
+    if(p.contactName||p.contactPhone)return{name:p.contactName||'',phone:p.contactPhone||''};
+    var raw=String(p.contact||'').trim(),m=raw.match(/^(.*?)[\s,，:：]*([+\d][\d\s\-()]{5,})$/);
+    return m?{name:m[1].trim(),phone:m[2].trim()}:{name:raw,phone:''};
+  }
+  function fillForm(){
+    var p=profile(),contact=splitContact(p);
+    Object.keys(fields).forEach(function(k){var el=$(fields[k]);if(!el)return;
+      var v=k==='contactName'?contact.name:k==='contactPhone'?contact.phone:(p[k]||'');
+      if(k==='allergy'&&/^(no|none)$/i.test(String(v).trim()))v='无';
+      if(k==='blood'&&v&&![].some.call(el.options,function(o){return o.value===v;})){
+        var opt=document.createElement('option');opt.value=v;opt.textContent=v;el.appendChild(opt);}
+      el.value=v;});
+  }
   function renderSos(){
     var p=profile(),num=emergencyNumber(window.TU&&TU.region),call=$('sosCallBtn');
     call.href='tel:'+num;
@@ -3609,7 +3631,7 @@ menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.style.
   $('sosCloseBtn').addEventListener('click',closeSos);
 
   $('sosProfileSave').addEventListener('click',function(){
-    var p={};Object.keys(fields).forEach(function(k){p[k]=$(fields[k]).value.trim();});
+    var p={};Object.keys(fields).forEach(function(k){p[k]=$(fields[k]).value.trim();});p.contact=[p.contactName,p.contactPhone].filter(Boolean).join(' ');
     localStorage.setItem(KEY,JSON.stringify(p));
     $('sosProfileNote').textContent='已保存，只存在这台手机里。';
     if(typeof showToast==='function')showToast('急救资料已保存');
