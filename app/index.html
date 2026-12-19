@@ -176,7 +176,59 @@ nav.tabbar a.on{color:var(--red)}
 .session-row .s{color:#9aa3ad;font-size:13.5px;margin-top:3px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 2px}.chip{font-size:12.5px;color:var(--muted);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);padding:4px 10px;border-radius:999px}
 .sec-head{margin-top:26px}
+.charge-hero{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.charge-main{background:var(--surface2);border:1px solid var(--line);border-radius:16px;padding:16px 8px;text-align:center}
+.charge-main .n{font-size:36px;font-weight:720;font-variant-numeric:tabular-nums;color:var(--blue)}
+.charge-main .n small{font-size:16px;color:var(--muted);font-weight:500}
+.charge-main .l{font-size:13px;color:var(--muted);margin-top:3px}
+.charge-tiles{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.charge-tile{flex:1 1 42%;background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.charge-tile .v{font-size:19px;font-weight:680;font-variant-numeric:tabular-nums}
+.charge-tile .l{font-size:12.5px;color:var(--muted);margin-top:2px}
 </style>
+<script>
+/* 单位按浏览器语言地区判断：CA CAD+km / US USD+mile+°F / MX MXN+km / GB GBP+mile / 欧洲 EUR+km+bar。
+   判断不了地区时保持加拿大显示（assumed=true），不假装识别。 */
+window.TU=(function(){
+  var langs=(navigator.languages&&navigator.languages.length)?navigator.languages:[navigator.language||''];
+  var region=null;
+  for(var i=0;i<langs.length;i++){var m=String(langs[i]).match(/[-_]([A-Za-z]{2})\b/);if(m){region=m[1].toUpperCase();break;}}
+  var EU={AT:1,BE:1,BG:1,HR:1,CY:1,CZ:1,DK:1,EE:1,FI:1,FR:1,DE:1,GR:1,HU:1,IE:1,IT:1,LV:1,LT:1,LU:1,MT:1,NL:1,PL:1,PT:1,RO:1,SK:1,SI:1,ES:1,SE:1,NO:1,CH:1,IS:1};
+  var cfg;
+  if(region==='US')cfg={region:region,currency:'USD',dist:'mi',temp:'F',tire:'psi'};
+  else if(region==='GB')cfg={region:region,currency:'GBP',dist:'mi',temp:'C',tire:'psi'};
+  else if(region==='MX')cfg={region:region,currency:'MXN',dist:'km',temp:'C',tire:'psi'};
+  else if(region&&EU[region])cfg={region:region,currency:'EUR',dist:'km',temp:'C',tire:'bar'};
+  else cfg={region:region||'CA',currency:'CAD',dist:'km',temp:'C',tire:'psi',assumed:region!=='CA'};
+  var SYM={CAD:'$',USD:'$',MXN:'$',GBP:'\u00a3',EUR:'\u20ac'};
+  function num(v){return v===null||v===undefined||v===''||isNaN(Number(v))?null:Number(v);}
+  cfg.distUnit=cfg.dist; cfg.speedUnit=cfg.dist==='mi'?'mph':'km/h';
+  cfg.distVal=function(km){var v=num(km);return v===null?null:Math.round(cfg.dist==='mi'?v*0.621371:v);};
+  cfg.fmtDist=function(km){var v=cfg.distVal(km);return (v===null?'--':v.toLocaleString())+' '+cfg.dist;};
+  cfg.tempVal=function(c){var v=num(c);return v===null?null:Math.round((cfg.temp==='F'?v*9/5+32:v)*10)/10;};
+  cfg.fmtTemp=function(c){var v=cfg.tempVal(c);return (v===null?'--':v)+'\u00b0'+cfg.temp;};
+  cfg.fmtSpeed=function(kmh){var v=num(kmh);return (v===null?'--':Math.round(cfg.dist==='mi'?v*0.621371:v))+' '+cfg.speedUnit;};
+  cfg.symbol=function(cur){return SYM[cur||cfg.currency]||'$';};
+  cfg.fmtMoney=function(n,cur,withCode){var v=num(n);if(v===null)return '--';return (withCode?(cur||cfg.currency)+' ':'')+cfg.symbol(cur)+v.toLocaleString(undefined,{maximumFractionDigits:2});};
+  cfg.fmtTire=function(psi,kpa){
+    if(cfg.tire==='bar'){var b=num(kpa)!==null?kpa/100:(num(psi)!==null?psi*0.0689476:null);
+      return [(b===null?'--':b.toFixed(2))+'<small> bar</small>',num(kpa)!==null?kpa+' kPa':'暂无数据'];}
+    return [(num(psi)===null?'--':psi)+'<small> psi</small>',num(kpa)!==null?kpa+' kPa':'暂无数据'];
+  };
+  cfg.fmtTireBar=function(bar){var v=num(bar);if(v===null)return '--';
+    return cfg.tire==='bar'?v.toFixed(2)+' bar':Math.round(v*14.5037738)+' psi';};
+  return cfg;
+})();
+window.tehappyUnits={currency:TU.currency,distance:TU.dist,temp:TU.temp,region:TU.region,assumed:!!TU.assumed};
+document.addEventListener('DOMContentLoaded',function(){
+  document.querySelectorAll('[data-km]').forEach(function(el){el.textContent=TU.fmtDist(Number(el.dataset.km));});
+  document.querySelectorAll('[data-temp-c]').forEach(function(el){el.textContent=TU.fmtTemp(Number(el.dataset.tempC));});
+  var lab=document.getElementById('statPerKmLab');if(lab)lab.textContent=TU.dist==='mi'?'每英里成本':'每公里成本';
+  var dl=document.getElementById('driveKmLab');if(dl)dl.textContent='记录期里程 '+TU.dist;
+  var ds=document.getElementById('dashSpeedUnit');if(ds)ds.textContent=TU.speedUnit;
+  var sl=document.getElementById('speedLimitInput');if(sl)sl.placeholder=TU.speedUnit;
+});
+</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -335,7 +387,7 @@ nav.tabbar a.on{color:var(--red)}
       <button class="btn" data-cmd="把车预热到 22 度" data-action='climate-on|set-temp:{"temp":22}'><span class="row"><svg class="ic"><use href="#i-flame"/></svg>预热空调</span></button>
       <button class="btn" data-cmd="关闭空调" data-action='climate-off'><span class="row"><svg class="ic"><use href="#i-wind"/></svg>关闭空调</span></button>
       <button class="btn" data-cmd="空调主驾调到22度，副驾调到20度" data-action='set-temp:{"temp":22,"passenger_temp":20}'><span class="row"><svg class="ic"><use href="#i-wind"/></svg>双区温度</span></button>
-      <button class="btn" data-cmd="空调双区都调到22度" data-action='set-temp:{"temp":22,"passenger_temp":22}'><span class="row"><svg class="ic"><use href="#i-wind"/></svg>双区同步22°</span></button>
+      <button class="btn" data-cmd="空调双区都调到22度" data-action='set-temp:{"temp":22,"passenger_temp":22}'><span class="row"><svg class="ic"><use href="#i-wind"/></svg>双区同步<span data-temp-c="22"></span></span></button>
       <button class="btn" data-cmd="开始充电，充到 80%" data-action='charge-limit:{"percent":80}|charge-start'><span class="row"><svg class="ic"><use href="#i-zap"/></svg>开始充电</span></button>
       <button class="btn" data-cmd="停止充电" data-action='charge-stop'><span class="row"><svg class="ic"><use href="#i-plug"/></svg>停止充电</span></button>
       <button class="btn" data-cmd="打开哨兵模式" data-action='sentry-on'><span class="row"><svg class="ic"><use href="#i-shield"/></svg>哨兵开</span></button>
@@ -436,20 +488,37 @@ nav.tabbar a.on{color:var(--red)}
     <p class="hint">热风直吹前挡，几分钟后自动恢复。</p>
   </div>
   <div class="sec-head" id="charging" style="margin-top:26px"><h2>充电</h2><span>充电 · 放电 · 费用</span></div>
+  <div class="panel" id="chargeBigCard">
+    <div class="panel-head"><span class="icon-tile big tone-blue"><svg class="ic"><use href="#i-zap"/></svg></span><h3>充电状态</h3></div>
+    <p class="state" id="chargeBigState">等真实数据</p>
+    <div class="charge-hero">
+      <div class="charge-main"><div class="n" id="chargePower">--<small> kW</small></div><div class="l">当前功率</div></div>
+      <div class="charge-main"><div class="n" id="chargePct">--</div><div class="l">电量 → 上限</div></div>
+    </div>
+    <div class="charge-tiles">
+      <div class="charge-tile" id="tileEta"><div class="v" id="chargeEta">--</div><div class="l">到充电上限</div></div>
+      <div class="charge-tile" id="tileAdded"><div class="v" id="chargeAdded">--</div><div class="l">本次已充</div></div>
+      <div class="charge-tile" id="tileHeater" style="display:none"><div class="v" id="chargeHeater">--</div><div class="l">电池加热</div></div>
+      <div class="charge-tile" id="tilePrecond" style="display:none"><div class="v" id="chargePrecond">--</div><div class="l">电池预热中</div></div>
+      <div class="charge-tile" id="tilePlug" style="display:none"><div class="v" id="chargePlug">--</div><div class="l">电流 · 电压</div></div>
+      <div class="charge-tile" id="tileType" style="display:none"><div class="v" id="chargeType">--</div><div class="l">充电类型</div></div>
+    </div>
+    <p class="hint">去超充前，在车机导航里选超充站，车会自动预热电池，充电更快。</p>
+  </div>
   <div class="panel">
     <div class="panel-head"><span class="icon-tile big tone-green"><svg class="ic"><use href="#i-receipt"/></svg></span><h3>充电记录与费用</h3></div>
     <p class="state" id="chargingRecordState">正在按记录计算…</p>
     <div class="stat-grid">
       <div class="stat-tile"><div class="num" id="statKwh">--</div><div class="lab">充电量 kWh</div></div>
       <div class="stat-tile"><div class="num" id="statCost">--</div><div class="lab">估算费用</div></div>
-      <div class="stat-tile"><div class="num" id="statPerKm">--</div><div class="lab">每公里成本</div></div>
+      <div class="stat-tile"><div class="num" id="statPerKm">--</div><div class="lab" id="statPerKmLab">每公里成本</div></div>
     </div>
     <canvas class="chart" id="chargeChart" width="640" height="280"></canvas>
     <p class="hint">上图：近7天每天充电量（kWh）。下图：近24小时电量曲线。</p>
     <canvas class="chart" id="batteryChart" width="640" height="280"></canvas>
     <div id="sessionList"></div>
     <div class="btns"><button class="btn" id="chargeStatsBtn"><span class="row">刷新充电统计</span></button></div>
-    <p class="hint">费用按充电地点电价估算（加拿大 CAD / 美国 USD，未含税）；超充按账单。日常上限80%，长途才充满。</p>
+    <p class="hint">费用按充电地点电价估算（加拿大 CAD / 美国 USD / 墨西哥 MXN，未含税；欧洲暂无电价不估算）；超充按账单。日常上限80%，长途才充满。</p>
   </div>
   <div class="panel">
     <div class="panel-head"><span class="icon-tile big tone-cyan"><svg class="ic"><use href="#i-moon"/></svg></span><h3>停放掉电</h3></div>
@@ -462,7 +531,7 @@ nav.tabbar a.on{color:var(--red)}
     <div class="row-item"><div><div class="t">满电续航估算</div><div class="s">按当前电量和续航推算，见上方续航卡</div></div><div class="v" id="fullRangeEst">--</div></div>
     <div id="tripList"><p class="state">最近行程按记录计算中…</p></div>
     <p class="hint">行程记录里程、耗电和效率；电池趋势卖车和保修都有据。</p>
-    <p class="state" id="batteryLoss">电池损耗：新车约0%，满电续航对比542km计算</p>
+    <p class="state" id="batteryLoss">电池损耗：新车约0%，满电续航对比<span data-km="542"></span>计算</p>
   </div>
   <div class="panel">
     <div class="panel-head"><span class="icon-tile big tone-green"><svg class="ic"><use href="#i-heart"/></svg></span><h3>保养</h3></div>
@@ -472,14 +541,14 @@ nav.tabbar a.on{color:var(--red)}
       <div style="height:8px;background:rgba(128,128,128,.25);border-radius:5px"><div style="height:100%;width:2%;background:#30d158;border-radius:5px"></div></div>
       <p class="state">HEPA滤网：每3年换 <span style="float:right">新车</span></p>
       <div style="height:8px;background:rgba(128,128,128,.25);border-radius:5px"><div style="height:100%;width:1%;background:#30d158;border-radius:5px"></div></div>
-      <p class="state">轮胎换位：每10,000km <span style="float:right">58km</span></p>
+      <p class="state">轮胎换位：每<span data-km="10000"></span> <span style="float:right" data-km="58"></span></p>
       <div style="height:8px;background:rgba(128,128,128,.25);border-radius:5px"><div style="height:100%;width:1%;background:#30d158;border-radius:5px"></div></div>
       <p class="state">刹车油检测：每4年 <span style="float:right">新车</span></p>
       <div style="height:8px;background:rgba(128,128,128,.25);border-radius:5px"><div style="height:100%;width:1%;background:#30d158;border-radius:5px"></div></div>
-      <p class="state">电池保修：8年/192,000km，容量低于70%官方免费修/换</p>
+      <p class="state">电池保修：8年/<span data-km="192000"></span>，容量低于70%官方免费修/换</p>
       <div style="height:8px;background:rgba(128,128,128,.25);border-radius:5px"><div style="height:100%;width:1%;background:#30d158;border-radius:5px"></div></div>
     </div>
-    <button class="btn" style="width:100%" onclick="const v=prompt('上次保养里程 km');if(v)localStorage.setItem('tehappy-last-service',v);location.reload()"><span class="row">填写上次保养里程</span></button><p class="hint">电池损耗：满电续航对比新车542km，损耗%自动计算。低于70%（约379km）可申请官方免费更换。</p>
+    <button class="btn" style="width:100%" onclick="const v=prompt('上次保养里程 '+TU.dist);if(v&&!isNaN(v))localStorage.setItem('tehappy-last-service',TU.dist==='mi'?Math.round(v/0.621371):v);location.reload()"><span class="row">填写上次保养里程</span></button><p class="hint">电池损耗：满电续航对比新车<span data-km="542"></span>，损耗%自动计算。低于70%（约<span data-km="379"></span>）可申请官方免费更换。</p>
   </div>
 
 
@@ -563,10 +632,10 @@ nav.tabbar a.on{color:var(--red)}
   <div class="panel" id="goddess">
     <div class="panel-head"><span class="icon-tile big" style="background:#5c2740;color:#ff8fb3"><svg class="ic"><use href="#i-heart"/></svg></span><h3>女神温暖舒适模式</h3></div>
     <p class="state">她坐哪边，哪边就暖</p>
-    <div class="chips"><span class="chip">她那边 24°</span><span class="chip">座椅加热 2 档</span><span class="chip">另一边 22°</span></div>
+    <div class="chips"><span class="chip">她那边 <span data-temp-c="24"></span></span><span class="chip">座椅加热 2 档</span><span class="chip">另一边 <span data-temp-c="22"></span></span></div>
     <div class="btns">
-      <button class="btn" data-cmd="女神在驾驶，开女神温暖舒适模式" data-action='climate-on|set-temp:{"temp":24,"passenger_temp":22}|seat-heat:{"seat":0,"level":2}'><span class="row"><svg class="ic"><use href="#i-heart"/></svg>女神在驾驶</span><small style="display:block;color:#ff8fb3;margin-top:4px">24° + 座椅加热</small></button>
-      <button class="btn" data-cmd="女神在副驾，开女神温暖舒适模式" data-action='climate-on|set-temp:{"temp":22,"passenger_temp":24}|seat-heat:{"seat":1,"level":2}'><span class="row"><svg class="ic"><use href="#i-heart"/></svg>女神在副驾</span><small style="display:block;color:#ff8fb3;margin-top:4px">24° + 座椅加热</small></button>
+      <button class="btn" data-cmd="女神在驾驶，开女神温暖舒适模式" data-action='climate-on|set-temp:{"temp":24,"passenger_temp":22}|seat-heat:{"seat":0,"level":2}'><span class="row"><svg class="ic"><use href="#i-heart"/></svg>女神在驾驶</span><small style="display:block;color:#ff8fb3;margin-top:4px"><span data-temp-c="24"></span> + 座椅加热</small></button>
+      <button class="btn" data-cmd="女神在副驾，开女神温暖舒适模式" data-action='climate-on|set-temp:{"temp":22,"passenger_temp":24}|seat-heat:{"seat":1,"level":2}'><span class="row"><svg class="ic"><use href="#i-heart"/></svg>女神在副驾</span><small style="display:block;color:#ff8fb3;margin-top:4px"><span data-temp-c="24"></span> + 座椅加热</small></button>
     </div>
   </div>
   <div class="panel" id="rearwarm">
@@ -595,7 +664,7 @@ nav.tabbar a.on{color:var(--red)}
   <div class="panel" id="snow">
     <div class="panel-head"><span class="icon-tile big tone-cyan"><svg class="ic"><use href="#i-snow"/></svg></span><h3>雪天模式</h3></div>
     <p class="state">冬天一键：预热 + 前挡除霜 + 座椅/方向盘加热 + 充电上限 90%</p>
-    <div class="chips"><span class="chip">预热空调 22°</span><span class="chip">前挡最大除霜</span><span class="chip">倒后镜加热</span><span class="chip">主驾座椅加热</span><span class="chip">方向盘加热</span><span class="chip">充电上限 90%</span></div>
+    <div class="chips"><span class="chip">预热空调 <span data-temp-c="22"></span></span><span class="chip">前挡最大除霜</span><span class="chip">倒后镜加热</span><span class="chip">主驾座椅加热</span><span class="chip">方向盘加热</span><span class="chip">充电上限 90%</span></div>
     <div class="btns">
       <button class="btn" style="grid-column:1/-1" data-cmd="开雪天模式" data-action='snow-mode'><span class="row"><svg class="ic"><use href="#i-snow"/></svg>开雪天模式</span></button>
       <button class="btn" data-cmd="查一下四个轮胎气压"><span class="row"><svg class="ic"><use href="#i-tire"/></svg>查胎压</span></button>
@@ -628,8 +697,8 @@ nav.tabbar a.on{color:var(--red)}
   </div>
   <div class="panel" id="heat">
     <div class="panel-head"><span class="icon-tile big tone-cyan"><svg class="ic"><use href="#i-flame"/></svg></span><h3>高温暴晒模式</h3></div>
-    <p class="state">一键：空调降温 21°C + 车窗通风散热</p>
-    <div class="chips"><span class="chip">空调降温 21°</span><span class="chip">车窗通风散热</span></div>
+    <p class="state">一键：空调降温 <span data-temp-c="21"></span> + 车窗通风散热</p>
+    <div class="chips"><span class="chip">空调降温 <span data-temp-c="21"></span></span><span class="chip">车窗通风散热</span></div>
     <div class="btns">
       <button class="btn" style="grid-column:1/-1" data-cmd="开高温模式" data-action='heat-mode'><span class="row"><svg class="ic"><use href="#i-flame"/></svg>开高温模式</span></button>
       <button class="btn" data-cmd="开空调降温" data-action='climate-on'><span class="row"><svg class="ic"><use href="#i-wind"/></svg>空调开</span></button>
@@ -648,8 +717,8 @@ nav.tabbar a.on{color:var(--red)}
   </div>
   <div class="panel" id="camp">
     <div class="panel-head"><span class="icon-tile big tone-cyan"><svg class="ic"><use href="#i-moon"/></svg></span><h3>露营/车宿模式</h3></div>
-    <p class="state">一键全部搞定，不用点车屏幕：保持空调 21°C 过夜 + 关窗 + 锁车门 + 开哨兵</p>
-    <div class="chips"><span class="chip">保持空调 21°</span><span class="chip">关车窗</span><span class="chip">锁车</span><span class="chip">哨兵开</span></div>
+    <p class="state">一键全部搞定，不用点车屏幕：保持空调 <span data-temp-c="21"></span> 过夜 + 关窗 + 锁车门 + 开哨兵</p>
+    <div class="chips"><span class="chip">保持空调 <span data-temp-c="21"></span></span><span class="chip">关车窗</span><span class="chip">锁车</span><span class="chip">哨兵开</span></div>
     <div class="btns">
       <button class="btn" style="grid-column:1/-1" data-cmd="开露营模式" data-action='camp-mode'><span class="row"><svg class="ic"><use href="#i-moon"/></svg>开露营模式</span></button>
       <button class="btn" data-cmd="保持空调" data-action='keeper-on'><span class="row"><svg class="ic"><use href="#i-moon"/></svg>保持空调</span></button>
@@ -701,7 +770,7 @@ nav.tabbar a.on{color:var(--red)}
   <div class="panel">
     <div class="panel-head"><span class="icon-tile big tone-blue"><svg class="ic"><use href="#i-route"/></svg></span><h3>行车统计（FSD 使用参考）</h3></div>
     <div class="stat-grid">
-      <div class="stat-tile"><div class="num" id="driveKm">--</div><div class="lab">记录期里程 km</div></div>
+      <div class="stat-tile"><div class="num" id="driveKm">--</div><div class="lab" id="driveKmLab">记录期里程 km</div></div>
       <div class="stat-tile"><div class="num" id="driveTrips">--</div><div class="lab">行程次数</div></div>
       <div class="stat-tile"><div class="num" id="driveHours">--</div><div class="lab">驾驶时长 小时</div></div>
     </div>
@@ -740,7 +809,7 @@ nav.tabbar a.on{color:var(--red)}
   <div class="sec-head"><h2>驾驶仪表盘</h2><span>横屏放着看 · 原生app上锁屏</span></div>
   <div class="panel" style="text-align:center">
     <div id="dashSpeed" style="font-size:96px;font-weight:800;line-height:1">--</div>
-    <div style="color:var(--muted)">km/h · <span id="dashSource">点下面开始，用手机 GPS 测速</span></div>
+    <div style="color:var(--muted)"><span id="dashSpeedUnit">km/h</span> · <span id="dashSource">点下面开始，用手机 GPS 测速</span></div>
     <div id="dashInfo" style="margin:12px 0;color:var(--muted)">电量 -- · 续航 -- · 档位 --</div>
     <button class="btn" id="dashBtn" style="width:100%"><span class="row">开始仪表盘</span></button>
   </div>
@@ -931,9 +1000,10 @@ document.getElementById('vehicleNameBtn').addEventListener('click',()=>{
   simpleCmd('vehicle-name',{name},'车辆改名为 '+name);
 });
 document.getElementById('speedLimitSetBtn').addEventListener('click',()=>{
-  const kmh=Number(document.getElementById('speedLimitInput').value);
-  if(!(kmh>=80&&kmh<=193)){showToast('限速填 80-193 km/h');return}
-  simpleCmd('speed-limit-set',{kmh},'限速设为 '+kmh+' km/h',true);
+  const rawLim=Number(document.getElementById('speedLimitInput').value);
+  const kmh=TU.dist==='mi'?Math.round(rawLim/0.621371):rawLim;
+  if(!(kmh>=80&&kmh<=193)){showToast('限速填 '+(TU.dist==='mi'?'50-120 mph':'80-193 km/h'));return}
+  simpleCmd('speed-limit-set',{kmh},'限速设为 '+TU.fmtSpeed(kmh),true);
 });
 
 // 驾驶仪表盘（手机 GPS 测速）
@@ -949,7 +1019,7 @@ document.getElementById('dashBtn').addEventListener('click',()=>{
     document.getElementById('dashSpeed').textContent=(sp===null||sp===undefined)?'--':Math.round(sp*3.6);
     document.getElementById('dashSource').textContent='手机 GPS';
     const d=window.__lastStatus;
-    if(d)document.getElementById('dashInfo').textContent='电量 '+(d.battery.level_percent??'--')+'% · 续航 '+(d.battery.range_km??'--')+' km · 档位 '+((d.location||{}).shift_state||'--');
+    if(d)document.getElementById('dashInfo').textContent='电量 '+(d.battery.level_percent??'--')+'% · 续航 '+TU.fmtDist(d.battery.range_km)+' · 档位 '+((d.location||{}).shift_state||'--');
   },()=>showToast('定位没开，仪表盘用不了'),{enableHighAccuracy:true});
 });
 // 锁车提示音
@@ -1028,7 +1098,7 @@ document.getElementById('datalogRefreshBtn').addEventListener('click',async()=>{
     if(!datalogEntries.length){list.textContent='还没有记录，10 分钟后开始有。';}
     else list.innerHTML=datalogEntries.slice(-8).reverse().map(e=>
       new Date(e.t).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})+
-      ' · 电量 '+(e.battery??'-')+'% · 里程 '+(e.odometer_km??'-')+' km'+
+      ' · 电量 '+(e.battery??'-')+'% · 里程 '+TU.fmtDist(e.odometer_km)+
       (e.charging==='Charging'?' · 充电中 '+(e.power_kw??'-')+'kW':'')).join('<br>');
     if(data.automation){
       automationHome=data.automation.home;
@@ -1219,7 +1289,7 @@ function renderSessions(entries){
       return '<div class="session-row"><div class="t">'+fmt(x.start.t)+' → '+(x.ongoing?'充电中':fmt(x.end.t))+'</div>'+
         '<div class="s">电量 '+x.start.battery+'% → '+x.end.battery+'% · '+
         (carKwh!=null?carKwh.toFixed(1)+' kWh（车载读数）':'约 '+x.kwh.toFixed(1)+' kWh（估算）')+
-        (rangeAdded!=null?' · 续航 +'+rangeAdded+' km':'')+'</div></div>';
+        (rangeAdded!=null?' · 续航 +'+TU.fmtDist(rangeAdded):'')+'</div></div>';
     }).join(''):'<p class="state">还没有完整充电记录。</p>');
 }
 
@@ -1233,10 +1303,10 @@ function renderDriveStats(entries){
     if(driving)drivingMin+=10;
     wasDriving=driving;
   });
-  document.getElementById('driveKm').textContent=km;
+  document.getElementById('driveKm').textContent=TU.distVal(km);
   document.getElementById('driveTrips').textContent=trips;
   document.getElementById('driveHours').textContent=(drivingMin/60).toFixed(1);
-  el.textContent='记录期内开了 '+km+' km，共 '+trips+' 次行程，驾驶约 '+(drivingMin/60).toFixed(1)+' 小时。';
+  el.textContent='记录期内开了 '+TU.fmtDist(km)+'，共 '+trips+' 次行程，驾驶约 '+(drivingMin/60).toFixed(1)+' 小时。';
 }
 
 function renderTrips(entries){
@@ -1254,7 +1324,7 @@ function renderTrips(entries){
       const km=(x.end.odometer_km!=null&&x.start.odometer_km!=null)?
         Math.max(0,x.end.odometer_km-x.start.odometer_km):null;
       return '<div class="session-row"><div class="t">'+fmt(x.start.t)+' → '+(x.ongoing?'行驶中':fmt(x.end.t))+'</div>'+
-        '<div class="s">'+(km!=null?'里程 '+km+' km · ':'')+'电量 '+x.start.battery+'% → '+x.end.battery+'%</div></div>';
+        '<div class="s">'+(km!=null?'里程 '+TU.fmtDist(km)+' · ':'')+'电量 '+x.start.battery+'% → '+x.end.battery+'%</div></div>';
     }).join(''):'<p class="state">还没有行程记录，开一次车就有了。</p>');
 }
 async function loadChargeStats(){
@@ -1282,21 +1352,25 @@ async function loadChargeStats(){
         let country='加拿大',rate=0.1187,cur='CAD';
         // 粗分国界：BC 纬度可低到 48.3（维多利亚），不能只看 49 度线
         const inBC=lat!=null&&lon!=null&&lat>=48.3&&lon>=-139&&lon<=-114;
-        if(lat!=null&&lat<32.5&&lon!=null&&lon>-118){country='墨西哥';rate=0.15;cur='USD';}
+        if(lat!=null&&lon!=null&&lon>-30&&lat>34){country='欧洲';rate=null;cur=(lat>49&&lon>-11&&lon<2)?'GBP':'EUR';}
+        else if(lat!=null&&lat<32.5&&lon!=null&&lon>-118){country='墨西哥';rate=2.6;cur='MXN';}
         else if(lat!=null&&lat<49&&!inBC){country='美国';rate=0.182;cur='USD';}
-        byCountry[country]=byCountry[country]||{kwh:0,cost:0,cur};
-        byCountry[country].kwh+=e;byCountry[country].cost+=e*rate;
+        byCountry[country]=byCountry[country]||{kwh:0,cost:0,cur,rate};
+        byCountry[country].kwh+=e;if(rate!=null)byCountry[country].cost+=e*rate;
       }
       if(charging&&!wasCharging)sessions++;
       wasCharging=charging;
     }
     const parts=Object.entries(byCountry).map(([c,v])=>
-      c+' '+v.kwh.toFixed(1)+' kWh 约 '+v.cur+' $'+v.cost.toFixed(2));
+      c+' '+v.kwh.toFixed(1)+' kWh '+(v.rate==null?'（暂无当地电价，不估算费用）':'约 '+TU.fmtMoney(v.cost,v.cur,true)));
     document.getElementById('statKwh').textContent=kwh.toFixed(1);
-    const totalCost=Object.values(byCountry).reduce((a,v)=>a+v.cost,0);
-    document.getElementById('statCost').textContent='$'+totalCost.toFixed(2);
+    const priced=Object.values(byCountry).filter(v=>v.rate!=null);
+    const curs=[...new Set(priced.map(v=>v.cur))];
+    const totalCost=priced.reduce((a,v)=>a+v.cost,0);
+    document.getElementById('statCost').textContent=curs.length===1?TU.fmtMoney(totalCost,curs[0]):'--';
     const kmDriven=(entries[entries.length-1].odometer_km||0)-(entries[0].odometer_km||0);
-    document.getElementById('statPerKm').textContent=kmDriven>1?('$'+(totalCost/kmDriven).toFixed(3)):'--';
+    const distDriven=TU.dist==='mi'?kmDriven*0.621371:kmDriven;
+    document.getElementById('statPerKm').textContent=(curs.length===1&&distDriven>1)?(TU.symbol(curs[0])+(totalCost/distDriven).toFixed(3)):'--';
     drawChargeCharts(entries);
     renderSessions(entries);
     renderDriveStats(entries);
@@ -1596,7 +1670,7 @@ document.getElementById('departBtn').addEventListener('click',async()=>{
     // 现在只按出发地天气开模式。
     const originMode=segments[0].mode;
     let msg='✅ 导航已发，出发地'+segments[0].label;
-    const wantMode=originMode&&confirm('出发地'+segments[0].label+'，开启对应天气模式吗？\n（最高22°C，10分钟没开车自动关空调）');
+    const wantMode=originMode&&confirm('出发地'+segments[0].label+'，开启对应天气模式吗？\n（最高'+TU.fmtTemp(22)+'，10分钟没开车自动关空调）');
     if(wantMode){
       const res=await sendCommand(originMode,{});
       const cfg=getDataConfigSafe();
@@ -1836,13 +1910,44 @@ function setMetric(id,value,unit){
 function boolText(value,onText,offText){
   return value===true?onText:value===false?offText:'未知';
 }
+function renderChargeCard(data){
+  const battery=data.battery||{},charging=data.charging||{};
+  const set=(id,t)=>{const el=document.getElementById(id);if(el)el.textContent=t;};
+  const show=(id,on)=>{const el=document.getElementById(id);if(el)el.style.display=on?'':'none';};
+  const isCharging=charging.state==='Charging';
+  set('chargeBigState','当前状态：'+(charging.state_label||'未知')+
+    (charging.fast_charger_present===true?' · 超级充电':charging.fast_charger_present===false&&charging.state&&charging.state!=='Disconnected'?' · 交流充电':''));
+  const pw=document.getElementById('chargePower');
+  if(pw)pw.innerHTML=(charging.power_kw!==null&&charging.power_kw!==undefined?charging.power_kw:'--')+'<small> kW</small>';
+  set('chargePct',(battery.level_percent??'--')+'% → '+(battery.charge_limit_percent??'--')+'%');
+  let eta='--';
+  const fmtEta=min=>min>180?'约 '+(min/60).toFixed(1)+' 小时':'约 '+Math.round(min)+' 分钟';
+  if(isCharging){
+    if(charging.minutes_to_full_charge!==null&&charging.minutes_to_full_charge!==undefined)
+      eta=fmtEta(charging.minutes_to_full_charge);
+    else if(charging.time_to_full_hours)
+      eta=fmtEta(charging.time_to_full_hours*60);
+  }else if(charging.state==='Complete')eta='已到上限';
+  set('chargeEta',eta);
+  set('chargeAdded',charging.energy_added_kwh!==null&&charging.energy_added_kwh!==undefined?charging.energy_added_kwh+' kWh':'--');
+  show('tileHeater',typeof charging.battery_heater_on==='boolean');
+  if(typeof charging.battery_heater_on==='boolean')set('chargeHeater',charging.battery_heater_on?'开':'关');
+  show('tilePrecond',typeof charging.is_preconditioning==='boolean');
+  if(typeof charging.is_preconditioning==='boolean')set('chargePrecond',charging.is_preconditioning?'是':'否');
+  const hasPlug=charging.amps!==null&&charging.amps!==undefined||charging.voltage;
+  show('tilePlug',!!hasPlug&&charging.state!=='Disconnected');
+  if(hasPlug)set('chargePlug',(charging.amps??'-')+' A'+(charging.voltage?' · '+charging.voltage+' V':''));
+  show('tileType',typeof charging.fast_charger_present==='boolean'&&charging.state&&charging.state!=='Disconnected');
+  if(typeof charging.fast_charger_present==='boolean')set('chargeType',charging.fast_charger_present?'超级充电':'交流充电');
+}
 function applyLiveStatus(data){
   hasLiveData=true;window.__lastStatus=data;
   const battery=data.battery||{},charging=data.charging||{},climate=data.climate||{};
   const security=data.security||{},location=data.location||{},vehicle=data.vehicle||{};
   if(location.latitude!=null&&location.longitude!=null)window.__vehicleLoc={lat:location.latitude,lon:location.longitude};
+  renderChargeCard(data);
   setMetric('heroBattery',battery.level_percent,'%');
-  setMetric('heroRange',battery.range_km,'km');
+  setMetric('heroRange',TU.distVal(battery.range_km),TU.distUnit);
   document.getElementById('heroBatteryBar').style.width=
     Math.max(0,Math.min(100,Number(battery.level_percent)||0))+'%';
   document.getElementById('heroLock').textContent=
@@ -1859,26 +1964,27 @@ function applyLiveStatus(data){
     '充电上限 '+valueOrDash(battery.charge_limit_percent)+'%'+
     (battery.usable_level_percent!==null&&battery.usable_level_percent!==undefined
       ?' · 可用电量 '+battery.usable_level_percent+'%':'');
-  setMetric('cardRange',battery.range_km,'km');
+  setMetric('cardRange',TU.distVal(battery.range_km),TU.distUnit);
   document.getElementById('cardRangeNote').textContent=
     battery.estimated_range_km!==null&&battery.estimated_range_km!==undefined
-      ?'驾驶估算约 '+battery.estimated_range_km+' km':'Tesla 官方 API 数据';
+      ?'驾驶估算约 '+TU.fmtDist(battery.estimated_range_km):'Tesla 官方 API 数据';
   document.getElementById('cardCharging').textContent=
     charging.state_label||'未知';
   const chargingNotes=[];
   if(charging.power_kw)chargingNotes.push('功率 '+charging.power_kw+' kW');
   if(charging.energy_added_kwh!==null&&charging.energy_added_kwh!==undefined)
     chargingNotes.push('本次已充 '+charging.energy_added_kwh+' kWh');
-  if(charging.time_to_full_hours)
-    chargingNotes.push('距充满约 '+charging.time_to_full_hours+' 小时');
+  const etaMin=charging.minutes_to_full_charge!==null&&charging.minutes_to_full_charge!==undefined
+    ?charging.minutes_to_full_charge:(charging.time_to_full_hours?charging.time_to_full_hours*60:null);
+  if(etaMin!==null)chargingNotes.push('距上限约 '+(etaMin>180?(etaMin/60).toFixed(1)+' 小时':Math.round(etaMin)+' 分钟'));
   document.getElementById('cardChargingNote').textContent=
     chargingNotes.join(' · ')||'充电状态来自 Tesla 官方 API';
-  setMetric('cardClimate',climate.inside_temp_c,'°C');
+  setMetric('cardClimate',TU.tempVal(climate.inside_temp_c),'°'+TU.temp);
   document.getElementById('cardClimateNote').textContent=
     boolText(climate.is_climate_on??climate.is_on,'空调开','空调关')+
-    ' · 车外 '+valueOrDash(climate.outside_temp_c)+' °C'+
+    ' · 车外 '+TU.fmtTemp(climate.outside_temp_c)+
     (climate.driver_temp_setting_c!==null&&climate.driver_temp_setting_c!==undefined
-      ?' · 设定 '+climate.driver_temp_setting_c+' °C':'');
+      ?' · 设定 '+TU.fmtTemp(climate.driver_temp_setting_c):'');
   const hasLocation=location.latitude!==null&&location.latitude!==undefined&&
     location.longitude!==null&&location.longitude!==undefined;
   document.getElementById('cardLocation').textContent=hasLocation?'已定位':'位置未知';
@@ -1889,7 +1995,7 @@ function applyLiveStatus(data){
     :'Tesla 暂未返回位置';
   setMetric('cardOdometer',
     vehicle.odometer_km===null||vehicle.odometer_km===undefined
-      ?null:Number(vehicle.odometer_km).toLocaleString('en-CA'),'km');
+      ?null:TU.distVal(vehicle.odometer_km).toLocaleString(),TU.distUnit);
   const swNote=document.getElementById('cardOdometerNote');
   if(vehicle.vin_model){const vt=document.getElementById('vehicleTitle');if(vt)vt.textContent=vehicle.vin_model+' Premium AWD';}
   const upd=vehicle.software_update;
@@ -1902,11 +2008,12 @@ function applyLiveStatus(data){
     const low=t.psi!==null&&t.psi!==undefined&&t.psi<38;
     el.classList.toggle('warn',!!low);
     el.querySelector('.pos').textContent=label+(low?' · 偏低':'');
-    el.querySelector('.psi').innerHTML=(t.psi??'--')+'<small> psi</small>';
-    el.querySelector('.kpa').textContent=t.kpa!=null?t.kpa+' kPa':'暂无数据';
+    const tf=TU.fmtTire(t.psi,t.kpa);
+    el.querySelector('.psi').innerHTML=tf[0];
+    el.querySelector('.kpa').textContent=tf[1];
   });
   const rec=data.tire_recommended||{};const tn=document.getElementById('tireNote');
-  if(tn&&rec.front_bar)tn.textContent='官方推荐：前轮 '+Math.round(rec.front_bar*14.5037738)+' psi / 后轮 '+Math.round(rec.rear_bar*14.5037738)+' psi（按你的车型轮胎尺寸，车回传）';
+  if(tn&&rec.front_bar)tn.textContent='官方推荐：前轮 '+TU.fmtTireBar(rec.front_bar)+' / 后轮 '+TU.fmtTireBar(rec.rear_bar)+'（按你的车型轮胎尺寸，车回传）';
   const swState=document.getElementById('softwareUpdateState');
   const fsdMap={'2026.44.25.7':'FSD v15.1.2 · 圣诞大更新','2026.44.25.6':'FSD v15.1.1 · 圣诞大更新','2026.44.3.2':'提车版本'};
   if(swState)swState.innerHTML='当前版本：'+(vehicle.software_version||'未知')+(fsdMap[vehicle.software_version]?'（'+fsdMap[vehicle.software_version]+'）':'')+
@@ -1920,7 +2027,7 @@ function applyLiveStatus(data){
     else up.style.display='none';}
   const fullEst=document.getElementById('fullRangeEst');
   if(fullEst)fullEst.textContent=(battery.level_percent>0&&battery.range_km)
-    ?Math.round(battery.range_km/battery.level_percent*100)+' km':'--';
+    ?TU.fmtDist(Math.round(battery.range_km/battery.level_percent*100)):'--';
   // 更多控制状态
   const keeperMap={off:'保持关',on:'保持空调',keep:'保持空调',dog:'狗狗模式',camp:'露营保持'};
   const keeper=climate.keeper_mode||'off';
@@ -1993,7 +2100,7 @@ function applyLiveStatus(data){
     (charging.voltage?' · '+charging.voltage+'V':'')):'未插枪')+
     ' · 过热保护 '+(copMap[climate.cabin_overheat]||climate.cabin_overheat||'未知')+
     ' · 座椅通风 主驾'+((climate.seat_fans||{}).driver??'-')+'档'+
-    ' · 限速 '+((vehicle.speed_limit&&vehicle.speed_limit.active)?('开 '+vehicle.speed_limit.limit_kmh+'km/h'):'关'));
+    ' · 限速 '+((vehicle.speed_limit&&vehicle.speed_limit.active)?('开 '+TU.fmtSpeed(vehicle.speed_limit.limit_kmh)):'关'));
   const cc=document.getElementById('climateChargeState');
   if(cc)cc.textContent='当前状态：空调'+boolText(climate.is_climate_on??climate.is_on,'开','关')+
     ' · '+(charging.state_label||'充电未知')+
@@ -2284,25 +2391,16 @@ document.getElementById('updateNotesModal').addEventListener('click',e=>{if(e.ta
   function render(){
     const buy=localStorage.getItem('tehappy-buy-price'),resale=localStorage.getItem('tehappy-resale-price');
     const market=resale?Number(resale):77000; const autoBuy=75636; const buyVal=buy?Number(buy):autoBuy;
-    let t='购买价：$'+buyVal.toLocaleString()+(buy?'':'（按VIN年份型号当年定价估算）')+'<br>二手估价：$'+market.toLocaleString()+'（网上同类参考）<br>为什么这个价：2026款Premium AWD BC二手挂牌$65,999（22,500km）到$76,880（12,170km），你的车里程低，按高位估$77,000';
-    {const d=buyVal-market;t+='<br>'+(d>=0?'已贬值 $'+d.toLocaleString():'估价高于购买价 $'+Math.abs(d).toLocaleString())+'（'+Math.abs(d/buyVal*100).toFixed(1)+'%）';}
+    let t='购买价：'+TU.fmtMoney(buyVal,null,true)+(buy?'':'（按VIN年份型号当年定价估算）')+'<br>二手估价：'+TU.fmtMoney(market,null,true)+'（网上同类参考，估价数字为硬编码参考值）<br>为什么这个价：2026款Premium AWD BC二手挂牌'+TU.fmtMoney(65999,null,true)+'（'+TU.fmtDist(22500)+'）到'+TU.fmtMoney(76880,null,true)+'（'+TU.fmtDist(12170)+'），你的车里程低，按高位估'+TU.fmtMoney(77000,null,true);
+    {const d=buyVal-market;t+='<br>'+(d>=0?'已贬值 '+TU.fmtMoney(d,null,true):'估价高于购买价 '+TU.fmtMoney(Math.abs(d),null,true))+'（'+Math.abs(d/buyVal*100).toFixed(1)+'%）';}
     document.getElementById('valueState').innerHTML=t;
   }
-  document.getElementById('setBuyPrice').addEventListener('click',()=>{const v=prompt('当时购买价（加币）');if(v&&!isNaN(v)){localStorage.setItem('tehappy-buy-price',v);render();}});
-  document.getElementById('setResalePrice').addEventListener('click',()=>{const v=prompt('目前二手估价（加币）');if(v&&!isNaN(v)){localStorage.setItem('tehappy-resale-price',v);render();}});
+  document.getElementById('setBuyPrice').addEventListener('click',()=>{const v=prompt('当时购买价（'+TU.currency+'）');if(v&&!isNaN(v)){localStorage.setItem('tehappy-buy-price',v);render();}});
+  document.getElementById('setResalePrice').addEventListener('click',()=>{const v=prompt('目前二手估价（'+TU.currency+'）');if(v&&!isNaN(v)){localStorage.setItem('tehappy-resale-price',v);render();}});
   render();
 })();
 </script>
 
-<script>
-(function(){
-  const loc=navigator.language||'en-CA';
-  const region=loc.split('-')[1]||'CA';
-  const units={CA:{cur:'CAD',dist:'km',temp:'°C'},US:{cur:'USD',dist:'mile',temp:'°F'},MX:{cur:'MXN',dist:'km',temp:'°C'},GB:{cur:'GBP',dist:'mile',temp:'°C'}};
-  window.tehappyUnits=units[region]||{cur:'EUR',dist:'km',temp:'°C'};
-  localStorage.setItem('tehappy-region',region);
-})();
-</script>
 
 <div id="pullRefresh" style="display:none;position:fixed;top:14px;left:50%;transform:translate(-50%,-70px);background:#0a84ff;color:#fff;padding:10px 22px;border-radius:22px;z-index:300;font-size:15px;font-weight:600;box-shadow:0 6px 24px rgba(0,0,0,.35);transition:transform .18s">下拉刷新</div>
 <script>
@@ -2330,5 +2428,5 @@ addEventListener('touchcancel',()=>{pulling=false;y=null;if(!busy)hide();},{pass
 if(tab&&menu){tab.addEventListener('click',e=>{e.preventDefault();menu.style.display=menu.style.display==='block'?'none':'block';});
 menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.style.display='none'));}})();
 </script>
-<script>window.tehappyUnits={currency:'CAD',distance:'km',temp:'C'};try{const l=navigator.language||'';if(l.includes('US'))window.tehappyUnits={currency:'USD',distance:'mi',temp:'F'};else if(l.includes('GB'))window.tehappyUnits={currency:'GBP',distance:'mi',temp:'C'};else if(l.includes('MX'))window.tehappyUnits={currency:'MXN',distance:'km',temp:'C'}}catch(e){}</script></body>
+</body>
 </html>
