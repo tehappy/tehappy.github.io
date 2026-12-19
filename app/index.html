@@ -206,6 +206,20 @@ nav.tabbar a.on{color:var(--red)}
 .charge-tile .v{font-size:17px;font-weight:680;font-variant-numeric:tabular-nums;white-space:nowrap}
 .charge-tile .l{font-size:12.5px;color:var(--muted);margin-top:2px}
 .charge-meta{text-align:center;color:var(--muted);font-size:13.5px;margin:10px 0 0}
+/* 急救 SOS v230 */
+.sos-home{width:100%;margin-top:12px;min-height:64px;border:none;border-radius:16px;background:#c81e1e;color:#fff;font:inherit;font-size:21px;font-weight:800;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.sos-home small{display:block;font-size:13.5px;font-weight:600;opacity:.92;margin-top:2px}
+.sos-home.holding{background:#8f1212}
+.sos-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:260;align-items:flex-start;justify-content:center;padding:14px;box-sizing:border-box;overflow:auto}
+.sos-card{background:var(--surface);color:var(--ink);border-radius:20px;max-width:560px;width:100%;padding:20px;box-sizing:border-box;margin:auto}
+.sos-steps{font-size:21px;line-height:1.55;font-weight:700;margin:12px 0;padding-left:28px}
+.sos-steps li{margin:8px 0}
+.sos-action{display:block;width:100%;min-height:64px;margin-top:12px;border-radius:16px;border:1px solid var(--line);background:var(--surface2);color:var(--ink);font:inherit;font-size:20px;font-weight:750;text-align:center;text-decoration:none;padding:16px 12px;box-sizing:border-box;cursor:pointer}
+.sos-action small{display:block;font-size:14px;font-weight:550;color:var(--muted);margin-top:4px;line-height:1.45}
+.sos-call{background:#c81e1e;color:#fff;border:none;font-size:26px}
+.sos-call small{color:#ffe1e1}
+.sos-med{margin-top:16px;border:2px solid #c81e1e;border-radius:16px;padding:16px;font-size:20px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
+.sos-boundary{font-size:15px;line-height:1.65;color:var(--muted);margin:14px 0 0}
 </style>
 <script>
 /* 单位按浏览器语言地区判断：CA CAD+km / US USD+mile+°F / MX MXN+km / GB GBP+mile / 欧洲 EUR+km+bar。
@@ -432,6 +446,7 @@ document.addEventListener('DOMContentLoaded',function(){
     <button class="btn quick wake-wide" data-cmd="唤醒车辆" data-action='wake'><span class="row">唤醒车辆</span></button>
       <button class="btn quick wake-wide" data-cmd="开休眠省电模式" data-action='sleep-mode'><span class="row">休眠省电</span></button>
   </div>
+  <button class="sos-home" id="sosBtn" type="button">急救 SOS<small>按住 2 秒打开 · 防误触</small></button>
 </header>
 
 <section>
@@ -817,6 +832,25 @@ document.addEventListener('DOMContentLoaded',function(){
       <button class="btn" data-cmd="重置 PIN 驾驶" data-action='pin-to-drive-reset'><span class="row"><svg class="ic"><use href="#i-refresh"/></svg>忘记驾驶PIN</span><span class="warn">需逐次确认</span></button>
     </div>
     <p class="hint">借车给别人开时开「对外借车」：限速、锁手套箱和前备箱、藏起家庭地址。PIN 驾驶是每次开车要输4位密码，防盗。点按钮时在app里输PIN设置，不保存，不要发到聊天里。</p>
+  </div>
+  <div class="panel" id="emergencyProfilePanel">
+    <div class="panel-head"><span class="icon-tile big" style="background:#5c1a1a;color:#ff8a8a"><svg class="ic"><use href="#i-heart"/></svg></span><h3>急救资料</h3></div>
+    <p class="state">提前填好，SOS 时大字显示给救援人员，并可发位置短信给家人。只存在这台手机里，不上传。</p>
+    <div class="maint-grid">
+      <label>家人1称呼<input class="maint-input" id="sosFamily1Name" type="text" autocomplete="off" placeholder="如 老婆"></label>
+      <label>家人1手机号<input class="maint-input" id="sosFamily1Phone" type="tel" autocomplete="off" placeholder="如 +1 778 000 0000"></label>
+      <label>家人2称呼<input class="maint-input" id="sosFamily2Name" type="text" autocomplete="off"></label>
+      <label>家人2手机号<input class="maint-input" id="sosFamily2Phone" type="tel" autocomplete="off"></label>
+      <label>血型<input class="maint-input" id="sosBlood" type="text" autocomplete="off" placeholder="如 O+"></label>
+      <label>过敏<input class="maint-input" id="sosAllergy" type="text" autocomplete="off" placeholder="如 青霉素"></label>
+      <label>常用药<input class="maint-input" id="sosMeds" type="text" autocomplete="off"></label>
+      <label>紧急联系人<input class="maint-input" id="sosContact" type="text" autocomplete="off" placeholder="姓名 + 电话"></label>
+    </div>
+    <div class="btns" style="margin-top:12px">
+      <button class="btn primary" id="sosProfileSave" type="button"><span class="row">保存急救资料</span></button>
+      <button class="btn" id="sosProfileClear" type="button"><span class="row">清除</span></button>
+    </div>
+    <p class="hint" id="sosProfileNote">没填也能用 SOS 拨急救电话；填了家人号码才能一键发位置短信。</p>
   </div>
   <div class="panel">
     <div class="panel-head"><span class="icon-tile big tone-amber"><svg class="ic"><use href="#i-bell"/></svg></span><h3>提醒设置</h3></div>
@@ -3460,6 +3494,177 @@ addEventListener('touchcancel',()=>{pulling=false;y=null;if(!busy)hide();},{pass
 (function(){const tab=document.querySelector('[data-tab="more"]'),menu=document.getElementById('moreMenu');
 if(tab&&menu){tab.addEventListener('click',e=>{e.preventDefault();menu.style.display=menu.style.display==='block'?'none':'block';});
 menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.style.display='none'));}})();
+</script>
+
+<div class="sos-modal" id="sosModal" role="dialog" aria-modal="true" aria-label="急救 SOS">
+  <div class="sos-card">
+    <h3 style="margin:0;font-size:28px;color:#e5484d">急救 SOS</h3>
+    <ol class="sos-steps">
+      <li>司机出事：先靠边停车，按 P 档，开双闪。</li>
+      <li>马上拨急救电话，说清位置。</li>
+      <li>再导航去最近医院。</li>
+    </ol>
+    <a class="sos-action sos-call" id="sosCallBtn" href="tel:911">拨打 911<small>点这里会打开手机拨号界面，还要再点一次拨打确认</small></a>
+    <button class="sos-action" id="sosHospitalBtn" type="button">导航到最近医院<small>FSD 开着车会自己开过去；没开 FSD 由乘客照导航开。App 不能控制车辆行驶或刹车。</small></button>
+    <p class="hint" id="sosHospitalNote" style="font-size:15px"></p>
+    <button class="sos-action" id="sosFlashBtn" type="button">闪灯 + 鸣笛找车<small>方便救护车和家人找到这辆车</small></button>
+    <button class="sos-action" id="sosUnlockBtn" type="button">解锁车门<small>让救援人员能开门；点后还要确认一次，防误触</small></button>
+    <div id="sosSmsBox"></div>
+    <div class="sos-med" id="sosMedicalCard"></div>
+    <p class="sos-boundary">能力边界：App 不能远程开车、刹车或停车，也不能自动拨通电话、自动发短信。拨号和短信都会先打开手机界面，需要人在手机上再点确认发送。</p>
+    <button class="sos-action" id="sosCloseBtn" type="button">关闭急救面板</button>
+  </div>
+</div>
+<script>
+(function(){
+  var KEY='tehappy-emergency-profile-v1';
+  var EU={AT:1,BE:1,BG:1,HR:1,CY:1,CZ:1,DK:1,EE:1,FI:1,FR:1,DE:1,GR:1,HU:1,IE:1,IT:1,LV:1,LT:1,LU:1,MT:1,NL:1,PL:1,PT:1,RO:1,SK:1,SI:1,ES:1,SE:1,NO:1,CH:1,IS:1,GB:1};
+  function emergencyNumber(region){return EU[String(region||'').toUpperCase()]?'112':'911';}
+  function cleanPhone(v){return String(v||'').replace(/[^+\d]/g,'');}
+  function esc(v){return String(v||'').replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function profile(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){return{}}}
+  function locText(loc){return loc&&isFinite(loc.lat)&&isFinite(loc.lon)?('https://maps.google.com/?q='+loc.lat+','+loc.lon):'';}
+  function smsHref(phone,loc){
+    var link=locText(loc);
+    var body='紧急求助：我开车时身体出问题，需要帮助。'+(link?('车辆位置：'+link):'车辆位置暂时拿不到，请马上打电话给我。')+'请尽快联系我，并帮忙报警叫救护车。';
+    return 'sms:'+cleanPhone(phone)+'?&body='+encodeURIComponent(body);
+  }
+  function medicalText(p){
+    var rows=[];
+    if(p.blood)rows.push('血型：'+p.blood);
+    if(p.allergy)rows.push('过敏：'+p.allergy);
+    if(p.meds)rows.push('常用药：'+p.meds);
+    if(p.contact)rows.push('紧急联系人：'+p.contact);
+    return rows.length?('医疗信息卡（给救援人员看）\n'+rows.join('\n')):'医疗信息卡还没填。请到「安全 → 急救资料」填血型、过敏、常用药和紧急联系人。';
+  }
+  function haversineM(a,b,c,d){var R=6371000,x=(c-a)*Math.PI/180,y=(d-b)*Math.PI/180;
+    var h=Math.sin(x/2)*Math.sin(x/2)+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(y/2)*Math.sin(y/2);
+    return 2*R*Math.asin(Math.sqrt(h));}
+  function pickHospital(elements,lat,lon){
+    var list=(elements||[]).map(function(el){
+      var la=el.lat!=null?el.lat:(el.center&&el.center.lat),lo=el.lon!=null?el.lon:(el.center&&el.center.lon);
+      return {tags:el.tags||{},lat:la,lon:lo,d:haversineM(lat,lon,la,lo)};
+    }).filter(function(x){return isFinite(x.d)&&x.tags.name;}).sort(function(a,b){return a.d-b.d;});
+    if(!list.length)return null;
+    var h=list[0],t=h.tags;
+    var addr=[t['addr:housenumber'],t['addr:street'],t['addr:city']].filter(Boolean).join(' ');
+    return {name:t.name,address:addr||(h.lat+','+h.lon),destination:addr?(t.name+', '+addr):t.name,
+      distanceM:Math.round(h.d),lat:h.lat,lon:h.lon};
+  }
+  window.TeHappySOS={emergencyNumber:emergencyNumber,smsHref:smsHref,medicalText:medicalText,pickHospital:pickHospital,cleanPhone:cleanPhone};
+
+  var $=function(id){return document.getElementById(id);};
+  var fields={family1Name:'sosFamily1Name',family1Phone:'sosFamily1Phone',family2Name:'sosFamily2Name',
+    family2Phone:'sosFamily2Phone',blood:'sosBlood',allergy:'sosAllergy',meds:'sosMeds',contact:'sosContact'};
+  function fillForm(){var p=profile();Object.keys(fields).forEach(function(k){var el=$(fields[k]);if(el)el.value=p[k]||'';});}
+  function renderSos(){
+    var p=profile(),num=emergencyNumber(window.TU&&TU.region),call=$('sosCallBtn');
+    call.href='tel:'+num;
+    call.innerHTML='拨打 '+num+'<small>点这里会打开手机拨号界面，还要再点一次拨打确认</small>';
+    $('sosMedicalCard').textContent=medicalText(p);
+    var box=$('sosSmsBox');box.innerHTML='';
+    var loc=window.__vehicleLoc||null,made=0;
+    [[p.family1Name,p.family1Phone],[p.family2Name,p.family2Phone]].forEach(function(f){
+      if(!cleanPhone(f[1]))return;made++;
+      var a=document.createElement('a');a.className='sos-action';a.href=smsHref(f[1],loc);
+      a.innerHTML='发位置短信给'+esc(f[0]||'家人')+'<small>'+(loc?'短信里带车辆位置链接；':'暂时拿不到车辆位置，短信会请对方马上打电话；')+'点这里打开短信界面，还要再点发送</small>';
+      box.appendChild(a);
+    });
+    if(!made){
+      var d=document.createElement('div');d.className='sos-action';
+      d.innerHTML='还没填家人号码<small>到「安全 → 急救资料」填 1–2 个家人手机号，SOS 时就能一键发位置短信</small>';
+      box.appendChild(d);
+    }
+  }
+  function openSos(){
+    renderSos();$('sosModal').style.display='flex';
+    if(!window.__vehicleLoc&&typeof geoOnDemand==='function'){
+      geoOnDemand().then(function(g){if(g&&!window.__vehicleLoc){window.__vehicleLoc=g;renderSos();}}).catch(function(){});
+    }
+  }
+  function closeSos(){$('sosModal').style.display='none';}
+
+  var btn=$('sosBtn'),timer=null,opened=false;
+  function startHold(e){
+    if(timer)return;opened=false;btn.classList.add('holding');
+    btn.innerHTML='继续按住…<small>按满 2 秒打开急救面板</small>';
+    timer=setTimeout(function(){timer=null;opened=true;btn.classList.remove('holding');
+      btn.innerHTML='急救 SOS<small>按住 2 秒打开 · 防误触</small>';openSos();},2000);
+  }
+  function cancelHold(){
+    if(timer){clearTimeout(timer);timer=null;
+      btn.innerHTML='急救 SOS<small>按住 2 秒打开 · 防误触</small>';
+      if(typeof showToast==='function')showToast('急救 SOS 要按住 2 秒，防误触');}
+    btn.classList.remove('holding');
+  }
+  btn.addEventListener('pointerdown',startHold);
+  btn.addEventListener('pointerup',cancelHold);
+  btn.addEventListener('pointerleave',cancelHold);
+  btn.addEventListener('pointercancel',cancelHold);
+  btn.addEventListener('contextmenu',function(e){e.preventDefault();});
+  btn.addEventListener('click',function(e){
+    if(opened){opened=false;return;}
+    if(e.detail===0&&confirm('打开急救 SOS 面板吗？'))openSos();
+  });
+  $('sosCloseBtn').addEventListener('click',closeSos);
+
+  $('sosProfileSave').addEventListener('click',function(){
+    var p={};Object.keys(fields).forEach(function(k){p[k]=$(fields[k]).value.trim();});
+    localStorage.setItem(KEY,JSON.stringify(p));
+    $('sosProfileNote').textContent='已保存，只存在这台手机里。';
+    if(typeof showToast==='function')showToast('急救资料已保存');
+  });
+  $('sosProfileClear').addEventListener('click',function(){
+    if(!confirm('清除全部急救资料吗？'))return;
+    localStorage.removeItem(KEY);fillForm();
+    $('sosProfileNote').textContent='急救资料已清除。';
+  });
+  fillForm();
+
+  function needConfig(){
+    if(typeof getDataConfigSafe==='function'&&getDataConfigSafe())return true;
+    if(typeof showToast==='function')showToast('还没连接车辆：先填访问码。拨急救电话和发短信不受影响。');
+    return false;
+  }
+  $('sosFlashBtn').addEventListener('click',async function(){
+    if(!needConfig())return;
+    try{showToast('闪灯鸣笛中…');
+      var r1=await sendCommand('flash',{});var r2=await sendCommand('honk',{});
+      showToast((r1&&r1.ok)||(r2&&r2.ok)?'✅ 已闪灯鸣笛，方便救援找车':'❌ '+((r2&&r2.message)||(r1&&r1.message)||'没成功'));
+    }catch(e){showToast('❌ '+(e.message||'没成功'));}
+  });
+  $('sosUnlockBtn').addEventListener('click',async function(){
+    if(!confirm('确认解锁车门吗？解锁后救援人员能开门。'))return;
+    if(!needConfig())return;
+    try{showToast('解锁中…');var r=await sendCommand('unlock',{},true);
+      showToast(r&&r.ok?'✅ 车门已解锁':'❌ '+((r&&r.message)||'没成功'));
+    }catch(e){showToast('❌ '+(e.message||'没成功'));}
+  });
+  $('sosHospitalBtn').addEventListener('click',async function(){
+    var note=$('sosHospitalNote');
+    var loc=window.__vehicleLoc||null;
+    if(!loc&&typeof geoOnDemand==='function'){try{loc=await geoOnDemand();}catch(e){}}
+    if(!loc){
+      note.innerHTML='拿不到位置，先用地图搜最近医院：<a href="https://www.google.com/maps/search/hospital+near+me" target="_blank" rel="noopener">打开地图搜医院</a>';
+      return;
+    }
+    note.textContent='正在找最近医院…';
+    try{
+      var q='[out:json][timeout:10];(node[amenity=hospital](around:20000,'+loc.lat+','+loc.lon+');way[amenity=hospital](around:20000,'+loc.lat+','+loc.lon+'););out center tags;';
+      var res=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',body:'data='+encodeURIComponent(q)});
+      var data=await res.json();
+      var h=pickHospital(data.elements,loc.lat,loc.lon);
+      if(!h)throw new Error('附近没查到医院');
+      note.textContent='最近医院：'+h.name+'，约 '+(h.distanceM>=1000?(h.distanceM/1000).toFixed(1)+' km':h.distanceM+' m')+'。正在把导航发到车上…';
+      if(!needConfig()){note.innerHTML='最近医院：'+esc(h.name)+'。还没连接车辆，先用地图：<a href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(h.destination)+'" target="_blank" rel="noopener">打开地图导航</a>';return;}
+      var r=await sendCommand('navigate',{address:h.destination});
+      note.textContent=r&&r.ok?('✅ 已导航到 '+h.name+'。FSD 开着车会自己开过去；没开 FSD 由乘客照导航开。')
+        :('❌ 导航没发成功：'+((r&&r.message)||'')+'。请在车屏或手机地图手动搜 '+h.name+'。');
+    }catch(e){
+      note.innerHTML='没查到最近医院，先用地图搜：<a href="https://www.google.com/maps/search/hospital+near+'+loc.lat+','+loc.lon+'" target="_blank" rel="noopener">打开地图搜医院</a>。也可以在车屏导航里搜「hospital」。';
+    }
+  });
+})();
 </script>
 </body>
 </html>
