@@ -82,11 +82,11 @@ section{margin-top:26px;scroll-margin-top:16px}
 .panel-head{display:flex;align-items:center;gap:10px}.panel-head>.ic{width:28px;height:28px}.icon-tile .ic{width:28px;height:28px}
 .panel-head h3{margin:0;font-size:16.5px;font-weight:650}
 .panel .state{color:var(--muted);font-size:13.5px;margin:8px 0 12px}
-.panel .hint{color:var(--muted);font-size:12.5px;margin-top:12px;line-height:1.6}
+.panel .hint{color:var(--muted);font-size:12.5px;margin-top:12px;line-height:1.6;max-width:100%;overflow-wrap:anywhere}
 .btns{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 .btns>.btn:last-child:nth-child(odd){grid-column:1/-1}
 .btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:48px;background:var(--surface2);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:11px 14px;font-size:15px;font-weight:600;font-family:inherit;cursor:pointer;transition:transform .12s,background .12s}
-.btn .row{display:inline-flex;align-items:center;gap:7px}
+.btn .row{display:inline-flex;align-items:center;gap:7px;max-width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .btn:active{transform:scale(.985)}
 .btn.primary{background:var(--red);border-color:var(--red);color:#fff}
 .btn.blue{background:var(--blue);border-color:var(--blue);color:#fff}
@@ -103,7 +103,7 @@ section{margin-top:26px;scroll-margin-top:16px}
 .player{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;padding-top:14px}
 .screen{margin:0 14px;border-radius:16px;aspect-ratio:16/9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:radial-gradient(ellipse at 50% 35%,#2b3138,#14181c 78%);color:#fff;text-align:center;padding:18px;position:relative}
 .screen .cam{font-size:20px;font-weight:680}
-.screen .hint{color:#9aa3ad;font-size:13px;line-height:1.65}
+.screen .hint{color:#9aa3ad;font-size:13px;line-height:1.65;max-width:100%;overflow-wrap:anywhere}
 .play-fab{width:58px;height:58px;border-radius:50%;border:0;background:var(--red);color:#fff;display:grid;place-items:center;cursor:pointer;transition:transform .12s}
 .play-fab:active{transform:scale(.94)}
 .play-fab .ic{width:26px;height:26px}
@@ -171,9 +171,9 @@ nav.tabbar a.on{color:var(--red)}
 .quick-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
 .quick-row .btn.wake-wide{grid-column:span 2}
 .btn.quick{padding:12px 4px;font-size:15px}
-.session-row{padding:12px 2px;border-top:1px solid rgba(255,255,255,.08)}
-.session-row .t{font-weight:650;font-size:15px}
-.session-row .s{color:#9aa3ad;font-size:13.5px;margin-top:3px}
+.session-row{padding:12px 2px;border-top:1px solid rgba(255,255,255,.08);max-width:100%;box-sizing:border-box;overflow-wrap:anywhere}
+.session-row .t{font-weight:650;font-size:15px;max-width:100%;overflow-wrap:anywhere}
+.session-row .s{color:#9aa3ad;font-size:13.5px;margin-top:3px;max-width:100%;overflow-wrap:anywhere}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 2px}.chip{font-size:12.5px;color:var(--muted);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);padding:4px 10px;border-radius:999px}
 .sec-head{margin-top:26px}
 .charge-pct{font-size:30px;font-weight:720;font-variant-numeric:tabular-nums;color:var(--blue);text-align:center;white-space:nowrap;margin-top:2px}
@@ -1675,15 +1675,15 @@ function fillRoute(r){
 }
 function routeRow(label,sub,onPick,onDelete){
   const row=document.createElement('div');
-  row.style.cssText='display:flex;gap:8px;margin-bottom:8px';
+  row.style.cssText='display:flex;gap:8px;margin-bottom:8px;max-width:100%;box-sizing:border-box';
   const pick=document.createElement('button');
-  pick.type='button';pick.className='btn';pick.style.cssText='flex:1;text-align:left;min-width:0';
-  const main=document.createElement('div');main.textContent=label;main.style.cssText='font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
+  pick.type='button';pick.className='btn';pick.style.cssText='flex:1 1 auto;text-align:left;min-width:0;max-width:100%;overflow:hidden;align-items:stretch;box-sizing:border-box';
+  const main=document.createElement('div');main.textContent=label;main.style.cssText='font-weight:600;width:100%;max-width:100%;min-width:0;box-sizing:border-box;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
   pick.appendChild(main);
-  if(sub){const s=document.createElement('div');s.textContent=sub;s.style.cssText='color:var(--muted);font-size:13px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';pick.appendChild(s)}
+  if(sub){const s=document.createElement('div');s.textContent=sub;s.style.cssText='color:var(--muted);font-size:13px;margin-top:2px;width:100%;max-width:100%;min-width:0;box-sizing:border-box;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';pick.appendChild(s)}
   pick.onclick=onPick;row.appendChild(pick);
   const del=document.createElement('button');
-  del.type='button';del.className='btn';del.textContent='删除';del.style.cssText='flex:0 0 auto';
+  del.type='button';del.className='btn';del.textContent='删除';del.style.cssText='flex:0 0 auto;white-space:nowrap';
   del.onclick=onDelete;row.appendChild(del);
   return row;
 }
@@ -1899,8 +1899,8 @@ function renderPlaces(){
   const saved=loadPlaces();
   const iconFor=name=>name==='家'?'i-home':/公司|单位|办公室|work|office/i.test(name)?'i-building':/爸妈|父母|岳|家人/.test(name)?'i-heart':'i-pin';
   const makeBtn=(name,pl)=>{
-    const wrap=document.createElement('div');wrap.style.position='relative';
-    const b=document.createElement('button');b.className='btn';b.style.width='100%';
+    const wrap=document.createElement('div');wrap.style.cssText='position:relative;min-width:0;max-width:100%';
+    const b=document.createElement('button');b.className='btn';b.style.cssText='width:100%;min-width:0;max-width:100%;overflow:hidden;box-sizing:border-box';
     if(!pl)b.style.opacity='.6';
     b.innerHTML='<span class="row"><svg class="ic"><use href="#'+iconFor(name)+'"/></svg></span>';
     b.querySelector('.row').append(document.createTextNode(pl?name:name+'＋'));
