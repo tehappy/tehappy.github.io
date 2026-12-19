@@ -1,4 +1,4 @@
-const CACHE = 'tehappy-v234-allergy-chips';
+const CACHE = 'tehappy-v235-lang-auto';
 const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
@@ -21,8 +21,10 @@ self.addEventListener('fetch', e => {
 });
 // 保养提醒 v223：后台推送（无载荷，服务器只在到期窗口内发）+ 点击打开保养栏。
 self.addEventListener('push', e => {
-  let title = 'TeHappy 保养提醒';
-  let body = '有保养项目快到期或已到期，打开 TeHappy 看详情并预约。';
+  const zh = String((self.navigator && self.navigator.language) || '').toLowerCase().startsWith('zh');
+  let title = zh ? 'TeHappy 保养提醒' : 'TeHappy maintenance reminder';
+  let body = zh ? '有保养项目快到期或已到期，打开 TeHappy 看详情并预约。'
+    : 'A maintenance item is due soon or overdue. Open TeHappy for details and book service.';
   try {
     if (e.data) { const d = e.data.json(); if (d.title) title = d.title; if (d.body) body = d.body; }
   } catch (err) {}
