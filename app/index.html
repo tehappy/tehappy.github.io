@@ -676,6 +676,9 @@ document.addEventListener('DOMContentLoaded',function(){
       <div class="maint-item"><div class="maint-head"><span class="t">刹车油检测</span><span class="iv">每4年 · 按时间</span></div>
         <div class="maint-detail" id="maintBrakeVal">等真实数据</div>
         <div class="maint-track"><div class="maint-fill" id="maintBrakeBar"></div></div></div>
+      <div class="maint-item"><div class="maint-head"><span class="t">刹车片检查</span><span class="iv">每年/<span data-km="20000"></span>检查 · 不是固定更换</span></div>
+        <div class="maint-detail" id="maintBrakePadVal">等真实数据</div>
+        <div class="maint-track"><div class="maint-fill" id="maintBrakePadBar"></div></div></div>
       <div class="maint-item"><div class="maint-head"><span class="t">电池保修</span><span class="iv">8年 / <span data-km="192000"></span> · 容量低于70%官方免费修/换</span></div>
         <div class="maint-detail" id="maintWarrantyVal">等真实数据</div>
         <div class="maint-track"><div class="maint-fill" id="maintWarrantyBar"></div></div></div>
@@ -691,28 +694,28 @@ document.addEventListener('DOMContentLoaded',function(){
       <div class="maint-item"><div class="maint-head"><span class="t">胎压检查</span><span class="iv">每月检查 · 实时胎压</span></div>
         <div class="maint-detail" id="maintTireCheckVal">等真实数据</div>
         <div class="maint-track"><div class="maint-fill" id="maintTireCheckBar"></div></div></div>
-      <div class="maint-item"><div class="maint-head"><span class="t">低压电池（16V）</span><span class="iv">按需检查 · App每4年提醒</span></div>
+      <div class="maint-item"><div class="maint-head"><span class="t" id="maintLowVoltTitle">低压电池</span><span class="iv">按需检查 · App每4年提醒</span></div>
         <div class="maint-detail" id="maintLowVoltVal">等真实数据</div>
         <div class="maint-track"><div class="maint-fill" id="maintLowVoltBar"></div></div></div>
       <div class="maint-item"><div class="maint-head"><span class="t">刹车卡钳清洁润滑</span><span class="iv">每年/<span data-km="20000"></span> · 盐路地区官方</span></div>
         <div class="maint-detail" id="maintCaliperVal">等真实数据</div>
         <div class="maint-track"><div class="maint-fill" id="maintCaliperBar"></div></div></div>
     </div>
-    <p class="hint">间隔依据 Tesla 官方 Model Y 保养指导：雨刮片每年、刹车卡钳盐路地区每年或20,000 km（2025年2月后生产的 Model Y 官方说不需要，可在资料里选不需要）；低压电池、雨刮水等官方列为消耗品按需，App 用每月/每4年提醒周期。空调干燥剂 Model Y 无定期更换。雨刮水液位 Tesla 接口读不到，以车内低液位提示为准，入冬前换防冻型。</p>
+    <p class="hint">间隔依据 Tesla 官方 Model Y 保养指导：雨刮片每年、刹车卡钳盐路地区每年或20,000 km（2025年2月后生产的 Model Y 官方说不需要，可在资料里选不需要）；低压电池、雨刮水、刹车片等官方列为消耗品按需、无固定更换间隔，App 用每月/每4年/每年或20,000 km检查提醒；用FSD和动能回收多刹车片磨损慢，不要按油车习惯早换，厚度为准。低压电池类型按VIN年份/车型自动识别（2022年起Model 3/Y、S/X为16V锂，2021年为过渡年请在车屏确认，2020年及以前12V铅酸，Cybertruck 48V），VIN查不到安装日期和健康状态。空调干燥剂 Model Y 无定期更换。雨刮水液位 Tesla 接口读不到，以车内低液位提示为准，入冬前换防冻型。</p>
     <button class="btn" id="maintFormBtn" style="width:100%;margin-top:16px"><span class="row">填写保养资料</span></button>
     <button class="btn" id="maintNotifyBtn" style="width:100%;margin-top:10px"><span class="row">开启手机通知</span></button>
     <p class="hint" id="maintNotifyNote"></p>
     <button class="btn" id="maintSwapBtn" style="width:100%;margin-top:4px"><span class="row">已换胎（雪胎 ↔ 四季/夏季）</span></button>
     <p class="hint" id="maintTireNote"></p>
     <div class="maint-form" id="maintForm" style="display:none">
-      <p class="hint" style="margin-top:0">新车填提车日期和提车时里程（例如提车日填你提车那天）；旧车填开始使用日期，并填各项目上次保养日期/里程。没填的项目不显示假进度。</p>
+      <p class="hint" style="margin-top:0">能自动读的都自动读了（车型年份、里程、电量、续航、胎压、低压电池类型），不用填。下面只填车读不到的：开始日期和各项目上次日期，填一次就行。没填的项目不显示假进度。</p>
+      <p class="hint" id="maintAutoInfo" style="margin-top:0"></p>
       <div class="maint-grid">
         <label>车辆开始使用日期<input class="maint-input" id="maintStartDate" type="date"></label><label>开始时里程<input class="maint-input" id="maintStartOdo" type="number" inputmode="numeric" placeholder="如 23"></label>
-        <label>空调滤网上次更换日期<input class="maint-input" id="maintCabinDate" type="date"></label><label>空调滤网上次里程<input class="maint-input" id="maintCabinOdo" type="number" inputmode="numeric"></label>
-        <label>HEPA上次更换日期<input class="maint-input" id="maintHepaDate" type="date"></label><label>HEPA上次里程<input class="maint-input" id="maintHepaOdo" type="number" inputmode="numeric"></label>
-        <label>轮胎换位上次日期<input class="maint-input" id="maintTireDate" type="date"></label><label>轮胎换位上次里程<input class="maint-input" id="maintTireOdo" type="number" inputmode="numeric"></label>
-        <label>刹车油上次检测日期<input class="maint-input" id="maintBrakeDate" type="date"></label><label>刹车油上次里程<input class="maint-input" id="maintBrakeOdo" type="number" inputmode="numeric"></label>
-        <label>保修开始日期（不填用开始日期）<input class="maint-input" id="maintWarrantyDate" type="date"></label><label>保修开始里程（不填用开始里程）<input class="maint-input" id="maintWarrantyOdo" type="number" inputmode="numeric"></label>
+        <label>空调滤网上次更换日期<input class="maint-input" id="maintCabinDate" type="date"></label><label>HEPA上次更换日期<input class="maint-input" id="maintHepaDate" type="date"></label>
+                <label>轮胎换位上次日期<input class="maint-input" id="maintTireDate" type="date"></label><label>轮胎换位上次里程<input class="maint-input" id="maintTireOdo" type="number" inputmode="numeric"></label>
+        <label>刹车油上次检测日期<input class="maint-input" id="maintBrakeDate" type="date"></label><label>刹车片上次检查日期<input class="maint-input" id="maintBrakePadDate" type="date"></label>
+        <label>刹车片上次检查里程（不填用开始里程）<input class="maint-input" id="maintBrakePadOdo" type="number" inputmode="numeric"></label><label>刹车片厚度 mm（检查时量）<input class="maint-input" id="maintBrakePadMm" type="number" inputmode="decimal" step="0.1" placeholder="如 8"></label>
         <label>当前轮胎类型<select class="maint-input" id="maintTireType"><option value="allseason">四季胎（默认）</option><option value="winter">雪胎</option><option value="summer">夏季胎</option></select></label><label>是否每季换胎<select class="maint-input" id="maintSeasonalSwap"><option value="no">不换季，只用一套</option><option value="yes">每季换雪胎</option></select></label>
         <label>上次换胎日期<input class="maint-input" id="maintLastSwapDate" type="date"></label><label>上次换胎里程<input class="maint-input" id="maintLastSwapOdo" type="number" inputmode="numeric"></label>
         <label>雨刮水上次添加/检查日期<input class="maint-input" id="maintWasherDate" type="date"></label><label>雨刮片上次更换日期<input class="maint-input" id="maintWiperBladeDate" type="date"></label>
@@ -2193,6 +2196,33 @@ function maintParseDate(str){
 }
 function maintFmtDate(ms){const d=new Date(ms);
   return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0');}
+// 低压电池类型按 VIN 年份+车型自动识别 v224：2022+ Model 3/Y/S/X 为16V锂；
+// 2021 为过渡年（年中切换）请确认；2020及以前12V铅酸；Cybertruck 48V。
+// VIN 只能识别类型，查不到安装日期和健康状态。2024+个别车为14.4V锂版本，以车屏为准。
+function lowVoltType(vinModel){
+  const m=/^(\d{4})\s+(Model [3YSX]|Cybertruck)$/.exec(String(vinModel||'').trim());
+  if(!m)return {label:'低压电池（类型请确认）',short:'请确认',known:false,
+    note:'等车辆数据自动识别；也可在车屏 控制>软件>附加车辆信息 查看低压电池类型'};
+  const year=+m[1],model=m[2];
+  if(model==='Cybertruck')return {label:'低压电池（48V锂电池）',short:'48V锂',known:true,note:'按VIN自动识别：Cybertruck 48V锂电池'};
+  if(year>=2022)return {label:'低压电池（16V锂电池）',short:'16V锂',known:true,
+    note:'按VIN自动识别：'+year+' '+model+' 为16V锂电池（个别2024年后为14.4V锂版本，以车屏为准）'};
+  if(year===2021)return {label:'低压电池（类型请确认）',short:'请确认',known:false,
+    note:'2021年为12V铅酸转16V锂过渡年，VIN年份分不清，请在车屏 控制>软件>附加车辆信息 确认'};
+  return {label:'低压电池（12V铅酸）',short:'12V铅酸',known:true,note:'按VIN自动识别：'+year+' '+model+' 为12V铅酸电池'};
+}
+function brakePadMm(prof){
+  const n=Number(prof&&prof.brakePadMm);
+  return (prof&&prof.brakePadMm!=null&&prof.brakePadMm!==''&&isFinite(n)&&n>0)?n:null;
+}
+function brakePadThicknessAlert(prof){
+  const mm=brakePadMm(prof);if(mm==null)return null;
+  if(mm<3)return {key:'brake-pad-thickness',label:'刹车片厚度',overdue:true,
+    text:'厚度 '+mm+' mm，已低于3 mm，请尽快预约更换'};
+  if(mm<=4)return {key:'brake-pad-thickness',label:'刹车片厚度',overdue:false,
+    text:'厚度 '+mm+' mm（3–4 mm），请提前预约检查/更换'};
+  return null;
+}
 function renderMaintenance(data,nowMs){
   data=data||{};
   const vehicle=data.vehicle||{},battery=data.battery||{};
@@ -2222,6 +2252,7 @@ function renderMaintenance(data,nowMs){
   timeItem('Cabin',2,prof.cabinDate);
   timeItem('Hepa',3,prof.hepaDate);
   timeItem('Brake',4,prof.brakeDate);
+  renderBrakePadItem(prof,odo,setItem,todayUtc,hasProfile);
   // 电池保修：时间与里程双进度取大
   (function(){
     const baseDate=maintParseDate(prof.warrantyDate)||maintParseDate(prof.startDate);
@@ -2333,7 +2364,7 @@ const CONSUMABLES=[
   {key:'washer',label:'雨刮水（玻璃水）',days:30,advance:7,field:'washerDate',note:'液位接口读不到，以车内低液位提示为准；入冬前换防冻型'},
   {key:'wiperBlade',label:'雨刮片',days:365,advance:30,field:'wiperBladeDate'},
   {key:'tireCheck',label:'胎压检查',days:30,advance:7,field:'tireCheckDate'},
-  {key:'lowVolt',label:'低压电池（16V）',days:4*365,advance:30,field:'lowVoltDate',note:'Tesla官方列为消耗品按需检查，App每4年提醒'},
+  {key:'lowVolt',label:'低压电池',days:4*365,advance:30,field:'lowVoltDate',note:'Tesla官方列为消耗品按需检查，App每4年提醒'},
 ];
 function consumableDue(prof,item,todayUtc){
   const base=maintParseDate(prof[item.field])||maintParseDate(prof.startDate);
@@ -2351,12 +2382,43 @@ function tirePressureInfo(data){
   const known=vals.filter(v=>v!=null);
   return {vals,recPsi,min:known.length?Math.min.apply(null,known):null};
 }
+function renderBrakePadItem(prof,odo,setItem,todayUtc,hasProfile){
+  const DAY=86400000,mm=brakePadMm(prof);
+  const base=maintParseDate(prof.brakePadDate)||maintParseDate(prof.startDate);
+  let baseOdo=(prof.brakePadOdo!=null&&prof.brakePadOdo!=='')?Number(prof.brakePadOdo):
+    (prof.startOdo!=null&&prof.startOdo!==''?Number(prof.startOdo):null);
+  if(baseOdo==null&&hasProfile)baseOdo=0;
+  const parts=[],pcts=[];
+  if(base!=null){const elapsed=Math.max(0,Math.round((todayUtc-base)/DAY));
+    pcts.push(elapsed/365*100);
+    parts.push('时间 已过 '+elapsed.toLocaleString()+' 天 / 365 天');}
+  if(odo!=null&&baseOdo!=null){const driven=Math.max(0,odo-baseOdo);
+    pcts.push(driven/20000*100);
+    parts.push('里程 已跑 '+TU.fmtDist(Math.round(driven))+' / '+TU.fmtDist(20000));}
+  const mmTxt=mm==null?'厚度未填（检查时量一下填上）':
+    ('厚度 '+mm+' mm'+(mm<3?'，低于3 mm请尽快更换':mm<=4?'，3–4 mm请提前预约':'，正常'));
+  if(!parts.length){
+    setItem('BrakePad','请先填写开始日期/上次检查日期；'+mmTxt+
+      '；官方无固定更换间隔，以检查厚度为准，FSD/动能回收多磨损慢',mm!=null&&mm<3?100:null);
+    return;}
+  const pct=Math.max.apply(null,pcts);
+  setItem('BrakePad',parts.join('；')+' · '+pct.toFixed(pct<10?1:0)+'%'+
+    (pct>=100?' · 检查已到期':'')+'；'+mmTxt+
+    '；官方无固定更换间隔，以检查厚度为准，FSD/动能回收多磨损慢不要早换',
+    mm!=null&&mm<3?100:pct);
+}
 function renderConsumables(prof,odo,data,setItem,todayUtc){
   const DAY=86400000;
   const cap=k=>k.charAt(0).toUpperCase()+k.slice(1);
   CONSUMABLES.forEach(item=>{
     const d=consumableDue(prof,item,todayUtc);
     let extra='';
+    if(item.key==='lowVolt'){
+      const lv=lowVoltType(data&&data.vehicle&&data.vehicle.vin_model);
+      const title=document.getElementById('maintLowVoltTitle');
+      if(title)title.textContent=lv.label;
+      extra='；'+lv.note+'；VIN查不到安装日期和健康状态，提醒按开始/上次检查日期每4年';
+    }
     if(item.key==='tireCheck'){
       const info=tirePressureInfo(data);
       extra=info.min!=null?('；实时四轮 '+info.vals.map(v=>v==null?'--':Math.round(v)).join('/')+
@@ -2424,9 +2486,26 @@ function maintAlerts(data,nowMs){
           text:left<0?('已超 '+TU.fmtDist(Math.round(-left))):('还剩 '+TU.fmtDist(Math.round(left)))});}
     }
   })();
+  const bpThick=brakePadThicknessAlert(prof);if(bpThick)out.push(bpThick);
+  (function(){
+    const base=maintParseDate(prof.brakePadDate)||maintParseDate(prof.startDate);
+    let baseOdo=(prof.brakePadOdo!=null&&prof.brakePadOdo!=='')?Number(prof.brakePadOdo):
+      (prof.startOdo!=null&&prof.startOdo!==''?Number(prof.startOdo):null);
+    if(baseOdo==null&&hasProfile)baseOdo=0;
+    const texts=[];let hit=false,overdue=false;
+    if(base!=null){const leftDays=365-Math.round((todayUtc-base)/DAY);
+      if(leftDays<=30){hit=true;overdue=overdue||leftDays<0;
+        texts.push(leftDays<0?'检查时间已到期':'检查还剩 '+leftDays+' 天');}}
+    if(odo!=null&&baseOdo!=null){const left=20000-(odo-baseOdo);
+      if(left<=1000){hit=true;overdue=overdue||left<0;
+        texts.push(left<0?'检查里程已超':'检查里程还剩 '+TU.fmtDist(Math.round(left)));}}
+    if(hit)out.push({key:'brake-pad-check',label:'刹车片检查',overdue,
+      text:texts.join('；')+'（检查厚度，不是固定更换）'});
+  })();
   CONSUMABLES.forEach(item=>{
     const d=consumableDue(prof,item,todayUtc);
-    if(d&&d.leftDays<=item.advance)out.push({key:item.key,label:item.label,overdue:d.leftDays<0,
+    const label=item.key==='lowVolt'?lowVoltType(data.vehicle&&data.vehicle.vin_model).label:item.label;
+    if(d&&d.leftDays<=item.advance)out.push({key:item.key,label,overdue:d.leftDays<0,
       text:(d.leftDays<0?('已到期 '+(-d.leftDays).toLocaleString()+' 天'):('还剩 '+d.leftDays.toLocaleString()+' 天'))+
         (item.note?'；'+item.note:'')});
   });
@@ -2531,8 +2610,21 @@ function maintSummary(){
   })();
   CONSUMABLES.forEach(item=>{
     const base=maintParseDate(prof[item.field])||maintParseDate(prof.startDate);
-    if(base!=null)out.push({key:item.key,label:item.label,due_ms:base+item.days*86400000});
+    const label=item.key==='lowVolt'?lowVoltType(window.__lastStatus&&window.__lastStatus.vehicle&&window.__lastStatus.vehicle.vin_model).label:item.label;
+    if(base!=null)out.push({key:item.key,label,due_ms:base+item.days*86400000});
   });
+  (function(){
+    const bp={key:'brake-pad-check',label:'刹车片检查'};
+    const bDate=maintParseDate(prof.brakePadDate)||maintParseDate(prof.startDate);
+    if(bDate!=null)bp.due_ms=bDate+365*86400000;
+    let bBase=(prof.brakePadOdo!=null&&prof.brakePadOdo!=='')?Number(prof.brakePadOdo):
+      (prof.startOdo!=null&&prof.startOdo!==''?Number(prof.startOdo):null);
+    if(bBase==null&&hasProfile)bBase=0;
+    if(bBase!=null)bp.due_odo_km=bBase+20000;
+    const mm=brakePadMm(prof);
+    if(mm!=null&&mm<=4){bp.label='刹车片厚度';bp.due_ms=Date.now();}
+    if(bp.due_ms!=null||bp.due_odo_km!=null)out.push(bp);
+  })();
   if(prof.caliperNeeded!=='no'){
     const c={key:'caliper',label:'刹车卡钳清洁润滑'};
     const cDate=maintParseDate(prof.caliperDate)||maintParseDate(prof.startDate);
@@ -2659,8 +2751,8 @@ async function maintEnableNotify(){
 })();
 // 保养资料表单
 (function(){
-  const FIELDS=['startDate','startOdo','cabinDate','cabinOdo','hepaDate','hepaOdo',
-    'tireDate','tireOdo','brakeDate','brakeOdo','warrantyDate','warrantyOdo',
+  const FIELDS=['startDate','startOdo','cabinDate','hepaDate',
+    'tireDate','tireOdo','brakeDate','brakePadDate','brakePadOdo','brakePadMm',
     'tireType','seasonalSwap','lastSwapDate','lastSwapOdo',
     'washerDate','wiperBladeDate','tireCheckDate','lowVoltDate','caliperDate','caliperOdo','caliperNeeded'];
   const el=id=>document.getElementById(id);
@@ -2668,6 +2760,20 @@ async function maintEnableNotify(){
   function fillForm(){
     const prof=maintProfile();
     FIELDS.forEach(k=>{const e=el('maint'+cap(k));if(e)e.value=prof[k]==null?'':prof[k];});
+    // 车主最懒原则：开始日期默认今天、开始里程默认当前实时里程，都可改
+    const sd=el('maintStartDate');
+    if(sd&&!sd.value){const n=new Date();
+      sd.value=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0');}
+    const st=window.__lastStatus||{},veh=st.vehicle||{};
+    const so=el('maintStartOdo');
+    if(so&&so.value===''&&veh.odometer_km!=null)so.value=Math.round(veh.odometer_km);
+    const ai=el('maintAutoInfo');
+    if(ai){
+      const lv=lowVoltType(veh.vin_model);
+      ai.textContent='已自动读取：'+(veh.vin_model||'车型年份等车辆数据')+
+        ' · 里程 '+(veh.odometer_km==null?'--':TU.fmtDist(Math.round(veh.odometer_km)))+
+        ' · 低压电池 '+lv.short+'（VIN自动识别，不用填）';
+    }
   }
   const btn=el('maintFormBtn'),form=el('maintForm');
   if(btn&&form)btn.addEventListener('click',()=>{
@@ -2683,6 +2789,8 @@ async function maintEnableNotify(){
       const v=e.value.trim();if(v==='')return;
       if(k.endsWith('Odo')){const n=Number(v);
         if(!isFinite(n)||n<0)bad='里程要填 0 或正数';else prof[k]=n;}
+      else if(k==='brakePadMm'){const n=Number(v);
+        if(!isFinite(n)||n<=0||n>30)bad='刹车片厚度要填 0–30 mm';else prof[k]=n;}
       else if(k==='tireType'||k==='seasonalSwap'||k==='caliperNeeded'){prof[k]=v;}
       else{if(!maintParseDate(v))bad='日期格式不对';else prof[k]=v;}
     });
