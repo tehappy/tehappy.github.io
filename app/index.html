@@ -82,6 +82,17 @@ section{margin-top:26px;scroll-margin-top:16px}
 .panel-head{display:flex;align-items:center;gap:10px}.panel-head>.ic{width:28px;height:28px}.icon-tile .ic{width:28px;height:28px}
 .panel-head h3{margin:0;font-size:16.5px;font-weight:650}
 .panel .state{color:var(--muted);font-size:13.5px;margin:8px 0 12px}
+.maint-item{margin:14px 0}
+.maint-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.maint-head .t{font-weight:650;font-size:15px}
+.maint-head .iv{color:var(--muted);font-size:12.5px;white-space:nowrap}
+.maint-detail{color:var(--muted);font-size:13px;line-height:1.55;margin:4px 0 7px;overflow-wrap:anywhere}
+.maint-track{height:8px;background:rgba(128,128,128,.25);border-radius:5px;overflow:hidden}
+.maint-fill{height:100%;width:0%;background:#30d158;border-radius:5px;transition:width .4s}
+.maint-form{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.maint-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.maint-grid label{font-size:12.5px;color:var(--muted);display:block;min-width:0}
+.maint-input{width:100%;box-sizing:border-box;background:var(--surface2);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:11px;font-size:16px;font-family:inherit;margin-top:5px;min-width:0}
 .panel .hint{color:var(--muted);font-size:12.5px;margin-top:12px;line-height:1.6;max-width:100%;overflow-wrap:anywhere}
 .btns{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 .btns>.btn:last-child:nth-child(odd){grid-column:1/-1}
@@ -645,20 +656,42 @@ document.addEventListener('DOMContentLoaded',function(){
   </div>
   <div class="panel">
     <div class="panel-head"><span class="icon-tile big tone-green"><svg class="ic"><use href="#i-heart"/></svg></span><h3>保养</h3></div>
-    <p class="state">按 Tesla 官方指导，结合里程进度：</p>
+    <p class="state">按 Tesla 官方指导，进度按真实日期和实时里程计算：</p>
     <div id="maintenanceList">
-      <p class="state">空调滤网：每2年换（按时间） <span style="float:right" id="maintCabinVal">等真实数据</span></p>
-      <div style="height:8px;background:rgba(128,128,128,.25);border-radius:5px"><div id="maintCabinBar" style="height:100%;width:0%;background:#30d158;border-radius:5px"></div></div>
-      <p class="state">HEPA滤网：每3年换（按时间） <span style="float:right" id="maintHepaVal">等真实数据</span></p>
-      <div style="height:8px;background:rgba(128,128,128,.25);border-radius:5px"><div id="maintHepaBar" style="height:100%;width:0%;background:#30d158;border-radius:5px"></div></div>
-      <p class="state">轮胎换位：每<span data-km="10000"></span> <span style="float:right" id="maintTireVal">等真实数据</span></p>
-      <div style="height:8px;background:rgba(128,128,128,.25);border-radius:5px"><div id="maintTireBar" style="height:100%;width:0%;background:#30d158;border-radius:5px"></div></div>
-      <p class="state">刹车油检测：每4年（按时间） <span style="float:right" id="maintBrakeVal">等真实数据</span></p>
-      <div style="height:8px;background:rgba(128,128,128,.25);border-radius:5px"><div id="maintBrakeBar" style="height:100%;width:0%;background:#30d158;border-radius:5px"></div></div>
-      <p class="state">电池保修：8年/<span data-km="192000"></span>，容量低于70%官方免费修/换 <span style="float:right" id="maintWarrantyVal">等真实数据</span></p>
-      <div style="height:8px;background:rgba(128,128,128,.25);border-radius:5px"><div id="maintWarrantyBar" style="height:100%;width:0%;background:#30d158;border-radius:5px"></div></div>
+      <div class="maint-item"><div class="maint-head"><span class="t">空调滤网</span><span class="iv">每2年换 · 按时间</span></div>
+        <div class="maint-detail" id="maintCabinVal">等真实数据</div>
+        <div class="maint-track"><div class="maint-fill" id="maintCabinBar"></div></div></div>
+      <div class="maint-item"><div class="maint-head"><span class="t">HEPA滤网</span><span class="iv">每3年换 · 按时间</span></div>
+        <div class="maint-detail" id="maintHepaVal">等真实数据</div>
+        <div class="maint-track"><div class="maint-fill" id="maintHepaBar"></div></div></div>
+      <div class="maint-item"><div class="maint-head"><span class="t">轮胎换位</span><span class="iv">每<span data-km="10000"></span> · 按里程</span></div>
+        <div class="maint-detail" id="maintTireVal">等真实数据</div>
+        <div class="maint-track"><div class="maint-fill" id="maintTireBar"></div></div></div>
+      <div class="maint-item"><div class="maint-head"><span class="t">刹车油检测</span><span class="iv">每4年 · 按时间</span></div>
+        <div class="maint-detail" id="maintBrakeVal">等真实数据</div>
+        <div class="maint-track"><div class="maint-fill" id="maintBrakeBar"></div></div></div>
+      <div class="maint-item"><div class="maint-head"><span class="t">电池保修</span><span class="iv">8年 / <span data-km="192000"></span> · 容量低于70%官方免费修/换</span></div>
+        <div class="maint-detail" id="maintWarrantyVal">等真实数据</div>
+        <div class="maint-track"><div class="maint-fill" id="maintWarrantyBar"></div></div></div>
     </div>
-    <button class="btn" style="width:100%" onclick="const v=prompt('上次保养里程 '+TU.dist);if(v&&!isNaN(v))localStorage.setItem('tehappy-last-service',TU.dist==='mi'?Math.round(v/0.621371):v);location.reload()"><span class="row">填写上次保养里程</span></button><p class="hint">电池损耗：满电续航对比新车<span data-km="542"></span>，损耗%自动计算。低于70%（约<span data-km="379"></span>）可申请官方免费更换。</p>
+    <button class="btn" id="maintFormBtn" style="width:100%;margin-top:16px"><span class="row">填写保养资料</span></button>
+    <div class="maint-form" id="maintForm" style="display:none">
+      <p class="hint" style="margin-top:0">新车填提车日期和提车时里程（例如提车日填你提车那天）；旧车填开始使用日期，并填各项目上次保养日期/里程。没填的项目不显示假进度。</p>
+      <div class="maint-grid">
+        <label>车辆开始使用日期<input class="maint-input" id="maintStartDate" type="date"></label><label>开始时里程<input class="maint-input" id="maintStartOdo" type="number" inputmode="numeric" placeholder="如 23"></label>
+        <label>空调滤网上次更换日期<input class="maint-input" id="maintCabinDate" type="date"></label><label>空调滤网上次里程<input class="maint-input" id="maintCabinOdo" type="number" inputmode="numeric"></label>
+        <label>HEPA上次更换日期<input class="maint-input" id="maintHepaDate" type="date"></label><label>HEPA上次里程<input class="maint-input" id="maintHepaOdo" type="number" inputmode="numeric"></label>
+        <label>轮胎换位上次日期<input class="maint-input" id="maintTireDate" type="date"></label><label>轮胎换位上次里程<input class="maint-input" id="maintTireOdo" type="number" inputmode="numeric"></label>
+        <label>刹车油上次检测日期<input class="maint-input" id="maintBrakeDate" type="date"></label><label>刹车油上次里程<input class="maint-input" id="maintBrakeOdo" type="number" inputmode="numeric"></label>
+        <label>保修开始日期（不填用开始日期）<input class="maint-input" id="maintWarrantyDate" type="date"></label><label>保修开始里程（不填用开始里程）<input class="maint-input" id="maintWarrantyOdo" type="number" inputmode="numeric"></label>
+      </div>
+      <div class="btns" style="margin-top:12px">
+        <button class="btn blue" id="maintSaveBtn"><span class="row">保存保养资料</span></button>
+        <button class="btn" id="maintClearBtn"><span class="row">清除资料</span></button>
+      </div>
+      <p class="hint" id="maintFormNote"></p>
+    </div>
+    <p class="hint">电池损耗：满电续航对比新车<span data-km="542"></span>，损耗%自动计算。低于70%（约<span data-km="379"></span>）可申请官方免费更换。</p>
   </div>
 
 
@@ -2110,34 +2143,88 @@ function renderChargeCard(data){
   const metaEl=document.getElementById('chargeMeta');
   if(metaEl){metaEl.textContent=meta.join(' · ');metaEl.style.display=meta.length?'':'none';}
 }
-// 保养栏实时化：全部用车回传的 odometer_km / 电量 / 续航，无数据显 --，不写死。
-function renderMaintenance(data){
-  const vehicle=(data&&data.vehicle)||{},battery=(data&&data.battery)||{};
+// 保养进度真实化 v222：时间项按真实日期、里程项按实时里程、保修双进度取大；
+// 资料缺失不显示假进度。资料存 localStorage tehappy-maintenance-profile。
+const MAINT_PROFILE_KEY='tehappy-maintenance-profile';
+function maintProfile(){
+  try{const v=JSON.parse(localStorage.getItem(MAINT_PROFILE_KEY)||'null');
+    if(v&&typeof v==='object')return v;}catch(e){}
+  const legacy=Number(localStorage.getItem('tehappy-last-service'));
+  return legacy>0?{tireOdo:legacy}:{};
+}
+function maintParseDate(str){
+  if(!str)return null;const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(str);if(!m)return null;
+  return Date.UTC(+m[1],+m[2]-1,+m[3]);
+}
+function maintFmtDate(ms){const d=new Date(ms);
+  return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0');}
+function renderMaintenance(data,nowMs){
+  data=data||{};
+  const vehicle=data.vehicle||{},battery=data.battery||{};
   const odo=(vehicle.odometer_km===null||vehicle.odometer_km===undefined)?null:Number(vehicle.odometer_km);
-  const lastService=Number(localStorage.getItem('tehappy-last-service'))||0;
-  const setBar=(id,pct)=>{const el=document.getElementById(id);if(!el)return;
-    el.style.width=(pct==null?0:Math.max(0,Math.min(100,pct)))+'%';
-    el.style.background=(pct!=null&&pct>=100)?'#ff453a':(pct!=null&&pct>=80)?'#ff9f0a':'#30d158';};
-  const setVal=(id,txt)=>{const el=document.getElementById(id);if(el)el.textContent=txt;};
-  const kmItem=(valId,barId,intervalKm)=>{
-    if(odo==null){setVal(valId,'-- 等真实数据');setBar(barId,null);return;}
-    const driven=Math.max(0,odo-lastService),pct=driven/intervalKm*100;
-    setVal(valId,TU.fmtDist(Math.round(driven))+' / '+TU.fmtDist(intervalKm)+' · '+pct.toFixed(pct<10?1:0)+'%');
-    setBar(barId,pct);};
-  const timeItem=(valId,barId)=>{
-    // 按时间的项目没有里程间隔：显示实时里程，进度条不冒充。
-    setVal(valId,odo==null?'-- 等真实数据':'当前 '+TU.fmtDist(Math.round(odo)));
-    setBar(barId,null);};
-  timeItem('maintCabinVal','maintCabinBar');
-  timeItem('maintHepaVal','maintHepaBar');
-  kmItem('maintTireVal','maintTireBar',10000);
-  timeItem('maintBrakeVal','maintBrakeBar');
-  kmItem('maintWarrantyVal','maintWarrantyBar',192000);
-  const when=(typeof fmtDataTime==='function')?fmtDataTime(data.updated_at||data.fetched_at||new Date().toISOString()):'';
-  setVal('maintenanceLive','实时数据：里程 '+(odo==null?'--':TU.fmtDist(Math.round(odo)))+
+  const prof=maintProfile();
+  const now=new Date(nowMs==null?Date.now():nowMs);
+  const todayUtc=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());
+  const DAY=86400000;
+  const pctTxt=p=>p.toFixed(p<10?1:0)+'%';
+  const setItem=(key,detail,pct)=>{
+    const v=document.getElementById('maint'+key+'Val'),b=document.getElementById('maint'+key+'Bar');
+    if(v)v.textContent=detail;
+    if(b){b.style.width=(pct==null?0:Math.max(0,Math.min(100,pct)))+'%';
+      b.style.background=(pct!=null&&pct>=100)?'#ff453a':(pct!=null&&pct>=80)?'#ff9f0a':'#30d158';}};
+  const timeItem=(key,years,lastDateStr)=>{
+    const base=maintParseDate(lastDateStr)||maintParseDate(prof.startDate);
+    if(base==null){setItem(key,'请先填写开始日期/上次保养资料',null);return null;}
+    const interval=years*365,elapsed=Math.max(0,Math.round((todayUtc-base)/DAY));
+    const pct=elapsed/interval*100,due=base+interval*DAY,left=interval-elapsed;
+    setItem(key,'已过 '+elapsed.toLocaleString()+' 天 / '+interval.toLocaleString()+' 天 · '+pctTxt(pct)+
+      ' · 预计 '+maintFmtDate(due)+' 到期'+(left>0?' · 还剩 '+left.toLocaleString()+' 天':' · 已到期'),pct);
+    return pct;};
+  const kmBase=(itemOdo)=>itemOdo!=null&&itemOdo!==''?Number(itemOdo):
+    (prof.startOdo!=null&&prof.startOdo!==''?Number(prof.startOdo):null);
+  const hasProfile=!!(prof.startDate||prof.startOdo!=null||prof.tireOdo!=null);
+  // 轮胎换位（里程）
+  (function(){
+    if(odo==null){setItem('Tire','-- 等真实数据（实时里程）',null);return;}
+    let base=kmBase(prof.tireOdo);
+    if(base==null&&hasProfile)base=0;
+    if(base==null){setItem('Tire','请先填写开始里程/上次保养资料',null);return;}
+    const driven=Math.max(0,odo-base),pct=driven/10000*100,left=10000-driven;
+    setItem('Tire','已跑 '+TU.fmtDist(Math.round(driven))+' / '+TU.fmtDist(10000)+' · '+pctTxt(pct)+
+      (left>0?' · 还剩 '+TU.fmtDist(Math.round(left)):' · 已到期'),pct);
+  })();
+  timeItem('Cabin',2,prof.cabinDate);
+  timeItem('Hepa',3,prof.hepaDate);
+  timeItem('Brake',4,prof.brakeDate);
+  // 电池保修：时间与里程双进度取大
+  (function(){
+    const baseDate=maintParseDate(prof.warrantyDate)||maintParseDate(prof.startDate);
+    let baseOdo=kmBase(prof.warrantyOdo);
+    if(baseOdo==null&&hasProfile)baseOdo=0;
+    const parts=[];let pcts=[];
+    if(baseDate!=null){
+      const elapsed=Math.max(0,Math.round((todayUtc-baseDate)/DAY)),interval=8*365;
+      const p=elapsed/interval*100;pcts.push(p);
+      parts.push('时间 已用 '+elapsed.toLocaleString()+' 天 / '+interval.toLocaleString()+' 天（8年）· '+pctTxt(p)+
+        ' · 预计 '+maintFmtDate(baseDate+interval*DAY)+' 到期');
+    }
+    if(odo!=null&&baseOdo!=null){
+      const driven=Math.max(0,odo-baseOdo),p=driven/192000*100;pcts.push(p);
+      parts.push('里程 已跑 '+TU.fmtDist(Math.round(driven))+' / '+TU.fmtDist(192000)+' · '+pctTxt(p));
+    }
+    if(!parts.length){setItem('Warranty','请先填写开始日期/上次保养资料',null);return;}
+    if(baseDate==null)parts.push('时间进度请先填写开始日期');
+    if(odo==null)parts.push('里程进度等真实数据');
+    const pct=Math.max.apply(null,pcts);
+    setItem('Warranty',parts.join('；')+(pct>=100?' · 已到期':''),pct);
+  })();
+  const when=(typeof fmtDataTime==='function'&&(data.updated_at||data.fetched_at))?
+    fmtDataTime(data.updated_at||data.fetched_at):'';
+  const live=document.getElementById('maintenanceLive');
+  if(live)live.textContent='实时数据：里程 '+(odo==null?'--':TU.fmtDist(Math.round(odo)))+
     ' · 电量 '+(battery.level_percent==null?'--':battery.level_percent+'%')+
     ' · 续航 '+(battery.range_km==null?'--':TU.fmtDist(Math.round(battery.range_km)))+
-    (when?' · 更新 '+when:''));
+    (when?' · 更新 '+when:'');
   const bl=document.getElementById('batteryLoss');
   if(bl){
     if(battery.level_percent>0&&battery.range_km!=null){
@@ -2149,7 +2236,49 @@ function renderMaintenance(data){
     }else bl.textContent='电池损耗：-- 等真实数据（满电续航对比官方标定 '+TU.fmtDist(542)+' 计算）';
   }
 }
-
+// 保养资料表单
+(function(){
+  const FIELDS=['startDate','startOdo','cabinDate','cabinOdo','hepaDate','hepaOdo',
+    'tireDate','tireOdo','brakeDate','brakeOdo','warrantyDate','warrantyOdo'];
+  const el=id=>document.getElementById(id);
+  const cap=k=>k.charAt(0).toUpperCase()+k.slice(1);
+  function fillForm(){
+    const prof=maintProfile();
+    FIELDS.forEach(k=>{const e=el('maint'+cap(k));if(e)e.value=prof[k]==null?'':prof[k];});
+  }
+  const btn=el('maintFormBtn'),form=el('maintForm');
+  if(btn&&form)btn.addEventListener('click',()=>{
+    const show=form.style.display==='none';
+    form.style.display=show?'block':'none';
+    if(show)fillForm();
+  });
+  const save=el('maintSaveBtn');
+  if(save)save.addEventListener('click',()=>{
+    const prof={};let bad='';
+    FIELDS.forEach(k=>{
+      const e=el('maint'+cap(k));if(!e)return;
+      const v=e.value.trim();if(v==='')return;
+      if(k.endsWith('Odo')){const n=Number(v);
+        if(!isFinite(n)||n<0)bad='里程要填 0 或正数';else prof[k]=n;}
+      else{if(!maintParseDate(v))bad='日期格式不对';else prof[k]=v;}
+    });
+    const note=el('maintFormNote');
+    if(bad){if(note)note.textContent=bad+'，没保存。';return;}
+    localStorage.setItem(MAINT_PROFILE_KEY,JSON.stringify(prof));
+    if(note)note.textContent='已保存，进度按资料和实时数据计算。';
+    renderMaintenance(window.__lastStatus||{});
+  });
+  const clear=el('maintClearBtn');
+  if(clear)clear.addEventListener('click',()=>{
+    if(!confirm('清除全部保养资料？'))return;
+    localStorage.removeItem(MAINT_PROFILE_KEY);
+    localStorage.removeItem('tehappy-last-service');
+    fillForm();
+    const note=el('maintFormNote');if(note)note.textContent='资料已清除。';
+    renderMaintenance(window.__lastStatus||{});
+  });
+  renderMaintenance(window.__lastStatus||{});
+})();
 function applyLiveStatus(data){
   hasLiveData=true;window.__lastStatus=data;
   const battery=data.battery||{},charging=data.charging||{},climate=data.climate||{};
@@ -2307,7 +2436,7 @@ function applyLiveStatus(data){
   const depOn=!!(sched.preconditioning_enabled&&depT);
   const chgOn=sched.charging_mode==='StartAt'&&!!chgT;
   setState('scheduleState','出发预热：'+(depOn?('🟢 开（'+(sched.preconditioning_times==='weekdays'?'工作日':'每天')+' '+depT+'）'):'⚪ 关')+
-    '　定时充电：'+(chgOn?('🟢 开（'+chgT+'开始充）'):'⚪ 关（插枪马上充）'));
+    '　定时充电：'+(chgOn?('🟢 开（'+chgT+'开始充）'):'⚪ 关（插枪即充）'));
   const depBtn=document.getElementById('departSetBtn'),chgBtn=document.getElementById('chargeSetBtn');
   depBtn.classList.toggle('primary',depOn);
   chgBtn.classList.toggle('primary',chgOn);
