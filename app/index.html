@@ -420,6 +420,7 @@ document.addEventListener('DOMContentLoaded',function(){
   <div class="grid">
     <div class="card"><div class="card-head"><span class="icon-tile tone-green"><svg class="ic"><use href="#i-battery"/></svg></span><span class="label">电量</span><span class="tag" data-live-tag>示例</span></div><div class="big-num" id="cardBattery">--<small> %</small></div><div class="note" id="cardBatteryNote">等真实数据</div></div>
     <div class="card"><div class="card-head"><span class="icon-tile tone-blue"><svg class="ic"><use href="#i-route"/></svg></span><span class="label">续航</span><span class="tag" data-live-tag>示例</span></div><div class="big-num" id="cardRange">--<small> km</small></div><div class="note" id="cardRangeNote">等真实数据</div></div>
+    <div class="card" style="grid-column:1/-1;padding:14px 16px"><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px"><div style="background:var(--surface2);border-radius:14px;padding:10px 4px;text-align:center;min-width:0"><div id="rangeAt100" style="font-size:19px;font-weight:720;font-variant-numeric:tabular-nums;white-space:nowrap">--</div><div style="font-size:12px;color:var(--muted);margin-top:3px">100% 约</div></div><div style="background:var(--surface2);border-radius:14px;padding:10px 4px;text-align:center;min-width:0"><div id="rangeAt80" style="font-size:19px;font-weight:720;font-variant-numeric:tabular-nums;white-space:nowrap">--</div><div style="font-size:12px;color:var(--muted);margin-top:3px">80% 约</div></div><div style="background:var(--surface2);border-radius:14px;padding:10px 4px;text-align:center;min-width:0"><div id="rangeAt20" style="font-size:19px;font-weight:720;font-variant-numeric:tabular-nums;white-space:nowrap">--</div><div style="font-size:12px;color:var(--muted);margin-top:3px">剩 20% 约</div></div></div><div class="note" id="rangeLevelsNote" style="margin-top:10px">按当前电量续航推算，官方标定 <span data-km="542">542 km</span>，实际受温度和速度影响。</div></div>
     <div class="card"><div class="card-head"><span class="icon-tile tone-amber"><svg class="ic"><use href="#i-plug"/></svg></span><span class="label">充电</span><span class="tag" data-live-tag>示例</span></div><div class="big-num txt" id="cardCharging">--</div><div class="note" id="cardChargingNote">等真实数据</div></div>
     <div class="card"><div class="card-head"><span class="icon-tile tone-cyan"><svg class="ic"><use href="#i-wind"/></svg></span><span class="label">空调</span><span class="tag" data-live-tag>示例</span></div><div class="big-num" id="cardClimate">--<small> °C</small></div><div class="note" id="cardClimateNote">等真实数据</div></div>
     <div class="card"><div class="card-head"><span class="icon-tile tone-red"><svg class="ic"><use href="#i-pin"/></svg></span><span class="label">位置</span><span class="tag" data-live-tag>示例</span></div><div class="big-num txt" id="cardLocation">--</div><div class="note" id="cardLocationNote">等真实数据</div></div>
@@ -1423,10 +1424,13 @@ function renderDriveStats(entries){
   const el=document.getElementById('driveState');if(!el||!entries.length)return;
   const km=(entries[entries.length-1].odometer_km||0)-(entries[0].odometer_km||0);
   let trips=0,drivingMin=0,wasDriving=false;
-  entries.forEach(e=>{
+  entries.forEach((e,i)=>{
     const driving=e.shift==='D'||e.shift==='R';
     if(driving&&!wasDriving)trips++;
-    if(driving)drivingMin+=10;
+    if(driving&&i>0){
+      const dt=(Date.parse(e.t)-Date.parse(entries[i-1].t))/60000;
+      if(dt>0)drivingMin+=Math.min(dt,15);
+    }
     wasDriving=driving;
   });
   document.getElementById('driveKm').textContent=TU.distVal(km);
@@ -2104,6 +2108,14 @@ function applyLiveStatus(data){
   document.getElementById('cardRangeNote').textContent=
     battery.estimated_range_km!==null&&battery.estimated_range_km!==undefined
       ?'驾驶估算约 '+TU.fmtDist(battery.estimated_range_km):'Tesla 官方 API 数据';
+  const fullRangeKm=(battery.level_percent>0&&battery.range_km!=null)
+    ?battery.range_km/battery.level_percent*100:null;
+  [['rangeAt100',1],['rangeAt80',0.8],['rangeAt20',0.2]].forEach(([id,f])=>{
+    const el=document.getElementById(id);
+    if(el)el.textContent=fullRangeKm!=null?TU.fmtDist(Math.round(fullRangeKm*f)):'--';
+  });
+  const rlNote=document.getElementById('rangeLevelsNote');
+  if(rlNote)rlNote.textContent='按当前电量续航推算，官方标定 '+TU.fmtDist(542)+'，实际受温度和速度影响。';
   document.getElementById('cardCharging').textContent=
     charging.state_label||'未知';
   const chargingNotes=[];
