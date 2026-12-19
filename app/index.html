@@ -212,6 +212,14 @@ nav.tabbar a.on{color:var(--red)}
 .sos-form .maint-input{display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box;min-height:48px;padding:11px 12px;text-align:left;font-size:16px;line-height:1.35;border-radius:12px}
 .sos-form .maint-input::placeholder{color:var(--muted);opacity:.85;font-size:15px}
 .sos-form .span2{grid-column:1/-1}
+.sos-allergy{min-width:0;max-width:100%}
+.sos-allergy-title{display:block;font-size:13px;line-height:1.45;color:var(--muted);margin-bottom:6px}
+.sos-chips{display:flex;flex-wrap:wrap;gap:8px}
+.sos-chip{min-height:44px;padding:10px 15px;border-radius:999px;border:1px solid var(--line);background:var(--surface2);color:var(--ink);font:inherit;font-size:15px;line-height:1.3;cursor:pointer;box-sizing:border-box}
+.sos-chip.on{background:#c81e1e;border-color:#c81e1e;color:#fff;font-weight:700}
+.sos-chip:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.sos-allergy-other{margin-top:10px}
+.sos-allergy-other[hidden]{display:none}
 .sos-form-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
 .sos-form-actions .btn{width:100%;min-width:0;min-height:48px;box-sizing:border-box;font-size:15px;border-radius:14px}
 .sos-form-actions .btn .row{white-space:normal;text-align:center}
@@ -850,7 +858,7 @@ document.addEventListener('DOMContentLoaded',function(){
       <label>家人2称呼<input class="maint-input" id="sosFamily2Name" type="text" autocomplete="off" placeholder="如：爸爸"></label>
       <label>家人2手机号<input class="maint-input" id="sosFamily2Phone" type="tel" inputmode="tel" autocomplete="off" placeholder="如：778 000 0000"></label>
       <label>血型<select class="maint-input" id="sosBlood" autocomplete="off"><option value="">请选择</option><option value="A型">A型</option><option value="B型">B型</option><option value="AB型">AB型</option><option value="O型">O型</option><option value="不知道">不知道</option></select></label>
-      <label>过敏<input class="maint-input" id="sosAllergy" type="text" autocomplete="off" placeholder="没有填无" list="sosAllergyList"><datalist id="sosAllergyList"><option value="无"></option><option value="青霉素"></option></datalist></label>
+      <div class="span2 sos-allergy"><span class="sos-allergy-title">过敏（点选，可多选）</span><div class="sos-chips" id="sosAllergyChips" role="group" aria-label="过敏选项"></div><input class="maint-input sos-allergy-other" id="sosAllergyOther" type="text" autocomplete="off" placeholder="其他过敏请写这里" hidden></div>
       <label class="span2">常用药<input class="maint-input" id="sosMeds" type="text" autocomplete="off" placeholder="没有填无"></label>
       <label>紧急联系人姓名<input class="maint-input" id="sosContactName" type="text" autocomplete="off" placeholder="如：老婆"></label>
       <label>紧急联系人电话<input class="maint-input" id="sosContactPhone" type="tel" inputmode="tel" autocomplete="off" placeholder="如：778 000 0000"></label>
@@ -3544,10 +3552,47 @@ menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.style.
     var bv=raw.toUpperCase().replace(/型/g,'').replace(/[\s+\-]/g,'');
     return /^(A|B|AB|O)$/.test(bv)?(bv+'型'):raw;
   }
+  var ALLERGY_OPTIONS=['无过敏','青霉素','头孢类','磺胺类','阿司匹林/止痛药','麻醉药','造影剂','乳胶','花生/坚果','海鲜','其他'];
+  var ALLERGY_KEYWORDS=[['阿司匹林/止痛药',['阿司匹林','止痛药','布洛芬','aspirin','ibuprofen','nsaid']],
+    ['青霉素',['青霉素','penicillin']],['头孢类',['头孢','cephalosporin']],
+    ['磺胺类',['磺胺','sulfa','sulfonamide']],['麻醉药',['麻醉药','麻醉','anesthetic','anaesthetic']],
+    ['造影剂',['造影剂','造影','contrast']],['乳胶',['乳胶','latex']],
+    ['花生/坚果',['花生','坚果','peanut','tree nut']],['海鲜',['海鲜','虾','蟹','shellfish','seafood']]];
+  function parseAllergy(v){
+    var raw=String(v||'').trim();
+    if(!raw)return{selected:[],other:''};
+    if(/^(无|无过敏|没有过敏|没有|no|none|nka|nkda)$/i.test(raw))return{selected:['无过敏'],other:''};
+    var rest=raw,selected=[];
+    ALLERGY_KEYWORDS.forEach(function(pair){
+      pair[1].forEach(function(kw){
+        var idx=rest.toLowerCase().indexOf(kw.toLowerCase());
+        while(idx>=0){
+          if(selected.indexOf(pair[0])<0)selected.push(pair[0]);
+          rest=rest.slice(0,idx)+' '+rest.slice(idx+kw.length);
+          idx=rest.toLowerCase().indexOf(kw.toLowerCase());
+        }
+      });
+    });
+    var other=rest.replace(/过敏|对|和|及|与/g,' ')
+      .replace(/[、,，;；/|\s]+/g,' ').trim();
+    if(other==='其他')other='';
+    if(other)selected.push('其他');
+    else if(!selected.length&&raw)selected.push('其他'),other=raw;
+    selected.sort(function(a,b){return ALLERGY_OPTIONS.indexOf(a)-ALLERGY_OPTIONS.indexOf(b);});
+    return{selected:selected,other:other};
+  }
+  function allergyText(selected,other){
+    selected=selected||[];
+    if(selected.indexOf('无过敏')>=0)return'无';
+    var parts=selected.filter(function(x){return x!=='其他';});
+    if(selected.indexOf('其他')>=0)parts.push(String(other||'').trim()||'其他');
+    return parts.join('、');
+  }
   function medicalText(p){
     var rows=[];
     if(p.blood)rows.push('血型：'+normalizeBlood(p.blood));
-    if(p.allergy)rows.push('过敏：'+p.allergy);
+    if(p.allergy){var pa=parseAllergy(p.allergy),at=allergyText(pa.selected,pa.other);
+      rows.push('过敏：'+(at||p.allergy));}
     if(p.meds)rows.push('常用药：'+p.meds);
     if(p.contact)rows.push('紧急联系人：'+p.contact);
     return rows.length?('医疗信息卡（给救援人员看）\n'+rows.join('\n')):'医疗信息卡还没填。请到「安全 → 急救资料」填血型、过敏、常用药和紧急联系人。';
@@ -3566,25 +3611,53 @@ menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.style.
     return {name:t.name,address:addr||(h.lat+','+h.lon),destination:addr?(t.name+', '+addr):t.name,
       distanceM:Math.round(h.d),lat:h.lat,lon:h.lon};
   }
-  window.TeHappySOS={emergencyNumber:emergencyNumber,smsHref:smsHref,medicalText:medicalText,pickHospital:pickHospital,cleanPhone:cleanPhone,normalizeBlood:normalizeBlood};
+  window.TeHappySOS={emergencyNumber:emergencyNumber,smsHref:smsHref,medicalText:medicalText,pickHospital:pickHospital,cleanPhone:cleanPhone,normalizeBlood:normalizeBlood,parseAllergy:parseAllergy,allergyText:allergyText,ALLERGY_OPTIONS:ALLERGY_OPTIONS};
 
   var $=function(id){return document.getElementById(id);};
   var fields={family1Name:'sosFamily1Name',family1Phone:'sosFamily1Phone',family2Name:'sosFamily2Name',
-    family2Phone:'sosFamily2Phone',blood:'sosBlood',allergy:'sosAllergy',meds:'sosMeds',contactName:'sosContactName',contactPhone:'sosContactPhone'};
+    family2Phone:'sosFamily2Phone',blood:'sosBlood',meds:'sosMeds',contactName:'sosContactName',contactPhone:'sosContactPhone'};
   function splitContact(p){
     if(p.contactName||p.contactPhone)return{name:p.contactName||'',phone:p.contactPhone||''};
     var raw=String(p.contact||'').trim(),m=raw.match(/^(.*?)[\s,，:：]*([+\d][\d\s\-()]{5,})$/);
     return m?{name:m[1].trim(),phone:m[2].trim()}:{name:raw,phone:''};
   }
+  var allergySelected=[];
+  function renderAllergyChips(){
+    var box=$('sosAllergyChips');if(!box)return;
+    box.innerHTML='';
+    ALLERGY_OPTIONS.forEach(function(name){
+      var b=document.createElement('button');b.type='button';b.className='sos-chip';
+      b.textContent=name;b.setAttribute('data-allergy',name);
+      var on=allergySelected.indexOf(name)>=0;
+      if(on)b.classList.add('on');
+      b.setAttribute('aria-pressed',on?'true':'false');
+      b.addEventListener('click',function(){toggleAllergy(name);});
+      box.appendChild(b);
+    });
+    var other=$('sosAllergyOther');
+    if(other)other.hidden=allergySelected.indexOf('其他')<0;
+  }
+  function toggleAllergy(name){
+    var i=allergySelected.indexOf(name);
+    if(i>=0)allergySelected.splice(i,1);
+    else if(name==='无过敏')allergySelected=['无过敏'];
+    else{allergySelected=allergySelected.filter(function(x){return x!=='无过敏';});
+      allergySelected.push(name);
+      allergySelected.sort(function(a,b){return ALLERGY_OPTIONS.indexOf(a)-ALLERGY_OPTIONS.indexOf(b);});}
+    renderAllergyChips();
+  }
   function fillForm(){
     var p=profile(),contact=splitContact(p);
     Object.keys(fields).forEach(function(k){var el=$(fields[k]);if(!el)return;
       var v=k==='contactName'?contact.name:k==='contactPhone'?contact.phone:(p[k]||'');
-      if(k==='allergy'&&/^(no|none)$/i.test(String(v).trim()))v='无';
       if(k==='blood'&&v)v=normalizeBlood(v);
       if(k==='blood'&&v&&![].some.call(el.options,function(o){return o.value===v;})){
         var opt=document.createElement('option');opt.value=v;opt.textContent=v;el.appendChild(opt);}
       el.value=v;});
+    var pa=parseAllergy(p.allergy);
+    allergySelected=pa.selected.slice();
+    var otherEl=$('sosAllergyOther');if(otherEl)otherEl.value=pa.other;
+    renderAllergyChips();
   }
   function renderSos(){
     var p=profile(),num=emergencyNumber(window.TU&&TU.region),call=$('sosCallBtn');
@@ -3638,7 +3711,9 @@ menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.style.
   $('sosCloseBtn').addEventListener('click',closeSos);
 
   $('sosProfileSave').addEventListener('click',function(){
-    var p={};Object.keys(fields).forEach(function(k){p[k]=$(fields[k]).value.trim();});p.contact=[p.contactName,p.contactPhone].filter(Boolean).join(' ');
+    var p={};Object.keys(fields).forEach(function(k){p[k]=$(fields[k]).value.trim();});
+    p.allergy=allergyText(allergySelected,$('sosAllergyOther').value);
+    p.contact=[p.contactName,p.contactPhone].filter(Boolean).join(' ');
     localStorage.setItem(KEY,JSON.stringify(p));
     $('sosProfileNote').textContent='已保存，只存在这台手机里。';
     if(typeof showToast==='function')showToast('急救资料已保存');
