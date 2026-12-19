@@ -671,12 +671,12 @@ nav.tabbar a.on{color:var(--red)}
 
   <div class="panel" id="sleepmode">
     <div class="panel-head"><span class="icon-tile big tone-blue"><svg class="ic"><use href="#i-moon"/></svg></span><h3>休眠省电模式</h3></div>
-    <p class="state" id="sleepState">拿东西、整理内饰后按一下，车更快睡着省电</p>
+    <p class="state" id="sleepState">只能在家用：在家停车场拿东西、整理内饰后按一下，车更快睡着省电</p>
     <div class="chips"><span class="chip">关空调</span><span class="chip">关哨兵</span><span class="chip">低功耗</span><span class="chip">关窗锁车</span></div>
     <div class="btns">
       <button class="btn" style="grid-column:1/-1" data-cmd="开休眠省电模式" data-action='sleep-mode'><span class="row"><svg class="ic"><use href="#i-moon"/></svg>开休眠省电</span></button>
     </div>
-    <p class="hint">下次上车开车自动恢复，哨兵照常按规则开关。</p>
+    <p class="hint">公共区域不能开休眠，要留着哨兵；在外面按会被拦下。下次上车开车自动唤醒退出休眠，哨兵照常按规则开关。</p>
   </div>
 
   <div class="panel" id="storage">
@@ -913,8 +913,8 @@ async function simpleCmd(action,params,label,confirmIt){
   if(!getDataConfigSafe()){await copyCmdFallback(label);return}
   if(confirmIt&&!confirm('确认执行「'+label+'」吗？'))return;
   try{showToast('执行中…');const res=await sendCommand(action,params,confirmIt);
-    showToast(res.ok?'✅ '+label+'已执行':(action==='sleep-mode'?'休眠省电部分执行：'+res.message+'（车门开着锁不了，关门后自动锁）':'❌ '+res.message));
-    if(action==='sleep-mode'){
+    showToast(res.ok?'✅ '+label+'已执行':(action==='sleep-mode'&&!(res.error||'').startsWith('sleep_')?'休眠省电部分执行：'+res.message+'（车门开着锁不了，关门后自动锁）':'❌ '+res.message));
+    if(action==='sleep-mode'&&(res.ok||(res.results||[]).some(r=>r.ok))){
       document.querySelectorAll("[data-action='sleep-mode']").forEach(b=>{b.classList.add('active');b.querySelector('.row').textContent='休眠省电已开';});
       const st=document.getElementById('sleepState');if(st)st.textContent='🟢 休眠省电已开：关空调、关哨兵、低功耗。关好车门离开后车会睡着。';
     }
