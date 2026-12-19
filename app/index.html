@@ -221,6 +221,117 @@ window.TU=(function(){
   return cfg;
 })();
 window.tehappyUnits={currency:TU.currency,distance:TU.dist,temp:TU.temp,region:TU.region,assumed:!!TU.assumed};
+// 充电费用：只对照实际公开价/官方账单，认不出或无公开价就不算钱，绝不拿家里电价冒充。
+window.ChargePricing=(function(){
+  var PRICES={
+    // BC Hydro 官网，2026-04-01 起，未含税，GST 5% 另加；快充占位费 $0.40/分钟（充完5分钟后）
+    bcHydroFast:{rate:0.3969,tax:0.05,source:'BC Hydro官网价 $0.3969/kWh+GST（2026-04-01起）'},
+    bcHydroL2:{rate:0.3083,tax:0.05,source:'BC Hydro官网价 $0.3083/kWh+GST（2026-04-01起）'},
+    // BC Hydro 住宅一档 11.87¢/kWh（官网现行价），二档 14.08¢；GST 5%
+    homeBC:{rate:0.1187,tax:0.05,source:'BC Hydro住宅一档 $0.1187/kWh+GST（超一档用量为二档 $0.1408）'},
+    // Petro-Canada 官网：$0.50/分钟，无连接/占位费（税费以账单为准）
+    petro:{perMinute:0.50,source:'Petro-Canada官网价 $0.50/分钟（税费以账单为准）'}
+  };
+  var NO_PUBLIC_PRICE=/flo|chargepoint|electrify|shell/i;
+  function haversineM(aLat,aLon,bLat,bLon){
+    var R=6371000,dLat=(bLat-aLat)*Math.PI/180,dLon=(bLon-aLon)*Math.PI/180;
+    var a=Math.sin(dLat/2)*Math.sin(dLat/2)+Math.cos(aLat*Math.PI/180)*Math.cos(bLat*Math.PI/180)*Math.sin(dLon/2)*Math.sin(dLon/2);
+    return 2*R*Math.asin(Math.sqrt(a));
+  }
+  function inBC(lat,lon){return lat!=null&&lon!=null&&lat>=48.3&&lat<=60&&lon>=-139&&lon<=-114;}
+  function buildSessions(entries,opts){
+    opts=opts||{};var sessions=[],cur=null;
+    for(var i=0;i<entries.length;i++){
+      var e=entries[i],charging=e.charging==='Charging';
+      if(charging&&!cur)cur={start:e,end:e,kwhEst:0,maxPower:0,fast:false,brand:null,lats:[],lons:[]};
+      if(cur){
+        cur.end=e;
+        if(i>0){var dt=(Date.parse(e.t)-Date.parse(entries[i-1].t))/3600e3;
+          if(dt>0&&dt<1)cur.kwhEst+=(e.power_kw||0)*dt;}
+        if(e.power_kw!=null)cur.maxPower=Math.max(cur.maxPower,e.power_kw);
+        if(e.fast_charger)cur.fast=true;
+        if(e.fast_brand)cur.brand=e.fast_brand;
+        if(e.lat!=null&&e.lon!=null){cur.lats.push(e.lat);cur.lons.push(e.lon);}
+        if(!charging){sessions.push(cur);cur=null;}
+      }
+    }
+    if(cur){
+      if(opts.liveState&&opts.liveState!=='Charging'){
+        cur.end=Object.assign({},cur.end,{t:new Date().toISOString(),
+          battery:opts.liveBattery!=null?opts.liveBattery:cur.end.battery,
+          range_km:opts.liveRange!=null?opts.liveRange:cur.end.range_km});
+      }else cur.ongoing=true;
+      sessions.push(cur);
+    }
+    sessions.forEach(function(x){
+      x.lat=x.lats.length?x.lats[Math.floor(x.lats.length/2)]:null;
+      x.lon=x.lons.length?x.lons[Math.floor(x.lons.length/2)]:null;
+      var car=(x.end.energy_added_kwh!=null&&x.start.energy_added_kwh!=null&&
+        x.end.energy_added_kwh>=x.start.energy_added_kwh)?
+        x.end.energy_added_kwh-x.start.energy_added_kwh:null;
+      x.kwhCar=car;x.kwh=car!=null&&car>0?car:x.kwhEst;
+      x.kwhSource=car!=null&&car>0?'车载读数':'功率积分估算';
+      x.minutes=Math.max(0,((x.ongoing?Date.now():Date.parse(x.end.t))-Date.parse(x.start.t))/60000);
+    });
+    return sessions;
+  }
+  function matchBill(x,bills){
+    var s=Date.parse(x.start.t),e=x.ongoing?Date.now():Date.parse(x.end.t);
+    var best=null,bestOverlap=0;
+    (bills||[]).forEach(function(b){
+      var bs=Date.parse(b.start),be=Date.parse(b.end||b.unlatch||b.start);
+      if(isNaN(bs))return;if(isNaN(be)||be<bs)be=bs+3600e3;
+      var overlap=Math.min(e,be)-Math.max(s,bs);
+      // 记录每5分钟一条，允许10分钟误差；重叠最多的一张账单为准
+      if(overlap>-10*60000&&overlap>bestOverlap-10*60000&&(!best||overlap>bestOverlap)){best=b;bestOverlap=overlap;}
+    });
+    return best;
+  }
+  function money(n,cur){return (cur||'CAD')+' $'+Number(n).toFixed(2);}
+  // station: {operator,name} 或 null（OpenStreetMap 150米内匹配结果）
+  function classifySession(x,ctx){
+    ctx=ctx||{};var home=ctx.home,bills=ctx.bills,station=ctx.station;
+    var bill=matchBill(x,bills);
+    var isTeslaBrand=x.brand&&/tesla/i.test(x.brand);
+    var stationOp=station&&(station.operator||station.name)||'';
+    if(bill||isTeslaBrand||/tesla/i.test(stationOp)){
+      if(bill)return{type:'特斯拉超充',cost:bill.cost_net,currency:bill.currency||'CAD',
+        rateText:bill.rate_per_kwh!=null?'$'+bill.rate_per_kwh+'/kWh':'—',
+        basis:'Tesla官方账单实付'+(bill.cost_total!=null&&bill.cost_total!==bill.cost_net?'（账单总额 '+money(bill.cost_total,bill.currency)+'）':''),
+        billKwh:bill.kwh,site:bill.site};
+      return{type:'特斯拉超充',cost:null,currency:'CAD',rateText:'—',basis:'账单未出，不估金额'};
+    }
+    var atHome=home&&x.lat!=null&&haversineM(x.lat,x.lon,home.lat,home.lon)<=200;
+    if(atHome&&!x.fast){
+      if(inBC(x.lat,x.lon)){var p=PRICES.homeBC;
+        return{type:'家充',cost:x.kwh*p.rate*(1+p.tax),currency:'CAD',
+          rateText:'$'+p.rate+'/kWh+GST',basis:p.source};}
+      return{type:'家充',cost:null,currency:null,rateText:'—',basis:'当地住宅电价未接入，不估金额'};
+    }
+    if(/bc ?hydro/i.test(stationOp)){
+      var fast=x.fast||x.maxPower>=25;var bp=fast?PRICES.bcHydroFast:PRICES.bcHydroL2;
+      return{type:fast?'BC Hydro快充':'BC Hydro慢充',cost:x.kwh*bp.rate*(1+bp.tax),
+        currency:'CAD',rateText:'$'+bp.rate+'/kWh+GST',basis:bp.source+'；站点由OpenStreetMap匹配'};
+    }
+    if(/petro/i.test(stationOp)){
+      return{type:'Petro-Canada快充',cost:x.minutes*PRICES.petro.perMinute,currency:'CAD',
+        rateText:'$0.50/分钟',basis:PRICES.petro.source+'；按记录时长'+Math.round(x.minutes)+'分钟；站点由OpenStreetMap匹配'};
+    }
+    if(stationOp&&NO_PUBLIC_PRICE.test(stationOp)){
+      return{type:'其他（'+stationOp+'）',cost:null,currency:null,rateText:'—',
+        basis:'该网络无公开统一价（各站自定），不估金额'};
+    }
+    if(stationOp){
+      return{type:'其他（'+stationOp+'）',cost:null,currency:null,rateText:'—',
+        basis:'未核实该网络公开价，不估金额'};
+    }
+    return{type:x.fast||x.maxPower>=25?'其他快充':'其他充电',cost:null,currency:null,
+      rateText:'—',basis:'认不出充电网络，不估金额'};
+  }
+  return{PRICES:PRICES,haversineM:haversineM,inBC:inBC,buildSessions:buildSessions,
+    matchBill:matchBill,classifySession:classifySession};
+})();
+
 document.addEventListener('DOMContentLoaded',function(){
   document.querySelectorAll('[data-km]').forEach(function(el){el.textContent=TU.fmtDist(Number(el.dataset.km));});
   document.querySelectorAll('[data-temp-c]').forEach(function(el){el.textContent=TU.fmtTemp(Number(el.dataset.tempC));});
@@ -507,7 +618,7 @@ document.addEventListener('DOMContentLoaded',function(){
     <p class="state" id="chargingRecordState">正在按记录计算…</p>
     <div class="stat-grid">
       <div class="stat-tile"><div class="num" id="statKwh">--</div><div class="lab">充电量 kWh</div></div>
-      <div class="stat-tile"><div class="num" id="statCost">--</div><div class="lab">估算费用</div></div>
+      <div class="stat-tile"><div class="num" id="statCost">--</div><div class="lab">已计费用</div></div>
       <div class="stat-tile"><div class="num" id="statPerKm">--</div><div class="lab" id="statPerKmLab">每公里成本</div></div>
     </div>
     <canvas class="chart" id="chargeChart" width="640" height="280"></canvas>
@@ -515,7 +626,7 @@ document.addEventListener('DOMContentLoaded',function(){
     <canvas class="chart" id="batteryChart" width="640" height="280"></canvas>
     <div id="sessionList"></div>
     <div class="btns"><button class="btn" id="chargeStatsBtn"><span class="row">刷新充电统计</span></button></div>
-    <p class="hint">费用按充电地点电价估算（加拿大 CAD / 美国 USD / 墨西哥 MXN，未含税；欧洲暂无电价不估算）；超充按账单。日常上限80%，长途才充满。</p>
+    <p class="hint">费用只对照实际价格：特斯拉超充按Tesla官方账单实付（账单未出不估）；BC Hydro快充 $0.3969/kWh、慢充 $0.3083/kWh（官网价，2026-04-01起，另加GST）；家充按BC Hydro住宅一档 $0.1187/kWh+GST；Petro-Canada $0.50/分钟。FLO/ChargePoint/Electrify Canada/Shell无公开统一价，认不出的网络只记kWh、费用显示—。日常上限80%，长途才充满。</p>
   </div>
   <div class="panel">
     <div class="panel-head"><span class="icon-tile big tone-cyan"><svg class="ic"><use href="#i-moon"/></svg></span><h3>停放掉电</h3></div>
@@ -1251,42 +1362,60 @@ function drawChargeCharts(entries){
   }
 }
 
-function renderSessions(entries){
+async function lookupStation(lat,lon){
+  // OpenStreetMap 公开数据，150米内找充电站运营商；查不到就如实认不出。
+  const key='tehappy-station-cache';let cache={};
+  try{cache=JSON.parse(localStorage.getItem(key)||'{}')}catch(e){}
+  const ck=lat.toFixed(3)+','+lon.toFixed(3);
+  if(ck in cache)return cache[ck];
+  let result=null;
+  try{
+    const q='[out:json][timeout:8];(node[amenity=charging_station](around:150,'+lat+','+lon+');way[amenity=charging_station](around:150,'+lat+','+lon+'););out center tags;';
+    const res=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',body:'data='+encodeURIComponent(q)});
+    const data=await res.json();
+    const els=(data.elements||[]).map(el=>({tags:el.tags||{},
+      d:ChargePricing.haversineM(lat,lon,el.lat??el.center?.lat,el.lon??el.center?.lon)}))
+      .filter(el=>isFinite(el.d)).sort((a,b)=>a.d-b.d);
+    if(els.length){const t=els[0].tags;
+      result={operator:t.operator||t.network||t.brand||null,name:t.name||null,distanceM:Math.round(els[0].d)};}
+  }catch(e){result=null;}
+  cache[ck]=result;
+  try{localStorage.setItem(key,JSON.stringify(cache))}catch(e){}
+  return result;
+}
+async function priceSessions(entries,bills){
+  const live=window.__lastStatus&&window.__lastStatus.charging;
+  const sessions=ChargePricing.buildSessions(entries,{
+    liveState:live?live.state:null,
+    liveBattery:window.__lastStatus?.battery?.level_percent,
+    liveRange:window.__lastStatus?.battery?.range_km});
+  const home=automationHome;
+  for(const x of sessions){
+    let station=null;
+    const atHome=home&&x.lat!=null&&ChargePricing.haversineM(x.lat,x.lon,home.lat,home.lon)<=200&&!x.fast;
+    const bill=ChargePricing.matchBill(x,bills);
+    if(!atHome&&!bill&&!(x.brand&&/tesla/i.test(x.brand))&&x.lat!=null)
+      station=await lookupStation(x.lat,x.lon);
+    x.pricing=ChargePricing.classifySession(x,{home,bills,station});
+  }
+  return sessions;
+}
+function renderSessions(sessions,partial){
   const el=document.getElementById('sessionList');if(!el)return;
-  const sessions=[];let cur=null;
-  for(let i=0;i<entries.length;i++){
-    const e=entries[i],charging=e.charging==='Charging';
-    if(charging&&!cur)cur={start:e,end:e,kwh:0};
-    if(cur){
-      cur.end=e;
-      if(i>0){const dt=(Date.parse(e.t)-Date.parse(entries[i-1].t))/3600e3;
-        if(dt>0&&dt<1)cur.kwh+=(e.power_kw||0)*dt;}
-      if(!charging){sessions.push(cur);cur=null;}
-    }
-  }
-  if(cur){
-    const live=window.__lastStatus&&window.__lastStatus.charging;
-    if(live&&live.state&&live.state!=='Charging'){
-      // 实时状态已拔枪/停止，记录还没更新到，按已结束显示
-      sessions.push({...cur,end:{...cur.end,t:new Date().toISOString(),
-        battery:window.__lastStatus.battery?.level_percent??cur.end.battery,
-        range_km:window.__lastStatus.battery?.range_km??cur.end.range_km}});
-    }else sessions.push({...cur,ongoing:true});
-  }
   const fmt=t=>new Date(t).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});
-  const partial=entries.length&&entries[0].charging==='Charging';
   el.innerHTML='<p class="hint" style="margin-top:14px">每次充电记录（最近5次）'+
     (partial?' · 最早一次记录不完整（记录开始时已在充电）':'')+'</p>'+
     (sessions.length?sessions.slice(-5).reverse().map(x=>{
       const rangeAdded=(x.end.range_km!=null&&x.start.range_km!=null)?
         Math.round(x.end.range_km-x.start.range_km):null;
-      const carKwh=(x.end.energy_added_kwh!=null&&x.start.energy_added_kwh!=null&&
-        x.end.energy_added_kwh>=x.start.energy_added_kwh)?
-        (x.end.energy_added_kwh-x.start.energy_added_kwh):null;
-      return '<div class="session-row"><div class="t">'+fmt(x.start.t)+' → '+(x.ongoing?'充电中':fmt(x.end.t))+'</div>'+
-        '<div class="s">电量 '+x.start.battery+'% → '+x.end.battery+'% · '+
-        (carKwh!=null?carKwh.toFixed(1)+' kWh（车载读数）':'约 '+x.kwh.toFixed(1)+' kWh（估算）')+
-        (rangeAdded!=null?' · 续航 +'+TU.fmtDist(rangeAdded):'')+'</div></div>';
+      const pr=x.pricing||{};
+      const kwh=pr.billKwh!=null?pr.billKwh:x.kwh;
+      return '<div class="session-row"><div class="t">'+fmt(x.start.t)+' → '+(x.ongoing?'充电中':fmt(x.end.t))+' · '+(pr.type||'')+'</div>'+
+        '<div class="s">电量 '+x.start.battery+'% → '+x.end.battery+'% · '+kwh.toFixed(1)+' kWh'+
+        (pr.billKwh!=null?'（账单）':'（'+x.kwhSource+'）')+
+        (rangeAdded!=null?' · 续航 +'+TU.fmtDist(rangeAdded):'')+'</div>'+
+        '<div class="s">单价 '+(pr.rateText||'—')+' · 费用 '+
+        (pr.cost!=null?TU.fmtMoney(pr.cost,pr.currency,true):'—')+' · '+(pr.basis||'')+'</div></div>';
     }).join(''):'<p class="state">还没有完整充电记录。</p>');
 }
 
@@ -1324,10 +1453,13 @@ function renderTrips(entries){
         '<div class="s">'+(km!=null?'里程 '+TU.fmtDist(km)+' · ':'')+'电量 '+x.start.battery+'% → '+x.end.battery+'%</div></div>';
     }).join(''):'<p class="state">还没有行程记录，开一次车就有了。</p>');
 }
-async function loadChargeStats(){
+async function loadChargeStats(refreshBills){
   try{
-    const data=await workerApi('/api/datalog',{method:'GET'});
+    const [data,billData]=await Promise.all([
+      workerApi('/api/datalog',{method:'GET'}),
+      workerApi('/api/charging-history'+(refreshBills?'?refresh=1':''),{method:'GET'}).catch(()=>null)]);
     if(!data)return;
+    if(data.automation)automationHome=data.automation.home;
     const entries=(data.entries||[]).filter(e=>e.battery!=null);
     const chargeEl=document.getElementById('chargingRecordState');
     const drainEl=document.getElementById('drainState');
@@ -1336,45 +1468,38 @@ async function loadChargeStats(){
       drainEl.textContent='记录刚开始，明早这里显示昨晚掉电。';
       return;
     }
-    let kwh=0,sessions=0,wasCharging=false;
-    const byCountry={};
-    for(let i=1;i<entries.length;i++){
-      const dt=(Date.parse(entries[i].t)-Date.parse(entries[i-1].t))/3600e3;
-      const charging=entries[i].charging==='Charging';
-      if(charging&&dt>0&&dt<1){
-        const e=(entries[i].power_kw||0)*dt;
-        kwh+=e;
-        // 按充电地点分国家估算电价
-        const lat=entries[i].lat,lon=entries[i].lon;
-        let country='加拿大',rate=0.1187,cur='CAD';
-        // 粗分国界：BC 纬度可低到 48.3（维多利亚），不能只看 49 度线
-        const inBC=lat!=null&&lon!=null&&lat>=48.3&&lon>=-139&&lon<=-114;
-        if(lat!=null&&lon!=null&&lon>-30&&lat>34){country='欧洲';rate=null;cur=(lat>49&&lon>-11&&lon<2)?'GBP':'EUR';}
-        else if(lat!=null&&lat<32.5&&lon!=null&&lon>-118){country='墨西哥';rate=2.6;cur='MXN';}
-        else if(lat!=null&&lat<49&&!inBC){country='美国';rate=0.182;cur='USD';}
-        byCountry[country]=byCountry[country]||{kwh:0,cost:0,cur,rate};
-        byCountry[country].kwh+=e;if(rate!=null)byCountry[country].cost+=e*rate;
-      }
-      if(charging&&!wasCharging)sessions++;
-      wasCharging=charging;
-    }
-    const parts=Object.entries(byCountry).map(([c,v])=>
-      c+' '+v.kwh.toFixed(1)+' kWh '+(v.rate==null?'（暂无当地电价，不估算费用）':'约 '+TU.fmtMoney(v.cost,v.cur,true)));
-    document.getElementById('statKwh').textContent=kwh.toFixed(1);
-    const priced=Object.values(byCountry).filter(v=>v.rate!=null);
-    const curs=[...new Set(priced.map(v=>v.cur))];
-    const totalCost=priced.reduce((a,v)=>a+v.cost,0);
-    document.getElementById('statCost').textContent=curs.length===1?TU.fmtMoney(totalCost,curs[0]):'--';
+    const bills=(billData&&billData.sessions)||[];
+    const sessions=await priceSessions(entries,bills);
+    let totalKwh=0,unpricedKwh=0;const costByCur={},byType={};
+    sessions.forEach(x=>{
+      const pr=x.pricing,kwh=pr.billKwh!=null?pr.billKwh:x.kwh;
+      totalKwh+=kwh;
+      byType[pr.type]=byType[pr.type]||{kwh:0,cost:null,cur:pr.currency};
+      byType[pr.type].kwh+=kwh;
+      if(pr.cost!=null){
+        costByCur[pr.currency]=(costByCur[pr.currency]||0)+pr.cost;
+        byType[pr.type].cost=(byType[pr.type].cost||0)+pr.cost;
+        byType[pr.type].cur=pr.currency;
+      }else unpricedKwh+=kwh;
+    });
+    const curs=Object.keys(costByCur);
+    document.getElementById('statKwh').textContent=totalKwh.toFixed(1);
+    document.getElementById('statCost').textContent=
+      curs.length?curs.map(c=>TU.fmtMoney(costByCur[c],c,curs.length>1)).join(' + '):'—';
     const kmDriven=(entries[entries.length-1].odometer_km||0)-(entries[0].odometer_km||0);
     const distDriven=TU.dist==='mi'?kmDriven*0.621371:kmDriven;
-    document.getElementById('statPerKm').textContent=(curs.length===1&&distDriven>1)?(TU.symbol(curs[0])+(totalCost/distDriven).toFixed(3)):'--';
+    document.getElementById('statPerKm').textContent=
+      (curs.length===1&&unpricedKwh===0&&distDriven>1)?
+        (TU.symbol(curs[0])+(costByCur[curs[0]]/distDriven).toFixed(3)):'—';
     drawChargeCharts(entries);
-    renderSessions(entries);
+    renderSessions(sessions,entries.length&&entries[0].charging==='Charging');
     renderDriveStats(entries);
     renderTrips(entries);
-    chargeEl.textContent='记录期内充电 '+sessions+' 次 · 共约 '+kwh.toFixed(1)+' kWh'+
-      (parts.length?' · '+parts.join('；'):'')+'（按充电地点电价估算，未含税）';
-    // 昨晚 22:00 到今早 6:00 的电量变化；没有就用最近 8 小时停放段
+    const parts=Object.entries(byType).map(([t,v])=>t+' '+v.kwh.toFixed(1)+' kWh '+
+      (v.cost!=null?TU.fmtMoney(v.cost,v.cur,true):'费用—'));
+    chargeEl.textContent='记录期内充电 '+sessions.length+' 次 · 共 '+totalKwh.toFixed(1)+' kWh'+
+      (parts.length?' · '+parts.join('；'):'')+
+      (unpricedKwh>0?'。其中 '+unpricedKwh.toFixed(1)+' kWh 无实际价格依据，未计入总费用':'。费用均有实际价格依据');
     const now=new Date();
     const nightStart=new Date(now);nightStart.setDate(now.getDate()-1);nightStart.setHours(22,0,0,0);
     const nightEnd=new Date(now);nightEnd.setHours(6,0,0,0);
@@ -1390,8 +1515,9 @@ async function loadChargeStats(){
     }
   }catch(e){/* 静默，点按钮时再提示 */}
 }
+
 document.getElementById('chargeStatsBtn').addEventListener('click',async()=>{
-  await loadChargeStats();showToast('充电统计已刷新');
+  await loadChargeStats(true);showToast('充电统计已刷新');
 });
 setTimeout(loadChargeStats,2500);
 setTimeout(loadChargeStats,7000);
