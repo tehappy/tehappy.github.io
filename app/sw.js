@@ -1,4 +1,4 @@
-const CACHE = 'tehappy-v222-maintenance-progress';
+const CACHE = 'tehappy-v223-maintenance-alerts';
 const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
@@ -18,4 +18,26 @@ self.addEventListener('fetch', e => {
       return res;
     }).catch(() => caches.match(e.request))
   );
+});
+// 保养提醒 v223：后台推送（无载荷，服务器只在到期窗口内发）+ 点击打开保养栏。
+self.addEventListener('push', e => {
+  let title = 'TeHappy 保养提醒';
+  let body = '有保养项目快到期或已到期，打开 TeHappy 看详情并预约。';
+  try {
+    if (e.data) { const d = e.data.json(); if (d.title) title = d.title; if (d.body) body = d.body; }
+  } catch (err) {}
+  e.waitUntil(self.registration.showNotification(title, {
+    body, icon: 'icons/icon-192.png', tag: 'tehappy-maintenance',
+    data: { url: './#maintenance' }
+  }));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const target = (e.notification.data && e.notification.data.url) || './#maintenance';
+  e.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
+    for (const c of list) {
+      if ('focus' in c) { c.navigate(new URL(target, self.registration.scope).href).catch(() => {}); return c.focus(); }
+    }
+    return clients.openWindow(new URL(target, self.registration.scope).href);
+  }));
 });

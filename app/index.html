@@ -93,6 +93,11 @@ section{margin-top:26px;scroll-margin-top:16px}
 .maint-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .maint-grid label{font-size:12.5px;color:var(--muted);display:block;min-width:0}
 .maint-input{width:100%;box-sizing:border-box;background:var(--surface2);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:11px;font-size:16px;font-family:inherit;margin-top:5px;min-width:0}
+.maint-alert-item{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0;overflow-wrap:anywhere}
+.maint-alert-item.overdue{border-color:#ff453a}
+.maint-alert-item .t{font-weight:700;font-size:16px}
+.maint-alert-item .s{color:var(--muted);font-size:13.5px;line-height:1.55;margin-top:3px}
+.maint-alert-item.overdue .s{color:#ff6961}
 .panel .hint{color:var(--muted);font-size:12.5px;margin-top:12px;line-height:1.6;max-width:100%;overflow-wrap:anywhere}
 .btns{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 .btns>.btn:last-child:nth-child(odd){grid-column:1/-1}
@@ -657,6 +662,7 @@ document.addEventListener('DOMContentLoaded',function(){
   <div class="panel">
     <div class="panel-head"><span class="icon-tile big tone-green"><svg class="ic"><use href="#i-heart"/></svg></span><h3>保养</h3></div>
     <p class="state">按 Tesla 官方指导，进度按真实日期和实时里程计算：</p>
+    <p class="state" style="font-weight:700;margin:14px 0 0">定期保养</p>
     <div id="maintenanceList">
       <div class="maint-item"><div class="maint-head"><span class="t">空调滤网</span><span class="iv">每2年换 · 按时间</span></div>
         <div class="maint-detail" id="maintCabinVal">等真实数据</div>
@@ -674,7 +680,30 @@ document.addEventListener('DOMContentLoaded',function(){
         <div class="maint-detail" id="maintWarrantyVal">等真实数据</div>
         <div class="maint-track"><div class="maint-fill" id="maintWarrantyBar"></div></div></div>
     </div>
+    <p class="state" style="font-weight:700;margin:18px 0 0">消耗品检查</p>
+    <div id="consumableList">
+      <div class="maint-item"><div class="maint-head"><span class="t">雨刮水（玻璃水）</span><span class="iv">按需检查 · 每月提醒</span></div>
+        <div class="maint-detail" id="maintWasherVal">等真实数据</div>
+        <div class="maint-track"><div class="maint-fill" id="maintWasherBar"></div></div></div>
+      <div class="maint-item"><div class="maint-head"><span class="t">雨刮片</span><span class="iv">每年换 · Tesla官方</span></div>
+        <div class="maint-detail" id="maintWiperBladeVal">等真实数据</div>
+        <div class="maint-track"><div class="maint-fill" id="maintWiperBladeBar"></div></div></div>
+      <div class="maint-item"><div class="maint-head"><span class="t">胎压检查</span><span class="iv">每月检查 · 实时胎压</span></div>
+        <div class="maint-detail" id="maintTireCheckVal">等真实数据</div>
+        <div class="maint-track"><div class="maint-fill" id="maintTireCheckBar"></div></div></div>
+      <div class="maint-item"><div class="maint-head"><span class="t">低压电池（16V）</span><span class="iv">按需检查 · App每4年提醒</span></div>
+        <div class="maint-detail" id="maintLowVoltVal">等真实数据</div>
+        <div class="maint-track"><div class="maint-fill" id="maintLowVoltBar"></div></div></div>
+      <div class="maint-item"><div class="maint-head"><span class="t">刹车卡钳清洁润滑</span><span class="iv">每年/<span data-km="20000"></span> · 盐路地区官方</span></div>
+        <div class="maint-detail" id="maintCaliperVal">等真实数据</div>
+        <div class="maint-track"><div class="maint-fill" id="maintCaliperBar"></div></div></div>
+    </div>
+    <p class="hint">间隔依据 Tesla 官方 Model Y 保养指导：雨刮片每年、刹车卡钳盐路地区每年或20,000 km（2025年2月后生产的 Model Y 官方说不需要，可在资料里选不需要）；低压电池、雨刮水等官方列为消耗品按需，App 用每月/每4年提醒周期。空调干燥剂 Model Y 无定期更换。雨刮水液位 Tesla 接口读不到，以车内低液位提示为准，入冬前换防冻型。</p>
     <button class="btn" id="maintFormBtn" style="width:100%;margin-top:16px"><span class="row">填写保养资料</span></button>
+    <button class="btn" id="maintNotifyBtn" style="width:100%;margin-top:10px"><span class="row">开启手机通知</span></button>
+    <p class="hint" id="maintNotifyNote"></p>
+    <button class="btn" id="maintSwapBtn" style="width:100%;margin-top:4px"><span class="row">已换胎（雪胎 ↔ 四季/夏季）</span></button>
+    <p class="hint" id="maintTireNote"></p>
     <div class="maint-form" id="maintForm" style="display:none">
       <p class="hint" style="margin-top:0">新车填提车日期和提车时里程（例如提车日填你提车那天）；旧车填开始使用日期，并填各项目上次保养日期/里程。没填的项目不显示假进度。</p>
       <div class="maint-grid">
@@ -684,6 +713,12 @@ document.addEventListener('DOMContentLoaded',function(){
         <label>轮胎换位上次日期<input class="maint-input" id="maintTireDate" type="date"></label><label>轮胎换位上次里程<input class="maint-input" id="maintTireOdo" type="number" inputmode="numeric"></label>
         <label>刹车油上次检测日期<input class="maint-input" id="maintBrakeDate" type="date"></label><label>刹车油上次里程<input class="maint-input" id="maintBrakeOdo" type="number" inputmode="numeric"></label>
         <label>保修开始日期（不填用开始日期）<input class="maint-input" id="maintWarrantyDate" type="date"></label><label>保修开始里程（不填用开始里程）<input class="maint-input" id="maintWarrantyOdo" type="number" inputmode="numeric"></label>
+        <label>当前轮胎类型<select class="maint-input" id="maintTireType"><option value="allseason">四季胎（默认）</option><option value="winter">雪胎</option><option value="summer">夏季胎</option></select></label><label>是否每季换胎<select class="maint-input" id="maintSeasonalSwap"><option value="no">不换季，只用一套</option><option value="yes">每季换雪胎</option></select></label>
+        <label>上次换胎日期<input class="maint-input" id="maintLastSwapDate" type="date"></label><label>上次换胎里程<input class="maint-input" id="maintLastSwapOdo" type="number" inputmode="numeric"></label>
+        <label>雨刮水上次添加/检查日期<input class="maint-input" id="maintWasherDate" type="date"></label><label>雨刮片上次更换日期<input class="maint-input" id="maintWiperBladeDate" type="date"></label>
+        <label>胎压上次检查日期<input class="maint-input" id="maintTireCheckDate" type="date"></label><label>低压电池上次检查日期<input class="maint-input" id="maintLowVoltDate" type="date"></label>
+        <label>刹车卡钳上次润滑日期<input class="maint-input" id="maintCaliperDate" type="date"></label><label>刹车卡钳上次里程<input class="maint-input" id="maintCaliperOdo" type="number" inputmode="numeric"></label>
+        <label>刹车卡钳是否需要<select class="maint-input" id="maintCaliperNeeded"><option value="yes">需要（盐路地区）</option><option value="no">不需要（2025年2月后生产）</option></select></label>
       </div>
       <div class="btns" style="margin-top:12px">
         <button class="btn blue" id="maintSaveBtn"><span class="row">保存保养资料</span></button>
@@ -2183,16 +2218,7 @@ function renderMaintenance(data,nowMs){
   const kmBase=(itemOdo)=>itemOdo!=null&&itemOdo!==''?Number(itemOdo):
     (prof.startOdo!=null&&prof.startOdo!==''?Number(prof.startOdo):null);
   const hasProfile=!!(prof.startDate||prof.startOdo!=null||prof.tireOdo!=null);
-  // 轮胎换位（里程）
-  (function(){
-    if(odo==null){setItem('Tire','-- 等真实数据（实时里程）',null);return;}
-    let base=kmBase(prof.tireOdo);
-    if(base==null&&hasProfile)base=0;
-    if(base==null){setItem('Tire','请先填写开始里程/上次保养资料',null);return;}
-    const driven=Math.max(0,odo-base),pct=driven/10000*100,left=10000-driven;
-    setItem('Tire','已跑 '+TU.fmtDist(Math.round(driven))+' / '+TU.fmtDist(10000)+' · '+pctTxt(pct)+
-      (left>0?' · 还剩 '+TU.fmtDist(Math.round(left)):' · 已到期'),pct);
-  })();
+  renderTireItem(prof,odo,setItem,hasProfile);
   timeItem('Cabin',2,prof.cabinDate);
   timeItem('Hepa',3,prof.hepaDate);
   timeItem('Brake',4,prof.brakeDate);
@@ -2218,6 +2244,7 @@ function renderMaintenance(data,nowMs){
     const pct=Math.max.apply(null,pcts);
     setItem('Warranty',parts.join('；')+(pct>=100?' · 已到期':''),pct);
   })();
+  renderConsumables(prof,odo,data,setItem,todayUtc);
   const when=(typeof fmtDataTime==='function'&&(data.updated_at||data.fetched_at))?
     fmtDataTime(data.updated_at||data.fetched_at):'';
   const live=document.getElementById('maintenanceLive');
@@ -2235,11 +2262,407 @@ function renderMaintenance(data,nowMs){
         (battery.level_percent<20?'。电量低，推算为估算，不太准':'');
     }else bl.textContent='电池损耗：-- 等真实数据（满电续航对比官方标定 '+TU.fmtDist(542)+' 计算）';
   }
+  if(typeof checkMaintAlerts==='function')checkMaintAlerts(data,nowMs);
 }
+// 保养到期提醒 v223：提前30天/剩1000km弹窗，snooze 7天；系统通知+后台推送订阅。
+const MAINT_SNOOZE_KEY='tehappy-maint-snooze',MAINT_NOTIFIED_KEY='tehappy-maint-notified';
+let maintDismissedSession=new Set(),maintCurrentAlerts=[];
+// 轮胎逻辑 v223：四季胎默认；每季换雪胎时两套胎分别累计里程，换位按每套算。
+function tireNum(v,d){const n=Number(v);return v!=null&&v!==''&&isFinite(n)?n:d;}
+function tireState(prof,odo){
+  const type=prof.tireType||'allseason';
+  const seasonal=prof.seasonalSwap==='yes';
+  const current=prof.tireCurrent||(type==='winter'?'winter':'main');
+  const swapBase=tireNum(prof.tireSwapBaseOdo,tireNum(prof.lastSwapOdo,tireNum(prof.startOdo,0)));
+  const liveAdd=odo!=null?Math.max(0,odo-swapBase):0;
+  const mainKm=tireNum(prof.tireMainKm,0)+(current==='main'?liveAdd:0);
+  const winterKm=tireNum(prof.tireWinterKm,0)+(current==='winter'?liveAdd:0);
+  const rotBaseMain=tireNum(prof.tireRotBaseMainKm,0);
+  const rotBaseWinter=tireNum(prof.tireRotBaseWinterKm,0);
+  const curKm=current==='winter'?winterKm:mainKm;
+  const rotBase=current==='winter'?rotBaseWinter:rotBaseMain;
+  return {type,seasonal,current,swapBase,mainKm,winterKm,curKm,
+    rotDriven:Math.max(0,curKm-rotBase),rotLeft:10000-Math.max(0,curKm-rotBase),
+    typeLabel:type==='winter'?'雪胎':type==='summer'?'夏季胎':'四季胎',
+    curLabel:current==='winter'?'雪胎':(type==='summer'?'夏季胎':'四季胎')};
+}
+function seasonSwapAlert(st,nowDate){
+  if(!st.seasonal)return null;
+  const m=nowDate.getMonth()+1,d=nowDate.getDate();
+  if(st.current!=='winter'){
+    if((m===9&&d>=15)||m===10||m===11)
+      return {key:'tire-season',label:'换雪胎',overdue:false,
+        text:'入冬换雪胎窗口 10–11 月（9月15日起提前提醒），现在装的是'+st.curLabel};
+    if(m===12||m===1||m===2)
+      return {key:'tire-season',label:'换雪胎',overdue:true,
+        text:'已入冬还没换雪胎（窗口 10–11 月），现在装的是'+st.curLabel};
+  }else{
+    if((m===2&&d>=15)||m===3||m===4)
+      return {key:'tire-season',label:'换回四季/夏季胎',overdue:false,
+        text:'春季换回窗口 3–4 月（2月15日起提前提醒），现在装的是雪胎'};
+    if(m>=5&&m<=9)
+      return {key:'tire-season',label:'换回四季/夏季胎',overdue:true,
+        text:'已过春季窗口（3–4 月）还装着雪胎，雪胎磨损快'};
+  }
+  return null;
+}
+function renderTireItem(prof,odo,setItem,hasProfile){
+  const st=tireState(prof,odo);
+  if(odo==null){setItem('Tire','-- 等真实数据（实时里程）',null);return;}
+  if(!st.seasonal){
+    // 只用一套（默认四季胎）：每10,000 km 换位
+    let base=(prof.tireOdo!=null&&prof.tireOdo!=='')?Number(prof.tireOdo):
+      (prof.startOdo!=null&&prof.startOdo!==''?Number(prof.startOdo):null);
+    if(base==null&&hasProfile)base=0;
+    if(base==null){setItem('Tire','请先填写开始里程/上次保养资料（轮胎类型未填默认四季胎，可在资料里改）',null);return;}
+    const driven=Math.max(0,odo-base),pct=driven/10000*100,left=10000-driven;
+    setItem('Tire',st.typeLabel+' · 已跑 '+TU.fmtDist(Math.round(driven))+' / '+TU.fmtDist(10000)+' · '+
+      pct.toFixed(pct<10?1:0)+'%'+(left>0?' · 还剩 '+TU.fmtDist(Math.round(left)):' · 已到期')+
+      (prof.tireType?'':'（类型未填，默认四季胎）'),pct);
+    return;
+  }
+  const pct=st.rotDriven/10000*100;
+  setItem('Tire','每季换胎 · 现在装'+st.curLabel+' · 这套累计 '+TU.fmtDist(Math.round(st.curKm))+
+    '（四季/夏季套 '+TU.fmtDist(Math.round(st.mainKm))+' · 雪胎套 '+TU.fmtDist(Math.round(st.winterKm))+'）'+
+    ' · 换位已跑 '+TU.fmtDist(Math.round(st.rotDriven))+' / '+TU.fmtDist(10000)+' · '+
+    pct.toFixed(pct<10?1:0)+'%'+(st.rotLeft>0?' · 还剩 '+TU.fmtDist(Math.round(st.rotLeft)):' · 已到期')+
+    '；换胎时顺便前后换位并标记轮胎位置',pct);
+}
+// 消耗品 v223：官方间隔 雨刮片每年/卡钳每年或2万km(盐路)；雨刮水/胎压每月、低压电池每4年为App提醒周期(官方按需)。
+const CONSUMABLES=[
+  {key:'washer',label:'雨刮水（玻璃水）',days:30,advance:7,field:'washerDate',note:'液位接口读不到，以车内低液位提示为准；入冬前换防冻型'},
+  {key:'wiperBlade',label:'雨刮片',days:365,advance:30,field:'wiperBladeDate'},
+  {key:'tireCheck',label:'胎压检查',days:30,advance:7,field:'tireCheckDate'},
+  {key:'lowVolt',label:'低压电池（16V）',days:4*365,advance:30,field:'lowVoltDate',note:'Tesla官方列为消耗品按需检查，App每4年提醒'},
+];
+function consumableDue(prof,item,todayUtc){
+  const base=maintParseDate(prof[item.field])||maintParseDate(prof.startDate);
+  if(base==null)return null;
+  const due=base+item.days*86400000;
+  return {base,due,leftDays:Math.round((due-todayUtc)/86400000),
+    elapsed:Math.max(0,Math.round((todayUtc-base)/86400000))};
+}
+function tirePressureInfo(data){
+  const tp=(data&&data.tire_pressure)||{};
+  const vals=['front_left','front_right','rear_left','rear_right']
+    .map(k=>tp[k]&&tp[k].psi!=null?Number(tp[k].psi):null);
+  const recBar=data&&data.vehicle&&data.vehicle.tire_recommended&&data.vehicle.tire_recommended.front_bar;
+  const recPsi=recBar?Math.round(recBar*14.5037738):42;
+  const known=vals.filter(v=>v!=null);
+  return {vals,recPsi,min:known.length?Math.min.apply(null,known):null};
+}
+function renderConsumables(prof,odo,data,setItem,todayUtc){
+  const DAY=86400000;
+  const cap=k=>k.charAt(0).toUpperCase()+k.slice(1);
+  CONSUMABLES.forEach(item=>{
+    const d=consumableDue(prof,item,todayUtc);
+    let extra='';
+    if(item.key==='tireCheck'){
+      const info=tirePressureInfo(data);
+      extra=info.min!=null?('；实时四轮 '+info.vals.map(v=>v==null?'--':Math.round(v)).join('/')+
+        ' psi，推荐 '+info.recPsi+' psi'+(info.min<info.recPsi?'，低于推荐请补气':'')):'；实时胎压等真实数据';
+    }
+    if(!d){setItem(cap(item.key),'请先填写开始日期/上次日期'+extra,null);return;}
+    const pct=d.elapsed/item.days*100;
+    setItem(cap(item.key),'已过 '+d.elapsed.toLocaleString()+' 天 / '+item.days.toLocaleString()+' 天 · '+
+      pct.toFixed(pct<10?1:0)+'% · 预计 '+maintFmtDate(d.due)+' 到期'+
+      (d.leftDays>0?' · 还剩 '+d.leftDays.toLocaleString()+' 天':' · 已到期')+
+      (item.note?'；'+item.note:'')+extra,pct);
+  });
+  // 刹车卡钳：时间或里程取大
+  (function(){
+    if(prof.caliperNeeded==='no'){
+      setItem('Caliper','已选不需要（2025年2月后生产的 Model Y 官方说不需要）',null);return;}
+    const base=maintParseDate(prof.caliperDate)||maintParseDate(prof.startDate);
+    const baseOdo=(prof.caliperOdo!=null&&prof.caliperOdo!=='')?Number(prof.caliperOdo):
+      (prof.startOdo!=null&&prof.startOdo!==''?Number(prof.startOdo):null);
+    const parts=[];const pcts=[];
+    if(base!=null){const elapsed=Math.max(0,Math.round((todayUtc-base)/DAY));
+      pcts.push(elapsed/365*100);
+      parts.push('时间 已过 '+elapsed.toLocaleString()+' 天 / 365 天');}
+    if(odo!=null&&baseOdo!=null){const driven=Math.max(0,odo-baseOdo);
+      pcts.push(driven/20000*100);
+      parts.push('里程 已跑 '+TU.fmtDist(Math.round(driven))+' / '+TU.fmtDist(20000));}
+    if(!parts.length){setItem('Caliper','请先填写开始日期/上次保养资料',null);return;}
+    const pct=Math.max.apply(null,pcts);
+    setItem('Caliper',parts.join('；')+' · '+pct.toFixed(pct<10?1:0)+'%'+(pct>=100?' · 已到期':'')+
+      '；盐路地区官方每年或20,000 km，2025年2月后生产可不需要',pct);
+  })();
+}
+function maintAlerts(data,nowMs){
+  data=data||{};const prof=maintProfile();
+  const odo=(data.vehicle&&data.vehicle.odometer_km!=null)?Number(data.vehicle.odometer_km):null;
+  const now=new Date(nowMs==null?Date.now():nowMs);
+  const todayUtc=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()),DAY=86400000;
+  const out=[];
+  const timeAlert=(key,label,years,lastDateStr)=>{
+    const base=maintParseDate(lastDateStr)||maintParseDate(prof.startDate);
+    if(base==null)return;
+    const due=base+years*365*DAY,leftDays=Math.round((due-todayUtc)/DAY);
+    if(leftDays<=30)out.push({key,label,overdue:leftDays<0,
+      text:leftDays<0?('已到期 '+(-leftDays).toLocaleString()+' 天（'+maintFmtDate(due)+'）'):
+        ('还剩 '+leftDays.toLocaleString()+' 天（'+maintFmtDate(due)+' 到期）')});
+  };
+  timeAlert('cabin','空调滤网',2,prof.cabinDate);
+  timeAlert('hepa','HEPA滤网',3,prof.hepaDate);
+  timeAlert('brake','刹车油检测',4,prof.brakeDate);
+  const kmBase=v=>v!=null&&v!==''?Number(v):(prof.startOdo!=null&&prof.startOdo!==''?Number(prof.startOdo):null);
+  const hasProfile=!!(prof.startDate||prof.startOdo!=null||prof.tireOdo!=null);
+  (function(){
+    const st=tireState(prof,odo);
+    const season=seasonSwapAlert(st,now);
+    if(season)out.push(season);
+    if(odo==null)return;
+    if(st.seasonal){
+      if(st.rotLeft<=1000)out.push({key:'tire',label:'轮胎换位（'+st.curLabel+'套）',overdue:st.rotLeft<0,
+        text:st.rotLeft<0?('这套胎换位已超 '+TU.fmtDist(Math.round(-st.rotLeft))):
+          ('这套胎换位还剩 '+TU.fmtDist(Math.round(st.rotLeft)))+'；换胎时顺便前后换位'});
+    }else{
+      let base=kmBase(prof.tireOdo);if(base==null&&hasProfile)base=0;
+      if(base!=null){const left=10000-(odo-base);
+        if(left<=1000)out.push({key:'tire',label:'轮胎换位',overdue:left<0,
+          text:left<0?('已超 '+TU.fmtDist(Math.round(-left))):('还剩 '+TU.fmtDist(Math.round(left)))});}
+    }
+  })();
+  CONSUMABLES.forEach(item=>{
+    const d=consumableDue(prof,item,todayUtc);
+    if(d&&d.leftDays<=item.advance)out.push({key:item.key,label:item.label,overdue:d.leftDays<0,
+      text:(d.leftDays<0?('已到期 '+(-d.leftDays).toLocaleString()+' 天'):('还剩 '+d.leftDays.toLocaleString()+' 天'))+
+        (item.note?'；'+item.note:'')});
+  });
+  (function(){
+    const info=tirePressureInfo(data);
+    if(info.min!=null&&info.min<info.recPsi)
+      out.push({key:'tire-pressure-low',label:'胎压偏低',overdue:true,
+        text:'最低 '+Math.round(info.min)+' psi，低于推荐 '+info.recPsi+' psi，请补气（四轮 '+
+          info.vals.map(v=>v==null?'--':Math.round(v)).join('/')+' psi）'});
+    if(prof.caliperNeeded!=='no'){
+      const base=maintParseDate(prof.caliperDate)||maintParseDate(prof.startDate);
+      const baseOdo=(prof.caliperOdo!=null&&prof.caliperOdo!=='')?Number(prof.caliperOdo):
+        (prof.startOdo!=null&&prof.startOdo!==''?Number(prof.startOdo):null);
+      const texts=[];let hit=false,overdue=false;
+      if(base!=null){const leftDays=365-Math.round((todayUtc-base)/86400000);
+        if(leftDays<=30){hit=true;overdue=overdue||leftDays<0;
+          texts.push(leftDays<0?'时间已到期':'时间还剩 '+leftDays+' 天');}}
+      if(odo!=null&&baseOdo!=null){const left=20000-(odo-baseOdo);
+        if(left<=1000){hit=true;overdue=overdue||left<0;
+          texts.push(left<0?'里程已超':'里程还剩 '+TU.fmtDist(Math.round(left)));}}
+      if(hit)out.push({key:'caliper',label:'刹车卡钳清洁润滑',overdue,text:texts.join('；')});
+    }
+  })();
+  // 电池保修：时间或里程任一进入提醒范围
+  (function(){
+    const baseDate=maintParseDate(prof.warrantyDate)||maintParseDate(prof.startDate);
+    let baseOdo=kmBase(prof.warrantyOdo);if(baseOdo==null&&hasProfile)baseOdo=0;
+    const texts=[];let overdue=false,hit=false;
+    if(baseDate!=null){const due=baseDate+8*365*DAY,leftDays=Math.round((due-todayUtc)/DAY);
+      if(leftDays<=30){hit=true;overdue=overdue||leftDays<0;
+        texts.push(leftDays<0?('时间已到期 '+(-leftDays).toLocaleString()+' 天'):('时间还剩 '+leftDays.toLocaleString()+' 天'));}}
+    if(odo!=null&&baseOdo!=null){const left=192000-(odo-baseOdo);
+      if(left<=1000){hit=true;overdue=overdue||left<0;
+        texts.push(left<0?('里程已超 '+TU.fmtDist(Math.round(-left))):('里程还剩 '+TU.fmtDist(Math.round(left))));}}
+    if(hit)out.push({key:'warranty',label:'电池保修',overdue,text:texts.join('；')});
+  })();
+  return out;
+}
+function maintSnoozeMap(){try{return JSON.parse(localStorage.getItem(MAINT_SNOOZE_KEY)||'{}')}catch(e){return{}}}
+function maintActiveAlerts(data,nowMs){
+  const now=nowMs==null?Date.now():nowMs,snooze=maintSnoozeMap();
+  return maintAlerts(data,now).filter(a=>!(snooze[a.key]>now)&&!maintDismissedSession.has(a.key));
+}
+async function maintSystemNotify(alerts){
+  if(!('Notification' in window)||Notification.permission!=='granted')return;
+  let notified={};try{notified=JSON.parse(localStorage.getItem(MAINT_NOTIFIED_KEY)||'{}')}catch(e){}
+  const today=new Date().toDateString();let changed=false;
+  for(const a of alerts){
+    if(notified[a.key]===today)continue;
+    try{
+      const reg=await navigator.serviceWorker.ready;
+      await reg.showNotification('TeHappy 保养提醒',{
+        body:a.label+'：'+a.text+'，建议预约。',tag:'maint-'+a.key,
+        icon:'icons/icon-192.png',data:{url:'./#maintenance'}});
+      notified[a.key]=today;changed=true;
+    }catch(e){}
+  }
+  if(changed)localStorage.setItem(MAINT_NOTIFIED_KEY,JSON.stringify(notified));
+}
+function checkMaintAlerts(data,nowMs){
+  const alerts=maintActiveAlerts(data,nowMs);
+  maintCurrentAlerts=alerts;
+  const modal=document.getElementById('maintAlertModal');
+  if(!modal)return alerts;
+  if(!alerts.length){modal.style.display='none';return alerts;}
+  const list=document.getElementById('maintAlertList');
+  if(list)list.innerHTML=alerts.map(a=>'<div class="maint-alert-item'+(a.overdue?' overdue':'')+'">'+
+    '<div class="t">'+a.label+(a.overdue?'（已到期）':'')+'</div><div class="s">'+a.text+'，建议预约做这个项目。</div></div>').join('');
+  modal.style.display='flex';
+  maintSystemNotify(alerts);
+  return alerts;
+}
+// 到期摘要同步给 Worker 做后台推送（只有项目名+到期日/到期里程，无敏感信息）
+function maintSummary(){
+  const prof=maintProfile(),DAY=86400000,out=[];
+  const addTime=(key,label,years,last)=>{
+    const base=maintParseDate(last)||maintParseDate(prof.startDate);
+    if(base!=null)out.push({key,label,due_ms:base+years*365*DAY});};
+  addTime('cabin','空调滤网',2,prof.cabinDate);
+  addTime('hepa','HEPA滤网',3,prof.hepaDate);
+  addTime('brake','刹车油检测',4,prof.brakeDate);
+  const kmBase=v=>v!=null&&v!==''?Number(v):(prof.startOdo!=null&&prof.startOdo!==''?Number(prof.startOdo):null);
+  const hasProfile=!!(prof.startDate||prof.startOdo!=null||prof.tireOdo!=null);
+  (function(){
+    const odo=(window.__lastStatus&&window.__lastStatus.vehicle&&
+      window.__lastStatus.vehicle.odometer_km!=null)?Number(window.__lastStatus.vehicle.odometer_km):null;
+    const st=tireState(prof,odo);
+    if(st.seasonal){
+      if(odo!=null)out.push({key:'tire',label:'轮胎换位（'+st.curLabel+'套）',due_odo_km:Math.round(odo+st.rotLeft)});
+      const now=new Date(),y=now.getFullYear();
+      if(st.current!=='winter'){
+        let due=Date.UTC(y,9,1);if(due<Date.UTC(y,now.getMonth(),now.getDate())-60*86400000)due=Date.UTC(y+1,9,1);
+        out.push({key:'tire-season',label:'换雪胎',due_ms:due});
+      }else{
+        let due=Date.UTC(y,2,1);if(due<Date.UTC(y,now.getMonth(),now.getDate())-60*86400000)due=Date.UTC(y+1,2,1);
+        out.push({key:'tire-season',label:'换回四季/夏季胎',due_ms:due});
+      }
+    }else{
+      let tireBase=kmBase(prof.tireOdo);if(tireBase==null&&hasProfile)tireBase=0;
+      if(tireBase!=null)out.push({key:'tire',label:'轮胎换位',due_odo_km:tireBase+10000});
+    }
+  })();
+  CONSUMABLES.forEach(item=>{
+    const base=maintParseDate(prof[item.field])||maintParseDate(prof.startDate);
+    if(base!=null)out.push({key:item.key,label:item.label,due_ms:base+item.days*86400000});
+  });
+  if(prof.caliperNeeded!=='no'){
+    const c={key:'caliper',label:'刹车卡钳清洁润滑'};
+    const cDate=maintParseDate(prof.caliperDate)||maintParseDate(prof.startDate);
+    if(cDate!=null)c.due_ms=cDate+365*86400000;
+    const cBase=(prof.caliperOdo!=null&&prof.caliperOdo!=='')?Number(prof.caliperOdo):
+      (prof.startOdo!=null&&prof.startOdo!==''?Number(prof.startOdo):null);
+    if(cBase!=null)c.due_odo_km=cBase+20000;
+    if(c.due_ms!=null||c.due_odo_km!=null)out.push(c);
+  }
+  const w={key:'warranty',label:'电池保修'};
+  const wDate=maintParseDate(prof.warrantyDate)||maintParseDate(prof.startDate);
+  if(wDate!=null)w.due_ms=wDate+8*365*DAY;
+  let wBase=kmBase(prof.warrantyOdo);if(wBase==null&&hasProfile)wBase=0;
+  if(wBase!=null)w.due_odo_km=wBase+192000;
+  if(w.due_ms!=null||w.due_odo_km!=null)out.push(w);
+  return out;
+}
+async function maintSyncPushSummary(){
+  if(!getDataConfigSafe())return;
+  try{await workerApi('/api/push/summary',{method:'POST',
+    body:JSON.stringify({summary:maintSummary()})});}catch(e){}
+}
+function maintNotifySupported(){
+  return ('Notification' in window)&&('serviceWorker' in navigator)&&('PushManager' in window);
+}
+function maintIsStandalone(){
+  return window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+}
+function maintNotifyNoteText(){
+  if(!maintNotifySupported()){
+    const ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
+    return ios&&!maintIsStandalone()?'iPhone 需先添加到主屏幕，再开启通知（分享 → 添加到主屏幕）。':
+      '这个浏览器不支持手机通知，App 内弹窗提醒照常。';
+  }
+  if(Notification.permission==='granted')return '手机通知已开启；不开 App 时，服务器每天检查到期并推送提醒。';
+  if(Notification.permission==='denied')return '通知权限已被拒绝，请在手机设置里允许 TeHappy 通知。';
+  return '开启后，保养快到期时手机会弹窗提醒预约。';
+}
+function urlBase64ToUint8Array(base64String){
+  const padding='='.repeat((4-base64String.length%4)%4);
+  const base64=(base64String+padding).replace(/-/g,'+').replace(/_/g,'/');
+  const raw=atob(base64),out=new Uint8Array(raw.length);
+  for(let i=0;i<raw.length;i++)out[i]=raw.charCodeAt(i);
+  return out;
+}
+async function maintEnableNotify(){
+  const note=document.getElementById('maintNotifyNote');
+  if(!maintNotifySupported()){if(note)note.textContent=maintNotifyNoteText();return;}
+  try{
+    const perm=await Notification.requestPermission();
+    if(perm!=='granted'){if(note)note.textContent=maintNotifyNoteText();return;}
+    const reg=await navigator.serviceWorker.ready;
+    let sub=await reg.pushManager.getSubscription();
+    if(!sub){
+      if(!getDataConfigSafe()){if(note)note.textContent='通知已允许；先完成车辆连接（访问码），才能开通不开 App 的后台推送。';return;}
+      const v=await workerApi('/api/push/vapid',{method:'GET'});
+      sub=await reg.pushManager.subscribe({userVisibleOnly:true,
+        applicationServerKey:urlBase64ToUint8Array(v.public_key)});
+    }
+    if(getDataConfigSafe()){
+      await workerApi('/api/push/subscribe',{method:'POST',
+        body:JSON.stringify({subscription:sub.toJSON(),summary:maintSummary()})});
+    }
+    if(note)note.textContent=maintNotifyNoteText();
+    checkMaintAlerts(window.__lastStatus||{});
+  }catch(e){if(note)note.textContent='开启通知失败：'+(e&&e.message?e.message:e);}
+}
+(function(){
+  const note=document.getElementById('maintNotifyNote');
+  if(note)note.textContent=maintNotifyNoteText();
+  const btn=document.getElementById('maintNotifyBtn');
+  if(btn)btn.addEventListener('click',maintEnableNotify);
+  const modal=document.getElementById('maintAlertModal');
+  const close=document.getElementById('maintAlertClose');
+  if(close)close.addEventListener('click',()=>{
+    maintCurrentAlerts.forEach(a=>maintDismissedSession.add(a.key));
+    if(modal)modal.style.display='none';});
+  const snoozeBtn=document.getElementById('maintAlertSnooze');
+  if(snoozeBtn)snoozeBtn.addEventListener('click',()=>{
+    const map=maintSnoozeMap(),until=Date.now()+7*86400000;
+    maintCurrentAlerts.forEach(a=>{map[a.key]=until;});
+    localStorage.setItem(MAINT_SNOOZE_KEY,JSON.stringify(map));
+    if(modal)modal.style.display='none';});
+  const done=document.getElementById('maintAlertDone');
+  if(done)done.addEventListener('click',()=>{
+    maintCurrentAlerts.forEach(a=>maintDismissedSession.add(a.key));
+    if(modal)modal.style.display='none';
+    const form=document.getElementById('maintForm');
+    if(form&&form.style.display==='none'){
+      const fb=document.getElementById('maintFormBtn');if(fb)fb.click();}
+    const sec=document.getElementById('maintenance');
+    if(sec)sec.scrollIntoView({behavior:'smooth'});});
+  const swapBtn=document.getElementById('maintSwapBtn');
+  if(swapBtn)swapBtn.addEventListener('click',()=>{
+    const note=document.getElementById('maintTireNote');
+    const prof=maintProfile();
+    if(prof.seasonalSwap!=='yes'){
+      if(note)note.textContent='先在保养资料里选「每季换雪胎」并保存，再用已换胎。';return;}
+    const odo=(window.__lastStatus&&window.__lastStatus.vehicle&&
+      window.__lastStatus.vehicle.odometer_km!=null)?Number(window.__lastStatus.vehicle.odometer_km):null;
+    if(odo==null){if(note)note.textContent='等真实里程数据刷新后再点已换胎。';return;}
+    const st=tireState(prof,odo);
+    const next=st.current==='winter'?'main':'winter';
+    const nextLabel=next==='winter'?'雪胎':'四季/夏季胎';
+    if(!confirm('确认已换上'+nextLabel+'？当前里程 '+Math.round(odo)+' km。'))return;
+    const rotated=confirm('换胎时顺便前后换位了吗？（标记轮胎位置）点确定=已换位，取消=没换位。');
+    prof.tireMainKm=Math.round(st.mainKm);
+    prof.tireWinterKm=Math.round(st.winterKm);
+    prof.tireCurrent=next;
+    prof.tireType=next==='winter'?'winter':(prof.tireType==='summer'?'summer':'allseason');
+    prof.tireSwapBaseOdo=Math.round(odo);
+    prof.lastSwapOdo=Math.round(odo);
+    prof.lastSwapDate=maintFmtDate(Date.UTC(new Date().getFullYear(),new Date().getMonth(),new Date().getDate()));
+    if(rotated){
+      if(next==='winter')prof.tireRotBaseWinterKm=Math.round(st.winterKm);
+      else prof.tireRotBaseMainKm=Math.round(st.mainKm);
+    }
+    localStorage.setItem(MAINT_PROFILE_KEY,JSON.stringify(prof));
+    if(note)note.textContent='已记录换上'+nextLabel+'（'+Math.round(odo)+' km）'+
+      (rotated?'，已前后换位':'，未换位')+'。两套胎里程分别累计。';
+    renderMaintenance(window.__lastStatus||{});
+    maintSyncPushSummary();
+  });
+})();
 // 保养资料表单
 (function(){
   const FIELDS=['startDate','startOdo','cabinDate','cabinOdo','hepaDate','hepaOdo',
-    'tireDate','tireOdo','brakeDate','brakeOdo','warrantyDate','warrantyOdo'];
+    'tireDate','tireOdo','brakeDate','brakeOdo','warrantyDate','warrantyOdo',
+    'tireType','seasonalSwap','lastSwapDate','lastSwapOdo',
+    'washerDate','wiperBladeDate','tireCheckDate','lowVoltDate','caliperDate','caliperOdo','caliperNeeded'];
   const el=id=>document.getElementById(id);
   const cap=k=>k.charAt(0).toUpperCase()+k.slice(1);
   function fillForm(){
@@ -2260,13 +2683,19 @@ function renderMaintenance(data,nowMs){
       const v=e.value.trim();if(v==='')return;
       if(k.endsWith('Odo')){const n=Number(v);
         if(!isFinite(n)||n<0)bad='里程要填 0 或正数';else prof[k]=n;}
+      else if(k==='tireType'||k==='seasonalSwap'||k==='caliperNeeded'){prof[k]=v;}
       else{if(!maintParseDate(v))bad='日期格式不对';else prof[k]=v;}
     });
     const note=el('maintFormNote');
     if(bad){if(note)note.textContent=bad+'，没保存。';return;}
+    const oldProf=maintProfile();
+    ['tireCurrent','tireMainKm','tireWinterKm','tireSwapBaseOdo','tireRotBaseMainKm','tireRotBaseWinterKm']
+      .forEach(k=>{if(oldProf[k]!=null)prof[k]=oldProf[k];});
+    if(!prof.tireCurrent)prof.tireCurrent=(prof.tireType==='winter')?'winter':'main';
     localStorage.setItem(MAINT_PROFILE_KEY,JSON.stringify(prof));
     if(note)note.textContent='已保存，进度按资料和实时数据计算。';
     renderMaintenance(window.__lastStatus||{});
+    if(typeof maintSyncPushSummary==='function')maintSyncPushSummary();
   });
   const clear=el('maintClearBtn');
   if(clear)clear.addEventListener('click',()=>{
@@ -2712,6 +3141,18 @@ if('serviceWorker' in navigator){
 }
 </script>
 
+<div id="maintAlertModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:210;align-items:center;justify-content:center;padding:20px;box-sizing:border-box">
+  <div style="background:var(--panel,#1c1c22);color:inherit;border-radius:18px;max-width:520px;width:100%;max-height:85vh;overflow:auto;padding:20px;box-sizing:border-box">
+    <h3 style="margin:0 0 6px">保养提醒</h3>
+    <p class="state">以下项目快到期或已到期，建议提前预约：</p>
+    <div id="maintAlertList"></div>
+    <div class="btns" style="margin-top:14px">
+      <button class="btn" id="maintAlertSnooze"><span class="row">知道了，7天后再提醒</span></button>
+      <button class="btn blue" id="maintAlertDone"><span class="row">已完成，更新资料</span></button>
+    </div>
+    <button class="btn" style="width:100%;margin-top:10px" id="maintAlertClose"><span class="row">关闭</span></button>
+  </div>
+</div>
 <div id="updateNotesModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:200;align-items:center;justify-content:center;padding:20px">
   <div style="background:var(--panel,#1c1c22);color:inherit;border-radius:18px;max-width:520px;width:100%;max-height:85vh;overflow:auto;padding:20px">
     <h3 style="margin:0 0 10px">2026.44.25.7 更新内容</h3>
