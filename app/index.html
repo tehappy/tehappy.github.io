@@ -702,13 +702,25 @@ document.addEventListener('DOMContentLoaded',function(){
         <div class="maint-track"><div class="maint-fill" id="maintCaliperBar"></div></div></div>
     </div>
     <p class="hint">间隔依据 Tesla 官方 Model Y 保养指导：雨刮片每年、刹车卡钳盐路地区每年或20,000 km（2025年2月后生产的 Model Y 官方说不需要，可在资料里选不需要）；低压电池、雨刮水、刹车片等官方列为消耗品按需、无固定更换间隔，App 用每月/每4年/每年或20,000 km检查提醒；用FSD和动能回收多刹车片磨损慢，不要按油车习惯早换，厚度为准。低压电池类型按VIN年份/车型自动识别（2022年起Model 3/Y、S/X为16V锂，2021年为过渡年请在车屏确认，2020年及以前12V铅酸，Cybertruck 48V），VIN查不到安装日期和健康状态。空调干燥剂 Model Y 无定期更换。雨刮水液位 Tesla 接口读不到，以车内低液位提示为准，入冬前换防冻型。</p>
-    <button class="btn" id="maintFormBtn" style="width:100%;margin-top:16px"><span class="row">填写保养资料</span></button>
+    <p class="hint" id="maintAutoNote"></p>
+    <div id="maintOldAsk" style="display:none;border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px">
+      <p class="state" style="margin:0">这辆车看起来不是新车。上次保养大概什么时候、多少公里？填这一句就行，其余按官方周期倒推（估算，可改）。</p>
+      <div class="maint-grid" style="margin-top:10px">
+        <label>上次保养日期<input class="maint-input" id="maintOldDate" type="date"></label>
+        <label>上次保养里程<input class="maint-input" id="maintOldOdo" type="number" inputmode="numeric"></label>
+      </div>
+      <div class="btns" style="margin-top:12px">
+        <button class="btn blue" id="maintOldConfirm"><span class="row">就这样建档</span></button>
+        <button class="btn" id="maintOldSkip"><span class="row">跳过，以后再说</span></button>
+      </div>
+    </div>
+    <button class="btn" id="maintFormBtn" style="width:100%;margin-top:16px"><span class="row">高级：改保养资料</span></button>
     <button class="btn" id="maintNotifyBtn" style="width:100%;margin-top:10px"><span class="row">开启手机通知</span></button>
     <p class="hint" id="maintNotifyNote"></p>
     <button class="btn" id="maintSwapBtn" style="width:100%;margin-top:4px"><span class="row">已换胎（雪胎 ↔ 四季/夏季）</span></button>
     <p class="hint" id="maintTireNote"></p>
     <div class="maint-form" id="maintForm" style="display:none">
-      <p class="hint" style="margin-top:0">能自动读的都自动读了（车型年份、里程、电量、续航、胎压、低压电池类型），不用填。下面只填车读不到的：开始日期和各项目上次日期，填一次就行。没填的项目不显示假进度。</p>
+      <p class="hint" style="margin-top:0">高级设置：能自动读的都自动读了（车型年份、里程、电量、续航、胎压、低压电池类型），新车已自动建档不用填。下面只改车读不到的：开始日期和各项目上次日期。自动建档的开始日期是首次连接日，不是提车日，可改成提车日。</p>
       <p class="hint" id="maintAutoInfo" style="margin-top:0"></p>
       <div class="maint-grid">
         <label>车辆开始使用日期<input class="maint-input" id="maintStartDate" type="date"></label><label>开始时里程<input class="maint-input" id="maintStartOdo" type="number" inputmode="numeric" placeholder="如 23"></label>
@@ -717,11 +729,11 @@ document.addEventListener('DOMContentLoaded',function(){
         <label>刹车油上次检测日期<input class="maint-input" id="maintBrakeDate" type="date"></label><label>刹车片上次检查日期<input class="maint-input" id="maintBrakePadDate" type="date"></label>
         <label>刹车片上次检查里程（不填用开始里程）<input class="maint-input" id="maintBrakePadOdo" type="number" inputmode="numeric"></label><label>刹车片厚度 mm（检查时量）<input class="maint-input" id="maintBrakePadMm" type="number" inputmode="decimal" step="0.1" placeholder="如 8"></label>
         <label>当前轮胎类型<select class="maint-input" id="maintTireType"><option value="allseason">四季胎（默认）</option><option value="winter">雪胎</option><option value="summer">夏季胎</option></select></label><label>是否每季换胎<select class="maint-input" id="maintSeasonalSwap"><option value="no">不换季，只用一套</option><option value="yes">每季换雪胎</option></select></label>
-        <label>上次换胎日期<input class="maint-input" id="maintLastSwapDate" type="date"></label><label>上次换胎里程<input class="maint-input" id="maintLastSwapOdo" type="number" inputmode="numeric"></label>
+        <label id="maintLastSwapDateWrap">上次换胎日期<input class="maint-input" id="maintLastSwapDate" type="date"></label><label id="maintLastSwapOdoWrap">上次换胎里程<input class="maint-input" id="maintLastSwapOdo" type="number" inputmode="numeric"></label>
         <label>雨刮水上次添加/检查日期<input class="maint-input" id="maintWasherDate" type="date"></label><label>雨刮片上次更换日期<input class="maint-input" id="maintWiperBladeDate" type="date"></label>
         <label>胎压上次检查日期<input class="maint-input" id="maintTireCheckDate" type="date"></label><label>低压电池上次检查日期<input class="maint-input" id="maintLowVoltDate" type="date"></label>
         <label>刹车卡钳上次润滑日期<input class="maint-input" id="maintCaliperDate" type="date"></label><label>刹车卡钳上次里程<input class="maint-input" id="maintCaliperOdo" type="number" inputmode="numeric"></label>
-        <label>刹车卡钳是否需要<select class="maint-input" id="maintCaliperNeeded"><option value="yes">需要（盐路地区）</option><option value="no">不需要（2025年2月后生产）</option></select></label>
+        <label>刹车卡钳是否需要<select class="maint-input" id="maintCaliperNeeded"><option value="">自动（按地区和车型年份）</option><option value="yes">需要（盐路地区）</option><option value="no">不需要（2025年2月后生产）</option></select></label>
       </div>
       <div class="btns" style="margin-top:12px">
         <button class="btn blue" id="maintSaveBtn"><span class="row">保存保养资料</span></button>
@@ -2223,11 +2235,78 @@ function brakePadThicknessAlert(prof){
     text:'厚度 '+mm+' mm（3–4 mm），请提前预约检查/更换'};
   return null;
 }
+// 懒人默认值 v226：新车首次连接自动建档零填写；旧车只问一句；已有资料绝不覆盖。
+const MAINT_OLDASK_KEY='tehappy-maint-oldask-snooze',MAINT_AUTO_OFF_KEY='tehappy-maint-auto-off';
+function maintVinYear(data){const m=/^(\d{4})\s+/.exec(String(data&&data.vehicle&&data.vehicle.vin_model||''));
+  return m?+m[1]:null;}
+function maintHasProfile(){
+  try{const v=JSON.parse(localStorage.getItem(MAINT_PROFILE_KEY)||'null');
+    if(v&&typeof v==='object'&&Object.keys(v).length)return true;}catch(e){}
+  return Number(localStorage.getItem('tehappy-last-service'))>0;}
+function maintTodayStr(now){return now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');}
+// 卡钳默认按地区自动：盐雪地区（加拿大/美国/欧洲/英国）需要；2026年款起 Model Y 必为2025年2月后生产，官方不需要。
+function caliperNeededAuto(prof,vinModel){
+  if(prof&&prof.caliperNeeded==='no')return false;
+  if(prof&&prof.caliperNeeded==='yes')return true;
+  const m=/^(\d{4})\s+(.+)$/.exec(String(vinModel||'').trim());
+  if(m&&+m[1]>=2026&&m[2]==='Model Y')return false;
+  const region=(window.TU&&TU.region)||'CA';
+  return region!=='MX';}
+function maintAutoSetup(data,nowMs){
+  const now=new Date(nowMs==null?Date.now():nowMs);
+  const note=document.getElementById('maintAutoNote');
+  const ask=document.getElementById('maintOldAsk');
+  const prof=maintProfile();
+  if(maintHasProfile()){
+    if(ask)ask.style.display='none';
+    if(note)note.textContent=prof.autoSetup==='new'?
+      '已按新车自动建档（开始日期是首次连接日，不是提车日，可在高级里改成提车日）。':
+      prof.autoSetup==='old-estimated'?
+      '已按你填的上次保养倒推建档（估算，可在高级里改）。':'';
+    return prof;}
+  if(localStorage.getItem(MAINT_AUTO_OFF_KEY)){if(ask)ask.style.display='none';return prof;}
+  const odo=(data&&data.vehicle&&data.vehicle.odometer_km!=null)?Number(data.vehicle.odometer_km):null;
+  const year=maintVinYear(data);
+  if(odo==null||year==null){if(ask)ask.style.display='none';return prof;}
+  const isNew=odo<5000&&year>=now.getFullYear()-1;
+  if(isNew){
+    const p={autoSetup:'new',startDate:maintTodayStr(now),startOdo:Math.round(odo),
+      tireType:'allseason',seasonalSwap:'no'};
+    localStorage.setItem(MAINT_PROFILE_KEY,JSON.stringify(p));
+    if(ask)ask.style.display='none';
+    if(note)note.textContent='已按新车自动建档，零填写可用（开始日期是首次连接日，不是提车日，可在高级里改成提车日）。';
+    if(typeof maintSyncPushSummary==='function')maintSyncPushSummary();
+    return p;}
+  // 旧车：只问一句，可跳过，30天内不反复问
+  const snooze=Number(localStorage.getItem(MAINT_OLDASK_KEY))||0;
+  if(ask&&snooze<now.getTime()){
+    ask.style.display='block';
+    const d=document.getElementById('maintOldDate'),o=document.getElementById('maintOldOdo');
+    if(d&&!d.value){const six=new Date(now.getTime()-182*86400000);d.value=maintTodayStr(six);}
+    if(o&&o.value==='')o.value=Math.max(0,Math.round(odo-10000));
+  }else if(ask)ask.style.display='none';
+  if(note)note.textContent='旧车保养进度需要上次保养时间，填上面一句即可；跳过则不显示假进度。';
+  return prof;}
+function maintOldConfirm(){
+  const d=document.getElementById('maintOldDate'),o=document.getElementById('maintOldOdo');
+  const date=d&&d.value,odo=o&&o.value!==''?Number(o.value):null;
+  if(!maintParseDate(date)||odo==null||!isFinite(odo)||odo<0){alert('请填上次保养日期和里程');return;}
+  const year=maintVinYear(window.__lastStatus||{});
+  const p={autoSetup:'old-estimated',
+    startDate:year?year+'-01-01':date,startOdo:0,
+    cabinDate:date,hepaDate:date,tireDate:date,tireOdo:odo,brakeDate:date,
+    brakePadDate:date,brakePadOdo:odo,washerDate:date,wiperBladeDate:date,
+    tireCheckDate:date,lowVoltDate:date,caliperDate:date,caliperOdo:odo,
+    tireType:'allseason',seasonalSwap:'no'};
+  localStorage.setItem(MAINT_PROFILE_KEY,JSON.stringify(p));
+  localStorage.removeItem(MAINT_OLDASK_KEY);
+  renderMaintenance(window.__lastStatus||{});
+  if(typeof maintSyncPushSummary==='function')maintSyncPushSummary();}
 function renderMaintenance(data,nowMs){
   data=data||{};
   const vehicle=data.vehicle||{},battery=data.battery||{};
   const odo=(vehicle.odometer_km===null||vehicle.odometer_km===undefined)?null:Number(vehicle.odometer_km);
-  const prof=maintProfile();
+  const prof=maintAutoSetup(data,nowMs);
   const now=new Date(nowMs==null?Date.now():nowMs);
   const todayUtc=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());
   const DAY=86400000;
@@ -2283,6 +2362,8 @@ function renderMaintenance(data,nowMs){
     ' · 电量 '+(battery.level_percent==null?'--':battery.level_percent+'%')+
     ' · 续航 '+(battery.range_km==null?'--':TU.fmtDist(Math.round(battery.range_km)))+
     (when?' · 更新 '+when:'');
+  const swapBtnEl=document.getElementById('maintSwapBtn');
+  if(swapBtnEl)swapBtnEl.style.display=(prof.seasonalSwap==='yes'||prof.tireType==='winter')?'':'none';
   const bl=document.getElementById('batteryLoss');
   if(bl){
     if(battery.level_percent>0&&battery.range_km!=null){
@@ -2433,8 +2514,8 @@ function renderConsumables(prof,odo,data,setItem,todayUtc){
   });
   // 刹车卡钳：时间或里程取大
   (function(){
-    if(prof.caliperNeeded==='no'){
-      setItem('Caliper','已选不需要（2025年2月后生产的 Model Y 官方说不需要）',null);return;}
+    if(!caliperNeededAuto(prof,data&&data.vehicle&&data.vehicle.vin_model)){
+      setItem('Caliper','自动判定不需要（2025年2月后生产的 Model Y 官方说不需要，或非盐雪地区）',null);return;}
     const base=maintParseDate(prof.caliperDate)||maintParseDate(prof.startDate);
     const baseOdo=(prof.caliperOdo!=null&&prof.caliperOdo!=='')?Number(prof.caliperOdo):
       (prof.startOdo!=null&&prof.startOdo!==''?Number(prof.startOdo):null);
@@ -2515,7 +2596,7 @@ function maintAlerts(data,nowMs){
       out.push({key:'tire-pressure-low',label:'胎压偏低，请补气',overdue:true,kind:'now',
         text:'最低 '+Math.round(info.min)+' psi，低于推荐 '+info.recPsi+' psi（四轮 '+
           info.vals.map(v=>v==null?'--':Math.round(v)).join('/')+' psi）。现在就可以补到 '+info.recPsi+' psi（冷胎）'});
-    if(prof.caliperNeeded!=='no'){
+    if(caliperNeededAuto(prof,data.vehicle&&data.vehicle.vin_model)){
       const base=maintParseDate(prof.caliperDate)||maintParseDate(prof.startDate);
       const baseOdo=(prof.caliperOdo!=null&&prof.caliperOdo!=='')?Number(prof.caliperOdo):
         (prof.startOdo!=null&&prof.startOdo!==''?Number(prof.startOdo):null);
@@ -2626,7 +2707,7 @@ function maintSummary(){
     if(mm!=null&&mm<=4){bp.label='刹车片厚度';bp.due_ms=Date.now();}
     if(bp.due_ms!=null||bp.due_odo_km!=null)out.push(bp);
   })();
-  if(prof.caliperNeeded!=='no'){
+  if(caliperNeededAuto(prof,window.__lastStatus&&window.__lastStatus.vehicle&&window.__lastStatus.vehicle.vin_model)){
     const c={key:'caliper',label:'刹车卡钳清洁润滑'};
     const cDate=maintParseDate(prof.caliperDate)||maintParseDate(prof.startDate);
     if(cDate!=null)c.due_ms=cDate+365*86400000;
@@ -2719,6 +2800,12 @@ document.addEventListener('DOMContentLoaded',function(){
       const fb=document.getElementById('maintFormBtn');if(fb)fb.click();}
     const sec=document.getElementById('maintenance');
     if(sec)sec.scrollIntoView({behavior:'smooth'});});
+  const oldConfirm=document.getElementById('maintOldConfirm');
+  if(oldConfirm)oldConfirm.addEventListener('click',maintOldConfirm);
+  const oldSkip=document.getElementById('maintOldSkip');
+  if(oldSkip)oldSkip.addEventListener('click',()=>{
+    localStorage.setItem(MAINT_OLDASK_KEY,String(Date.now()+30*86400000));
+    const ask=document.getElementById('maintOldAsk');if(ask)ask.style.display='none';});
   const swapBtn=document.getElementById('maintSwapBtn');
   if(swapBtn)swapBtn.addEventListener('click',()=>{
     const note=document.getElementById('maintTireNote');
@@ -2759,6 +2846,13 @@ document.addEventListener('DOMContentLoaded',function(){
     'washerDate','wiperBladeDate','tireCheckDate','lowVoltDate','caliperDate','caliperOdo','caliperNeeded'];
   const el=id=>document.getElementById(id);
   const cap=k=>k.charAt(0).toUpperCase()+k.slice(1);
+  function maintToggleSwapFields(){
+    const show=(el('maintSeasonalSwap')&&el('maintSeasonalSwap').value==='yes')||
+      (el('maintTireType')&&el('maintTireType').value==='winter');
+    ['maintLastSwapDateWrap','maintLastSwapOdoWrap'].forEach(id=>{
+      const w=el(id);if(w)w.style.display=show?'':'none';});}
+  ['maintTireType','maintSeasonalSwap'].forEach(id=>{
+    const e=el(id);if(e)e.addEventListener('change',maintToggleSwapFields);});
   function fillForm(){
     const prof=maintProfile();
     FIELDS.forEach(k=>{const e=el('maint'+cap(k));if(e)e.value=prof[k]==null?'':prof[k];});
@@ -2769,6 +2863,9 @@ document.addEventListener('DOMContentLoaded',function(){
     const st=window.__lastStatus||{},veh=st.vehicle||{};
     const so=el('maintStartOdo');
     if(so&&so.value===''&&veh.odometer_km!=null)so.value=Math.round(veh.odometer_km);
+    const tt=el('maintTireType');if(tt&&!tt.value)tt.value='allseason';
+    const ss=el('maintSeasonalSwap');if(ss&&!ss.value)ss.value='no';
+    maintToggleSwapFields();
     const ai=el('maintAutoInfo');
     if(ai){
       const lv=lowVoltType(veh.vin_model);
@@ -2799,10 +2896,11 @@ document.addEventListener('DOMContentLoaded',function(){
     const note=el('maintFormNote');
     if(bad){if(note)note.textContent=bad+'，没保存。';return;}
     const oldProf=maintProfile();
-    ['tireCurrent','tireMainKm','tireWinterKm','tireSwapBaseOdo','tireRotBaseMainKm','tireRotBaseWinterKm']
+    ['tireCurrent','tireMainKm','tireWinterKm','tireSwapBaseOdo','tireRotBaseMainKm','tireRotBaseWinterKm','autoSetup']
       .forEach(k=>{if(oldProf[k]!=null)prof[k]=oldProf[k];});
     if(!prof.tireCurrent)prof.tireCurrent=(prof.tireType==='winter')?'winter':'main';
     localStorage.setItem(MAINT_PROFILE_KEY,JSON.stringify(prof));
+    localStorage.removeItem(MAINT_AUTO_OFF_KEY);
     if(note)note.textContent='已保存，进度按资料和实时数据计算。';
     renderMaintenance(window.__lastStatus||{});
     if(typeof maintSyncPushSummary==='function')maintSyncPushSummary();
@@ -2812,6 +2910,7 @@ document.addEventListener('DOMContentLoaded',function(){
     if(!confirm('清除全部保养资料？'))return;
     localStorage.removeItem(MAINT_PROFILE_KEY);
     localStorage.removeItem('tehappy-last-service');
+    localStorage.setItem(MAINT_AUTO_OFF_KEY,'1');
     fillForm();
     const note=el('maintFormNote');if(note)note.textContent='资料已清除。';
     renderMaintenance(window.__lastStatus||{});
