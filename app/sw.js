@@ -1,4 +1,4 @@
-const CACHE = 'tehappy-v241-arrival-vent-bolt-light';
+const CACHE = 'tehappy-v242-sos-server-notify';
 const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
@@ -19,18 +19,28 @@ self.addEventListener('fetch', e => {
     }).catch(() => caches.match(e.request))
   );
 });
-// 保养提醒 v223：后台推送（无载荷，服务器只在到期窗口内发）+ 点击打开保养栏。
+// 后台推送：保养提醒无载荷；急救 SOS v242 带加密载荷（标题/医院/位置），点击打开对应栏。
 self.addEventListener('push', e => {
   const zh = String((self.navigator && self.navigator.language) || '').toLowerCase().startsWith('zh');
   let title = zh ? 'TeHappy 保养提醒' : 'TeHappy maintenance reminder';
   let body = zh ? '有保养项目快到期或已到期，打开 TeHappy 看详情并预约。'
     : 'A maintenance item is due soon or overdue. Open TeHappy for details and book service.';
+  let tag = 'tehappy-maintenance', url = './#maintenance', urgent = false;
   try {
-    if (e.data) { const d = e.data.json(); if (d.title) title = d.title; if (d.body) body = d.body; }
+    if (e.data) {
+      const d = e.data.json();
+      if (d.title) title = d.title;
+      if (d.body) body = d.body;
+      if (d.tag) tag = d.tag;
+      if (d.url) url = d.url;
+      urgent = tag === 'tehappy-sos';
+    }
   } catch (err) {}
   e.waitUntil(self.registration.showNotification(title, {
-    body, icon: 'icons/icon-192.png', tag: 'tehappy-maintenance',
-    data: { url: './#maintenance' }
+    body, icon: 'icons/icon-192.png', tag,
+    requireInteraction: urgent,
+    vibrate: urgent ? [500, 250, 500, 250, 500] : undefined,
+    data: { url }
   }));
 });
 self.addEventListener('notificationclick', e => {
