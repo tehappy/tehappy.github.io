@@ -237,7 +237,8 @@ nav.tabbar a.on{color:var(--red)}
 .charge-meta{text-align:center;color:var(--muted);font-size:13.5px;margin:10px 0 0}
 /* 急救 SOS v230；资料表单 v236 与全站面板统一 */
 .sos-form{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px;-webkit-text-size-adjust:100%;text-size-adjust:100%}
-.sos-form label{font-size:13px;line-height:1.45;color:var(--muted);gap:5px;min-width:0;max-width:100%}
+.sos-form label{display:flex;flex-direction:column;font-size:13px;line-height:1.45;color:var(--muted);gap:5px;min-width:0;max-width:100%}
+.sos-form label .maint-input{margin-top:auto}
 .sos-form .maint-input{display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box;min-height:48px;padding:11px 12px;text-align:left;font-size:16px;line-height:1.35;border-radius:12px}
 .sos-form .maint-input::placeholder{color:var(--muted);opacity:.85;font-size:15px}
 .sos-form .span2{grid-column:1/-1}
@@ -263,7 +264,8 @@ nav.tabbar a.on{color:var(--red)}
 .sos-form-actions .btn{width:100%;min-width:0;min-height:48px;box-sizing:border-box;font-size:15px;border-radius:14px}
 .sos-form-actions .btn .row{white-space:normal;text-align:center}
 /* 短信验证状态 v243：号码下方小徽章，文字换行不截断 */
-.sos-verify-badge{display:block;margin-top:2px;padding:5px 9px;border-radius:999px;border:1px solid var(--line);background:var(--surface2);color:var(--muted);font-size:12.5px;font-weight:700;line-height:1.4;text-align:center;overflow-wrap:anywhere;box-sizing:border-box}
+.sos-label-row{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:19px}
+.sos-verify-badge{display:inline-flex;align-items:center;flex:none;margin:0;padding:1px 7px;border-radius:999px;border:1px solid var(--line);background:var(--surface2);color:var(--muted);font-size:11px;font-weight:700;line-height:1.5;white-space:nowrap;box-sizing:border-box}
 .sos-verify-badge[hidden]{display:none}
 .sos-verify-badge.ok{color:var(--green);background:var(--green-bg);border-color:var(--green)}
 .sos-verify-badge.wait{color:var(--amber);background:var(--amber-bg);border-color:var(--amber-line)}
@@ -1099,14 +1101,14 @@ window.TL=(function(){
     <p class="state">提前填好，SOS 时大字显示给救援人员。医疗资料只存在这台手机里；家人号码保存后会发到服务器查短信验证状态，验证通过后 SOS 才能自动发短信、打电话。</p>
     <div class="maint-grid sos-form">
       <label>家人1称呼<input class="maint-input" id="sosFamily1Name" type="text" autocomplete="off" placeholder="如：老婆"></label>
-      <label>家人1手机号<input class="maint-input" id="sosFamily1Phone" type="tel" inputmode="tel" autocomplete="off" placeholder="778 000 0000"><span class="sos-verify-badge" id="sosFamily1Verify" hidden></span></label>
+      <label><span class="sos-label-row"><span>家人1手机号</span><span class="sos-verify-badge" id="sosFamily1Verify" hidden></span></span><input class="maint-input" id="sosFamily1Phone" type="tel" inputmode="tel" autocomplete="off" placeholder="778 000 0000"></label>
       <label>家人2称呼<input class="maint-input" id="sosFamily2Name" type="text" autocomplete="off" placeholder="如：爸爸"></label>
-      <label>家人2手机号<input class="maint-input" id="sosFamily2Phone" type="tel" inputmode="tel" autocomplete="off" placeholder="778 000 0000"><span class="sos-verify-badge" id="sosFamily2Verify" hidden></span></label>
+      <label><span class="sos-label-row"><span>家人2手机号</span><span class="sos-verify-badge" id="sosFamily2Verify" hidden></span></span><input class="maint-input" id="sosFamily2Phone" type="tel" inputmode="tel" autocomplete="off" placeholder="778 000 0000"></label>
       <label>血型<select class="maint-input" id="sosBlood" autocomplete="off"><option value="">请选择</option><option value="A型">A型</option><option value="B型">B型</option><option value="AB型">AB型</option><option value="O型">O型</option><option value="不知道">不知道</option></select></label>
       <label>过敏<button class="maint-input sos-allergy-btn" id="sosAllergyBtn" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="sos-allergy-summary placeholder" id="sosAllergySummary" data-no-i18n="1">请选择</span></button></label>
       <label class="span2">常用药<input class="maint-input" id="sosMeds" type="text" autocomplete="off" placeholder="没有填无"></label>
       <label>紧急联系人姓名<input class="maint-input" id="sosContactName" type="text" autocomplete="off" placeholder="如：老婆"></label>
-      <label>紧急联系人电话<input class="maint-input" id="sosContactPhone" type="tel" inputmode="tel" autocomplete="off" placeholder="778 000 0000"><span class="sos-verify-badge" id="sosContactVerify" hidden></span></label>
+      <label><span class="sos-label-row"><span>紧急联系人电话</span><span class="sos-verify-badge" id="sosContactVerify" hidden></span></span><input class="maint-input" id="sosContactPhone" type="tel" inputmode="tel" autocomplete="off" placeholder="778 000 0000"></label>
     </div>
     <div class="sos-form-actions">
       <button class="btn primary" id="sosProfileSave" type="button"><span class="row">保存急救资料</span></button>
