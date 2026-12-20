@@ -1,4 +1,4 @@
-const CACHE = 'tehappy-v274-roadtrip-combo';
+const CACHE = 'tehappy-v275-sos-fix';
 const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()).catch(() => self.skipWaiting()));
@@ -55,6 +55,7 @@ self.addEventListener('push', e => {
   e.waitUntil(self.registration.showNotification(title, {
     body, icon: 'icons/icon-192.png', tag,
     requireInteraction: urgent,
+    renotify: urgent,
     vibrate: urgent ? [500, 250, 500, 250, 500] : undefined,
     data: { url }
   }));
