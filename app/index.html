@@ -1273,7 +1273,7 @@ window.TL=(function(){
       <div class="charge-ticks"><span class="tick-50">50%</span><span class="tick-80">80%</span><span class="tick-100">100%</span></div>
     </div>
     <div class="charge-live-line" id="chargeLiveLine">
-      <span id="chargePower">-- kW</span><span class="dot">·</span><span id="chargeRate">--</span><span class="dot">·</span><span id="chargeAdded">--</span><span class="dot">·</span><span id="chargeCost">费用 —</span>
+      <span id="chargePower">-- kW</span><span class="dot">·</span><span id="chargeRate">--</span><span class="dot">·</span><span id="chargeAdded">--</span><span class="dot">·</span><span id="chargeRangeAdded">--</span><span class="dot">·</span><span id="chargeCost">费用 —</span>
     </div>
     <p class="charge-cost-basis" id="chargeCostBasis" style="display:none"></p>
     <div class="charge-tip" id="chargeTip80" style="display:none"><span class="tip-ic">i</span><div><div class="tip-t">充电提示</div><div class="tip-s">日常驾驶建议充到80%，长途再充满。</div></div></div>
@@ -3928,6 +3928,7 @@ function renderChargeCard(data){
   set('chargeRate',rate?(TU.dist==='mi'?Math.round(rate.kmh*0.621371)+' mi/hr'
     :Math.round(rate.kmh)+' km/hr')+(rate.estimated?'（推算）':''):'--');
   set('chargeAdded',charging.energy_added_kwh!=null?'+'+charging.energy_added_kwh+' kWh':'--');
+  set('chargeRangeAdded',charging.range_added_km!=null?'+'+TU.fmtDist(charging.range_added_km):'--');
   const cost=chargeCostInfo(data);
   set('chargeCost',cost.text);
   set('chargeCostBasis',cost.basis);show('chargeCostBasis',!!cost.basis);
