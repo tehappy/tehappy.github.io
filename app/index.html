@@ -487,6 +487,19 @@ label.sched-row:has(>input[type=checkbox]){min-height:48px;margin:2px 0;cursor:p
 /* QA 修：英文 tab 长词（Navigate/Controls/Charging）13px 在 8 等分里硬断词 */
 html[lang="en"] nav.tabbar a{font-size:11px;letter-spacing:-.2px;overflow-wrap:break-word}
 html[lang="en"] .btn.quick{font-size:14px}
+
+/* v263 模式卡统一排版 */
+.mode-card{padding:18px}
+.mode-card .panel-head{gap:12px;flex-wrap:nowrap}
+.mode-card .panel-head h3{font-size:18px;line-height:1.3}
+.mode-card .state{margin:12px 0 0;font-size:14px;line-height:1.55}
+.mode-card .chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0 0}
+.mode-card .chip{display:flex;align-items:center;justify-content:center;text-align:center;min-height:36px;box-sizing:border-box;padding:7px 8px;line-height:1.4}
+.mode-card .chip:last-child:nth-child(odd){grid-column:1/-1}
+.mode-card .btns{margin-top:12px;gap:10px}
+.mode-card .btn{min-height:58px;padding:10px;justify-content:center}
+.mode-card .mode-sub{display:block;color:#ff8fb3;font-size:13.5px;line-height:1.35;margin-top:3px;text-align:center}
+.mode-card .hint{margin:12px 0 0}
 </style>
 <script>
 /* 单位按浏览器语言地区判断：CA CAD+km / US USD+mile+°F / MX MXN+km / GB GBP+mile / 欧洲 EUR+km+bar。
@@ -1514,24 +1527,24 @@ window.TL=(function(){
   </div>
 
   <div class="sec-head" id="modes" style="margin-top:26px"><h2>模式</h2><span>一键执行</span></div>
-  <div class="panel" id="goddess">
+  <div class="panel mode-card" id="goddess">
     <div class="panel-head"><span class="icon-tile big" style="background:#5c2740;color:#ff8fb3"><svg class="ic"><use href="#i-heart"/></svg></span><h3>女神温暖舒适模式</h3></div>
     <p class="state">她坐哪边，哪边就暖</p>
     <div class="chips"><span class="chip">她那边 <span data-temp-c="24"></span></span><span class="chip">座椅加热 2 档</span><span class="chip">另一边 <span data-temp-c="22"></span></span></div>
     <div class="btns">
-      <button class="btn" data-cmd="女神在驾驶，开女神温暖舒适模式" data-action='climate-on|set-temp:{"temp":24,"passenger_temp":22}|seat-heat:{"seat":0,"level":2}'><span class="row"><svg class="ic"><use href="#i-heart"/></svg>女神在驾驶</span><small style="display:block;color:#ff8fb3;margin-top:4px"><span data-temp-c="24"></span> + 座椅加热</small></button>
-      <button class="btn" data-cmd="女神在副驾，开女神温暖舒适模式" data-action='climate-on|set-temp:{"temp":22,"passenger_temp":24}|seat-heat:{"seat":1,"level":2}'><span class="row"><svg class="ic"><use href="#i-heart"/></svg>女神在副驾</span><small style="display:block;color:#ff8fb3;margin-top:4px"><span data-temp-c="24"></span> + 座椅加热</small></button>
+      <button class="btn" data-cmd="女神在驾驶，开女神温暖舒适模式" data-action='climate-on|set-temp:{"temp":24,"passenger_temp":22}|seat-heat:{"seat":0,"level":2}'><span class="row"><svg class="ic"><use href="#i-heart"/></svg>女神在驾驶</span><small class="mode-sub"><span data-temp-c="24"></span> + 座椅加热</small></button>
+      <button class="btn" data-cmd="女神在副驾，开女神温暖舒适模式" data-action='climate-on|set-temp:{"temp":22,"passenger_temp":24}|seat-heat:{"seat":1,"level":2}'><span class="row"><svg class="ic"><use href="#i-heart"/></svg>女神在副驾</span><small class="mode-sub"><span data-temp-c="24"></span> + 座椅加热</small></button>
     </div>
   </div>
-  <div class="panel" id="rearwarm">
+  <div class="panel mode-card" id="rearwarm">
     <div class="panel-head"><span class="icon-tile big tone-red"><svg class="ic"><use href="#i-seat"/></svg></span><h3>后排温暖模式</h3></div>
     <p class="state">后排有人坐，一键暖后排</p>
     <div class="chips"><span class="chip">后排左座椅加热</span><span class="chip">后排右座椅加热</span></div>
     <div class="btns">
-      <button class="btn wide" data-cmd="开后排温暖模式" data-action='seat-heat:{"seat":2,"level":2}|seat-heat:{"seat":5,"level":2}'><span class="row"><svg class="ic"><use href="#i-seat"/></svg>开后排温暖模式</span><small style="display:block;color:#ff8fb3;margin-top:4px">后排左右座椅加热</small></button>
+      <button class="btn wide" data-cmd="开后排温暖模式" data-action='seat-heat:{"seat":2,"level":2}|seat-heat:{"seat":5,"level":2}'><span class="row"><svg class="ic"><use href="#i-seat"/></svg>开后排温暖模式</span><small class="mode-sub">后排左右座椅加热</small></button>
     </div>
   </div>
-  <div class="panel" id="freshair">
+  <div class="panel mode-card" id="freshair">
     <div class="panel-head"><span class="icon-tile big tone-blue"><svg class="ic"><use href="#i-shield"/></svg></span><h3>除异味模式</h3></div>
     <p class="state">车里有味、路过臭味路段，一键过滤空气</p>
     <div class="chips"><span class="chip">生化防御过滤</span><span class="chip">空调开</span><span class="chip">1小时自动关</span></div>
@@ -1541,12 +1554,12 @@ window.TL=(function(){
       <button class="btn" data-cmd="关空调" data-action='climate-off'><span class="row">关空调</span></button>
     </div>
   </div>
-  <div class="panel" id="parkprotect">
+  <div class="panel mode-card" id="parkprotect">
     <div class="panel-head"><span class="icon-tile big tone-blue"><svg class="ic"><use href="#i-shield"/></svg></span><h3>停车场防鼠虫模式</h3></div>
     <p class="state" id="parkProtectState">🟢 开着：停车离开后自动执行，不用按</p>
     <div class="chips"><span class="chip">内循环关进风口</span><span class="chip">关车窗</span><span class="chip">锁车</span><span class="chip">哨兵开</span></div>
   </div>
-  <div class="panel" id="snow">
+  <div class="panel mode-card" id="snow">
     <div class="panel-head"><span class="icon-tile big tone-cyan"><svg class="ic"><use href="#i-snow"/></svg></span><h3>雪天模式</h3></div>
     <p class="state">冬天一键：预热 + 前挡除霜 + 座椅/方向盘加热 + 充电上限 90%</p>
     <div class="chips"><span class="chip">预热空调 <span data-temp-c="22"></span></span><span class="chip">前挡最大除霜</span><span class="chip">倒后镜加热</span><span class="chip">主驾座椅加热</span><span class="chip">方向盘加热</span><span class="chip">充电上限 90%</span></div>
@@ -1558,7 +1571,7 @@ window.TL=(function(){
       <button class="btn" data-cmd="锁车" data-action='lock'><span class="row"><svg class="ic"><use href="#i-lock"/></svg>锁车</span></button>
     </div>
   </div>
-  <div class="panel" id="rain">
+  <div class="panel mode-card" id="rain">
     <div class="panel-head"><span class="icon-tile big tone-cyan"><svg class="ic"><use href="#i-defrost"/></svg></span><h3>暴雨模式</h3></div>
     <p class="state">一键：空调除湿 + 前挡最大除雾，玻璃不起雾</p>
     <div class="chips"><span class="chip">空调除湿</span><span class="chip">前挡最大除雾</span><span class="chip">倒后镜加热</span></div>
@@ -1570,7 +1583,7 @@ window.TL=(function(){
       <button class="btn" data-cmd="锁车" data-action='lock'><span class="row"><svg class="ic"><use href="#i-lock"/></svg>锁车</span></button>
     </div>
   </div>
-  <div class="panel" id="fog">
+  <div class="panel mode-card" id="fog">
     <div class="panel-head"><span class="icon-tile big tone-cyan"><svg class="ic"><use href="#i-wind"/></svg></span><h3>大雾模式</h3></div>
     <p class="state">一键：空调除湿 + 前挡最大除雾</p>
     <div class="chips"><span class="chip">空调除湿</span><span class="chip">前挡最大除雾</span><span class="chip">倒后镜加热</span></div>
@@ -1580,7 +1593,7 @@ window.TL=(function(){
       <button class="btn" data-cmd="打开哨兵模式" data-action='sentry-on'><span class="row"><svg class="ic"><use href="#i-shield"/></svg>哨兵开</span></button>
     </div>
   </div>
-  <div class="panel" id="heat">
+  <div class="panel mode-card" id="heat">
     <div class="panel-head"><span class="icon-tile big tone-cyan"><svg class="ic"><use href="#i-flame"/></svg></span><h3>高温暴晒模式</h3></div>
     <p class="state">一键：空调降温 <span data-temp-c="21"></span> + 车窗通风散热</p>
     <div class="chips"><span class="chip">空调降温 <span data-temp-c="21"></span></span><span class="chip">车窗通风散热</span></div>
@@ -1590,7 +1603,7 @@ window.TL=(function(){
       <button class="btn" data-cmd="车窗通风" data-action='windows-vent'><span class="row"><svg class="ic"><use href="#i-wind"/></svg>车窗通风</span></button>
     </div>
   </div>
-  <div class="panel" id="trip">
+  <div class="panel mode-card" id="trip">
     <div class="panel-head"><span class="icon-tile big tone-cyan"><svg class="ic"><use href="#i-route"/></svg></span><h3>长途模式</h3></div>
     <p class="state">一键：充电上限 100%（长途才充满）</p>
     <div class="chips"><span class="chip">充电上限 100%</span></div>
@@ -1600,7 +1613,7 @@ window.TL=(function(){
       <button class="btn" data-cmd="打开哨兵模式" data-action='sentry-on'><span class="row"><svg class="ic"><use href="#i-shield"/></svg>哨兵开</span></button>
     </div>
   </div>
-  <div class="panel" id="camp">
+  <div class="panel mode-card" id="camp">
     <div class="panel-head"><span class="icon-tile big tone-cyan"><svg class="ic"><use href="#i-moon"/></svg></span><h3>露营/车宿模式</h3></div>
     <p class="state">一键全部搞定，不用点车屏幕：保持空调 <span data-temp-c="21"></span> 过夜 + 关窗 + 锁车门 + 开哨兵</p>
     <div class="chips"><span class="chip">保持空调 <span data-temp-c="21"></span></span><span class="chip">关车窗</span><span class="chip">锁车</span><span class="chip">哨兵开</span></div>
@@ -1611,7 +1624,7 @@ window.TL=(function(){
     </div>
     <p class="hint">睡前请关掉手机蓝牙：手机钥匙在车里会被感应，外面拉把手可能解锁。关蓝牙后外面开不了门，哨兵和空调照常；早上开回蓝牙即可。</p>
   </div>
-  <div class="panel" id="pickup">
+  <div class="panel mode-card" id="pickup">
     <div class="panel-head"><span class="icon-tile big tone-cyan"><svg class="ic"><use href="#i-flash"/></svg></span><h3>接人模式</h3></div>
     <p class="state">一键：闪灯 + 鸣笛，停车场找车</p>
     <div class="chips"><span class="chip">闪灯</span><span class="chip">鸣笛</span></div>
@@ -1623,7 +1636,7 @@ window.TL=(function(){
   </div>
 
 
-  <div class="panel" id="sleepmode">
+  <div class="panel mode-card" id="sleepmode">
     <div class="panel-head"><span class="icon-tile big tone-blue"><svg class="ic"><use href="#i-moon"/></svg></span><h3>休眠省电模式</h3></div>
     <p class="state" id="sleepState">只能在家用：在家停车场拿东西、整理内饰后按一下，车更快睡着省电</p>
     <div class="chips"><span class="chip">关空调</span><span class="chip">关哨兵</span><span class="chip">低功耗</span><span class="chip">关窗锁车</span></div>
@@ -1633,7 +1646,7 @@ window.TL=(function(){
     <p class="hint">公共区域不能开休眠，要留着哨兵；在外面按会被拦下。下次上车开车自动唤醒退出休眠，哨兵照常按规则开关。</p>
   </div>
 
-  <div class="panel" id="storage">
+  <div class="panel mode-card" id="storage">
     <div class="panel-head"><span class="icon-tile big tone-green"><svg class="ic"><use href="#i-battery"/></svg></span><h3>远行存放保护电池模式</h3></div>
     <p class="state">去远门几星期到一个月：车插着电停着，自动维护电池</p>
     <div class="chips"><span class="chip">充电上限50%</span><span class="chip">关哨兵</span><span class="chip">关过热保护</span><span class="chip">关空调保持</span><span class="chip">内循环关进风口防小动物</span><span class="chip">关窗锁车</span></div>
