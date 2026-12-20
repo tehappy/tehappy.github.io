@@ -1,4 +1,4 @@
-const CACHE = 'tehappy-v275-sos-fix';
+const CACHE = 'tehappy-v276-sos-nav-push';
 const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()).catch(() => self.skipWaiting()));
@@ -49,16 +49,20 @@ self.addEventListener('push', e => {
       if (d.body) body = d.body;
       if (d.tag) tag = d.tag;
       if (d.url) url = d.url;
-      urgent = tag === 'tehappy-sos';
+      urgent = tag.indexOf('tehappy-sos') === 0;
     }
   } catch (err) {}
+  // v276：iOS 对 requireInteraction/vibrate 支持不一，带选项失败时
+  // 立刻用最简选项再显示，绝不能因为选项问题整条通知消失。
   e.waitUntil(self.registration.showNotification(title, {
     body, icon: 'icons/icon-192.png', tag,
     requireInteraction: urgent,
-    renotify: urgent,
+    renotify: true,
     vibrate: urgent ? [500, 250, 500, 250, 500] : undefined,
     data: { url }
-  }));
+  }).catch(() => self.registration.showNotification(title, {
+    body, icon: 'icons/icon-192.png', tag, data: { url }
+  })));
 });
 self.addEventListener('notificationclick', e => {
   e.notification.close();
