@@ -1,7 +1,7 @@
-const CACHE = 'tehappy-v243-twilio-ready';
+const CACHE = 'tehappy-v244-boot-fix';
 const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()).catch(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
@@ -9,17 +9,25 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   const url = new URL(e.request.url);
-  // 真实车辆数据绝不进离线缓存；跨域 API 请求直接走网络。
   if (url.origin !== self.location.origin || url.pathname.endsWith('/api/status')) return;
+  const isNav = e.request.mode === 'navigate';
   e.respondWith(
     fetch(e.request).then(res => {
-      const copy = res.clone();
-      caches.open(CACHE).then(c => c.put(e.request, copy));
-      return res;
-    }).catch(() => caches.match(e.request))
+      if (res && res.ok) {
+        const copy = res.clone();
+        caches.open(CACHE).then(c => c.put(e.request, copy)).catch(() => {});
+        return res;
+      }
+      throw new Error('bad response');
+    }).catch(async () => {
+      const cached = await caches.match(e.request, { ignoreSearch: true })
+        || (isNav ? await caches.match('index.html') || await caches.match('./') : null);
+      if (cached) return cached;
+      if (isNav) return new Response('<!doctype html><meta charset="utf-8"><body style="background:#101214;color:#fff;font-family:system-ui;text-align:center;padding:40px"><h2>TeHappy 打开失败</h2><p>网络或缓存异常，请点下面重新打开。</p><button onclick="location.reload()" style="font-size:18px;padding:14px 26px;border-radius:14px;border:none;background:#cc1f26;color:#fff;font-weight:700">重新打开</button></body>', { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+      return Response.error();
+    })
   );
 });
-// 后台推送：保养提醒无载荷；急救 SOS v242 带加密载荷（标题/医院/位置），点击打开对应栏。
 self.addEventListener('push', e => {
   const zh = String((self.navigator && self.navigator.language) || '').toLowerCase().startsWith('zh');
   let title = zh ? 'TeHappy 保养提醒' : 'TeHappy maintenance reminder';

@@ -16,8 +16,8 @@
 <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <style>
-:root{--bg:#eef0f2;--surface:#fff;--surface2:#f5f6f7;--ink:#171a1d;--muted:#68707a;--line:#dde1e5;--red:#cc1f26;--red-bg:#fdecec;--green:#14804a;--green-bg:#e6f4ec;--amber:#9a6200;--amber-bg:#fff3d6;--amber-line:#ecd28a;--blue:#1769c2;--blue-bg:#e7f0fb;--cyan:#0e7490;--cyan-bg:#e0f2f7;--graphite:#23272c;--shadow:0 10px 30px rgba(23,26,29,.08);--radius:20px}
-@media(prefers-color-scheme:dark){:root{--bg:#101214;--surface:#1a1d20;--surface2:#22262a;--ink:#f2f4f6;--muted:#9aa3ad;--line:#2e3339;--red:#ff5a5f;--red-bg:#3a1e20;--green:#4cc38a;--green-bg:#173528;--amber:#f5c04e;--amber-bg:#33290f;--amber-line:#6b5518;--blue:#6db3f2;--blue-bg:#182c42;--cyan:#67d7f0;--cyan-bg:#12313d;--graphite:#0b0d0f;--shadow:0 10px 30px rgba(0,0,0,.35)}}
+:root{--panel:#fff;--bg:#eef0f2;--surface:#fff;--surface2:#f5f6f7;--ink:#171a1d;--muted:#68707a;--line:#dde1e5;--red:#cc1f26;--red-bg:#fdecec;--green:#14804a;--green-bg:#e6f4ec;--amber:#9a6200;--amber-bg:#fff3d6;--amber-line:#ecd28a;--blue:#1769c2;--blue-bg:#e7f0fb;--cyan:#0e7490;--cyan-bg:#e0f2f7;--graphite:#23272c;--shadow:0 10px 30px rgba(23,26,29,.08);--radius:20px}
+@media(prefers-color-scheme:dark){:root{--panel:#1a1d20;--bg:#101214;--surface:#1a1d20;--surface2:#22262a;--ink:#f2f4f6;--muted:#9aa3ad;--line:#2e3339;--red:#ff5a5f;--red-bg:#3a1e20;--green:#4cc38a;--green-bg:#173528;--amber:#f5c04e;--amber-bg:#33290f;--amber-line:#6b5518;--blue:#6db3f2;--blue-bg:#182c42;--cyan:#67d7f0;--cyan-bg:#12313d;--graphite:#0b0d0f;--shadow:0 10px 30px rgba(0,0,0,.35)}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 input,select,textarea{max-width:100%;min-width:0;box-sizing:border-box}input[type=date],input[type=time]{-webkit-appearance:none;appearance:none}
 html{scroll-behavior:smooth;overflow-x:clip;max-width:100%}body{overflow-x:clip;max-width:100%;touch-action:pan-y;position:relative}img,video{max-width:100%}.wrap{width:100%}.grid>*,.mini-grid>*,.btns>*,.card,section{min-width:0;max-width:100%}.row-item .v{white-space:normal;word-break:break-word;text-align:right}
@@ -604,6 +604,34 @@ window.TL=(function(){
 </script>
 </head>
 <body>
+<script>
+/* v244 启动看门狗：黑屏/初始化失败时给出可点恢复，不留黑屏 */
+(function(){
+  try{if('scrollRestoration' in history)history.scrollRestoration='manual';}catch(e){}
+  window.__tehappyBootOk=false;
+  function showRecovery(msg){
+    if(document.getElementById('bootRecovery'))return;
+    var d=document.createElement('div');d.id='bootRecovery';
+    d.style.cssText='position:fixed;inset:0;z-index:999;background:#101214;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:28px;text-align:center;font-family:system-ui,sans-serif';
+    d.innerHTML='<div style="font-size:24px;font-weight:800">TeHappy 打开失败</div><div style="font-size:16px;line-height:1.6;max-width:420px">可能是更新缓存损坏。点下面按钮清缓存重新打开，车辆和资料不会丢。</div><button id="bootRecoveryBtn" style="font-size:18px;font-weight:700;padding:14px 26px;border-radius:14px;border:none;background:#cc1f26;color:#fff">清缓存重新打开</button>';
+    (document.body||document.documentElement).appendChild(d);
+    document.getElementById('bootRecoveryBtn').onclick=function(){
+      var done=function(){location.reload();};
+      try{
+        var jobs=[];
+        if(window.caches&&caches.keys)jobs.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}));
+        if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)jobs.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister();}));}));
+        Promise.all(jobs).then(done).catch(done);
+      }catch(e){done();}
+    };
+  }
+  window.addEventListener('error',function(e){if(!window.__tehappyBootOk)setTimeout(function(){showRecovery(e&&e.message);},300);});
+  setTimeout(function(){
+    var h=document.querySelector('h1');
+    if(!h||getComputedStyle(h).display==='none'||!document.body||document.body.innerText.length<100)showRecovery('timeout');
+  },6000);
+})();
+</script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-battery" viewBox="0 0 24 24"><rect x="2" y="8" width="17" height="8" rx="2"/><path d="M22 11v2"/><path d="M6 11v2M10 11v2" stroke-width="2.4"/></symbol>
 <symbol id="i-route" viewBox="0 0 24 24"><path d="M12 3l6.5 17-6.5-4.2L5.5 20z"/><path d="M12 3v12.8"/></symbol>
@@ -5137,6 +5165,16 @@ menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.style.
         +L('。也可以在车屏导航里搜「hospital」。','. Or search “hospital” in car navigation.');
     }
   });
+})();
+</script>
+<script>
+/* v244 初始化完成标记 + 遮罩复位，防止打开即黑屏 */
+(function(){
+  ['sosModal','sosAllergySheet','maintAlertModal','updateNotesModal','moreMenu'].forEach(function(id){var el=document.getElementById(id);if(el)el.style.display='none';});
+  ['sosFsdPrompt','sosArrivalPrompt'].forEach(function(id){var el=document.getElementById(id);if(el)el.hidden=true;});
+  if(!location.hash)window.scrollTo(0,0);
+  window.__tehappyBootOk=true;
+  var r=document.getElementById('bootRecovery');if(r)r.remove();
 })();
 </script>
 </body>
