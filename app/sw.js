@@ -1,4 +1,4 @@
-const CACHE = 'tehappy-v259-no-copy-booking';
+const CACHE = 'tehappy-v260-plain-words';
 const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()).catch(() => self.skipWaiting()));
@@ -25,8 +25,8 @@ self.addEventListener('fetch', e => {
       if (cached) return cached;
       if (isNav) {
         const hant = /^zh[-_](hant|tw|hk|mo)([-_]|$)/.test(String((self.navigator && self.navigator.language) || '').toLowerCase());
-        const t = hant ? ['TeHappy 開啟失敗','網路或快取異常，請點下面重新開啟。','重新開啟']
-                       : ['TeHappy 打开失败','网络或缓存异常，请点下面重新打开。','重新打开'];
+        const t = hant ? ['TeHappy 開啟失敗','網路異常，請點下面重新開啟。','重新開啟']
+                       : ['TeHappy 打开失败','网络异常，请点下面重新打开。','重新打开'];
         return new Response('<!doctype html><meta charset="utf-8"><body style="background:#101214;color:#fff;font-family:system-ui;text-align:center;padding:40px"><h2>'+t[0]+'</h2><p>'+t[1]+'</p><button onclick="location.reload()" style="font-size:18px;padding:14px 26px;border-radius:14px;border:none;background:#cc1f26;color:#fff;font-weight:700">'+t[2]+'</button></body>', { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
       }
       return Response.error();
