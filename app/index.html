@@ -832,6 +832,7 @@ window.TL=(function(){
   DICT['繁體中文 Traditional']='Traditional Chinese';DICT['English 英文']='English';
   DICT['语言 Language']='Language';
   DICT['繁體中文']='Traditional Chinese';DICT['简体']='Simplified';DICT['繁体']='Traditional';
+  DICT['能力边界：App 不能远程启动 FSD、开车、刹车或停车。救人模式 10 秒倒计时结束会自动改导航去医院、自动通知家人（不用点短信）、闪灯鸣笛、解锁车门（不再二次确认，倒计时内点取消就是确认机制）；自动短信还没开通（部署中），开通后也会自动发。']='Limits: the app cannot start FSD, drive, brake, or park remotely. When the 10-second rescue countdown ends it automatically reroutes navigation to the hospital, alerts family (no texting needed), flashes lights, honks, and unlocks the doors (no second confirmation — tapping Cancel during the countdown is the confirmation). Automatic texts are not live yet (deploying); once live they will also send automatically.';
   var PHRASES=Object.keys(DICT).filter(function(k){return k.length>=2;})
     .sort(function(a,b){return b.length-a.length;});
   /* 繁體（台灣用詞）v253：片語優先 + 逐字對照。只翻顯示文字，
@@ -5410,7 +5411,7 @@ menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.style.
     <h3 style="margin:0;font-size:28px;color:#e5484d">急救 SOS</h3>
     <div class="sos-countdown" id="sosCountdown" hidden>
       <h4>即将启动救人模式</h4>
-      <div class="sos-count-num" id="sosCountNum">30</div>
+      <div class="sos-count-num" id="sosCountNum">10</div>
       <p>秒后自动改导航到最近医院、自动通知家人、闪灯鸣笛、解锁车门。误触发或改变主意，马上点取消。</p>
       <p class="sos-count-hospital" id="sosCountHospital">正在找最近医院…</p>
       <div class="sos-count-actions">
@@ -5441,7 +5442,7 @@ menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.style.
     <div id="sosSmsBox"></div>
     <div class="sos-med" id="sosMedicalCard"></div>
     <p class="sos-boundary">FSD 说明：FSD 已经开着时，改导航去医院车会自己开过去；没开 FSD 要在车屏或方向盘上启动，App 不能远程启动 FSD、开车或刹车。</p>
-    <p class="sos-boundary">能力边界：App 不能远程启动 FSD、开车、刹车或停车。救人模式倒计时结束会自动改导航去医院、自动通知家人（不用点短信）、闪灯鸣笛、解锁车门（不再二次确认，倒计时内点取消就是确认机制）；自动短信还没开通（部署中），开通后也会自动发。</p>
+    <p class="sos-boundary">能力边界：App 不能远程启动 FSD、开车、刹车或停车。救人模式 10 秒倒计时结束会自动改导航去医院、自动通知家人（不用点短信）、闪灯鸣笛、解锁车门（不再二次确认，倒计时内点取消就是确认机制）；自动短信还没开通（部署中），开通后也会自动发。</p>
     <button class="sos-action" id="sosCloseBtn" type="button">关闭急救面板</button>
   </div>
   <div class="sos-fsd" id="sosFsdPrompt" hidden role="alertdialog" aria-modal="true" aria-label="请手动启动 FSD">
@@ -5984,7 +5985,7 @@ menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.style.
   }
   function openSos(){
     renderSos();$('sosModal').style.display='flex';
-    startRescueCountdown(30000);
+    startRescueCountdown(10000);
   }
   function closeSos(){
     hideFsdPrompt();
@@ -6116,7 +6117,7 @@ menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.style.
   });
 
 
-  /* 救人模式 v237：倒计时30秒可取消，结束自动导航医院+闪灯鸣笛+解锁+语音+打开短信/拨号。
+  /* 救人模式 v237/v279：倒计时10秒可取消，结束自动导航医院+闪灯鸣笛+解锁+语音+打开短信/拨号。
      边界：不能远程启动FSD/开车/刹车，不能自动发短信/拨号（最后一下要点）。 */
   var audioCtx=null,sirenOsc=null,sirenGain=null,sirenTimer=null;
   function initAudio(){
