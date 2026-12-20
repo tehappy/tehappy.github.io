@@ -2834,7 +2834,9 @@ async function loadNearbyOtherCharging(){
     const lat=el.lat??(el.center&&el.center.lat),lon=el.lon??(el.center&&el.center.lon);
     if(lat==null||lon==null)return null;
     const price=otherChargePrice(tags);
+    const stStreet=(tags['addr:street']||'').trim(),stNum=(tags['addr:housenumber']||'').trim();
     return{name:tags.name||tags.operator||tags.network||'充电站',operator:tags.operator||tags.network||'',
+      addr:stStreet?((stNum?stNum+' ':'')+stStreet):'',
       lat,lon,distKm:ChargePricing.haversineM(loc.lat,loc.lon,lat,lon)/1000,
       price,parking:otherParkingLabel(tags)};
   }).filter(Boolean);
@@ -2858,7 +2860,9 @@ async function loadNearbyOtherCharging(){
     btn.addEventListener('click',async()=>{
       const st=stations[Number(btn.dataset.otherNav)];if(!st)return;
       try{showToast('发送导航中…');
-        const res=await sendCommand('navigate',{address:st.name+' '+st.lat.toFixed(6)+','+st.lon.toFixed(6)});
+        // 同自驾游：只发坐标+纯地址，不带站名/「充电站」类别名给车屏搜。
+        const res=await sendCommand('navigate',{lat:st.lat,lon:st.lon,
+          address:st.addr||st.lat.toFixed(6)+','+st.lon.toFixed(6)});
         showToast(res&&res.message?res.message:'导航已发送到车上');
       }catch(e){showToast('❌ '+e.message);}
     });
@@ -2915,7 +2919,7 @@ function roadtripItems(data,loc,fallback){
     const lat=el.lat??(el.center&&el.center.lat),lon=el.lon??(el.center&&el.center.lon);
     if(lat==null||lon==null)return null;
     const pn=roadtripPlaceName(tags,fallback);
-    return{name:pn.name,place:pn.place,tags,lat,lon,
+    return{name:pn.name,place:pn.place,addr:pn.addr,tags,lat,lon,
       distKm:ChargePricing.haversineM(loc.lat,loc.lon,lat,lon)/1000};
   }).filter(Boolean).sort((a,b)=>a.distKm-b.distKm);
 }
@@ -2929,17 +2933,21 @@ function roadtripKindCN(t){
   return'';
 }
 // 简单判断：有名字用名字，没名字用街道名+类型；街道地址单独显示。地图没写就不编。
+// addr 是纯街道地址（导航兜底用），不带名字/类别名——车屏会把整串当搜索词，
+// 「过夜停车 49.03,-123…」搜不到（2026-12-20 Sam 实测）。
 function roadtripPlaceName(tags,fallback){
   const t=tags||{};
   const street=(t['addr:street']||t.street||'').trim();
   const num=(t['addr:housenumber']||'').trim();
-  const addr=street?((num?num+' ':'')+street):'';
-  if(t.name)return{name:t.name,place:addr};
+  const city=(t['addr:city']||'').trim();
+  const streetAddr=street?((num?num+' ':'')+street):'';
+  const addr=[streetAddr,city].filter(Boolean).join(', ');
+  if(t.name)return{name:t.name,place:streetAddr,addr};
   const kind=roadtripKindCN(t);
-  if(addr)return{name:addr+(kind?' '+kind:''),place:''};
+  if(streetAddr)return{name:streetAddr+(kind?' '+kind:''),place:'',addr};
   const op=(t.operator||t.brand||'').trim();
-  if(op)return{name:op+(kind?' '+kind:''),place:''};
-  return{name:fallback,place:''};
+  if(op)return{name:op+(kind?' '+kind:''),place:'',addr};
+  return{name:fallback,place:'',addr};
 }
 function roadtripFee(tags){
   const t=tags||{};
@@ -3121,7 +3129,10 @@ function roadtripRender(items,extraFn){
     btn.addEventListener('click',async()=>{
       const it=items[Number(btn.dataset.roadtripNav)];if(!it)return;
       try{showToast('发送导航中…');
-        const res=await sendCommand('navigate',{address:it.name+' '+it.lat.toFixed(6)+','+it.lon.toFixed(6)});
+        // 只发坐标（签名坐标命令直接改目的地）+ 纯街道地址兜底，
+        // 不带地点名/类别名，车屏不会再拿「过夜停车 49.03…」去搜。
+        const res=await sendCommand('navigate',{lat:it.lat,lon:it.lon,
+          address:it.addr||it.lat.toFixed(6)+','+it.lon.toFixed(6)});
         showToast(res&&res.message?res.message:'导航已发送到车上');
       }catch(e){showToast('❌ '+e.message);}
     });

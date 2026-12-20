@@ -1,4 +1,4 @@
-const CACHE = 'tehappy-v284-findcar-smooth';
+const CACHE = 'tehappy-v285-roadtrip-nav-coords';
 const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()).catch(() => self.skipWaiting()));
