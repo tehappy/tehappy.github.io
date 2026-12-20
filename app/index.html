@@ -218,12 +218,16 @@ nav.tabbar a.on{color:var(--red)}
 .charge-slider{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;cursor:pointer;display:block;margin:0}
 .charge-slider::-webkit-slider-runnable-track{height:8px;border-radius:999px;background:var(--charge-track,rgba(128,128,128,.25))}
 .charge-slider::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:24px;height:24px;border-radius:50%;background:#fff;border:1px solid rgba(0,0,0,.18);box-shadow:0 1px 5px rgba(0,0,0,.35);margin-top:-8px}
-.charge-slider::-moz-range-track{height:8px;border-radius:999px;background:rgba(128,128,128,.25)}
-.charge-slider::-moz-range-progress{height:8px;border-radius:999px;background:var(--green)}
+.charge-slider::-moz-range-track{height:8px;border-radius:999px;background:var(--charge-track,rgba(128,128,128,.25))}
+.charge-slider::-moz-range-progress{height:8px;border-radius:999px;background:transparent}
 .charge-slider::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:1px solid rgba(0,0,0,.18);box-shadow:0 1px 5px rgba(0,0,0,.35)}
 .charge-slider:focus-visible{outline:2px solid var(--green);outline-offset:2px;border-radius:8px}
 .charge-slider:disabled{cursor:default;opacity:.75}
-.charge-ticks{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-top:1px;font-variant-numeric:tabular-nums}
+.charge-ticks{position:relative;height:16px;color:var(--muted);font-size:12px;margin-top:1px;font-variant-numeric:tabular-nums}
+.charge-ticks span{position:absolute;top:0;white-space:nowrap}
+.charge-ticks .tick-50{left:0}
+.charge-ticks .tick-80{left:60%;transform:translateX(-50%)}
+.charge-ticks .tick-100{right:0}
 .charge-live-line{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin-top:14px;font-size:15px;font-variant-numeric:tabular-nums}
 .charge-live-line .dot{color:var(--muted)}
 .charge-cost-basis{color:var(--muted);font-size:13px;margin:5px 0 0;line-height:1.5}
@@ -1039,7 +1043,7 @@ window.TL=(function(){
     <div class="charge-limit-row"><span>充电限制：<b id="chargeLimitVal">--</b></span><span class="sep">·</span><span id="chargeLimitState">等真实数据</span></div>
     <div class="charge-slider-wrap">
       <input type="range" class="charge-slider" id="chargeLimitSlider" min="50" max="100" step="1" value="80" aria-label="拖动设置充电上限">
-      <div class="charge-ticks"><span>50%</span><span>80%</span><span>100%</span></div>
+      <div class="charge-ticks"><span class="tick-50">50%</span><span class="tick-80">80%</span><span class="tick-100">100%</span></div>
     </div>
     <div class="charge-live-line" id="chargeLiveLine">
       <span id="chargePower">-- kW</span><span class="dot">·</span><span id="chargeRate">--</span><span class="dot">·</span><span id="chargeAdded">--</span><span class="dot">·</span><span id="chargeCost">费用 —</span>
@@ -3031,7 +3035,7 @@ function renderChargeCard(data){
       :(lim!=null&&isFinite(lim)?Math.max(50,Math.min(100,lim)):Number(slider.value));
     if(!chargeSliderBusy&&lim!=null&&isFinite(lim))slider.value=shownLim;
     slider.disabled=lim==null||!isFinite(lim);
-    const fillPct=lvl!=null&&isFinite(lvl)?Math.max(0,Math.min(100,lvl)):0;
+    const fillPct=lvl!=null&&isFinite(lvl)?Math.max(0,Math.min(100,(lvl-50)/50*100)):0;
     slider.style.setProperty('--charge-track',
       'linear-gradient(90deg,var(--green) 0 '+fillPct+'%,rgba(128,128,128,.25) '+fillPct+'% 100%)');
   }
