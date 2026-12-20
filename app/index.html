@@ -1814,7 +1814,7 @@ DICT['清除停车记录']='Clear parking note';DICT['停车位置照片']='Park
   <div class="panel" id="findCarPanel">
     <div class="panel-head"><span class="icon-tile big tone-blue"><svg class="ic"><use href="#i-pin"/></svg></span><h3>寻车</h3></div>
     <div style="text-align:center;padding:6px 0 2px">
-      <div id="findCarArrow" style="font-size:44px;line-height:1;transition:transform .3s">↑</div>
+      <div id="findCarArrow" style="font-size:44px;line-height:1;transition:transform .15s linear">↑</div>
       <div id="findCarDist" style="font-size:40px;font-weight:800;line-height:1.15">--</div>
       <div class="state" id="findCarDir" style="margin:2px 0">点「开始寻车」，大字显示离车多远、哪个方向，走近数字实时变小。</div>
     </div>
@@ -7194,10 +7194,33 @@ menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.style.
 
 <script>
 /* 寻车 v283（更多里）：距离方向实时 + 闪灯鸣笛 + 步行导航 + 停车记录（楼层区号+照片）。
-   地下/室内 GPS 不准时明确标出，不装准；楼层靠停车时记。 */
+   地下/室内 GPS 不准时明确标出，不装准；楼层靠停车时记。
+   v284 指针平滑：指南针圆形低通滤波 + 异常跳变抑制、手机位置按定位误差加权平滑、
+   距离/方位平滑 + 死区、方向文字滞回、箭头连续角度（不绕圈回转）、渲染限频。 */
 (function(){
   var $=function(id){return document.getElementById(id)};
   var watchId=null,heading=null,carLoc=null,lastPhone=null;
+  /* v284 平滑状态 */
+  var smoothPhone=null,smoothDist=null,smoothBearing=null,shownDirIdx=null,arrowDeg=null;
+  var lastOrientTs=0,lastGpsTs=0,lastRenderTs=0,renderTimer=null,poorGps=false,lastAccShown=null;
+  var orientOutlier={h:null,n:0},gpsOutlier={lat:null,lon:null,n:0};
+  function angDiff(a,b){return ((a-b+540)%360)-180;}
+  function smoothAngle(cur,target,alpha){
+    if(cur==null)return ((target%360)+360)%360;
+    return ((cur+alpha*angDiff(target,cur))%360+360)%360;
+  }
+  function resetSmooth(){
+    heading=null;smoothPhone=null;smoothDist=null;smoothBearing=null;shownDirIdx=null;
+    arrowDeg=null;lastPhone=null;lastOrientTs=0;lastGpsTs=0;poorGps=false;lastAccShown=null;
+    orientOutlier={h:null,n:0};gpsOutlier={lat:null,lon:null,n:0};
+  }
+  function scheduleRender(){
+    /* 指南针事件可达每秒几十次：限频到约 10 次/秒，配合低通滤波指针不抖也不迟钝 */
+    var now=Date.now(),wait=100-(now-lastRenderTs);
+    if(wait<=0){lastRenderTs=now;render();return;}
+    if(renderTimer)return;
+    renderTimer=setTimeout(function(){renderTimer=null;lastRenderTs=Date.now();render();},wait);
+  }
   var DIRS=['北','东北','东','东南','南','西南','西','西北'];
   function havM(a,b,c,d){var R=6371000,x=(c-a)*Math.PI/180,y=(d-b)*Math.PI/180;
     var h=Math.sin(x/2)*Math.sin(x/2)+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(y/2)*Math.sin(y/2);
@@ -7219,22 +7242,71 @@ menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.style.
   function render(){
     if(!carLoc){$('findCarState').textContent='还读不到车辆位置，先刷新车辆状态再寻车。';return;}
     if(!lastPhone){$('findCarDir').textContent='正在定位你的手机…允许定位后显示距离方向。';return;}
-    var m=havM(lastPhone.lat,lastPhone.lon,carLoc.lat,carLoc.lon);
-    var b=bearing(lastPhone.lat,lastPhone.lon,carLoc.lat,carLoc.lon);
-    $('findCarDist').textContent=fmtDist(m);
+    var mRaw=havM(lastPhone.lat,lastPhone.lon,carLoc.lat,carLoc.lon);
+    var bRaw=bearing(lastPhone.lat,lastPhone.lon,carLoc.lat,carLoc.lon);
+    /* 距离平滑：指数平滑 + 0.8 米死区，站着不动数字不跳；大变化直接跟上 */
+    if(smoothDist==null||Math.abs(mRaw-smoothDist)>60)smoothDist=mRaw;
+    else if(Math.abs(mRaw-smoothDist)>=0.8)
+      smoothDist+=(mRaw<30?0.35:0.5)*(mRaw-smoothDist);
+    var m=smoothDist;
+    /* 方位平滑：离车越近方位越容易乱转，平滑越强 */
+    var bAlpha=m<15?0.08:(m<30?0.15:(m<60?0.25:0.4));
+    smoothBearing=smoothAngle(smoothBearing,bRaw,bAlpha);
+    var b=smoothBearing;
+    var distText=fmtDist(m);
+    if($('findCarDist').textContent!==distText)$('findCarDist').textContent=distText;
     var rel=heading==null?b:(b-heading+360)%360;
-    $('findCarArrow').style.transform='rotate('+rel+'deg)';
+    /* 箭头用连续角度：359°→1° 只转 2°，不绕一整圈；小于 0.8° 不动（抖动死区） */
+    if(arrowDeg==null)arrowDeg=rel;
+    else{
+      var step=angDiff(rel,((arrowDeg%360)+360)%360);
+      if(Math.abs(step)>=0.8)arrowDeg+=step;
+    }
+    $('findCarArrow').style.transform='rotate('+arrowDeg.toFixed(1)+'deg)';
+    /* 方向文字滞回：方位越过扇区边界再多 8° 才换字，不在边界来回跳 */
+    var cand=Math.round(b/45)%8;
+    if(shownDirIdx==null)shownDirIdx=cand;
+    else if(cand!==shownDirIdx&&Math.abs(angDiff(b,shownDirIdx*45))>30.5)shownDirIdx=cand;
     $('findCarDir').textContent=m<15?'就在附近，闪灯或鸣笛确认。':
-      ('车在'+DIRS[Math.round(b/45)%8]+'方向'+(heading==null?'（箭头按正北）':'，跟着箭头走')+'。');
-    var poor=lastPhone.acc!=null&&lastPhone.acc>50;
-    $('findCarWarn').style.display=poor?'':'none';
-    $('findCarState').textContent='手机定位误差约 '+Math.round(lastPhone.acc||0)+' 米'+(poor?'，不准，仅供参考。':'。');
+      ('车在'+DIRS[shownDirIdx]+'方向'+(heading==null?'（箭头按正北）':'，跟着箭头走')+'。');
+    /* 定位不准警告滞回：误差 >55 米才亮、<45 米才灭，不闪烁 */
+    if(lastPhone.acc!=null){
+      if(!poorGps&&lastPhone.acc>55)poorGps=true;
+      else if(poorGps&&lastPhone.acc<45)poorGps=false;
+    }
+    $('findCarWarn').style.display=poorGps?'':'none';
+    var accShown=Math.round(lastPhone.acc||0);
+    if(lastAccShown==null||Math.abs(accShown-lastAccShown)>=2){
+      lastAccShown=accShown;
+      $('findCarState').textContent='手机定位误差约 '+accShown+' 米'+(poorGps?'，不准，仅供参考。':'。');
+    }
   }
   function onOrient(e){
     var h=e.webkitCompassHeading!=null?e.webkitCompassHeading:(e.alpha!=null?360-e.alpha:null);
-    if(h!=null&&isFinite(h)){heading=h;if(watchId!=null)render();}
+    if(h==null||!isFinite(h))return;
+    h=((h%360)+360)%360;
+    var now=Date.now();
+    if(heading!=null&&Math.abs(angDiff(h,heading))>70){
+      /* 单次大跳变多半是磁干扰：连续 4 次都指向新方向才接受（真转身/重新校准） */
+      if(orientOutlier.h!=null&&Math.abs(angDiff(h,orientOutlier.h))<25)orientOutlier.n++;
+      else orientOutlier={h:h,n:1};
+      if(orientOutlier.n<4)return;
+      orientOutlier={h:null,n:0};heading=h;lastOrientTs=now;
+      if(watchId!=null)scheduleRender();
+      return;
+    }
+    orientOutlier={h:null,n:0};
+    /* 圆形低通滤波：时间常数约 350ms，小抖动抹掉、真转身跟得上 */
+    var dt=lastOrientTs?Math.min(1000,Math.max(1,now-lastOrientTs)):100;
+    lastOrientTs=now;
+    var alpha=dt>=1000?0.5:Math.min(0.35,Math.max(0.02,1-Math.exp(-dt/350)));
+    var next=smoothAngle(heading,h,alpha);
+    if(heading!=null&&Math.abs(angDiff(next,heading))<0.3)return; /* 死区：微动不重绘 */
+    heading=next;
+    if(watchId!=null)scheduleRender();
   }
   function start(){
+    resetSmooth();
     carLoc=readCarLoc();
     if(typeof fetchLiveStatus==='function')fetchLiveStatus(false).then(function(){carLoc=readCarLoc()||carLoc;render();}).catch(function(){});
     if(!navigator.geolocation){$('findCarState').textContent='这台手机不支持定位，只能闪灯鸣笛找车。';return;}
@@ -7243,7 +7315,34 @@ menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.style.
     addEventListener('deviceorientation',onOrient);
     if(watchId!=null)navigator.geolocation.clearWatch(watchId);
     watchId=navigator.geolocation.watchPosition(function(p){
-      lastPhone={lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy};
+      var raw={lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy};
+      var now=Date.now(),dt=lastGpsTs?(now-lastGpsTs)/1000:0;
+      if(smoothPhone&&dt>0&&dt<3){
+        var jump=havM(smoothPhone.lat,smoothPhone.lon,raw.lat,raw.lon);
+        if(jump>60&&jump>dt*10+30){
+          /* 位置瞬移多半是 GPS 跳点：连续两次都落在新位置附近才接受 */
+          if(gpsOutlier.lat!=null&&havM(gpsOutlier.lat,gpsOutlier.lon,raw.lat,raw.lon)<30)gpsOutlier.n++;
+          else gpsOutlier={lat:raw.lat,lon:raw.lon,n:1};
+          if(gpsOutlier.n<2)return;
+          smoothPhone={lat:raw.lat,lon:raw.lon,acc:raw.acc};
+          gpsOutlier={lat:null,lon:null,n:0};
+          lastGpsTs=now;lastPhone=smoothPhone;
+          carLoc=readCarLoc()||carLoc;render();return;
+        }
+      }
+      gpsOutlier={lat:null,lon:null,n:0};
+      lastGpsTs=now;
+      if(!smoothPhone)smoothPhone={lat:raw.lat,lon:raw.lon,acc:raw.acc};
+      else{
+        /* 位置平滑：定位误差越大越不信新点；误差本身也平滑，警告不闪 */
+        var acc=raw.acc==null?30:raw.acc;
+        var a=acc<=8?0.5:(acc<=20?0.38:(acc<=50?0.25:0.12));
+        smoothPhone.lat+=a*(raw.lat-smoothPhone.lat);
+        smoothPhone.lon+=a*(raw.lon-smoothPhone.lon);
+        smoothPhone.acc=smoothPhone.acc==null?raw.acc:
+          smoothPhone.acc+0.4*((raw.acc==null?smoothPhone.acc:raw.acc)-smoothPhone.acc);
+      }
+      lastPhone=smoothPhone;
       carLoc=readCarLoc()||carLoc;render();
     },function(){$('findCarState').textContent='手机定位没开或被拒绝，距离方向显示不了；可以闪灯鸣笛找车。';},
     {enableHighAccuracy:true,maximumAge:2000,timeout:15000});
@@ -7252,6 +7351,8 @@ menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.style.
   function stop(){
     if(watchId!=null)navigator.geolocation.clearWatch(watchId);
     watchId=null;removeEventListener('deviceorientation',onOrient);
+    if(renderTimer){clearTimeout(renderTimer);renderTimer=null;}
+    resetSmooth();
     $('findCarStopBtn').style.display='none';
     $('findCarState').textContent='已停止寻车。';
   }
@@ -7314,7 +7415,7 @@ menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.style.
     localStorage.removeItem(KEY);$('parkFloor').value='';$('parkZone').value='';showNote();
   });
   showNote();
-  window.__findCar={havM:havM,bearing:bearing,fmtDist:fmtDist};
+  window.__findCar={havM:havM,bearing:bearing,fmtDist:fmtDist,angDiff:angDiff,smoothAngle:smoothAngle};
 })();
 </script>
 </body>
