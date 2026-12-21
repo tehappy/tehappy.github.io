@@ -379,6 +379,10 @@ nav.tabbar a{font-size:13px;line-height:1.15;text-align:center;white-space:norma
 .session-row{border-top:1px solid var(--line)}
 .session-row .s{color:var(--muted);font-size:13px;line-height:1.6}
 .sec-head span{line-height:1.45;overflow-wrap:anywhere}
+.family-code-box{margin-top:12px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--surface2)}
+.family-code-box .state{margin-top:0}
+#familyCodeInput,#ownerCodeInput{width:100%;text-align:center;font-weight:700;letter-spacing:.02em}
+.family-del{margin-top:6px;min-height:40px;padding:7px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface2);color:var(--red,#cc1f26);font:inherit;font-size:13px;font-weight:650;cursor:pointer}
 .deploy-badge{display:inline-block;vertical-align:2px;margin-left:7px;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:650;line-height:1.5;color:#92400e;background:#fde68a;border:1px solid #f59e0b;white-space:nowrap}
 .panel-head{flex-wrap:wrap}
 .btn .deploy-badge{margin-left:8px;vertical-align:1px}
@@ -837,6 +841,39 @@ DICT['开始寻车']='Start finding';DICT['闪灯 + 鸣笛']='Flash + honk';DICT
 DICT['停车记录']='Parking note';DICT['停车时点一下记楼层区号，还能拍一张停车位置照片存着，回来直接看。只存在这台手机。']='When you park, note the floor and zone and snap a photo to check when you return. Stored only on this phone.';
 DICT['记下停车位置']='Save parking spot';DICT['拍停车照片']='Take parking photo';DICT['还没记停车位置。']='No parking spot saved yet.';
 DICT['清除停车记录']='Clear parking note';DICT['停车位置照片']='Parking spot photo';
+  DICT['同车家人每人一个授权码，看同一台车。']='Each family member gets their own code for the same car.';
+  DICT['家人称呼，如：老婆、爸爸']='Family name, e.g. Wife, Dad';
+  DICT['生成家人授权码']='Create family code';DICT['生成中…']='Creating…';
+  DICT['复制授权码']='Copy code';DICT['我已保存，隐藏']='Saved — hide it';
+  DICT['只有车主能添加或删除家人。']='Only the car owner can add or remove family.';
+  DICT['授权码只显示这一次，私下发给家人，不要发到群里。家人填入后看同一台车，不用再连接 Tesla。丢了就删除这位家人，再重新生成。']='This code is shown only once. Send it to family privately, not in a group chat. They enter it to see the same car — no need to connect Tesla again. If lost, remove that person and create a new code.';
+  DICT['SOS 和忘关提醒会推送给已开启通知的同车家人。家人也能发控制命令；解锁、开前备箱等敏感命令每次都要在自己手机上确认。已生成的授权码不在这里显示；删除家人后，他的授权码立刻失效。']='SOS and reminder alerts go to family on this car who enabled notifications. Family can also send commands; sensitive ones like unlock need confirmation on their own phone each time. Existing codes are not shown here; removing a person disables their code right away.';
+  DICT['删除']='Remove';DICT['先填家人称呼，如：老婆、爸爸。']='Enter a family name first, e.g. Wife or Dad.';
+  DICT['给「']='Create a code for "';DICT['」生成授权码？他填入后能看这台车，也能发控制命令。']='"? Once they enter it, they can see this car and send commands.';
+  DICT['的授权码（只显示这一次）']=' code (shown only once)';
+  DICT['已生成，私下发给家人']='Created — send it to family privately';
+  DICT['已复制，私下发给家人，不要发群里']='Copied — send it privately, not in a group chat';
+  DICT['请长按授权码复制']='Long-press the code to copy it';
+  DICT['删除「']='Remove "';DICT['」？他的授权码立刻失效，不能再看或控制这台车。']='"? Their code stops working right away and they can no longer see or control this car.';
+  DICT['先在数据接入填授权码，才能看同车家人。']='Enter your code in Data connection first to see family on this car.';
+  DICT['家人列表读不到：']='Could not load family: ';
+  DICT['车主主号（超级账号）']='Car owners (super account)';
+  DICT['只有你能看到。生成车主主号后，车主自己生成家人码。']='Only you can see this. Create a car-owner account; the owner then creates their own family codes.';
+  DICT['车主称呼，如：朋友A']='Owner name, e.g. Friend A';
+  DICT['生成车主主号']='Create car-owner account';
+  DICT['刷新车主列表']='Refresh owner list';
+  DICT['授权码只显示这一次，私下发给车主，不要发到群里。车主填入后连接自己的 Tesla，再自己生成家人码。丢了就删除这位车主，再重新生成。']='This code is shown only once. Send it to the owner privately, not in a group chat. They enter it, connect their own Tesla, then create their own family codes. If lost, remove that owner and create a new one.';
+  DICT['删除车主会同时删除他的家人，授权码立刻失效。已生成的授权码不在这里显示。']='Removing an owner also removes their family; all their codes stop working right away. Existing codes are not shown here.';
+  DICT['超级账号']='Super account';DICT['车主主号']='Car owner';
+  DICT['已连接 Tesla']='Tesla connected';DICT['还没连接 Tesla']='Tesla not connected yet';
+  DICT['家人 ']= 'Family ';DICT[' 人']=' people';
+  DICT['先填车主称呼，如：朋友A。']='Enter an owner name first, e.g. Friend A.';
+  DICT['」生成车主主号？他能连接自己的车，并自己生成家人码。']='" as a car owner? They can connect their own car and create their own family codes.';
+  DICT['已生成，私下发给车主']='Created — send it to the owner privately';
+  DICT['删除车主「']='Remove owner "';
+  DICT['」？他和他的家人授权码立刻失效，不能再看或控制他的车。']='"? Their codes and their family codes stop working right away.';
+  DICT['车主列表读不到：']='Could not load owners: ';
+  DICT['还没有车主主号。']='No car-owner accounts yet.';
   DICT['简体中文']='Simplified Chinese';
   DICT['雪天模式已开。']='Snow mode is on.';
   DICT['出发前去车屏「控制」里开 Slippery 雪地防滑，限制电门输出防打滑。']='Before driving, turn on Slippery on the car screen under Controls — it limits accelerator output to prevent wheel spin.';
@@ -1549,10 +1586,43 @@ DICT['清除停车记录']='Clear parking note';DICT['停车位置照片']='Park
   </div>
   <div class="panel" id="familyPanel">
     <div class="panel-head"><span class="icon-tile big tone-green"><svg class="ic"><use href="#i-shield"/></svg></span><h3>家人看车</h3></div>
-    <p class="state" id="familyState">同车家人用各自访问码看同一台车。</p>
+    <p class="state" id="familyState">同车家人每人一个授权码，看同一台车。</p>
     <div id="familyList"></div>
-    <div class="btns"><button class="btn" id="familyRefreshBtn"><span class="row">刷新家人列表</span></button></div>
-    <p class="hint">SOS 和忘关提醒会推送给已开启通知的同车家人。家人也能发控制命令；解锁、开前备箱等敏感命令每次都要在自己手机上确认。访问码不在这里显示。</p>
+    <div id="familyManage" hidden>
+      <input class="maint-input" id="familyNameInput" type="text" maxlength="30" autocomplete="off" placeholder="家人称呼，如：老婆、爸爸" aria-label="家人称呼，如：老婆、爸爸">
+      <div class="btns" style="margin-top:10px"><button class="btn primary wide" id="familyCreateBtn" type="button"><span class="row">生成家人授权码</span></button></div>
+      <div class="family-code-box" id="familyCodeBox" hidden>
+        <p class="state" id="familyCodeName"></p>
+        <input class="maint-input" id="familyCodeInput" type="text" readonly autocomplete="off" aria-label="家人授权码">
+        <p class="hint">授权码只显示这一次，私下发给家人，不要发到群里。家人填入后看同一台车，不用再连接 Tesla。丢了就删除这位家人，再重新生成。</p>
+        <div class="btns" style="margin-top:10px">
+          <button class="btn" id="familyCodeCopyBtn" type="button"><span class="row">复制授权码</span></button>
+          <button class="btn" id="familyCodeHideBtn" type="button"><span class="row">我已保存，隐藏</span></button>
+        </div>
+      </div>
+    </div>
+    <p class="hint" id="familyManageHint" hidden>只有车主能添加或删除家人。</p>
+    <div class="btns" style="margin-top:10px"><button class="btn" id="familyRefreshBtn"><span class="row">刷新家人列表</span></button></div>
+    <p class="hint">SOS 和忘关提醒会推送给已开启通知的同车家人。家人也能发控制命令；解锁、开前备箱等敏感命令每次都要在自己手机上确认。已生成的授权码不在这里显示；删除家人后，他的授权码立刻失效。</p>
+  </div>
+
+  <div class="panel" id="ownerAdminPanel" hidden>
+    <div class="panel-head"><span class="icon-tile big tone-blue"><svg class="ic"><use href="#i-key"/></svg></span><h3>车主主号（超级账号）</h3></div>
+    <p class="state" id="ownerAdminState">只有你能看到。生成车主主号后，车主自己生成家人码。</p>
+    <div id="ownerAdminList"></div>
+    <input class="maint-input" id="ownerNameInput" type="text" maxlength="30" autocomplete="off" placeholder="车主称呼，如：朋友A" aria-label="车主称呼，如：朋友A">
+    <div class="btns" style="margin-top:10px"><button class="btn primary wide" id="ownerCreateBtn" type="button"><span class="row">生成车主主号</span></button></div>
+    <div class="family-code-box" id="ownerCodeBox" hidden>
+      <p class="state" id="ownerCodeName"></p>
+      <input class="maint-input" id="ownerCodeInput" type="text" readonly autocomplete="off" aria-label="车主授权码">
+      <p class="hint">授权码只显示这一次，私下发给车主，不要发到群里。车主填入后连接自己的 Tesla，再自己生成家人码。丢了就删除这位车主，再重新生成。</p>
+      <div class="btns" style="margin-top:10px">
+        <button class="btn" id="ownerCodeCopyBtn" type="button"><span class="row">复制授权码</span></button>
+        <button class="btn" id="ownerCodeHideBtn" type="button"><span class="row">我已保存，隐藏</span></button>
+      </div>
+    </div>
+    <div class="btns" style="margin-top:10px"><button class="btn" id="ownerRefreshBtn" type="button"><span class="row">刷新车主列表</span></button></div>
+    <p class="hint">删除车主会同时删除他的家人，授权码立刻失效。已生成的授权码不在这里显示。</p>
   </div>
 
   <div class="sec-head" id="modes" style="margin-top:26px"><h2>模式</h2><span>一键执行</span></div>
@@ -2707,28 +2777,180 @@ function syncAlertToggleDisabled(){
   ['alertUnlocked','alertWindows','alertLowBattery','alertThreshold'].forEach(id=>{
     const el=document.getElementById(id);if(el)el.disabled=!on;});
 }
-// 家人看车
+// 家人看车 v290：车主在 App 内自己生成家人授权码，每人独立、可删除。
+let familyCodeUserId=null;
+function hideFamilyCode(){
+  familyCodeUserId=null;
+  const box=document.getElementById('familyCodeBox');
+  const input=document.getElementById('familyCodeInput');
+  const name=document.getElementById('familyCodeName');
+  if(input)input.value='';
+  if(name)name.textContent='';
+  if(box)box.hidden=true;
+}
 async function loadFamily(){
   const state=document.getElementById('familyState');
   const list=document.getElementById('familyList');
+  const manage=document.getElementById('familyManage');
+  const manageHint=document.getElementById('familyManageHint');
   if(!state||!list)return;
-  if(!getDataConfigSafe()){state.textContent='先在数据接入填访问码，才能看同车家人。';return;}
+  if(!getDataConfigSafe()){
+    state.textContent='先在数据接入填授权码，才能看同车家人。';
+    if(manage)manage.hidden=true;
+    if(manageHint)manageHint.hidden=true;
+    const ownerPanel=document.getElementById('ownerAdminPanel');
+    if(ownerPanel)ownerPanel.hidden=true;
+    return;
+  }
   try{
     const data=await workerApi('/api/family',{method:'GET'});
     if(!data)return;
-    const roleLabel={owner:'车主',member:'家人',friend:'朋友'};
+    if(manage)manage.hidden=!data.can_manage;
+    if(manageHint)manageHint.hidden=!!data.can_manage;
+    const ownerPanel=document.getElementById('ownerAdminPanel');
+    if(ownerPanel)ownerPanel.hidden=!data.is_super;
+    if(data.is_super)loadOwnerAdmin();
+    const roleLabel={owner:'车主',member:'家人',friend:'车主'};
     const members=data.members||[];
     const missing=members.filter(m=>m.notify_on===false);
     state.textContent=!members.length?'还没有同车家人。'
       :missing.length?('⚠️ '+missing.map(m=>m.name||'家人').join('、')+
         '还没开通知，SOS 时收不到。让他们在自己手机打开 TeHappy，点「开启本机 SOS 通知」。')
       :'同车共 '+members.length+' 人，通知都已开启，SOS 会自动通知家人。';
-    list.innerHTML=members.map(m=>'<div class="row-item"><div><div class="t" data-no-i18n="1">'+
+    list.innerHTML=members.map(m=>'<div class="row-item"><div style="flex:1;min-width:0"><div class="t" data-no-i18n="1">'+
       escHtml(m.name||'未命名')+(m.is_me?'（本机）':'')+'</div><div class="s">'+
       (m.notify_on?'🔔 通知已开，SOS 自动收到':'⚠️ 通知未开，SOS 收不到')+
       '</div></div><div class="v">'+
-      escHtml(roleLabel[m.role]||m.role||'')+'</div></div>').join('');
+      escHtml(roleLabel[m.role]||m.role||'')+
+      (m.can_delete&&m.id?'<br><button class="family-del" type="button" data-family-delete="'+
+        escHtml(m.id)+'" data-family-name="'+escHtml(m.name||'家人')+'">删除</button>':'')+
+      '</div></div>').join('');
   }catch(e){state.textContent='家人列表读不到：'+e.message;}
+}
+async function createFamilyCode(){
+  const nameInput=document.getElementById('familyNameInput');
+  const btn=document.getElementById('familyCreateBtn');
+  const name=(nameInput?nameInput.value:'').replace(/\s+/g,' ').trim();
+  if(!name){showToast('先填家人称呼，如：老婆、爸爸。');if(nameInput)nameInput.focus();return;}
+  if(!confirm('给「'+name+'」生成授权码？他填入后能看这台车，也能发控制命令。'))return;
+  if(btn){btn.disabled=true;btn.innerHTML='<span class="row">生成中…</span>';}
+  try{
+    const data=await workerApi('/api/family',{method:'POST',body:JSON.stringify({name:name})});
+    if(!data||!data.access_code)throw new Error('生成没成功，请稍后再试');
+    familyCodeUserId=(data.user&&data.user.id)||null;
+    const box=document.getElementById('familyCodeBox');
+    const codeInput=document.getElementById('familyCodeInput');
+    const codeName=document.getElementById('familyCodeName');
+    if(codeName)codeName.textContent=name+' 的授权码（只显示这一次）';
+    if(codeInput)codeInput.value=data.access_code;
+    if(box){box.hidden=false;box.scrollIntoView({behavior:'smooth',block:'center'});}
+    if(nameInput)nameInput.value='';
+    showToast('已生成，私下发给家人');
+    loadFamily();
+  }catch(e){showToast('❌ '+e.message);}
+  finally{
+    if(btn){btn.disabled=false;btn.innerHTML='<span class="row">生成家人授权码</span>';}
+  }
+}
+async function copyFamilyCode(){
+  const input=document.getElementById('familyCodeInput');
+  if(!input||!input.value)return;
+  try{
+    await navigator.clipboard.writeText(input.value);
+    showToast('已复制，私下发给家人，不要发群里');
+  }catch(e){
+    input.focus();input.select();
+    showToast('请长按授权码复制');
+  }
+}
+async function deleteFamilyMember(id,name){
+  if(!id)return;
+  if(!confirm('删除「'+name+'」？他的授权码立刻失效，不能再看或控制这台车。'))return;
+  try{
+    const data=await workerApi('/api/family',{method:'DELETE',body:JSON.stringify({user_id:id})});
+    if(familyCodeUserId&&familyCodeUserId===id)hideFamilyCode();
+    showToast('✅ '+((data&&data.message)||'已删除'));
+    loadFamily();
+  }catch(e){showToast('❌ '+e.message);}
+}
+// 超级账号 v290：只有 Sam 能生成/删除所有车主主号；普通车主看不到这个区。
+let ownerCodeUserId=null;
+function hideOwnerCode(){
+  ownerCodeUserId=null;
+  const box=document.getElementById('ownerCodeBox');
+  const input=document.getElementById('ownerCodeInput');
+  const name=document.getElementById('ownerCodeName');
+  if(input)input.value='';
+  if(name)name.textContent='';
+  if(box)box.hidden=true;
+}
+async function loadOwnerAdmin(){
+  const list=document.getElementById('ownerAdminList');
+  const state=document.getElementById('ownerAdminState');
+  if(!list)return;
+  try{
+    const data=await workerApi('/api/admin/users',{method:'GET'});
+    if(!data)return;
+    const owners=(data.users||[]).filter(u=>u.role==='owner'||u.role==='friend');
+    if(state)state.textContent=owners.length<=1?'还没有车主主号。'
+      :'只有你能看到。生成车主主号后，车主自己生成家人码。';
+    list.innerHTML=owners.map(u=>'<div class="row-item"><div style="flex:1;min-width:0">'+
+      '<div class="t" data-no-i18n="1">'+escHtml(u.name||'未命名')+'</div><div class="s">'+
+      (u.role==='owner'?'超级账号':(u.tesla_connected?'已连接 Tesla':'还没连接 Tesla')+
+        ' · 家人 '+(u.family_count||0)+' 人')+
+      '</div></div><div class="v">'+(u.role==='owner'?'超级账号':'车主主号')+
+      (u.can_delete?'<br><button class="family-del" type="button" data-owner-delete="'+
+        escHtml(u.id)+'" data-owner-name="'+escHtml(u.name||'车主')+'">删除</button>':'')+
+      '</div></div>').join('');
+  }catch(e){if(state)state.textContent='车主列表读不到：'+e.message;}
+}
+async function createOwnerAccount(){
+  const nameInput=document.getElementById('ownerNameInput');
+  const btn=document.getElementById('ownerCreateBtn');
+  const name=(nameInput?nameInput.value:'').replace(/\s+/g,' ').trim();
+  if(!name){showToast('先填车主称呼，如：朋友A。');if(nameInput)nameInput.focus();return;}
+  if(!confirm('给「'+name+'」生成车主主号？他能连接自己的车，并自己生成家人码。'))return;
+  if(btn){btn.disabled=true;btn.innerHTML='<span class="row">生成中…</span>';}
+  try{
+    const data=await workerApi('/api/admin/users',{method:'POST',
+      body:JSON.stringify({name:name,role:'friend'})});
+    if(!data||!data.access_code)throw new Error('生成没成功，请稍后再试');
+    ownerCodeUserId=(data.user&&data.user.id)||null;
+    const box=document.getElementById('ownerCodeBox');
+    const codeInput=document.getElementById('ownerCodeInput');
+    const codeName=document.getElementById('ownerCodeName');
+    if(codeName)codeName.textContent=name+' 的授权码（只显示这一次）';
+    if(codeInput)codeInput.value=data.access_code;
+    if(box){box.hidden=false;box.scrollIntoView({behavior:'smooth',block:'center'});}
+    if(nameInput)nameInput.value='';
+    showToast('已生成，私下发给车主');
+    loadOwnerAdmin();
+  }catch(e){showToast('❌ '+e.message);}
+  finally{
+    if(btn){btn.disabled=false;btn.innerHTML='<span class="row">生成车主主号</span>';}
+  }
+}
+async function copyOwnerCode(){
+  const input=document.getElementById('ownerCodeInput');
+  if(!input||!input.value)return;
+  try{
+    await navigator.clipboard.writeText(input.value);
+    showToast('已复制，私下发给车主，不要发群里');
+  }catch(e){
+    input.focus();input.select();
+    showToast('请长按授权码复制');
+  }
+}
+async function deleteOwnerAccount(id,name){
+  if(!id)return;
+  if(!confirm('删除车主「'+name+'」？他和他的家人授权码立刻失效，不能再看或控制他的车。'))return;
+  try{
+    const data=await workerApi('/api/admin/users',{method:'DELETE',
+      body:JSON.stringify({user_id:id})});
+    if(ownerCodeUserId&&ownerCodeUserId===id)hideOwnerCode();
+    showToast('✅ '+((data&&data.message)||'已删除'));
+    loadOwnerAdmin();
+  }catch(e){showToast('❌ '+e.message);}
 }
 // 附近超充空位
 let nearbyStations=[];
@@ -2889,7 +3111,7 @@ var ROADTRIP_CATS={
 // 「图书馆名 停车场」，无名厕所靠它显示「图书馆名 厕所」，不然只剩
 // 「过夜停车」/「公共厕所」看不出是哪（2026-12-20 Sam）。
 var ROADTRIP_CONTEXT_Q='nw[amenity~"^(library|school|college|university|hospital|clinic|community_centre|place_of_worship|marketplace|townhall)$"][name];'
-  +'nwr[leisure~"^(park|sports_centre|stadium)$"][name];'
+  +'nw[leisure~"^(park|sports_centre|stadium)$"][name];'
   +'nw[shop~"^(mall|department_store)$"][name];'
   +'nw[tourism~"^(attraction|hotel)$"][name];';
 var ROADTRIP_RADII=[3000,10000,30000,50000];
@@ -3228,32 +3450,44 @@ async function loadRoadtripCat(key){
   const loc=window.__vehicleLoc;
   if(!loc||loc.lat==null||loc.lon==null){state.textContent='还读不到车辆位置，先刷新车辆状态再查。';return;}
   list.innerHTML='';
+  const token=(window.__roadtripToken=(window.__roadtripToken||0)+1);
   const comboCat=(key==='overnight'||key==='parkstreet');
-  const qBody=comboCat?cat.q+ROADTRIP_CATS.toilet.q+'nw[amenity=charging_station];'+ROADTRIP_CONTEXT_Q
-    :(key==='toilet'?cat.q+ROADTRIP_CONTEXT_Q:cat.q);
-  let items=[],foundRadius=0,anyOk=false;
+  // 具名地点只用来补名字（如「图书馆厕所」），不并入主查询：
+  // 2026-12-20 实测厕所就在身边、之前能查到 0 距离，加了上下文
+  // 查询后整查变重被慢镜像拖住、扩到 10 公里还出不来。主查询先
+  // 轻装出结果，名字后台补，补不到就用街道/类别名，不挡结果。
+  const qBody=comboCat?cat.q+ROADTRIP_CATS.toilet.q+'nw[amenity=charging_station];':cat.q;
+  const buildItems=data=>{
+    let its=roadtripItems(data,loc,cat.label);
+    if(comboCat){
+      const toilets=its.filter(x=>x.tags.amenity==='toilets');
+      const nightT=toilets.filter(x=>roadtripHoursInfo(x.tags).night===true);
+      const charges=its.filter(x=>x.tags.amenity==='charging_station');
+      const nk=(arr,it)=>arr.length?Math.min(...arr.map(x=>ChargePricing.haversineM(it.lat,it.lon,x.lat,x.lon)/1000)):null;
+      its=its.filter(x=>x.tags.amenity!=='toilets'&&x.tags.amenity!=='charging_station')
+        .map(it=>{const near={toilet:nk(toilets,it),toiletNight:nk(nightT,it),charge:nk(charges,it)};
+          return{...it,near,combo:rtCombo(near),
+            demoted:rtAccessBlock(it.tags||{})!=null||(rtMaxstayHours(it.tags)!=null&&rtMaxstayHours(it.tags)<6)};})
+        .sort((a,b)=>(a.demoted?1:0)-(b.demoted?1:0)||a.combo.tier-b.combo.tier||
+          a.combo.comboKm-b.combo.comboKm||a.distKm-b.distKm);
+    }
+    if(key==='toilet')its.sort((a,b)=>{
+      const rank=it=>{const h=roadtripHoursInfo(it.tags);return h.allDay?0:h.night===true?1:h.night===null?2:3;};
+      return rank(a)-rank(b)||a.distKm-b.distKm;});
+    return its.slice(0,15);
+  };
+  let items=[],foundRadius=0,foundData=null,anyOk=false;
   for(let i=0;i<ROADTRIP_RADII.length;i++){
     const radius=ROADTRIP_RADII[i],km=radius/1000;
     state.textContent=i===0
       ?'正在查附近'+cat.label+'（'+km+' 公里内）…'
       :'正在扩大范围查'+cat.label+'（'+km+' 公里内）…';
     const res=await roadtripFetch(qBody,loc,radius);
+    if(token!==window.__roadtripToken)return;
     if(res.ok){
       anyOk=true;
-      items=roadtripItems(res.data,loc,cat.label);
-      if(comboCat){
-        const toilets=items.filter(x=>x.tags.amenity==='toilets');
-        const nightT=toilets.filter(x=>roadtripHoursInfo(x.tags).night===true);
-        const charges=items.filter(x=>x.tags.amenity==='charging_station');
-        const nk=(arr,it)=>arr.length?Math.min(...arr.map(x=>ChargePricing.haversineM(it.lat,it.lon,x.lat,x.lon)/1000)):null;
-        items=items.filter(x=>x.tags.amenity!=='toilets'&&x.tags.amenity!=='charging_station')
-          .map(it=>{const near={toilet:nk(toilets,it),toiletNight:nk(nightT,it),charge:nk(charges,it)};
-            return{...it,near,combo:rtCombo(near),
-              demoted:rtAccessBlock(it.tags||{})!=null||(rtMaxstayHours(it.tags)!=null&&rtMaxstayHours(it.tags)<6)};})
-          .sort((a,b)=>(a.demoted?1:0)-(b.demoted?1:0)||a.combo.tier-b.combo.tier||
-            a.combo.comboKm-b.combo.comboKm||a.distKm-b.distKm);
-      }
-      if(items.length){foundRadius=radius;break;}
+      items=buildItems(res.data);
+      if(items.length){foundRadius=radius;foundData=res.data;break;}
     }
     if(i<ROADTRIP_RADII.length-1){
       state.textContent=(res.ok
@@ -3268,69 +3502,86 @@ async function loadRoadtripCat(key){
       :'查询没成功（地图忙或网络不稳），稍后再点一次。不是附近没有'+cat.label+'。';
     return;
   }
-  if(key==='toilet')items.sort((a,b)=>{
-    const rank=it=>{const h=roadtripHoursInfo(it.tags);return h.allDay?0:h.night===true?1:h.night===null?2:3;};
-    return rank(a)-rank(b)||a.distKm-b.distKm;});
-  items=items.slice(0,15);
-  state.textContent=(foundRadius>3000?'已扩大到 '+(foundRadius/1000)+' 公里。':'')
-    +'附近'+cat.label+(key==='toilet'?'（今晚开着优先）：':comboCat?'（停车+厕所+充电组合靠近优先）：':'（按距离排）：');
   const fmtD=v=>v==null?'未查到':nearbyDistText(Math.round(v*10)/10);
-  roadtripRender(items,comboCat
-    ?it=>roadtripParkingExtra(it)+(it.combo.tier<=1?' · 厕所充电都近':'')+
-      ' · 厕所 '+fmtD(it.near.toilet)+(it.near.toiletNight!=null?'（今晚开着 '+fmtD(it.near.toiletNight)+'）':'（今晚开着未确认）')+
-      ' · 充电 '+fmtD(it.near.charge)+' · 能否过夜未确认，看现场牌子'
-    :null);
+  const renderFound=its=>{
+    state.textContent=(foundRadius>3000?'已扩大到 '+(foundRadius/1000)+' 公里。':'')
+      +'附近'+cat.label+(key==='toilet'?'（今晚开着优先）：':comboCat?'（停车+厕所+充电组合靠近优先）：':'（按距离排）：');
+    roadtripRender(its,comboCat
+      ?it=>roadtripParkingExtra(it)+(it.combo.tier<=1?' · 厕所充电都近':'')+
+        ' · 厕所 '+fmtD(it.near.toilet)+(it.near.toiletNight!=null?'（今晚开着 '+fmtD(it.near.toiletNight)+'）':'（今晚开着未确认）')+
+        ' · 充电 '+fmtD(it.near.charge)+' · 能否过夜未确认，看现场牌子'
+      :null);
+  };
+  renderFound(items);
+  // 后台补地点名：厕所/过夜/路边停车才需要；失败就保留已显示结果
+  if((key==='toilet'||comboCat)&&foundData){
+    try{
+      const ctxRes=await roadtripFetchOnce(ROADTRIP_CONTEXT_Q,loc,Math.min(foundRadius,30000));
+      if(token!==window.__roadtripToken)return;
+      if(ctxRes.ok&&ctxRes.data&&ctxRes.data.elements&&ctxRes.data.elements.length){
+        const merged={elements:(foundData.elements||[]).concat(ctxRes.data.elements)};
+        const named=buildItems(merged);
+        if(named.length)renderFound(named);
+      }
+    }catch(e){}
+  }
 }
 async function loadRoadtripSmart(){
   const state=document.getElementById('roadtripState'),list=document.getElementById('roadtripList');
   const loc=window.__vehicleLoc;
   if(!loc||loc.lat==null||loc.lon==null){state.textContent='还读不到车辆位置，先刷新车辆状态再查。';return;}
   state.textContent='正在组合匹配过夜点（停车+厕所+充电，3 公里内）…';list.innerHTML='';
+  const token=(window.__roadtripToken=(window.__roadtripToken||0)+1);
+  // 同分类查询：具名地点只补名字，后台查，不并入主查询拖慢结果
   const qBody=ROADTRIP_CATS.overnight.q+
     'nwr[amenity=parking][parking~"street_side|lane|on_street"];'+ROADTRIP_CATS.camp.q+ROADTRIP_CATS.toilet.q+
     'nw[amenity=charging_station];'+ROADTRIP_CATS.laundry.q+
-    'nwr[shop=supermarket];nwr[shop=convenience];'+ROADTRIP_CONTEXT_Q;
-  let scored=[],foundRadius=0,anyOk=false;
+    'nwr[shop=supermarket];nwr[shop=convenience];';
+  const buildScored=data=>{
+    const all=roadtripItems(data,loc,'地点');
+    const kind=it=>{const t=it.tags||{};
+      if(t.amenity==='parking'||t.amenity==='parking_space'||t.highway==='rest_area'||t.tourism==='camp_site'||t.tourism==='caravan_site')return'spot';
+      if(t.amenity==='toilets')return'toilet';
+      if(t.amenity==='charging_station')return'charge';
+      if(t.shop==='laundry'||t.amenity==='laundry')return'laundry';
+      if(t.shop==='supermarket'||t.shop==='convenience')return'shop';
+      return'other';};
+    const groups={toilet:[],charge:[],laundry:[],shop:[]};
+    const spots=[];
+    all.forEach(it=>{const k=kind(it);if(k==='spot')spots.push(it);else if(groups[k])groups[k].push(it);});
+    const nearestKm=(arr,it)=>arr.length?Math.min(...arr.map(x=>ChargePricing.haversineM(it.lat,it.lon,x.lat,x.lon)/1000)):null;
+    return spots.filter(it=>rtAccessBlock(it.tags||{})!=='exclude').map(it=>{
+      const nightToilets=groups.toilet.filter(x=>roadtripHoursInfo(x.tags).night===true);
+      const d={toilet:nearestKm(groups.toilet,it),toiletNight:nearestKm(nightToilets,it),charge:nearestKm(groups.charge,it),
+        laundry:nearestKm(groups.laundry,it),shop:nearestKm(groups.shop,it)};
+      const cap=v=>v==null?5:Math.min(v,5);
+      let score=100-cap(d.toilet)*12-cap(d.charge)*8-cap(d.laundry)*2-cap(d.shop)*2-Math.min(it.distKm,10)*1.5;
+      if(((it.tags.fee)||'').toLowerCase()==='no')score+=5;
+      if(((it.tags.fee)||'').toLowerCase()==='yes')score-=3;
+      const mh=rtMaxstayHours(it.tags);const demoted=rtAccessBlock(it.tags||{})==='demote'||(mh!=null&&mh<6);
+      const nightClosed=roadtripHoursInfo(it.tags).night===false;
+      if(nightClosed)score-=15;
+      if(d.toiletNight!=null&&d.toiletNight<=0.5)score+=8;
+      else if(d.toiletNight!=null&&d.toiletNight<=2)score+=5;
+      else if(d.toilet!=null&&d.toiletNight==null&&groups.toilet.length&&groups.toilet.every(x=>roadtripHoursInfo(x.tags).night===false))score-=5;
+      return{...it,near:d,combo:rtCombo(d),demoted,nightClosed,score:Math.max(0,Math.min(100,Math.round(score)))};
+    }).sort((a,b)=>(a.demoted?1:0)-(b.demoted?1:0)||a.combo.tier-b.combo.tier||
+      a.combo.comboKm-b.combo.comboKm||b.score-a.score).slice(0,5);
+  };
+  let scored=[],foundRadius=0,foundData=null,anyOk=false;
   for(let ri=0;ri<ROADTRIP_RADII.length;ri++){
   const radius=ROADTRIP_RADII[ri],km=radius/1000;
   if(ri>0)state.textContent='正在扩大范围智能匹配过夜点（'+km+' 公里内）…';
   const res=await roadtripFetch(qBody,loc,radius);
+  if(token!==window.__roadtripToken)return;
   if(!res.ok){
     if(ri<ROADTRIP_RADII.length-1)state.textContent=
       km+' 公里查询没成功，正在扩大到 '+(ROADTRIP_RADII[ri+1]/1000)+' 公里再查…';
     continue;
   }
   anyOk=true;
-  const all=roadtripItems(res.data,loc,'地点');
-  const kind=it=>{const t=it.tags||{};
-    if(t.amenity==='parking'||t.amenity==='parking_space'||t.highway==='rest_area'||t.tourism==='camp_site'||t.tourism==='caravan_site')return'spot';
-    if(t.amenity==='toilets')return'toilet';
-    if(t.amenity==='charging_station')return'charge';
-    if(t.shop==='laundry'||t.amenity==='laundry')return'laundry';
-    if(t.shop==='supermarket'||t.shop==='convenience')return'shop';
-    return'other';};
-  const groups={toilet:[],charge:[],laundry:[],shop:[]};
-  const spots=[];
-  all.forEach(it=>{const k=kind(it);if(k==='spot')spots.push(it);else if(groups[k])groups[k].push(it);});
-  const nearestKm=(arr,it)=>arr.length?Math.min(...arr.map(x=>ChargePricing.haversineM(it.lat,it.lon,x.lat,x.lon)/1000)):null;
-  scored=spots.filter(it=>rtAccessBlock(it.tags||{})!=='exclude').map(it=>{
-    const nightToilets=groups.toilet.filter(x=>roadtripHoursInfo(x.tags).night===true);
-    const d={toilet:nearestKm(groups.toilet,it),toiletNight:nearestKm(nightToilets,it),charge:nearestKm(groups.charge,it),
-      laundry:nearestKm(groups.laundry,it),shop:nearestKm(groups.shop,it)};
-    const cap=v=>v==null?5:Math.min(v,5);
-    let score=100-cap(d.toilet)*12-cap(d.charge)*8-cap(d.laundry)*2-cap(d.shop)*2-Math.min(it.distKm,10)*1.5;
-    if(((it.tags.fee)||'').toLowerCase()==='no')score+=5;
-    if(((it.tags.fee)||'').toLowerCase()==='yes')score-=3;
-    const mh=rtMaxstayHours(it.tags);const demoted=rtAccessBlock(it.tags||{})==='demote'||(mh!=null&&mh<6);
-    const nightClosed=roadtripHoursInfo(it.tags).night===false;
-    if(nightClosed)score-=15;
-    if(d.toiletNight!=null&&d.toiletNight<=0.5)score+=8;
-    else if(d.toiletNight!=null&&d.toiletNight<=2)score+=5;
-    else if(d.toilet!=null&&d.toiletNight==null&&groups.toilet.length&&groups.toilet.every(x=>roadtripHoursInfo(x.tags).night===false))score-=5;
-    return{...it,near:d,combo:rtCombo(d),demoted,nightClosed,score:Math.max(0,Math.min(100,Math.round(score)))};
-  }).sort((a,b)=>(a.demoted?1:0)-(b.demoted?1:0)||a.combo.tier-b.combo.tier||
-    a.combo.comboKm-b.combo.comboKm||b.score-a.score).slice(0,5);
-  if(scored.length){foundRadius=radius;break;}
+  scored=buildScored(res.data);
+  if(scored.length){foundRadius=radius;foundData=res.data;break;}
   if(ri<ROADTRIP_RADII.length-1)state.textContent=km+' 公里内没查到过夜停车点，正在扩大到 '+(ROADTRIP_RADII[ri+1]/1000)+' 公里再查…';
   }
   if(!scored.length){
@@ -3339,11 +3590,24 @@ async function loadRoadtripSmart(){
       :'查询没成功（地图忙或网络不稳），稍后再点一次。不是附近没有过夜停车点。';
     return;
   }
-  state.textContent=(foundRadius>3000?'已扩大到 '+(foundRadius/1000)+' 公里。':'')+'组合推荐过夜点 1–5（停车+厕所+充电靠近优先）：';
   const fmt=v=>v==null?'未查到':nearbyDistText(Math.round(v*10)/10);
-  roadtripRender(scored,(it,i)=>roadtripParkingExtra(it)+' · 推荐第'+(i+1)+(it.combo.tier<=1?' · 厕所充电都近':'')+' · 厕所 '+fmt(it.near.toilet)+
-    (it.near.toiletNight!=null?'（今晚开着 '+fmt(it.near.toiletNight)+'）':'（今晚开着未确认）')+' · 充电 '+fmt(it.near.charge)+
-    ' · 洗衣 '+fmt(it.near.laundry)+' · 超市 '+fmt(it.near.shop)+' · 能否过夜未确认，看现场牌子');
+  const renderScored=its=>{
+    state.textContent=(foundRadius>3000?'已扩大到 '+(foundRadius/1000)+' 公里。':'')+'组合推荐过夜点 1–5（停车+厕所+充电靠近优先）：';
+    roadtripRender(its,(it,i)=>roadtripParkingExtra(it)+' · 推荐第'+(i+1)+(it.combo.tier<=1?' · 厕所充电都近':'')+' · 厕所 '+fmt(it.near.toilet)+
+      (it.near.toiletNight!=null?'（今晚开着 '+fmt(it.near.toiletNight)+'）':'（今晚开着未确认）')+' · 充电 '+fmt(it.near.charge)+
+      ' · 洗衣 '+fmt(it.near.laundry)+' · 超市 '+fmt(it.near.shop)+' · 能否过夜未确认，看现场牌子');
+  };
+  renderScored(scored);
+  if(foundData){
+    try{
+      const ctxRes=await roadtripFetchOnce(ROADTRIP_CONTEXT_Q,loc,Math.min(foundRadius,30000));
+      if(token!==window.__roadtripToken)return;
+      if(ctxRes.ok&&ctxRes.data&&ctxRes.data.elements&&ctxRes.data.elements.length){
+        const named=buildScored({elements:(foundData.elements||[]).concat(ctxRes.data.elements)});
+        if(named.length)renderScored(named);
+      }
+    }catch(e){}
+  }
 }
 document.addEventListener('DOMContentLoaded',function(){
   document.querySelectorAll('[data-roadtrip]').forEach(b=>{
@@ -3403,6 +3667,38 @@ document.addEventListener('DOMContentLoaded',function(){
   });
   const familyBtn=document.getElementById('familyRefreshBtn');
   if(familyBtn)familyBtn.addEventListener('click',loadFamily);
+  const familyCreateBtn=document.getElementById('familyCreateBtn');
+  if(familyCreateBtn)familyCreateBtn.addEventListener('click',createFamilyCode);
+  const familyNameInput=document.getElementById('familyNameInput');
+  if(familyNameInput)familyNameInput.addEventListener('keydown',e=>{
+    if(e.key==='Enter'){e.preventDefault();createFamilyCode();}});
+  const familyCopyBtn=document.getElementById('familyCodeCopyBtn');
+  if(familyCopyBtn)familyCopyBtn.addEventListener('click',copyFamilyCode);
+  const familyHideBtn=document.getElementById('familyCodeHideBtn');
+  if(familyHideBtn)familyHideBtn.addEventListener('click',hideFamilyCode);
+  const familyListEl=document.getElementById('familyList');
+  if(familyListEl)familyListEl.addEventListener('click',e=>{
+    const del=e.target.closest?e.target.closest('[data-family-delete]'):null;
+    if(del)deleteFamilyMember(del.getAttribute('data-family-delete'),
+      del.getAttribute('data-family-name')||'家人');
+  });
+  const ownerCreateBtn=document.getElementById('ownerCreateBtn');
+  if(ownerCreateBtn)ownerCreateBtn.addEventListener('click',createOwnerAccount);
+  const ownerNameInput=document.getElementById('ownerNameInput');
+  if(ownerNameInput)ownerNameInput.addEventListener('keydown',e=>{
+    if(e.key==='Enter'){e.preventDefault();createOwnerAccount();}});
+  const ownerCopyBtn=document.getElementById('ownerCodeCopyBtn');
+  if(ownerCopyBtn)ownerCopyBtn.addEventListener('click',copyOwnerCode);
+  const ownerHideBtn=document.getElementById('ownerCodeHideBtn');
+  if(ownerHideBtn)ownerHideBtn.addEventListener('click',hideOwnerCode);
+  const ownerRefreshBtn=document.getElementById('ownerRefreshBtn');
+  if(ownerRefreshBtn)ownerRefreshBtn.addEventListener('click',loadOwnerAdmin);
+  const ownerListEl=document.getElementById('ownerAdminList');
+  if(ownerListEl)ownerListEl.addEventListener('click',e=>{
+    const del=e.target.closest?e.target.closest('[data-owner-delete]'):null;
+    if(del)deleteOwnerAccount(del.getAttribute('data-owner-delete'),
+      del.getAttribute('data-owner-name')||'车主');
+  });
   setTimeout(loadFamily,3500);
   const nearbyBtn=document.getElementById('nearbyScBtn');
   if(nearbyBtn)nearbyBtn.addEventListener('click',loadNearbySuperchargers);
