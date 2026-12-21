@@ -7335,7 +7335,7 @@ menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.style.
       try{
         var rn2=await sendCommand('navigate',{address:rescue.navHospital.destination,
           lat:rescue.navHospital.lat,lon:rescue.navHospital.lon});
-        if(rn2&&rn2.ok){rescue.navOk=true;showFsdPrompt(rescue.navHospital,fsdConfirmed(),'ok');}
+        if(rn2&&rn2.ok&&rn2.results&&rn2.results[0]&&rn2.results[0].verified===true){rescue.navOk=true;showFsdPrompt(rescue.navHospital,fsdConfirmed(),'ok');}
       }catch(e){}
     }
     if(ev.arrived&&!arrival.active){await enterArrival(ev);}
@@ -7428,7 +7428,7 @@ menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.style.
         try{
           var rn=await sendCommand('navigate',{address:hospital.destination,
             lat:hospital.lat,lon:hospital.lon});
-          if(rn&&rn.ok){
+          if(rn&&rn.ok&&rn.results&&rn.results[0]&&rn.results[0].verified===true){
             rescue.navOk=true;results[0]=true;
             setStep(0,true,L(hospital.name+'。FSD 开着车会自己开过去；没开 FSD 要在车屏或方向盘启动',
               hospital.name+'. If FSD is on the car drives there; if off, start it on the car screen or steering wheel'));
