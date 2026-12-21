@@ -3105,9 +3105,16 @@ var ROADTRIP_CATS={
   // 单查 500 米就 22 秒，拖死整查、扩半径更重，Sam 身边就有
   // Hillcrest Aquatic Centre 却查失败。水上中心本就是 sports_centre/
   // community_centre（如 Hillcrest leisure=sports_centre），不靠正则。
-  // q2 健身房/体育馆拆开并行查：一半超时另一半成功也有结果，
-  // 不再整查陪葬（镜像不稳时尤其重要）
-  swim:{label:'游泳洗澡',q:'nw[leisure=sports_centre][name];nw[amenity=community_centre][name];nw[leisure=swimming_pool][location=indoor];',q2:'nw[leisure=fitness_centre][name];nw[leisure=sports_hall][name];nw[amenity=gym][name];'},
+  // v304 Sam 关开 App 后仍搜不出身边的 Hillcrest Aquatic Centre。
+  // v303 拆 q/q2 并行 = 每台镜像同时吃 2 个查询、共 10 个请求，
+  // 镜像限流/超时时两半一起失败；且每条 [name] 查询 out qt 40，
+  // 市区 3 公里内命名场馆远不止 40 个，qt 截断会把近的切掉。
+  // 修：合并回一次查询（健身房/体育馆并入 q），[name] 上限放宽
+  // （见 roadtripQuery），场馆改 nwr 连 relation 一起查（不少社区
+  // 中心是 multipolygon relation，nw 查不到），再加 sport=swimming
+  // 一条兜底（Hillcrest 本身就是 leisure=sports_centre+sport=swimming，
+  // 别的标法的水上中心靠这条捞回，户外/海滩仍由 rtIsIndoorSwim 排除）。
+  swim:{label:'游泳洗澡',q:'nwr[leisure=sports_centre][name];nwr[amenity=community_centre][name];nwr[sport=swimming][name];nw[leisure=swimming_pool][location=indoor];nwr[leisure=fitness_centre][name];nwr[leisure=sports_hall][name];nw[amenity=gym][name];'},
   toilet:{label:'公共厕所',q:'nw[amenity=toilets];'},
   overnight:{label:'过夜停车',q:'nwr[amenity=parking];nw[highway=rest_area];'},
   parkstreet:{label:'公园路边停车',q:'nwr[amenity=parking][parking~"street_side|lane|on_street"];nwr[amenity=parking_space];'},
@@ -3143,7 +3150,11 @@ var ROADTRIP_MIRRORS=['https://overpass-api.de/api/interpreter',
 function roadtripQuery(qBody,loc,radius){
   return '[out:json][timeout:20];'+qBody.split(';').map(x=>x.trim()).filter(Boolean).map(c=>{
     const lim=/amenity=parking_space/.test(c)?60
-      :/\[name\]$/.test(c)?40
+      // [name] 场馆类上限 40 太小：市区 3 公里内命名 sports_centre/
+      // community_centre/健身房远超 40，out qt 按四叉树顺序截断，
+      // 身边的 Hillcrest 会被切掉（2026-12-20 Sam 实测搜不出）。
+      // 放宽到 250，3 公里内基本不截断，客户端再按距离排取前 15。
+      :/\[name\]$/.test(c)?250
       :/amenity=parking|tourism=camp_site|tourism=caravan_site/.test(c)?150:80;
     return c+'(around:'+radius+','+loc.lat+','+loc.lon+');out center tags qt '+lim+';';
   }).join('');
@@ -3184,8 +3195,11 @@ async function roadtripFetchOnce(qBody,loc,radius){
 }
 async function roadtripFetch(qBody,loc,radius){
   let res=await roadtripFetchOnce(qBody,loc,radius);
-  // 快失败（镜像坏/断线）才重试；慢到超时就别再等一轮，交给阶梯缩半径
-  if(!res.ok&&res.ms<10000){await new Promise(r=>setTimeout(r,800));res=await roadtripFetchOnce(qBody,loc,radius);}
+  // 失败先同半径重试一次再扩大：镜像忙/限流多是暂时的，3 公里
+  // 查失败就扩到 10 公里只会查更重的查询、更容易失败，身边明明
+  // 有 Hillcrest 却一路扩到 50 公里报「查询没成功」
+  // （2026-12-20 Sam 实测）。快失败等 0.8 秒、慢超时等 2 秒。
+  if(!res.ok){await new Promise(r=>setTimeout(r,res.ms<10000?800:2000));res=await roadtripFetchOnce(qBody,loc,radius);}
   return res;
 }
 function rtIsContext(t){
@@ -3224,6 +3238,9 @@ function rtIsIndoorSwim(t){
   // 健身房/体育馆也能洗澡（2026-12-20 Sam 补充）：要有店名，
   // 无名多半是公寓/私人健身房；会员制 access=customers 上面已排除
   if(t.leisure==='fitness_centre'||t.leisure==='sports_hall'||t.building==='sports_hall'||t.amenity==='gym')return !!name;
+  // sport=swimming 兜底捞回的水上中心（标法不同、没写 leisure）：
+  // 有名字、且上面已排除海滩/户外/私人，才认
+  if(/swimming/.test(sport))return !!name;
   return aquaticName;
 }
 function roadtripItems(data,loc,fallback){
