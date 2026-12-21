@@ -1855,8 +1855,12 @@ DICT['清除停车记录']='Clear parking note';DICT['停车位置照片']='Park
 <div class="panel" id="fsdNavTestPanel">
 <div class="panel-head"><span class="icon-tile big tone-red"><svg class="ic"><use href="#i-route"/></svg></span><h3>行驶中改导航去最近医院</h3></div>
 <p class="state">只测一件事：FSD 行驶中，导航能不能自动改去最近医院。不会通知家人，不会闪灯鸣笛，不会解锁。</p>
-<p class="hint" style="margin-top:0">测法：1）先在车上设一个普通目的地并启动 FSD；2）行驶中由乘客点下面按钮（司机不要看手机）；3）看车屏路线有没有自己改去医院。只发一次，不自动重试。</p>
-<div class="btns"><button class="btn primary wide" type="button" id="fsdNavTestBtn"><span class="row">开始测试：改导航去最近医院</span></button></div>
+<p class="hint" style="margin-top:0">测法：1）先在车上设一个普通目的地并启动 FSD；2）行驶中由乘客点下面按钮（司机不要看手机）；3）看车屏路线有没有自己改去医院。一次只测一种，只发一条，不自动重试；下一种等下一次行车再测。车屏黑屏就停车处理，不要再点。</p>
+<p class="hint">原来的直接替换方法已实测：只弹医院卡片，路线没改，不要再测。下面按 A、B、C 顺序分开测。</p>
+<div class="btns"><button class="btn primary wide" type="button" data-fsd-nav-variant="prepend"><span class="row">A：医院设为下一站</span></button></div>
+<div class="btns" style="margin-top:10px"><button class="btn wide" type="button" data-fsd-nav-variant="gps-destination"><span class="row">B：坐标＋医院名称替换目的地</span></button></div>
+<div class="btns" style="margin-top:10px"><button class="btn wide" type="button" data-fsd-nav-variant="waypoints"><span class="row">C：整条路线只设医院</span></button></div>
+<div class="btns" style="margin-top:10px"><button class="btn wide" type="button" id="fsdNavTestBtn" disabled><span class="row">原方法已测失败：只弹卡片</span></button></div>
 <p class="state" id="fsdNavTestState">尚未测试。</p>
 <div style="border-top:1px solid var(--line);margin-top:16px;padding-top:14px">
 <h3 style="margin:0 0 8px">测试启动 Grok</h3>
@@ -7832,39 +7836,45 @@ menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.style.
 </script>
 
 <script>
-/* v312 单独 FSD 改导航测试：只查最近医院 + 发一条 navigate，
+/* v316 单独 FSD 改导航测试：三种互斥单条命令分开测，
    不接 SOS（不通知家人、不闪灯鸣笛、不解锁、不重试）。 */
 (function(){
-  var btn=document.getElementById('fsdNavTestBtn');
+  var buttons=Array.prototype.slice.call(document.querySelectorAll('[data-fsd-nav-variant]'));
   var state=document.getElementById('fsdNavTestState');
-  if(!btn||!state)return;
+  if(!buttons.length||!state)return;
+  var labels={prepend:'A：医院设为下一站','gps-destination':'B：坐标＋医院名称替换目的地',waypoints:'C：整条路线只设医院'};
   var running=false;
-  btn.addEventListener('click',async function(){
-    if(running)return;
-    if(!confirm('开始单独测试？只会把导航改去最近医院，不通知家人、不闪灯、不解锁。行驶中请由乘客操作，司机看路。'))return;
-    if(typeof getDataConfigSafe!=='function'||!getDataConfigSafe()){
-      state.textContent='❌ 还没连接车辆，先填授权码再测。';return;
-    }
-    running=true;btn.disabled=true;
-    try{
-      state.textContent='正在找最近医院…';
-      var h=await window.__tehappyFindHospital();
-      if(!h){state.textContent='❌ 没查到最近医院，导航未发送。';return;}
-      var dist=window.__tehappyHospitalDist(h);
-      state.textContent='最近医院：'+h.name+'，约 '+dist+'。正在发一条改导航命令…';
-      var r=await sendCommand('navigate',{address:h.destination,lat:h.lat,lon:h.lon});
-      var verified=r&&r.results&&r.results[0]?r.results[0].verified:null;
-      if(verified===true)
-        state.textContent='✅ 测试通过：车已确认导航改去 '+h.name+'（约 '+dist+'）。看车屏路线和 FSD 是否自己开过去。';
-      else if(verified===false)
-        state.textContent='❌ 测试未通过：命令发了，但车还没改去 '+h.name+'。不要在行驶中反复点，停车后再告诉开发者结果。';
-      else if(r&&r.ok)
-        state.textContent='⚠️ 命令已发去 '+h.name+'，但车没回确认。看车屏路线有没有改，以车屏为准。';
-      else
-        state.textContent='❌ 导航没发成功：'+((r&&r.message)||'车辆没响应')+'。';
-    }catch(e){
-      state.textContent='❌ 测试没完成：'+(e&&e.message||e)+'。';
-    }finally{running=false;btn.disabled=false;}
+  buttons.forEach(function(btn){
+    btn.addEventListener('click',async function(){
+      if(running)return;
+      var variant=btn.getAttribute('data-fsd-nav-variant');
+      if(!confirm('开始 '+labels[variant]+'？只发一条命令，不通知家人、不闪灯、不解锁。行驶中请由乘客操作，司机看路；这次只测这一种。'))return;
+      if(typeof getDataConfigSafe!=='function'||!getDataConfigSafe()){
+        state.textContent='❌ 还没连接车辆，先填授权码再测。';return;
+      }
+      running=true;buttons.forEach(function(b){b.disabled=true;});
+      try{
+        state.textContent='正在找最近医院…';
+        var h=await window.__tehappyFindHospital();
+        if(!h){state.textContent='❌ 没查到最近医院，导航未发送。';return;}
+        var dist=window.__tehappyHospitalDist(h);
+        state.textContent=labels[variant]+'：最近医院 '+h.name+'，约 '+dist+'。正在发一条命令…';
+        var r=await sendCommand('navigate',{address:h.destination,destination_name:h.name,lat:h.lat,lon:h.lon,nav_variant:variant});
+        var verified=r&&r.results&&r.results[0]?r.results[0].verified:null;
+        if(verified===true)
+          state.textContent='✅ '+labels[variant]+'通过：车已确认去 '+h.name+'（约 '+dist+'）。看车屏路线和 FSD 是否自己开过去。';
+        else if(verified===false)
+          state.textContent='❌ '+labels[variant]+'未通过：命令发了，但路线还没改去 '+h.name+'。不要在行驶中反复点，停车后再告诉开发者结果。';
+        else if(r&&r.ok&&variant==='prepend')
+          state.textContent='⚠️ A 命令已发去 '+h.name+'。车没有回下一站确认，请看车屏：医院有没有成为下一站、路线有没有先去医院。以车屏为准。';
+        else if(r&&r.ok)
+          state.textContent='⚠️ '+labels[variant]+'命令已发去 '+h.name+'，但车没回确认。看车屏路线有没有改，以车屏为准。';
+        else
+          state.textContent='❌ '+labels[variant]+'没发成功：'+((r&&r.message)||'车辆没响应')+'。';
+      }catch(e){
+        state.textContent='❌ '+labels[variant]+'没完成：'+(e&&e.message||e)+'。';
+      }finally{running=false;buttons.forEach(function(b){b.disabled=false;});}
+    });
   });
 })();
 
