@@ -3296,16 +3296,24 @@ function roadtripItems(data,loc,fallback){
     const lat=el.lat??(el.center&&el.center.lat),lon=el.lon??(el.center&&el.center.lon);
     return lat==null||lon==null?null:{tags,lat,lon};
   }).filter(Boolean);
-  // 具名地点只作名称参考，不当搜索结果列出
-  const ctx=els.filter(x=>rtIsContext(x.tags)&&rtOwnName(x.tags))
-    .map(x=>({name:rtOwnName(x.tags),lat:x.lat,lon:x.lon,park:x.tags.leisure==='park'}));
+  // 具名地点只作名称参考，不当搜索结果列出。v309：组合推荐主查询
+  // 没带地标，无名停车场全显示「地点」分不清（2026-12-20 Sam 实测）。
+  // 同批查到的具名超市/洗衣/充电站也作邻店参考，显示「XX 旁停车场」，
+  // 不用等后台补名；后台补名当晚镜像全挂时也有名字。
+  const ctx=els.filter(x=>rtOwnName(x.tags)&&(rtIsContext(x.tags)||
+      /^(supermarket|convenience|laundry)$/.test(x.tags.shop||'')||
+      x.tags.amenity==='charging_station'||x.tags.amenity==='laundry'))
+    .map(x=>({name:rtOwnName(x.tags),lat:x.lat,lon:x.lon,park:x.tags.leisure==='park',
+      anchor:rtIsContext(x.tags)}));
   const hiddenKeys=new Set(roadtripHiddenLoad());
   return els.filter(x=>(!rtIsContext(x.tags)||rtIsIndoorSwim(x.tags))&&!hiddenKeys.has(roadtripHistoryKey(x))).map(x=>{
-    let ctxName='',ctxM=Infinity,parkName='',parkM=Infinity;
+    let ctxName='',ctxM=Infinity,parkName='',parkM=Infinity,nbName='',nbM=Infinity;
     for(const c of ctx){
+      if(c.lat===x.lat&&c.lon===x.lon)continue;
       const m=ChargePricing.haversineM(x.lat,x.lon,c.lat,c.lon);
       if(c.park){if(m<parkM){parkM=m;parkName=c.name;}}
-      else if(m<ctxM){ctxM=m;ctxName=c.name;}
+      else if(c.anchor){if(m<ctxM){ctxM=m;ctxName=c.name;}}
+      else if(m<nbM){nbM=m;nbName=c.name;}
     }
     // 250 米内才认所属地点，太远不硬套名字；公园是多边形，中心
     // 离边缘路边停车位常有几百米，公园名放宽到 1000 米认领。
@@ -3314,9 +3322,9 @@ function roadtripItems(data,loc,fallback){
     const hasStreet=!!((x.tags['addr:street']||x.tags.street||'').trim());
     const parkOk=parkM<=600||(parkM<=1000&&!hasStreet);
     const useCtx=(fallback==='公园路边停车'&&parkOk)?parkName
-      :(ctxM<=250?ctxName:(parkOk?parkName:''));
+      :(ctxM<=250?ctxName:(parkOk?parkName:(nbM<=200?nbName+' 旁':'')));
     const pn=roadtripPlaceName(x.tags,fallback,useCtx);
-    return{name:pn.name,place:pn.place,addr:pn.addr,named:!!pn.named,gname:pn.gname||'',tags:x.tags,lat:x.lat,lon:x.lon,
+    return{name:pn.name,place:pn.place,addr:pn.addr,named:!!pn.named,generic:!!pn.generic,gname:pn.gname||'',tags:x.tags,lat:x.lat,lon:x.lon,
       distKm:ChargePricing.haversineM(loc.lat,loc.lon,x.lat,x.lon)/1000};
   }).sort((a,b)=>a.distKm-b.distKm);
 }
@@ -3356,14 +3364,18 @@ function roadtripPlaceName(tags,fallback,ctxName){
   // gname 是能拿去 Google 地图搜的真店名；复合显示名（地标+类型、
   // 邻店旁类型、街道+类型、泛名）搜了只会「没有任何结果」，不给 gname
   if(own)return{name:own,place:streetAddr,addr,named:true,gname:own};
-  // 无名停车场/厕所显示所属地点，如「XX Library 停车场」「XX Library 厕所」
-  if(ctxName)return{name:ctxName+(kind?' '+kind:''),place:streetAddr,addr};
+  // 无名停车场/厕所显示所属地点，如「XX Library 停车场」「XX Library 厕所」；
+  // 邻店参考 ctxName 带「旁」尾，如「XX超市 旁停车场」
+  let op0=(t.operator||t.brand||'').trim();
+  if(ctxName&&!(/旁$/.test(ctxName)&&op0))return{name:ctxName+(kind?(/旁$/.test(ctxName)?kind:' '+kind):''),place:streetAddr,addr};
   let op=(t.operator||t.brand||t['brand:en']||t['operator:en']||'').trim();
   const branch=(t.branch||'').trim();
   if(op&&branch&&op.indexOf(branch)<0)op=op+' '+branch;
   if(op)return{name:op+(kind?' '+kind:''),place:streetAddr,addr,named:true,gname:op};
   if(streetAddr)return{name:streetAddr+(kind?' '+kind:''),place:'',addr};
-  return{name:fallback,place:'',addr};
+  // 兜底用类型名（停车场/路边停车/露营地），绝不显示「地点」这种
+  // 看不出是哪的名字（2026-12-20 Sam：组合推荐全部叫地点）
+  return{name:kind||fallback,place:'',addr,generic:true};
 }
 function roadtripFee(tags){
   const t=tags||{};
@@ -3726,12 +3738,16 @@ async function roadtripEnrichNames(items,token,renderFn){
   const clauses=ROADTRIP_ANCHOR_Q.concat(ROADTRIP_NEIGHBOUR_Q);
   const parts=[];
   for(const it of targets)
-    for(const c of clauses)parts.push(c+'(around:300,'+it.lat+','+it.lon+')');
+    for(const c of clauses)parts.push(c+'(around:400,'+it.lat+','+it.lon+')');
   const q='[out:json][timeout:20];('+parts.join(';')+';);out center tags qt 400;';
+  // 补名失败重试一次（镜像忙是暂时的）；仍失败走下面街道反查兜底，
+  // 不能让结果一直叫「停车场/地点」（2026-12-20 Sam 实测）
   let res;
-  try{res=await roadtripFetchOnce(q,null,0);}catch(e){return;}
+  try{res=await roadtripFetch(q,null,0);}catch(e){res=null;}
   if(token!==window.__roadtripToken)return;
-  if(!res||!res.ok||!res.data||!Array.isArray(res.data.elements))return;
+  if(!res||!res.ok||!res.data||!Array.isArray(res.data.elements)){
+    await roadtripStreetNames(targets,token,renderFn,items);return;
+  }
   const pois=res.data.elements.map(el=>{
     const tags=el.tags||{};
     const lat=el.lat??(el.center&&el.center.lat),lon=el.lon??(el.center&&el.center.lon);
@@ -3749,8 +3765,8 @@ async function roadtripEnrichNames(items,token,renderFn){
       // 公园锚点查询 around:300 已保证公园边缘在 300 米内，中心
       // 距离可达上千米，按中心距离 250 米筛会把真公园名筛掉
       if(poi.park){if(m<=1000&&(!bestPark||m<bestPark.m))bestPark={poi,m};}
-      else if(poi.anchor){if(m<=250&&(!bestAnchor||m<bestAnchor.m))bestAnchor={poi,m};}
-      else if(m<=120&&(!bestNeighbour||m<bestNeighbour.m))bestNeighbour={poi,m};
+      else if(poi.anchor){if(m<=300&&(!bestAnchor||m<bestAnchor.m))bestAnchor={poi,m};}
+      else if(m<=200&&(!bestNeighbour||m<bestNeighbour.m))bestNeighbour={poi,m};
     }
     // 路边停车优先真实公园名，其余类别地标优先、公园兜底
     const pick=(/^路边停车/.test(kind)&&bestPark)?bestPark:(bestAnchor||bestPark||bestNeighbour);
@@ -3761,6 +3777,31 @@ async function roadtripEnrichNames(items,token,renderFn){
       const st=(pick.poi.tags['addr:street']||'').trim(),num=(pick.poi.tags['addr:housenumber']||'').trim();
       if(st)it.place=(num?num+' ':'')+st;
     }
+  }
+  if(changed&&token===window.__roadtripToken)renderFn(items);
+  // 还没名字的（只有类型名）用街道反查补「XX St 停车场」
+  const still=targets.filter(it=>it.generic&&!it.named);
+  if(still.length)await roadtripStreetNames(still,token,renderFn,items);
+}
+// 街道反查兜底：地标/邻店都补不到时，按坐标反查所在街道/社区，
+// 显示「Cambie St 停车场」分得清是哪；查不到保留类型名，不编。
+async function roadtripStreetNames(targets,token,renderFn,items){
+  let changed=false;
+  for(const it of targets.slice(0,10)){
+    if(token!==window.__roadtripToken)return;
+    try{
+      const r=await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=17&addressdetails=1&lat='+
+        encodeURIComponent(it.lat)+'&lon='+encodeURIComponent(it.lon));
+      if(!r.ok)continue;
+      const d=await r.json();const a=(d&&d.address)||{};
+      const road=(a.road||a.pedestrian||a.footway||'').trim();
+      const area=(a.neighbourhood||a.suburb||a.city_district||'').trim();
+      const kind=roadtripKindCN(it.tags)||'停车场';
+      if(road){it.name=road+' '+kind;it.generic=false;changed=true;
+        if(!it.place&&area)it.place=area;}
+      else if(area){it.name=area+' '+kind;it.generic=false;changed=true;}
+    }catch(e){}
+    await new Promise(r=>setTimeout(r,1100));
   }
   if(changed&&token===window.__roadtripToken)renderFn(items);
 }
@@ -3919,7 +3960,7 @@ async function loadRoadtripSmart(){
     'nw[amenity=charging_station];'+ROADTRIP_CATS.laundry.q+
     'nwr[shop=supermarket];nwr[shop=convenience];';
   const buildScored=data=>{
-    const all=roadtripItems(data,loc,'地点');
+    const all=roadtripItems(data,loc,'过夜停车点');
     const kind=it=>{const t=it.tags||{};
       if(t.amenity==='parking'||t.amenity==='parking_space'||t.highway==='rest_area'||t.tourism==='camp_site'||t.tourism==='caravan_site')return'spot';
       if(t.amenity==='toilets')return'toilet';
@@ -3947,7 +3988,11 @@ async function loadRoadtripSmart(){
       else if(d.toilet!=null&&d.toiletNight==null&&groups.toilet.length&&groups.toilet.every(x=>roadtripHoursInfo(x.tags).night===false))score-=5;
       return{...it,near:d,combo:rtCombo(d),demoted,nightClosed,score:Math.max(0,Math.min(100,Math.round(score)))};
     }).sort((a,b)=>(a.demoted?1:0)-(b.demoted?1:0)||a.combo.tier-b.combo.tier||
-      a.combo.comboKm-b.combo.comboKm||b.score-a.score).slice(0,5);
+      a.combo.comboKm-b.combo.comboKm||b.score-a.score)
+      // 同一停车场地图常画多个面，70 米内只留排最前的一处，
+      // 不占推荐名额、不出现两条一模一样（2026-12-20 Sam 截图）
+      .filter((it,i,arr)=>!arr.slice(0,i).some(o=>
+        ChargePricing.haversineM(it.lat,it.lon,o.lat,o.lon)<70)).slice(0,5);
   };
   let scored=[],foundRadius=0,foundData=null,anyOk=false;
   for(let ri=0;ri<ROADTRIP_RADII.length;ri++){
