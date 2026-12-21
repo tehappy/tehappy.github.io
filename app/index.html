@@ -1856,10 +1856,10 @@ DICT['清除停车记录']='Clear parking note';DICT['停车位置照片']='Park
 <div class="panel-head"><span class="icon-tile big tone-red"><svg class="ic"><use href="#i-route"/></svg></span><h3>行驶中改导航去最近医院</h3></div>
 <p class="state">只测一件事：FSD 行驶中，导航能不能自动改去最近医院。不会通知家人，不会闪灯鸣笛，不会解锁。</p>
 <p class="hint" style="margin-top:0">测法：1）先在车上设一个普通目的地并启动 FSD；2）行驶中由乘客点下面按钮（司机不要看手机）；3）看车屏路线有没有自己改去医院。一次只测一种，只发一条，不自动重试；下一种等下一次行车再测。车屏黑屏就停车处理，不要再点。</p>
-<p class="hint">原来的直接替换方法已实测：只弹医院卡片，路线没改，不要再测。下面按 A、B、C 顺序分开测。</p>
-<div class="btns"><button class="btn primary wide" type="button" data-fsd-nav-variant="prepend"><span class="row">A：医院设为下一站</span></button></div>
-<div class="btns" style="margin-top:10px"><button class="btn wide" type="button" data-fsd-nav-variant="gps-destination"><span class="row">B：坐标＋医院名称替换目的地</span></button></div>
-<div class="btns" style="margin-top:10px"><button class="btn wide" type="button" data-fsd-nav-variant="waypoints"><span class="row">C：整条路线只设医院</span></button></div>
+<p class="hint">A、B 已实测只弹医院卡片，C 没反应，路线都没改，不要再测。下面按 D、E、F 顺序分开测，一次只测一种。</p>
+<div class="btns"><button class="btn primary wide" type="button" data-fsd-nav-variant="gps-order2"><span class="row">D：医院加为下一站（另一种顺序）</span></button></div>
+<div class="btns" style="margin-top:10px"><button class="btn wide" type="button" data-fsd-nav-variant="address-order1"><span class="row">E：用医院地址直接改目的地</span></button></div>
+<div class="btns" style="margin-top:10px"><button class="btn wide" type="button" data-fsd-nav-variant="gps-destination-order1"><span class="row">F：坐标＋医院名称加为下一站</span></button></div>
 <div class="btns" style="margin-top:10px"><button class="btn wide" type="button" id="fsdNavTestBtn" disabled><span class="row">原方法已测失败：只弹卡片</span></button></div>
 <p class="state" id="fsdNavTestState">尚未测试。</p>
 <div style="border-top:1px solid var(--line);margin-top:16px;padding-top:14px">
@@ -7836,13 +7836,13 @@ menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.style.
 </script>
 
 <script>
-/* v316 单独 FSD 改导航测试：三种互斥单条命令分开测，
+/* v317 单独 FSD 改导航测试 D/E/F：三种互斥单条命令分开测，
    不接 SOS（不通知家人、不闪灯鸣笛、不解锁、不重试）。 */
 (function(){
   var buttons=Array.prototype.slice.call(document.querySelectorAll('[data-fsd-nav-variant]'));
   var state=document.getElementById('fsdNavTestState');
   if(!buttons.length||!state)return;
-  var labels={prepend:'A：医院设为下一站','gps-destination':'B：坐标＋医院名称替换目的地',waypoints:'C：整条路线只设医院'};
+  var labels={'gps-order2':'D：医院加为下一站（另一种顺序）','address-order1':'E：用医院地址直接改目的地','gps-destination-order1':'F：坐标＋医院名称加为下一站'};
   var running=false;
   buttons.forEach(function(btn){
     btn.addEventListener('click',async function(){
@@ -7865,8 +7865,8 @@ menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.style.
           state.textContent='✅ '+labels[variant]+'通过：车已确认去 '+h.name+'（约 '+dist+'）。看车屏路线和 FSD 是否自己开过去。';
         else if(verified===false)
           state.textContent='❌ '+labels[variant]+'未通过：命令发了，但路线还没改去 '+h.name+'。不要在行驶中反复点，停车后再告诉开发者结果。';
-        else if(r&&r.ok&&variant==='prepend')
-          state.textContent='⚠️ A 命令已发去 '+h.name+'。车没有回下一站确认，请看车屏：医院有没有成为下一站、路线有没有先去医院。以车屏为准。';
+        else if(r&&r.ok&&(variant==='gps-order2'||variant==='gps-destination-order1'))
+          state.textContent='⚠️ '+labels[variant]+'命令已发去 '+h.name+'。车没有回下一站确认，请看车屏：医院有没有成为下一站、路线有没有先去医院。以车屏为准。';
         else if(r&&r.ok)
           state.textContent='⚠️ '+labels[variant]+'命令已发去 '+h.name+'，但车没回确认。看车屏路线有没有改，以车屏为准。';
         else
