@@ -1858,6 +1858,13 @@ DICT['清除停车记录']='Clear parking note';DICT['停车位置照片']='Park
 <p class="hint" style="margin-top:0">测法：1）先在车上设一个普通目的地并启动 FSD；2）行驶中由乘客点下面按钮（司机不要看手机）；3）看车屏路线有没有自己改去医院。只发一次，不自动重试。</p>
 <div class="btns"><button class="btn primary wide" type="button" id="fsdNavTestBtn"><span class="row">开始测试：改导航去最近医院</span></button></div>
 <p class="state" id="fsdNavTestState">尚未测试。</p>
+<div style="border-top:1px solid var(--line);margin-top:16px;padding-top:14px">
+<h3 style="margin:0 0 8px">语音叫 Grok 测试</h3>
+<p class="hint" style="margin-top:0">手机音量开最大、音乐调小，手机放中控附近。乘客点按钮，司机看路。手机会先说 “Hey Grok”，停 3 秒再说 “Navigate to the nearest hospital”。只播一次，不接 SOS。看 Grok 有没有出来、路线有没有自己改去医院。</p>
+<div class="btns"><button class="btn wide" type="button" id="grokVoiceTestBtn"><span class="row">开始语音测试：叫 Grok 去最近医院</span></button></div>
+<div class="btns" style="margin-top:10px"><button class="btn wide" type="button" id="grokVoiceStopBtn" disabled><span class="row">停止语音测试</span></button></div>
+<p class="state" id="grokVoiceTestState">尚未测试。</p>
+</div>
 </div>
 <div class="sec-head" id="resale" style="margin-top:26px"><h2>二手评估</h2><span>车辆价值 · 卖车参考</span></div>
   <div class="panel tire-panel" id="vehicleValue" style="margin-top:16px">
@@ -7858,6 +7865,75 @@ menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.style.
       state.textContent='❌ 测试没完成：'+(e&&e.message||e)+'。';
     }finally{running=false;btn.disabled=false;}
   });
+})();
+
+/* v314 语音叫 Grok 单独测试：手机用美式英语先叫醒 Grok，
+   停 3 秒再说去最近医院。只播一次，不接 SOS、不发车辆命令。 */
+(function(){
+  var btn=document.getElementById('grokVoiceTestBtn');
+  var stopBtn=document.getElementById('grokVoiceStopBtn');
+  var state=document.getElementById('grokVoiceTestState');
+  if(!btn||!stopBtn||!state)return;
+  var timers=[],running=false,runId=0;
+  function clearTimers(){timers.forEach(function(t){clearTimeout(t);});timers=[];}
+  function later(fn,ms){timers.push(setTimeout(fn,ms));}
+  function pickVoice(){
+    try{
+      var voices=window.speechSynthesis.getVoices()||[];
+      var en=voices.filter(function(v){return /^en[-_]US$/i.test(v.lang||'');});
+      if(!en.length)en=voices.filter(function(v){return /^en[-_]/i.test(v.lang||'');});
+      var preferred=['Samantha','Alex','Google US English','Microsoft Aria','Microsoft Jenny'];
+      for(var i=0;i<preferred.length;i++){
+        var hit=en.filter(function(v){return (v.name||'').indexOf(preferred[i])>=0;})[0];
+        if(hit)return hit;
+      }
+      return en[0]||null;
+    }catch(e){return null;}
+  }
+  function speak(text){
+    var u=new SpeechSynthesisUtterance(text);
+    u.lang='en-US';u.rate=0.92;u.pitch=1;u.volume=1;
+    var voice=pickVoice();if(voice)u.voice=voice;
+    window.speechSynthesis.speak(u);
+  }
+  function finish(message){
+    clearTimers();running=false;btn.disabled=false;stopBtn.disabled=true;
+    if(message)state.textContent=message;
+  }
+  stopBtn.addEventListener('click',function(){
+    runId++;
+    try{if(window.speechSynthesis)window.speechSynthesis.cancel();}catch(e){}
+    finish('已停止语音测试。');
+  });
+  btn.addEventListener('click',function(){
+    if(running)return;
+    if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){
+      state.textContent='❌ 这台手机不能播放语音测试。';return;
+    }
+    if(!confirm('开始语音叫 Grok 测试？手机会大声说 Hey Grok，再说去最近医院。行驶中请由乘客操作，司机看路。'))return;
+    running=true;btn.disabled=true;stopBtn.disabled=false;
+    var id=++runId;
+    try{
+      window.speechSynthesis.cancel();
+      state.textContent='正在叫 “Hey Grok”…看车屏 Grok 有没有出来。';
+      speak('Hey Grok.');
+      later(function(){
+        if(id!==runId)return;
+        state.textContent='正在说 “Navigate to the nearest hospital”…看路线有没有自己改去医院。';
+        try{speak('Navigate to the nearest hospital.');}
+        catch(e){finish('❌ 语音没播成功：'+(e&&e.message||e)+'。');return;}
+        later(function(){
+          if(id!==runId)return;
+          finish('播完了。看车屏：Grok 出来了吗？路线改去医院了吗？停车后把结果告诉开发者。');
+        },3500);
+      },3000);
+    }catch(e){
+      finish('❌ 语音没播成功：'+(e&&e.message||e)+'。');
+    }
+  });
+  try{
+    if(window.speechSynthesis)window.speechSynthesis.onvoiceschanged=function(){pickVoice();};
+  }catch(e){}
 })();
 </script>
 
