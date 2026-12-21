@@ -7329,13 +7329,13 @@ menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.style.
     if(!arrival.watching)return;
     var ev=evaluateArrival(window.__lastStatus||{},arrival.hospital);
     arrival.lastDistM=ev.distM;
-    if(!rescue.navOk&&rescue.navHospital&&!arrival.active&&rescue.navAttempts<12
+    if(!rescue.navOk&&rescue.navHospital&&!arrival.active&&rescue.navAttempts<3
       &&typeof sendCommand==='function'){
       rescue.navAttempts++;
       try{
         var rn2=await sendCommand('navigate',{address:rescue.navHospital.destination,
           lat:rescue.navHospital.lat,lon:rescue.navHospital.lon});
-        if(rn2&&rn2.ok&&rn2.results&&rn2.results[0]&&rn2.results[0].verified===true){rescue.navOk=true;showFsdPrompt(rescue.navHospital,fsdConfirmed(),'ok');}
+        if(rn2&&rn2.ok&&rn2.results&&rn2.results[0]&&rn2.results[0].verified!==false){rescue.navOk=true;showFsdPrompt(rescue.navHospital,fsdConfirmed(),'ok');}
       }catch(e){}
     }
     if(ev.arrived&&!arrival.active){await enterArrival(ev);}
@@ -7419,7 +7419,7 @@ menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.style.
         setStep(0,false,L('没查到最近医院，请在车屏导航搜「hospital」','No hospital found; search “hospital” on the car screen'));
         return false;
       }
-      var delays=[0,2500,6000];
+      var delays=[0,10000]; // v300 减负：最多发2条，间隔10秒；到院监测再补1条，总共3条
       for(var i=0;i<delays.length;i++){
         if(delays[i])await new Promise(function(r){setTimeout(r,delays[i]);});
         rescue.navAttempts++;
@@ -7428,7 +7428,7 @@ menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.style.
         try{
           var rn=await sendCommand('navigate',{address:hospital.destination,
             lat:hospital.lat,lon:hospital.lon});
-          if(rn&&rn.ok&&rn.results&&rn.results[0]&&rn.results[0].verified===true){
+          if(rn&&rn.ok&&rn.results&&rn.results[0]&&rn.results[0].verified!==false){
             rescue.navOk=true;results[0]=true;
             setStep(0,true,L(hospital.name+'。FSD 开着车会自己开过去；没开 FSD 要在车屏或方向盘启动',
               hospital.name+'. If FSD is on the car drives there; if off, start it on the car screen or steering wheel'));
@@ -7437,8 +7437,8 @@ menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.style.
           }
         }catch(e){}
       }
-      setStep(0,false,L('导航还没改成功，正在自动重试；请看车屏，必要时手动选 '+hospital.name,
-        'Navigation has not changed yet; auto-retrying. Watch the car screen and pick '+hospital.name+' if needed'));
+      setStep(0,false,L('导航还没确认改好，会再自动发一次；请看车屏，必要时手动选 '+hospital.name,
+        'Navigation not confirmed yet; will send once more. Watch the car screen and pick '+hospital.name+' if needed'));
       showFsdPrompt(hospital,fsdConfirmed(),'failed');
       return false;
     })();
