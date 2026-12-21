@@ -386,6 +386,7 @@ nav.tabbar a{font-size:13px;line-height:1.15;text-align:center;white-space:norma
 .family-code-box{margin-top:12px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--surface2)}
 .family-code-box .state{margin-top:0}
 #familyCodeInput,#ownerCodeInput{width:100%;text-align:center;font-weight:700;letter-spacing:.02em}
+.family-rename{margin-top:6px;margin-left:6px;min-height:40px;padding:7px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface2);color:var(--text);font:inherit;font-size:13px;font-weight:650;cursor:pointer}
 .family-del{margin-top:6px;min-height:40px;padding:7px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface2);color:var(--red,#cc1f26);font:inherit;font-size:13px;font-weight:650;cursor:pointer}
 .deploy-badge{display:inline-block;vertical-align:2px;margin-left:7px;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:650;line-height:1.5;color:#92400e;background:#fde68a;border:1px solid #f59e0b;white-space:nowrap}
 .panel-head{flex-wrap:wrap}
@@ -865,7 +866,7 @@ DICT['清除停车记录']='Clear parking note';DICT['停车位置照片']='Park
   DICT['只有车主能添加或删除家人。']='Only the car owner can add or remove family.';
   DICT['授权码只显示这一次，私下发给家人，不要发到群里。家人填入后看同一台车，不用再连接 Tesla。丢了就删除这位家人，再重新生成。']='This code is shown only once. Send it to family privately, not in a group chat. They enter it to see the same car — no need to connect Tesla again. If lost, remove that person and create a new code.';
   DICT['SOS 和忘关提醒会推送给已开启通知的同车家人。家人也能发控制命令；解锁、开前备箱等敏感命令每次都要在自己手机上确认。已生成的授权码不在这里显示；删除家人后，他的授权码立刻失效。']='SOS and reminder alerts go to family on this car who enabled notifications. Family can also send commands; sensitive ones like unlock need confirmation on their own phone each time. Existing codes are not shown here; removing a person disables their code right away.';
-  DICT['删除']='Remove';DICT['先填家人称呼，如：老婆、爸爸。']='Enter a family name first, e.g. Wife or Dad.';
+  DICT['删除']='Remove';DICT['改名']='Rename';DICT['先填家人称呼，如：老婆、爸爸。']='Enter a family name first, e.g. Wife or Dad.';
   DICT['给「']='Create a code for "';DICT['」生成授权码？他填入后能看这台车，也能发控制命令。']='"? Once they enter it, they can see this car and send commands.';
   DICT['的授权码（只显示这一次）']=' code (shown only once)';
   DICT['已生成，私下发给家人']='Created — send it to family privately';
@@ -2874,8 +2875,12 @@ async function loadFamily(){
       (m.notify_on?'🔔 通知已开，SOS 自动收到':'⚠️ 通知未开，SOS 收不到')+
       '</div></div><div class="v">'+
       escHtml(roleLabel[m.role]||m.role||'')+
-      (m.can_delete&&m.id?'<br><button class="family-del" type="button" data-family-delete="'+
-        escHtml(m.id)+'" data-family-name="'+escHtml(m.name||'家人')+'">删除</button>':'')+
+      ((m.can_rename||m.can_delete)&&m.id?'<br>'+
+        (m.can_rename?'<button class="family-rename" type="button" data-family-rename="'+
+          escHtml(m.id)+'" data-family-name="'+escHtml(m.name||'')+'">改名</button>':'')+
+        (m.can_delete?'<button class="family-del" type="button" data-family-delete="'+
+          escHtml(m.id)+'" data-family-name="'+escHtml(m.name||'家人')+'">删除</button>':'')
+        :'')+
       '</div></div>').join('');
   }catch(e){state.textContent='家人列表读不到：'+e.message;}
 }
@@ -2922,6 +2927,21 @@ async function deleteFamilyMember(id,name){
     const data=await workerApi('/api/family',{method:'DELETE',body:JSON.stringify({user_id:id})});
     if(familyCodeUserId&&familyCodeUserId===id)hideFamilyCode();
     showToast('✅ '+((data&&data.message)||'已删除'));
+    loadFamily();
+  }catch(e){showToast('❌ '+e.message);}
+}
+async function renameFamilyMember(id,oldName){
+  if(!id)return;
+  const input=prompt('输入新称呼（SOS 通知会显示这个名字）',oldName||'');
+  if(input===null)return;
+  const name=input.replace(/\s+/g,' ').trim();
+  if(!name){showToast('名字不能为空');return;}
+  if(name.length>30){showToast('名字太长了，换个短一点的');return;}
+  if(name===oldName)return;
+  try{
+    const data=await workerApi('/api/family',{method:'PATCH',
+      body:JSON.stringify({user_id:id,name:name})});
+    showToast('✅ '+((data&&data.message)||'已改名'));
     loadFamily();
   }catch(e){showToast('❌ '+e.message);}
 }
@@ -4141,8 +4161,11 @@ document.addEventListener('DOMContentLoaded',function(){
   const familyListEl=document.getElementById('familyList');
   if(familyListEl)familyListEl.addEventListener('click',e=>{
     const del=e.target.closest?e.target.closest('[data-family-delete]'):null;
-    if(del)deleteFamilyMember(del.getAttribute('data-family-delete'),
-      del.getAttribute('data-family-name')||'家人');
+    if(del){deleteFamilyMember(del.getAttribute('data-family-delete'),
+      del.getAttribute('data-family-name')||'家人');return;}
+    const ren=e.target.closest?e.target.closest('[data-family-rename]'):null;
+    if(ren)renameFamilyMember(ren.getAttribute('data-family-rename'),
+      ren.getAttribute('data-family-name')||'');
   });
   const ownerCreateBtn=document.getElementById('ownerCreateBtn');
   if(ownerCreateBtn)ownerCreateBtn.addEventListener('click',createOwnerAccount);
