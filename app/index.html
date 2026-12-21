@@ -1864,7 +1864,7 @@ DICT['清除停车记录']='Clear parking note';DICT['停车位置照片']='Park
 <p class="state" id="fsdNavTestState">尚未测试。</p>
 <div style="border-top:1px solid var(--line);margin-top:16px;padding-top:14px">
 <h3 style="margin:0 0 8px">测试启动 Grok</h3>
-<p class="hint" style="margin-top:0">手机音量开最大、音乐调小，手机放中控附近。乘客操作，司机看路。第一步只叫 “Hey Grok”；等 Grok 出来并有回应后，再点第二步告诉它去最近医院。不接 SOS。</p>
+<p class="hint" style="margin-top:0">先准备：手机音量开最大、音乐调小，手机放中控附近；从屏幕右上角下拉，长按音乐框，把音频输出切到 iPhone（不要选车），蓝牙保持开。声音进了车喇叭，Grok 听不到，网页无法强制切换。乘客操作，司机看路。第一步只叫 “Hey Grok”；等 Grok 出来并有回应后，再点第二步告诉它去最近医院。</p>
 <div class="btns"><button class="btn wide" type="button" id="grokWakeTestBtn"><span class="row">第一步：测试启动 Grok</span></button></div>
 <div class="btns" style="margin-top:10px"><button class="btn wide" type="button" id="grokCommandTestBtn" disabled><span class="row">第二步：Grok 回应后，告诉它去最近医院</span></button></div>
 <div class="btns" style="margin-top:10px"><button class="btn wide" type="button" id="grokVoiceStopBtn" disabled><span class="row">停止语音测试</span></button></div>
@@ -6306,7 +6306,8 @@ menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.style.
     <div class="sos-countdown" id="sosCountdown" hidden>
       <h4>即将启动救人模式</h4>
       <div class="sos-count-num" id="sosCountNum">10</div>
-      <p>秒后自动改导航到最近医院、自动通知家人、闪灯鸣笛、解锁车门。误触发或改变主意，马上点取消。</p>
+      <p>秒后自动改导航到最近医院、自动通知家人；停稳时闪灯鸣笛、解锁车门。误触发或改变主意，马上点取消。</p>
+      <p>平时先准备好：手机音量开最大，音频输出选 iPhone（不要选车），蓝牙保持开。声音进了车喇叭，Grok 听不到。</p>
       <p class="sos-count-hospital" id="sosCountHospital">正在找最近医院…</p>
       <div class="sos-count-actions">
         <button class="sos-now" id="sosNowBtn" type="button">立即启动</button>
@@ -6336,7 +6337,7 @@ menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.style.
     <div id="sosSmsBox"></div>
     <div class="sos-med" id="sosMedicalCard"></div>
     <p class="sos-boundary">FSD 说明：FSD 已经开着时，改导航去医院车会自己开过去；没开 FSD 要在车屏或方向盘上启动，App 不能远程启动 FSD、开车或刹车。</p>
-    <p class="sos-boundary">能力边界：App 不能远程启动 FSD、开车、刹车或停车。救人模式 10 秒倒计时结束会自动改导航去医院、自动通知家人（不用点短信）、闪灯鸣笛、解锁车门（不再二次确认，倒计时内点取消就是确认机制）；自动短信还没开通（部署中），开通后也会自动发。</p>
+    <p class="sos-boundary">能力边界：App 不能远程启动 FSD、开车、刹车或停车。救人模式 10 秒倒计时结束会自动改导航去医院（先发一条命令，未确认就自动叫 Grok）、自动通知家人（不用点短信）；停稳时闪灯鸣笛、解锁车门（不再二次确认，倒计时内点取消就是确认机制）。手机声音若经蓝牙进车喇叭，Grok 叫不醒，网页也无法强制切回手机喇叭；平时把音频输出切到 iPhone、音量开最大、蓝牙保持开。自动短信还没开通（部署中），开通后也会自动发。</p>
     <button class="sos-action" id="sosCloseBtn" type="button">关闭急救面板</button>
   </div>
   <div class="sos-fsd" id="sosFsdPrompt" hidden role="alertdialog" aria-modal="true" aria-label="请手动启动 FSD">
@@ -6386,7 +6387,7 @@ menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.style.
       :L('请手动启动 FSD。','Please start FSD manually.');
     var nav=!hospital?L('没查到最近医院，请在车屏导航搜医院。','No nearby hospital found. Search for a hospital on the car screen. ')
       :navState==='ok'?L('导航已改去'+hospital.name+'。','Navigation is set to '+hospital.name+'. ')
-      :navState==='failed'?L('导航还没改成功，正在重试，请看车屏。','Navigation has not changed yet; retrying. Watch the car screen. ')
+      :navState==='failed'?L('导航还没确认改好，请看车屏，必要时手动选医院。','Navigation reroute not confirmed. Watch the car screen and pick the hospital manually if needed. ')
       :L('正在改导航去'+hospital.name+'。','Changing navigation to '+hospital.name+'. ');
     var notify=notifyState==='ok'?L('已自动通知家人。','Family has been alerted automatically.')
       :notifyState==='missing'?L('家人还没开通知，收不到自动通知。','Family notifications are off; they cannot receive the alert.')
@@ -6404,8 +6405,10 @@ menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.style.
       :L('请手动启动 FSD','Please start FSD manually');
     var nav=!hospital?L('没查到最近医院，请在车屏导航搜医院。','No nearby hospital found; search on the car screen. ')
       :navState==='ok'?L('导航已改去'+hospital.name+'。','Navigation is set to '+hospital.name+'. ')
-      :navState==='failed'?L('导航还没改成功，正在自动重试；请看车屏，必要时手动选 '+hospital.name+'。',
-          'Navigation has not changed yet; auto-retrying. Watch the car screen and pick '+hospital.name+' manually if needed. ')
+      :navState==='grok'?L('正在自动叫 Grok 改去'+hospital.name+'，请看车屏确认。',
+          'Calling Grok to reroute to '+hospital.name+'; confirm on the car screen. ')
+      :navState==='failed'?L('导航还没确认改去'+hospital.name+'；请看车屏，必要时手动选医院。',
+          'Reroute to '+hospital.name+' not confirmed; watch the car screen and pick the hospital manually if needed. ')
       :L('正在把导航改去'+hospital.name+'，请看车屏确认。','Changing navigation to '+hospital.name+'; confirm on the car screen. ');
     $('sosFsdText').textContent=nav
       +(fsdOn?L('车会自己开过去，请保持清醒，留意路况。','The car will drive there. Stay awake and watch the road.')
@@ -7306,7 +7309,7 @@ menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.style.
   /* v312：单独 FSD 改导航测试复用找医院（只查，不触发 SOS） */
   window.__tehappyFindHospital=findHospital;
   window.__tehappyHospitalDist=hospitalDistText;
-  var rescue={active:false,launched:false,timer:null,deadline:0,hospital:null,hospitalPromise:null,loc:null,navOk:false,navAttempts:0,navHospital:null};
+  var rescue={active:false,launched:false,timer:null,deadline:0,hospital:null,hospitalPromise:null,loc:null,navOk:false,navAttempts:0,navHospital:null,grokAttempts:0,grokStop:false,navVerified:null};
   /* v242 屏幕常亮：救人期间尽量不锁屏（锁屏后语音/监测会停） */
   var wakeLockObj=null,wakeLockWanted=false;
   function setWakeNote(text){var el=$('sosWakeNote');if(el)el.textContent=text;}
@@ -7390,10 +7393,99 @@ menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.style.
       return null;
     }
   }
+
+  /* v318 SOS 自动直接改导航：外部命令只发一条且 verified===true 才算成功；
+     未确认就自动语音叫车内 Grok（它能直接改路线）。关键限制：手机声音若
+     经蓝牙进车喇叭，车会过滤自己的声音，Grok 叫不醒；网页无法强制改回
+     手机喇叭。平时须把音频输出切到 iPhone（蓝牙保持开，手机钥匙不受影响）。 */
+  var grokCfg={maxAttempts:3,wakePauseMs:2500,commandWaitMs:7000,retryGapMs:4000};
+  function grokCommandText(hospital){
+    if(hospital&&hospital.name)
+      return 'Navigate to '+hospital.name+(hospital.address?(', '+hospital.address):'')+'.';
+    return 'Navigate to the nearest hospital.';
+  }
+  function routeMatchesHospital(status,hospital){
+    var ar=status&&status.location&&status.location.active_route;
+    if(!ar||!hospital)return null;
+    var aLat=Number(ar.latitude),aLon=Number(ar.longitude);
+    if(isFinite(aLat)&&isFinite(aLon)&&(aLat!==0||aLon!==0)
+      &&isFinite(hospital.lat)&&isFinite(hospital.lon))
+      return haversineM(aLat,aLon,hospital.lat,hospital.lon)<=1500;
+    var dest=String(ar.destination||'').toLowerCase();
+    if(!dest)return null;
+    var name=String(hospital.name||'').toLowerCase();
+    var head=String(hospital.address||'').split(',')[0].trim().toLowerCase();
+    return !!((name&&dest.indexOf(name)>=0)||(head&&dest.indexOf(head)>=0));
+  }
+  function pickEnVoice(){
+    try{
+      var voices=window.speechSynthesis.getVoices()||[];
+      var en=voices.filter(function(v){return /^en[-_]US$/i.test(v.lang||'');});
+      if(!en.length)en=voices.filter(function(v){return /^en[-_]/i.test(v.lang||'');});
+      var preferred=['Samantha','Alex','Google US English','Microsoft Aria','Microsoft Jenny'];
+      for(var i=0;i<preferred.length;i++){
+        var hit=en.filter(function(v){return (v.name||'').indexOf(preferred[i])>=0;})[0];
+        if(hit)return hit;
+      }
+      return en[0]||null;
+    }catch(e){return null;}
+  }
+  function speakEn(text){
+    return new Promise(function(resolve){
+      try{
+        if(!window.speechSynthesis||!window.SpeechSynthesisUtterance)return resolve(false);
+        var u=new SpeechSynthesisUtterance(text);
+        u.lang='en-US';u.rate=0.92;u.pitch=1;u.volume=1;
+        var voice=pickEnVoice();if(voice)u.voice=voice;
+        var done=false,finish=function(ok){if(!done){done=true;resolve(ok);}};
+        u.onend=function(){finish(true);};
+        u.onerror=function(){finish(false);};
+        window.speechSynthesis.speak(u);
+        setTimeout(function(){finish(true);},6000);
+      }catch(e){resolve(false);}
+    });
+  }
+  function grokSleep(ms){
+    return new Promise(function(r){
+      var t0=Date.now();
+      var tick=function(){
+        if(rescue.grokStop||Date.now()-t0>=ms)return r();
+        setTimeout(tick,200);
+      };
+      tick();
+    });
+  }
+  async function verifyRouteViaStatus(hospital){
+    if(!hospital||typeof fetchLiveStatus!=='function')return null;
+    try{
+      await Promise.race([fetchLiveStatus(false,'loc'),
+        new Promise(function(r){setTimeout(r,8000);})]);
+    }catch(e){}
+    return routeMatchesHospital(window.__lastStatus||{},hospital);
+  }
+  async function runGrokReroute(hospital,onStatus){
+    for(var attempt=1;attempt<=grokCfg.maxAttempts;attempt++){
+      if(rescue.grokStop)return false;
+      rescue.grokAttempts=attempt;
+      if(onStatus)onStatus(attempt);
+      try{if(window.speechSynthesis)window.speechSynthesis.cancel();}catch(e){}
+      await speakEn('Hey Grok.');
+      await grokSleep(grokCfg.wakePauseMs);
+      if(rescue.grokStop)return false;
+      await speakEn(grokCommandText(hospital));
+      await grokSleep(grokCfg.commandWaitMs);
+      if(rescue.grokStop)return false;
+      var verified=await verifyRouteViaStatus(hospital);
+      rescue.navVerified=verified;
+      if(verified===true)return true;
+      if(attempt<grokCfg.maxAttempts)await grokSleep(grokCfg.retryGapMs);
+    }
+    return false;
+  }
   function startRescueCountdown(ms){
     if(rescue.active)return;
     if(arrival.watching||arrival.active)stopArrival();
-    rescue.active=true;rescue.launched=false;rescue.hospital=null;rescue.loc=window.__vehicleLoc||null;rescue.navOk=false;rescue.navAttempts=0;rescue.navHospital=null;
+    rescue.active=true;rescue.launched=false;rescue.hospital=null;rescue.loc=window.__vehicleLoc||null;rescue.navOk=false;rescue.navAttempts=0;rescue.navHospital=null;rescue.grokAttempts=0;rescue.grokStop=false;rescue.navVerified=null;
     $('sosRescueResult').hidden=true;
     $('sosCountdown').hidden=false;
     $('sosCountNum').textContent=String(Math.ceil(ms/1000));
@@ -7420,6 +7512,8 @@ menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.style.
     rescue.timer=setInterval(tick,200);
   }
   function cancelRescue(silent){
+    rescue.grokStop=true;
+    try{if(window.speechSynthesis)window.speechSynthesis.cancel();}catch(e){}
     if(!rescue.active)return;
     rescue.active=false;
     if(rescue.timer){clearInterval(rescue.timer);rescue.timer=null;}
@@ -7591,15 +7685,7 @@ menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.style.
     if(!arrival.watching)return;
     var ev=evaluateArrival(window.__lastStatus||{},arrival.hospital);
     arrival.lastDistM=ev.distM;
-    if(!rescue.navOk&&rescue.navHospital&&!arrival.active&&rescue.navAttempts<3
-      &&typeof sendCommand==='function'){
-      rescue.navAttempts++;
-      try{
-        var rn2=await sendCommand('navigate',{address:rescue.navHospital.destination,
-          lat:rescue.navHospital.lat,lon:rescue.navHospital.lon});
-        if(rn2&&rn2.ok&&rn2.results&&rn2.results[0]&&rn2.results[0].verified!==false){rescue.navOk=true;showFsdPrompt(rescue.navHospital,fsdConfirmed(),'ok');}
-      }catch(e){}
-    }
+    /* v318：SOS 外部导航只发一条，到院监测不再补发，避免命令叠加黑屏。 */
     if(ev.arrived&&!arrival.active){await enterArrival(ev);}
     else if(!arrival.active)setArrivalStatus(arrivalStatusText(ev));
     else await arrivalUnlockIfLocked(ev);
@@ -7625,6 +7711,7 @@ menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.style.
     if(arrival.pollTimer){clearTimeout(arrival.pollTimer);arrival.pollTimer=null;}
   }
   function stopArrival(reason,keepOverlay){
+    rescue.grokStop=true;
     stopArrivalWatch();
     releaseWakeLock();
     arrival.active=false;arrival.stopped=true;
@@ -7668,39 +7755,44 @@ menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.style.
     // 结果出来再如实更新，不再没成功就宣称导航已设/已通知。
     showFsdPrompt(hospital,fsdOn,hospital?'pending':'none');
     setFsdNotify(L('正在自动通知家人，不用点短信。','Alerting family automatically — no need to text.'));
-    speakText(rescueSpeechText(hospital,'pending',fsdOn,'pending'));
+    /* v318：不先播中文提示，避免盖住 Grok 唤醒语音；结果出来再播。 */
     var notifyPromise=notifyRescueServer('started',hospital,loc);
     var navPromise=(async function(){
-      if(!connected){
-        setStep(0,false,L('还没连接车辆，请在车屏手动导航'+(hospital?('到 '+hospital.name):'搜医院'),
-          'Vehicle not connected; navigate on the car screen'+(hospital?(' to '+hospital.name):' and search hospital')));
-        showFsdPrompt(hospital,fsdOn,'failed');
-        return false;
-      }
-      if(!hospital){
-        setStep(0,false,L('没查到最近医院，请在车屏导航搜「hospital」','No hospital found; search “hospital” on the car screen'));
-        return false;
-      }
-      var delays=[0,10000]; // v300 减负：最多发2条，间隔10秒；到院监测再补1条，总共3条
-      for(var i=0;i<delays.length;i++){
-        if(delays[i])await new Promise(function(r){setTimeout(r,delays[i]);});
+      /* v318：先发一条外部导航命令，verified===true 才算直接改成功；
+         只弹卡片/未确认就自动语音叫 Grok，不叠加命令、不重试外部命令。 */
+      if(connected&&hospital){
         rescue.navAttempts++;
-        lis[0].textContent='⏳ '+labels[0]+'：'+L('正在改去 '+hospital.name+'（第 '+(i+1)+' 次）',
-          'Changing to '+hospital.name+' (try '+(i+1)+')');
+        lis[0].textContent='⏳ '+labels[0]+'：'+L('正在改去 '+hospital.name,
+          'Changing to '+hospital.name);
         try{
           var rn=await sendCommand('navigate',{address:hospital.destination,
             lat:hospital.lat,lon:hospital.lon});
-          if(rn&&rn.ok&&rn.results&&rn.results[0]&&rn.results[0].verified!==false){
+          var verified=rn&&rn.results&&rn.results[0]?rn.results[0].verified:null;
+          rescue.navVerified=verified;
+          if(verified===true){
             rescue.navOk=true;results[0]=true;
-            setStep(0,true,L(hospital.name+'。FSD 开着车会自己开过去；没开 FSD 要在车屏或方向盘启动',
-              hospital.name+'. If FSD is on the car drives there; if off, start it on the car screen or steering wheel'));
+            setStep(0,true,L(hospital.name+'，车已确认改好。FSD 开着车会自己开过去；没开 FSD 要在车屏或方向盘启动',
+              hospital.name+', confirmed by the car. If FSD is on the car drives there; if off, start it on the car screen or steering wheel'));
             showFsdPrompt(hospital,fsdConfirmed(),'ok');
             return true;
           }
         }catch(e){}
       }
-      setStep(0,false,L('导航还没确认改好，会再自动发一次；请看车屏，必要时手动选 '+hospital.name,
-        'Navigation not confirmed yet; will send once more. Watch the car screen and pick '+hospital.name+' if needed'));
+      var grokOk=await runGrokReroute(hospital,function(attempt){
+        lis[0].textContent='⏳ '+labels[0]+'：'+L(
+          '正在自动叫 Grok 改去'+(hospital?hospital.name:'最近医院')+'（第 '+attempt+' 次）',
+          'Calling Grok to reroute to '+(hospital?hospital.name:'the nearest hospital')+' (try '+attempt+')');
+        showFsdPrompt(hospital,fsdConfirmed(),'grok');
+      });
+      if(grokOk){
+        rescue.navOk=true;results[0]=true;
+        setStep(0,true,L((hospital?hospital.name:'医院')+'，车已确认改好。FSD 开着车会自己开过去；没开 FSD 要在车屏或方向盘启动',
+          (hospital?hospital.name:'Hospital')+', confirmed by the car. If FSD is on the car drives there; if off, start it on the car screen or steering wheel'));
+        showFsdPrompt(hospital,fsdConfirmed(),'ok');
+        return true;
+      }
+      setStep(0,false,L('还没确认改去'+(hospital?hospital.name:'医院')+'。手机声音如果进了车喇叭，Grok 叫不醒；请看车屏，必要时手动选医院，或按方向盘语音键说去最近医院',
+        'Reroute to '+(hospital?hospital.name:'hospital')+' not confirmed. If phone audio goes to the car speakers, Grok cannot hear it; watch the car screen, pick the hospital manually, or use the steering-wheel voice button'));
       showFsdPrompt(hospital,fsdConfirmed(),'failed');
       return false;
     })();
@@ -7779,6 +7871,9 @@ menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.style.
     window.TeHappySOS.releaseWakeLock=releaseWakeLock;
     window.TeHappySOS.wakeLockState=function(){return{wanted:wakeLockWanted,held:!!wakeLockObj};};
     window.TeHappySOS.hospitalMirrors=HOSPITAL_MIRRORS;
+    window.TeHappySOS.grokCommandText=grokCommandText;
+    window.TeHappySOS.routeMatchesHospital=routeMatchesHospital;
+    window.TeHappySOS.grokCfg=grokCfg;
   }
   function needConfig(){
     if(typeof getDataConfigSafe==='function'&&getDataConfigSafe())return true;
