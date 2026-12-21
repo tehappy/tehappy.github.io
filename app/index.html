@@ -3220,7 +3220,7 @@ function roadtripItems(data,loc,fallback){
     }
     // 250 米内才认所属地点，太远不硬套名字
     const pn=roadtripPlaceName(x.tags,fallback,ctxM<=250?ctxName:'');
-    return{name:pn.name,place:pn.place,addr:pn.addr,named:!!pn.named,tags:x.tags,lat:x.lat,lon:x.lon,
+    return{name:pn.name,place:pn.place,addr:pn.addr,named:!!pn.named,gname:pn.gname||'',tags:x.tags,lat:x.lat,lon:x.lon,
       distKm:ChargePricing.haversineM(loc.lat,loc.lon,x.lat,x.lon)/1000};
   }).sort((a,b)=>a.distKm-b.distKm);
 }
@@ -3255,13 +3255,15 @@ function roadtripPlaceName(tags,fallback,ctxName){
   const addr=street?[streetAddr,city].filter(Boolean).join(', '):streetAddr;
   const kind=roadtripKindCN(t);
   const own=rtOwnName(t);
-  if(own)return{name:own,place:streetAddr,addr,named:true};
+  // gname 是能拿去 Google 地图搜的真店名；复合显示名（地标+类型、
+  // 邻店旁类型、街道+类型、泛名）搜了只会「没有任何结果」，不给 gname
+  if(own)return{name:own,place:streetAddr,addr,named:true,gname:own};
   // 无名停车场/厕所显示所属地点，如「XX Library 停车场」「XX Library 厕所」
   if(ctxName)return{name:ctxName+(kind?' '+kind:''),place:streetAddr,addr};
   let op=(t.operator||t.brand||t['brand:en']||t['operator:en']||'').trim();
   const branch=(t.branch||'').trim();
   if(op&&branch&&op.indexOf(branch)<0)op=op+' '+branch;
-  if(op)return{name:op+(kind?' '+kind:''),place:streetAddr,addr,named:true};
+  if(op)return{name:op+(kind?' '+kind:''),place:streetAddr,addr,named:true,gname:op};
   if(streetAddr)return{name:streetAddr+(kind?' '+kind:''),place:'',addr};
   return{name:fallback,place:'',addr};
 }
@@ -3443,7 +3445,7 @@ function roadtripHistoryLoad(){
 function roadtripHistoryKey(x){return Number(x.lat).toFixed(5)+','+Number(x.lon).toFixed(5)}
 function roadtripHistoryRecord(it){
   if(!it||!isFinite(it.lat)||!isFinite(it.lon))return;
-  const entry={name:it.name||'地点',place:it.place||'',addr:it.addr||'',
+  const entry={name:it.name||'地点',place:it.place||'',addr:it.addr||'',gname:it.gname||'',
     lat:Number(it.lat),lon:Number(it.lon),ts:Date.now()};
   const list=roadtripHistoryLoad().filter(x=>roadtripHistoryKey(x)!==roadtripHistoryKey(entry));
   list.unshift(entry);
@@ -3548,12 +3550,17 @@ async function roadtripEnrichNames(items,token,renderFn){
   if(changed&&token===window.__roadtripToken)renderFn(items);
 }
 // v294 打开 Google 地图看照片：地图数据本身没有店面照片，跳 Google
-// 地图用店名/地点名 + 地址 + 坐标搜索，匹配到地点就能看照片/街景
-// 分辨店面。只打开地图看，不发导航到车、不改车辆目的地。
+// 地图看照片/街景分辨店面。只打开地图看，不发导航到车、不改目的地。
+// v295 查询只用店名或坐标，不再拼串：2026-12-20 Sam 实测洗衣店
+// 显示泛名「自助洗衣」，旧查询「自助洗衣 + 地址 + 坐标」整串拿去
+// 搜，Google 回「没有任何结果」。有真店名（gname）就只搜店名、
+// 以该处坐标为地图中心锚定分店；没真店名（泛名/地标复合名/街道名）
+// 就只用坐标落点，落点卡片能看附近照片/街景，绝不会搜不到。
 function roadtripGoogleMapsUrl(it){
-  const coords=Number(it.lat).toFixed(6)+','+Number(it.lon).toFixed(6);
-  const q=[it.name,it.addr||it.place,coords].filter(Boolean).join(' ');
-  return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
+  const lat=Number(it.lat).toFixed(6),lon=Number(it.lon).toFixed(6);
+  const gname=String(it.gname||'').trim();
+  if(gname)return 'https://www.google.com/maps/search/'+encodeURIComponent(gname)+'/@'+lat+','+lon+',17z';
+  return 'https://www.google.com/maps/search/?api=1&query='+lat+','+lon;
 }
 function roadtripRender(items,extraFn){
   const list=document.getElementById('roadtripList');
