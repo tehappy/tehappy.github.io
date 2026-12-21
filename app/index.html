@@ -3130,7 +3130,12 @@ var ROADTRIP_CATS={
   swim:{label:'游泳洗澡',q:'nwr[leisure=sports_centre][name];nwr[amenity=community_centre][name];nwr[sport=swimming][name];nw[leisure=swimming_pool][location=indoor];nwr[leisure=fitness_centre][name];nwr[leisure=sports_hall][name];nw[amenity=gym][name];'},
   toilet:{label:'公共厕所',q:'nw[amenity=toilets];'},
   overnight:{label:'过夜停车',q:'nwr[amenity=parking];nw[highway=rest_area];'},
-  parkstreet:{label:'公园路边停车',q:'nwr[amenity=parking][parking~"street_side|lane|on_street"];nwr[amenity=parking_space];'},
+  // v307 公园路边停车显示真实公园名：2026-12-20 Sam 实测结果全叫
+  // 「公园路边停车」分不清是哪。路边停车位本身几乎都没名字，主查询
+  // 一并查具名公园作名称参考（rtIsContext 过滤、不当结果列），
+  // 显示「XX Park 路边停车」；公园多边形中心离路边停车位可达几百米，
+  // 公园名认领半径放宽（见 roadtripItems / roadtripEnrichNames）。
+  parkstreet:{label:'公园路边停车',q:'nwr[amenity=parking][parking~"street_side|lane|on_street"];nwr[amenity=parking_space];nwr[leisure=park][name];'},
   water:{label:'补水倒灰',q:'nw[amenity=drinking_water];nw[amenity=sanitary_dump_station];nw[man_made=water_tap];'},
   shop:{label:'超市药房',q:'nw[shop=supermarket];nw[shop=convenience];nw[amenity=pharmacy];'},
   camp:{label:'露营地',q:'nwr[tourism=camp_site];nwr[tourism=caravan_site];'}
@@ -3141,7 +3146,7 @@ var ROADTRIP_CATS={
 // 「图书馆名 厕所/停车场」，邻店类显示「XX店 旁洗衣店」，不然只剩
 // 类别名看不出是哪。补名不并入主查询、不挡结果（见 roadtripEnrichNames）。
 var ROADTRIP_ANCHOR_Q=['nw[amenity~"^(library|school|college|university|hospital|clinic|community_centre|place_of_worship|marketplace|townhall|bus_station|ferry_terminal)$"][name]',
-  'nw[leisure~"^(park|sports_centre|stadium|fitness_centre|marina|golf_course)$"][name]',
+  'nwr[leisure~"^(park|sports_centre|stadium|fitness_centre|marina|golf_course)$"][name]',
   'nw[shop~"^(mall|department_store)$"][name]',
   'nw[tourism~"^(attraction|hotel|motel|hostel|museum|gallery|zoo|theme_park)$"][name]',
   'nw[building~"^(commercial|retail|office|hotel|hospital|school|university|church|cathedral|mosque|temple|synagogue)$"][name]'];
@@ -3162,7 +3167,7 @@ var ROADTRIP_MIRRORS=['https://overpass-api.de/api/interpreter',
   'https://overpass.kumi.systems/api/interpreter'];
 function roadtripQuery(qBody,loc,radius){
   return '[out:json][timeout:20];'+qBody.split(';').map(x=>x.trim()).filter(Boolean).map(c=>{
-    const lim=/amenity=parking_space/.test(c)?60
+    const lim=/leisure=park/.test(c)?80:/amenity=parking_space/.test(c)?60
       // [name] 场馆类上限 40 太小：市区 3 公里内命名 sports_centre/
       // community_centre/健身房远超 40，out qt 按四叉树顺序截断，
       // 身边的 Hillcrest 会被切掉（2026-12-20 Sam 实测搜不出）。
@@ -3293,16 +3298,24 @@ function roadtripItems(data,loc,fallback){
   }).filter(Boolean);
   // 具名地点只作名称参考，不当搜索结果列出
   const ctx=els.filter(x=>rtIsContext(x.tags)&&rtOwnName(x.tags))
-    .map(x=>({name:rtOwnName(x.tags),lat:x.lat,lon:x.lon}));
+    .map(x=>({name:rtOwnName(x.tags),lat:x.lat,lon:x.lon,park:x.tags.leisure==='park'}));
   const hiddenKeys=new Set(roadtripHiddenLoad());
   return els.filter(x=>(!rtIsContext(x.tags)||rtIsIndoorSwim(x.tags))&&!hiddenKeys.has(roadtripHistoryKey(x))).map(x=>{
-    let ctxName='',ctxM=Infinity;
+    let ctxName='',ctxM=Infinity,parkName='',parkM=Infinity;
     for(const c of ctx){
       const m=ChargePricing.haversineM(x.lat,x.lon,c.lat,c.lon);
-      if(m<ctxM){ctxM=m;ctxName=c.name;}
+      if(c.park){if(m<parkM){parkM=m;parkName=c.name;}}
+      else if(m<ctxM){ctxM=m;ctxName=c.name;}
     }
-    // 250 米内才认所属地点，太远不硬套名字
-    const pn=roadtripPlaceName(x.tags,fallback,ctxM<=250?ctxName:'');
+    // 250 米内才认所属地点，太远不硬套名字；公园是多边形，中心
+    // 离边缘路边停车位常有几百米，公园名放宽到 1000 米认领。
+    // 公园路边停车优先显示真实公园名（如「Queen Elizabeth Park
+    // 路边停车」），不再全叫「公园路边停车」分不清（2026-12-20 Sam）。
+    const hasStreet=!!((x.tags['addr:street']||x.tags.street||'').trim());
+    const parkOk=parkM<=600||(parkM<=1000&&!hasStreet);
+    const useCtx=(fallback==='公园路边停车'&&parkOk)?parkName
+      :(ctxM<=250?ctxName:(parkOk?parkName:''));
+    const pn=roadtripPlaceName(x.tags,fallback,useCtx);
     return{name:pn.name,place:pn.place,addr:pn.addr,named:!!pn.named,gname:pn.gname||'',tags:x.tags,lat:x.lat,lon:x.lon,
       distKm:ChargePricing.haversineM(loc.lat,loc.lon,x.lat,x.lon)/1000};
   }).sort((a,b)=>a.distKm-b.distKm);
@@ -3630,22 +3643,26 @@ async function roadtripEnrichNames(items,token,renderFn){
     const tags=el.tags||{};
     const lat=el.lat??(el.center&&el.center.lat),lon=el.lon??(el.center&&el.center.lon);
     const name=rtOwnName(tags);
-    return(lat==null||lon==null||!name)?null:{name,tags,lat,lon,anchor:rtIsContext(tags)};
+    return(lat==null||lon==null||!name)?null:{name,tags,lat,lon,anchor:rtIsContext(tags),park:tags.leisure==='park'};
   }).filter(Boolean);
   if(!pois.length)return;
   let changed=false;
   for(const it of targets){
     const kind=roadtripKindCN(it.tags)||it.name;
-    let bestAnchor=null,bestNeighbour=null;
+    let bestAnchor=null,bestNeighbour=null,bestPark=null;
     for(const poi of pois){
       if(poi.name===it.name)continue;
       const m=ChargePricing.haversineM(it.lat,it.lon,poi.lat,poi.lon);
-      if(poi.anchor){if(m<=250&&(!bestAnchor||m<bestAnchor.m))bestAnchor={poi,m};}
+      // 公园锚点查询 around:300 已保证公园边缘在 300 米内，中心
+      // 距离可达上千米，按中心距离 250 米筛会把真公园名筛掉
+      if(poi.park){if(m<=1000&&(!bestPark||m<bestPark.m))bestPark={poi,m};}
+      else if(poi.anchor){if(m<=250&&(!bestAnchor||m<bestAnchor.m))bestAnchor={poi,m};}
       else if(m<=120&&(!bestNeighbour||m<bestNeighbour.m))bestNeighbour={poi,m};
     }
-    const pick=bestAnchor||bestNeighbour;
+    // 路边停车优先真实公园名，其余类别地标优先、公园兜底
+    const pick=(/^路边停车/.test(kind)&&bestPark)?bestPark:(bestAnchor||bestPark||bestNeighbour);
     if(!pick)continue;
-    it.name=bestAnchor?pick.poi.name+' '+kind:pick.poi.name+' 旁'+kind;
+    it.name=(pick.poi.anchor||pick.poi.park)?pick.poi.name+' '+kind:pick.poi.name+' 旁'+kind;
     it.named=true;changed=true;
     if(!it.place){
       const st=(pick.poi.tags['addr:street']||'').trim(),num=(pick.poi.tags['addr:housenumber']||'').trim();
