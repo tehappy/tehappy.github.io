@@ -3193,6 +3193,30 @@ async function roadtripFetchOnce(qBody,loc,radius){
     });
   });
 }
+// v305 游泳洗澡改走 Worker 代理换数据源：2026-12-20 Sam 身边就是
+// Hillcrest Aquatic Centre 却「查询没成功」扩到 50 公里，当晚
+// Overpass 五台镜像全挂（超时/502/504/非 JSON），手机直连竞速
+// 没用。代理主源 Nominatim（同为 OSM 数据，实测秒回 Hillcrest）
+// + KV 缓存，失败退回 Overpass；代理也失败才手机直连兜底。
+async function roadtripFetchPlaces(loc,radius){
+  const started=Date.now();
+  const config=getDataConfigSafe();
+  if(!config)return{ok:false,data:null,ms:0};
+  try{
+    const ctl=('AbortController' in window)?new AbortController():null;
+    const timer=ctl?setTimeout(()=>ctl.abort(),45000):null;
+    const r=await fetch(config.serverUrl+'/api/places',{
+      method:'POST',
+      headers:{'X-Access-Code':config.accessCode,'Content-Type':'application/json'},
+      body:JSON.stringify({cat:'swim',lat:loc.lat,lon:loc.lon,radius}),
+      signal:ctl?ctl.signal:undefined,cache:'no-store'});
+    if(timer)clearTimeout(timer);
+    const d=await r.json().catch(()=>null);
+    if(r.ok&&d&&d.ok&&Array.isArray(d.elements))
+      return{ok:true,data:{elements:d.elements},ms:Date.now()-started};
+  }catch(e){}
+  return{ok:false,data:null,ms:Date.now()-started};
+}
 async function roadtripFetch(qBody,loc,radius){
   let res=await roadtripFetchOnce(qBody,loc,radius);
   // 失败先同半径重试一次再扩大：镜像忙/限流多是暂时的，3 公里
@@ -3718,6 +3742,10 @@ async function loadRoadtripCat(key){
       res=okParts.length
         ?{ok:true,data:{elements:okParts.flatMap(r=>(r.data&&r.data.elements)||[])}}
         :{ok:false,data:null};
+    }else if(key==='swim'){
+      // v305 先走代理（Nominatim 主源），代理失败才手机直连 Overpass
+      res=await roadtripFetchPlaces(loc,radius);
+      if(!res.ok)res=await roadtripFetch(qBody,loc,radius);
     }else res=await roadtripFetch(qBody,loc,radius);
     if(token!==window.__roadtripToken)return;
     if(res.ok){
