@@ -1,4 +1,4 @@
-const CACHE = 'tehappy-v302-sos-close-api-saver';
+const CACHE = 'tehappy-v303-swim-query-light';
 const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()).catch(() => self.skipWaiting()));

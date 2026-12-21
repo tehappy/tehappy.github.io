@@ -3101,7 +3101,13 @@ document.addEventListener('DOMContentLoaded',function(){
 // 自驾游：OSM 公开数据，没写明标未确认不编。
 var ROADTRIP_CATS={
   laundry:{label:'自助洗衣',q:'nw[shop=laundry];nw[amenity=laundry];'},
-  swim:{label:'游泳洗澡',q:'nw[leisure=sports_centre][name];nw[amenity=community_centre][name];nw[leisure=swimming_pool][location=indoor];nw[name~"aquatic",i];nw[leisure=fitness_centre][name];nw[leisure=sports_hall][name];nw[amenity=gym][name];'},
+  // v303 删 nw[name~"aquatic",i]：名字正则没索引，2026-12-20 实测
+  // 单查 500 米就 22 秒，拖死整查、扩半径更重，Sam 身边就有
+  // Hillcrest Aquatic Centre 却查失败。水上中心本就是 sports_centre/
+  // community_centre（如 Hillcrest leisure=sports_centre），不靠正则。
+  // q2 健身房/体育馆拆开并行查：一半超时另一半成功也有结果，
+  // 不再整查陪葬（镜像不稳时尤其重要）
+  swim:{label:'游泳洗澡',q:'nw[leisure=sports_centre][name];nw[amenity=community_centre][name];nw[leisure=swimming_pool][location=indoor];',q2:'nw[leisure=fitness_centre][name];nw[leisure=sports_hall][name];nw[amenity=gym][name];'},
   toilet:{label:'公共厕所',q:'nw[amenity=toilets];'},
   overnight:{label:'过夜停车',q:'nwr[amenity=parking];nw[highway=rest_area];'},
   parkstreet:{label:'公园路边停车',q:'nwr[amenity=parking][parking~"street_side|lane|on_street"];nwr[amenity=parking_space];'},
@@ -3131,6 +3137,7 @@ var ROADTRIP_RADII=[3000,10000,30000,50000];
 // 先 3 公里，再 10、30、50 公里（见 ROADTRIP_RADII 阶梯）。
 var ROADTRIP_MIRRORS=['https://overpass-api.de/api/interpreter',
   'https://lz4.overpass-api.de/api/interpreter',
+  'https://z.overpass-api.de/api/interpreter',
   'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
   'https://overpass.kumi.systems/api/interpreter'];
 function roadtripQuery(qBody,loc,radius){
@@ -3687,7 +3694,14 @@ async function loadRoadtripCat(key){
     state.textContent=i===0
       ?'正在查附近'+cat.label+'（'+km+' 公里内）…'
       :'正在扩大范围查'+cat.label+'（'+km+' 公里内）…';
-    const res=await roadtripFetch(qBody,loc,radius);
+    let res;
+    if(cat.q2&&!comboCat){
+      const both=await Promise.all([roadtripFetch(qBody,loc,radius),roadtripFetch(cat.q2,loc,radius)]);
+      const okParts=both.filter(r=>r.ok);
+      res=okParts.length
+        ?{ok:true,data:{elements:okParts.flatMap(r=>(r.data&&r.data.elements)||[])}}
+        :{ok:false,data:null};
+    }else res=await roadtripFetch(qBody,loc,radius);
     if(token!==window.__roadtripToken)return;
     if(res.ok){
       anyOk=true;
