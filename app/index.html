@@ -326,12 +326,14 @@ body.sos-record-locked #toast,body.sos-record-locked #pullRefresh,body.sos-recor
 .sos-rescue h4{margin:0 0 8px;font-size:23px;color:#e5484d}
 .sos-rescue ul{margin:8px 0;padding-left:24px;font-size:18px;line-height:1.65}
 .sos-rescue .sos-action{margin-top:14px}
-.sos-fsd{position:fixed;inset:0;z-index:280;background:#8f1212;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px 22px calc(28px + env(safe-area-inset-bottom));box-sizing:border-box}
+.sos-fsd{position:fixed;inset:0;z-index:280;background:#8f1212;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px 22px calc(28px + env(safe-area-inset-bottom));box-sizing:border-box;overflow:auto}
 .sos-fsd[hidden]{display:none}
 .sos-fsd h4{margin:0;font-size:52px;line-height:1.25;font-weight:900}
 .sos-fsd p{margin:18px 0;font-size:26px;line-height:1.5;font-weight:700;max-width:560px}
 .sos-fsd .sos-action{max-width:560px}
 .sos-fsd-done{background:#fff;color:#8f1212;border:none}
+.sos-siren-stop{background:#fff;color:#8f1212;border:4px solid #ffd60a;font-size:26px;min-height:84px}
+.sos-rescue .sos-siren-stop{background:#c81e1e;color:#fff;border-color:#c81e1e}
 /* 到院求救 v240 */
 .sos-arrival-status{font-size:17px;line-height:1.6;font-weight:700;margin:14px 0 0}
 .sos-arrival{position:fixed;inset:0;z-index:290;background:#8f1212;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px 22px calc(28px + env(safe-area-inset-bottom));box-sizing:border-box;overflow:auto}
@@ -6308,7 +6310,7 @@ menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.style.
     <div class="sos-countdown" id="sosCountdown" hidden>
       <h4>🚑 SOS 已启动 · 即将救人</h4>
       <div class="sos-count-num" id="sosCountNum">10</div>
-      <p>秒后自动改导航到最近医院、自动通知家人；停稳时闪灯鸣笛、解锁车门。误触发或改变主意，马上点取消。</p>
+      <p>秒后自动改导航到最近医院急诊大门、自动通知家人，救护车声会一直响到在医院停稳或手动停止；停稳时闪灯鸣笛、解锁车门。误触发或改变主意，马上点取消。</p>
       <p>平时先准备好：手机音量开最大，音频输出选 iPhone（不要选车），蓝牙保持开。声音进了车喇叭，Grok 听不到。</p>
       <p class="sos-count-hospital" id="sosCountHospital">正在找最近医院…</p>
       <div class="sos-count-actions">
@@ -6324,6 +6326,7 @@ menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.style.
       <p class="sos-boundary" id="sosWakeNote"></p>
       <p class="sos-arrival-status" id="sosArrivalStatus"></p>
       <p class="sos-boundary" id="sosArrivalNote">到院求救说明：车到医院附近停稳后会自动循环闪灯鸣笛、解锁、降窗通风并循环语音求救，停止求救不会自动关窗。双闪 App 控制不了，只能闪大灯加鸣笛；语音需要 App 在前台，受手机音量和静音开关影响，连车蓝牙可从车喇叭出声。到院判断靠车辆位置加停稳状态，可能误判。</p>
+      <button class="sos-action sos-siren-stop" id="sosSirenStopPanelBtn" type="button" hidden>🔇 停止救护车声</button>
       <button class="sos-action" id="sosArrivalStopPanelBtn" type="button" hidden>已获救 / 停止求救</button>
     </div>
     <ol class="sos-steps">
@@ -6346,6 +6349,7 @@ menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.style.
     <h4 id="sosFsdTitle">请手动启动 FSD</h4>
     <p id="sosFsdText"></p>
     <p class="sos-fsd-notify" id="sosFsdNotify">正在自动通知家人，不用点短信。</p>
+    <button class="sos-action sos-siren-stop" id="sosSirenStopBtn" type="button">🔇 停止救护车声</button>
     <button class="sos-action sos-fsd-done" id="sosFsdDoneBtn" type="button">已启动 FSD，关闭大字提示</button>
   </div>
   <div class="sos-arrival" id="sosArrivalPrompt" hidden role="alertdialog" aria-modal="true" aria-label="车内有人需要急救">
@@ -6353,6 +6357,7 @@ menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.style.
     <p id="sosArrivalText"></p>
     <div class="sos-arrival-med" id="sosArrivalMedical"></div>
     <a class="sos-action" id="sosArrivalContactBtn" href="#">家人已自动通知（清醒的人也可点这里发短信确认）</a>
+    <button class="sos-action sos-siren-stop" id="sosSirenStopArrivalBtn" type="button">🔇 停止救护车声</button>
     <button class="sos-action sos-arrival-stop" id="sosArrivalStopBtn" type="button">已获救 / 停止求救</button>
   </div>
 </div>
@@ -6406,7 +6411,8 @@ menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.style.
       ?L('FSD 已启动','FSD is on')
       :L('请手动启动 FSD','Please start FSD manually');
     var nav=!hospital?L('没查到最近医院，请在车屏导航搜医院。','No nearby hospital found; search on the car screen. ')
-      :navState==='ok'?L('导航已改去'+hospital.name+'。','Navigation is set to '+hospital.name+'. ')
+      :navState==='ok'?L('导航已改去'+hospital.name+(hospital.entranceExact?'急诊大门。':'（医院地址，未确认急诊大门位置，到院看指示牌）。'),
+          'Navigation is set to '+hospital.name+(hospital.entranceExact?' emergency entrance.':' (hospital address; emergency entrance not confirmed — check signs on arrival). '))
       :navState==='grok'?L('正在自动叫 Grok 改去'+hospital.name+'，请看车屏确认。',
           'Calling Grok to reroute to '+hospital.name+'; confirm on the car screen. ')
       :navState==='failed'?L('导航还没确认改去'+hospital.name+'；请看车屏，必要时手动选医院。',
@@ -6422,11 +6428,15 @@ menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.style.
   function speakText(text,queue){
     try{
       if(!window.speechSynthesis||!window.SpeechSynthesisUtterance)return false;
+      if(typeof pauseSiren==='function')pauseSiren();
       if(!queue)window.speechSynthesis.cancel();
       var u=new SpeechSynthesisUtterance(text);
       u.lang=isEn()?'en-US':'zh-CN';u.rate=1;
+      var done=function(){if(typeof resumeSiren==='function')resumeSiren();};
+      u.onend=done;u.onerror=done;
+      setTimeout(done,Math.min(30000,4000+text.length*350)); /* 语音事件丢失也恢复警笛 */
       window.speechSynthesis.speak(u);return true;
-    }catch(e){return false;}
+    }catch(e){if(typeof resumeSiren==='function')resumeSiren();return false;}
   }
   function normalizeBlood(v){
     var raw=String(v||'').trim();if(!raw)return'';
@@ -6514,8 +6524,27 @@ menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.style.
     var ed=list.filter(function(x){return x.tags.emergency==='yes';});
     var h=(ed.length?ed[0]:list[0]),t=h.tags;
     var addr=[t['addr:housenumber'],t['addr:street'],t['addr:city']].filter(Boolean).join(' ');
-    return {name:t.name,address:addr||(h.lat+','+h.lon),destination:addr?(t.name+', '+addr):t.name,
-      distanceM:Math.round(h.d),lat:h.lat,lon:h.lon,emergency:t.emergency==='yes'?true:null};
+    /* v321：地图有急诊入口/主入口节点且在医院 600 米内就用入口坐标，
+       目的地写明 Emergency Entrance；没有就只用医院地址，不假装精确到大门。 */
+    var ent=null,entRank=9;
+    (elements||[]).forEach(function(el){
+      var tg=el.tags||{},la=el.lat,lo=el.lon;
+      if(la==null||lo==null||!isFinite(la)||!isFinite(lo))return;
+      var rank=tg.emergency==='emergency_ward_entrance'?0
+        :tg.entrance==='emergency'?1:tg.entrance==='main'?2:-1;
+      if(rank<0)return;
+      var dd=haversineM(h.lat,h.lon,la,lo);
+      if(dd>600)return;
+      if(rank<entRank||(rank===entRank&&ent&&dd<ent.distM)){
+        entRank=rank;ent={lat:la,lon:lo,distM:Math.round(dd),
+          kind:rank===2?'main':'emergency'};}
+    });
+    var dest=ent&&ent.kind==='emergency'
+      ?(t.name+' Emergency Entrance'+(addr?(', '+addr):''))
+      :(addr?(t.name+', '+addr):t.name);
+    return {name:t.name,address:addr||(h.lat+','+h.lon),destination:dest,
+      distanceM:Math.round(h.d),lat:h.lat,lon:h.lon,emergency:t.emergency==='yes'?true:null,
+      entrance:ent,entranceExact:!!(ent&&ent.kind==='emergency')};
   }
   window.TeHappySOS={emergencyNumber:emergencyNumber,smsHref:smsHref,medicalText:medicalText,pickHospital:pickHospital,cleanPhone:cleanPhone,normalizeBlood:normalizeBlood,parseAllergy:parseAllergy,allergyText:allergyText,allergyEn:allergyEn,bloodEn:bloodEn,ALLERGY_OPTIONS:ALLERGY_OPTIONS,ALLERGY_EN:ALLERGY_EN};
 
@@ -6893,7 +6922,7 @@ menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.style.
     releaseWakeLock();
     if(typeof stopArrival==='function'&&(arrival.watching||arrival.active))stopArrival();
     if(rescue.active)cancelRescue(true);
-    stopSiren();stopVibrate();
+    stopSirenContinuous();stopVibrate();
     $('sosModal').style.display='none';
   }
 
@@ -7208,10 +7237,31 @@ menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.style.
     if(sirenGain){try{sirenGain.disconnect();}catch(e){}sirenGain=null;}
   }
   var sirenBurstTimer=null;
+  /* v321 Sam：倒计时结束救护车声持续循环，直到在医院停稳到院或手动停止；
+     语音播报/Grok 兜底时暂停，播完自动恢复。 */
+  var sirenContinuous=false,sirenPaused=false;
+  function sirenButtons(show){
+    ['sosSirenStopBtn','sosSirenStopPanelBtn','sosSirenStopArrivalBtn'].forEach(function(id){
+      var b=$(id);if(b)b.hidden=!show;});
+  }
+  function startSirenContinuous(){
+    sirenContinuous=true;sirenPaused=false;
+    if(sirenBurstTimer){clearTimeout(sirenBurstTimer);sirenBurstTimer=null;}
+    if(!sirenOsc)startSiren();
+    sirenButtons(true);
+  }
+  function stopSirenContinuous(){
+    sirenContinuous=false;sirenPaused=false;
+    if(sirenBurstTimer){clearTimeout(sirenBurstTimer);sirenBurstTimer=null;}
+    stopSiren();sirenButtons(false);
+  }
+  function pauseSiren(){if(sirenContinuous){sirenPaused=true;stopSiren();}}
+  function resumeSiren(){
+    if(sirenContinuous&&sirenPaused){sirenPaused=false;if(!sirenOsc)startSiren();}
+  }
   function sirenSuccessBurst(){
-    startSiren();
-    if(sirenBurstTimer)clearTimeout(sirenBurstTimer);
-    sirenBurstTimer=setTimeout(function(){sirenBurstTimer=null;stopSiren();},3000);
+    /* v321：成功不再只响 3 秒，持续响到到院停稳或手动停止。 */
+    startSirenContinuous();
   }
   var vibTimer=null;
   function startVibrate(){
@@ -7240,7 +7290,10 @@ menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.style.
   async function overpassHospitals(mirror,loc,radiusM){
     var q='[out:json][timeout:8];(node[amenity=hospital](around:'+radiusM+','+loc.lat+','+loc.lon+
       ');way[amenity=hospital](around:'+radiusM+','+loc.lat+','+loc.lon+
-      ');relation[amenity=hospital](around:'+radiusM+','+loc.lat+','+loc.lon+'););out center tags;';
+      ');relation[amenity=hospital](around:'+radiusM+','+loc.lat+','+loc.lon+
+      ');node[emergency=emergency_ward_entrance](around:'+radiusM+','+loc.lat+','+loc.lon+
+      ');node[entrance=emergency](around:'+radiusM+','+loc.lat+','+loc.lon+
+      ');node[entrance=main](around:'+radiusM+','+loc.lat+','+loc.lon+'););out center tags;';
     var res=await fetchWithTimeout(mirror,{method:'POST',body:'data='+encodeURIComponent(q)},8000);
     if(!res.ok)throw new Error('overpass '+res.status);
     var data=await res.json();
@@ -7281,8 +7334,10 @@ menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.style.
           var la=el.lat!=null?el.lat:(el.center&&el.center.lat),
             lo=el.lon!=null?el.lon:(el.center&&el.center.lon),
             name=el.tags&&el.tags.name;
-          if(!name||!isFinite(la)||!isFinite(lo))return;
-          var key=name+'|'+Number(la).toFixed(3)+'|'+Number(lo).toFixed(3);
+          var isEnt=el.tags&&(el.tags.emergency==='emergency_ward_entrance'
+            ||el.tags.entrance==='emergency'||el.tags.entrance==='main');
+          if((!name&&!isEnt)||!isFinite(la)||!isFinite(lo))return;
+          var key=(name||'entrance')+'|'+Number(la).toFixed(3)+'|'+Number(lo).toFixed(3);
           if(seen[key])return;seen[key]=1;elements.push(el);
         });
       });
@@ -7389,7 +7444,9 @@ menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.style.
   var grokCfg={maxAttempts:3,wakePauseMs:2500,commandWaitMs:7000,retryGapMs:4000};
   function grokCommandText(hospital){
     if(hospital&&hospital.name)
-      return 'Navigate to '+hospital.name+(hospital.address?(', '+hospital.address):'')+'.';
+      return hospital.entranceExact
+        ?('Navigate to the emergency entrance of '+hospital.name+(hospital.address?(', '+hospital.address):'')+'.')
+        :('Navigate to '+hospital.name+(hospital.address?(', '+hospital.address):'')+'.');
     return 'Navigate to the nearest hospital.';
   }
   function routeMatchesHospital(status,hospital){
@@ -7505,7 +7562,7 @@ menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.style.
     if(!rescue.active)return;
     rescue.active=false;
     if(rescue.timer){clearInterval(rescue.timer);rescue.timer=null;}
-    stopSiren();stopVibrate();
+    stopSirenContinuous();stopVibrate();
     if(!arrival.watching&&!arrival.active)releaseWakeLock();
     $('sosCountdown').hidden=true;
     if(!silent&&typeof showToast==='function')
@@ -7533,9 +7590,11 @@ menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.style.
     var speed=loc.speed!=null?loc.speed:(loc.speed_kmh!=null?loc.speed_kmh:
       (veh.speed!=null?veh.speed:(veh.speed_kmh!=null?veh.speed_kmh:null)));
     speed=speed==null||isNaN(Number(speed))?null:Number(speed);
-    var distM=(hospital&&isFinite(hospital.lat)&&isFinite(hospital.lon)
+    var tLat=hospital&&hospital.entrance?hospital.entrance.lat:(hospital&&hospital.lat);
+    var tLon=hospital&&hospital.entrance?hospital.entrance.lon:(hospital&&hospital.lon);
+    var distM=(isFinite(tLat)&&isFinite(tLon)
       &&lat!=null&&lon!=null&&isFinite(lat)&&isFinite(lon))
-      ?Math.round(haversineM(lat,lon,hospital.lat,hospital.lon)):null;
+      ?Math.round(haversineM(lat,lon,tLat,tLon)):null;
     var driving=shift==='D'||shift==='R'||(speed!=null&&speed>0);
     var parked=!driving&&(shift==='P'||speed===0);
     var battery=bat.level_percent==null||isNaN(Number(bat.level_percent))
@@ -7559,8 +7618,8 @@ menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.style.
       return L('到院监测：暂时拿不到车辆位置，正在重试…',
         'Arrival watch: vehicle location unavailable, retrying…');
     if(ev.arrived)
-      return L('已到院：距'+h.name+'约 '+ev.distM+' 米，车已停稳，正在循环闪灯鸣笛求救。',
-        'Arrived: about '+ev.distM+' m from '+h.name+', car stopped, cycling flash & honk for help.');
+      return L('已到医院大门附近区域：距'+h.name+(h.entranceExact?'急诊入口':'')+'约 '+ev.distM+' 米，车已停稳，请看指示牌确认急诊入口，正在循环闪灯鸣笛求救。',
+        'In the hospital entrance area: about '+ev.distM+' m from '+h.name+(h.entranceExact?' emergency entrance':'')+', car stopped. Check signs for the emergency entrance; cycling flash & honk for help.');
     if(ev.driving)
       return L('到院监测：距'+h.name+'约 '+ev.distM+' 米，行驶中，到院停稳后自动求救。',
         'Arrival watch: about '+ev.distM+' m from '+h.name+', driving; alert starts automatically once stopped there.');
@@ -7624,6 +7683,7 @@ menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.style.
   }
   async function enterArrival(ev){
     if(arrival.active)return;
+    stopSirenContinuous(); /* v321：已在医院附近停稳，警笛停，改闪灯鸣笛+语音求救。 */
     arrival.active=true;arrival.startedAt=Date.now();
     arrival.lowBattery=ev.battery!=null&&ev.battery<10;
     hideFsdPrompt();
@@ -7641,8 +7701,8 @@ menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.style.
         :(L('拨打 ','Call ')+num+'<small>'+L('还没填紧急联系人；还要点拨打','No emergency contact saved; still tap Call')+'</small>');}
     var panelBtn=$('sosArrivalStopPanelBtn');if(panelBtn)panelBtn.hidden=false;
     setArrivalStatus(arrivalStatusText(ev)
-      +L(' 家人已自动通知到院，闪灯鸣笛和语音继续。',
-         ' Family has been alerted automatically; flash, honk and voice keep going.'));
+      +L(' 已到医院大门附近区域，请看指示牌确认急诊入口。家人已自动通知到院，闪灯鸣笛和语音继续。',
+         ' You are in the hospital entrance area — check the signs for the emergency entrance. Family has been alerted; flash, honk and voice keep going.'));
     notifyRescueServer('arrived',h,loc);
     arrival.ventNote='';
     if(typeof sendCommand==='function'){
@@ -7700,6 +7760,7 @@ menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.style.
   }
   function stopArrival(reason,keepOverlay){
     rescue.grokStop=true;
+    stopSirenContinuous(); /* v321：结束救援/到院循环结束，警笛停。 */
     stopArrivalWatch();
     releaseWakeLock();
     arrival.active=false;arrival.stopped=true;
@@ -7718,9 +7779,11 @@ menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.style.
     if(rescue.launched)return null;
     rescue.launched=true;rescue.active=false;
     if(rescue.timer){clearInterval(rescue.timer);rescue.timer=null;}
-    stopVibrate(); /* v320：警笛继续响，让人知道已启动；Grok 兜底前才停，避免盖住语音。 */
+    stopVibrate();
+    startSirenContinuous(); /* v321：持续救护车声直到在医院停稳或手动停止。 */
     $('sosCountdown').hidden=true;
     $('sosRescueResult').hidden=false;
+    var stopPanel=$('sosArrivalStopPanelBtn');if(stopPanel)stopPanel.hidden=false;
     var ul=$('sosRescueSteps');ul.innerHTML='';
     var labels=[L('改导航到最近医院','Change navigation to nearest hospital'),
       L('闪灯 + 鸣笛找车','Flash lights + honk'),
@@ -7769,13 +7832,14 @@ menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.style.
           }
         }catch(e){}
       }
-      stopSiren(); /* Grok 语音期间警笛停下，不盖住唤醒声。 */
+      pauseSiren(); /* v321：Grok 语音期间警笛暂停，不盖住唤醒声，之后恢复。 */
       var grokOk=await runGrokReroute(hospital,function(attempt){
         lis[0].textContent='⏳ '+labels[0]+'：'+L(
           '正在自动叫 Grok 改去'+(hospital?hospital.name:'最近医院')+'（第 '+attempt+' 次）',
           'Calling Grok to reroute to '+(hospital?hospital.name:'the nearest hospital')+' (try '+attempt+')');
         showFsdPrompt(hospital,fsdConfirmed(),'grok');
       });
+      resumeSiren();
       if(grokOk){
         rescue.navOk=true;results[0]=true;
         setStep(0,true,L((hospital?hospital.name:'医院')+'，车已确认改好。FSD 开着车会自己开过去；没开 FSD 要在车屏或方向盘启动',
@@ -7834,6 +7898,11 @@ menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.style.
     return {hospital:hospital,results:results,speech:speech,notify:notifyData};
   }
   $('sosCancelBtn').addEventListener('click',function(){cancelRescue(false);});
+  ['sosSirenStopBtn','sosSirenStopPanelBtn','sosSirenStopArrivalBtn'].forEach(function(id){
+    var b=$(id);if(b)b.addEventListener('click',function(){
+      stopSirenContinuous();
+      if(typeof showToast==='function')showToast(L('救护车声已停止，救援继续','Siren stopped; rescue continues'));
+    });});
   $('sosArrivalStopBtn').addEventListener('click',function(){stopArrival();});
   $('sosArrivalStopPanelBtn').addEventListener('click',function(){stopArrival();});
   $('sosFsdDoneBtn').addEventListener('click',hideFsdPrompt);
@@ -7866,6 +7935,8 @@ menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.style.
     window.TeHappySOS.grokCommandText=grokCommandText;
     window.TeHappySOS.routeMatchesHospital=routeMatchesHospital;
     window.TeHappySOS.grokCfg=grokCfg;
+    window.TeHappySOS.sirenState=function(){return{continuous:sirenContinuous,paused:sirenPaused,playing:!!sirenOsc};};
+    window.TeHappySOS.stopSirenContinuous=stopSirenContinuous;
   }
   function needConfig(){
     if(typeof getDataConfigSafe==='function'&&getDataConfigSafe())return true;
