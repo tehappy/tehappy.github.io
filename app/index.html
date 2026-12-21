@@ -884,6 +884,11 @@ DICT['清除停车记录']='Clear parking note';DICT['停车位置照片']='Park
   DICT['删除车主会同时删除他的家人，授权码立刻失效。已生成的授权码不在这里显示。']='Removing an owner also removes their family; all their codes stop working right away. Existing codes are not shown here.';
   DICT['超级账号']='Super account';DICT['车主主号']='Car owner';
   DICT['已连接 Tesla']='Tesla connected';DICT['还没连接 Tesla']='Tesla not connected yet';
+  DICT['取消旧车主授权码']='Cancel old owner code';
+  DICT['取消旧车主授权码？取消后旧码立刻失效，Tesla 登录和家人授权码不受影响。']='Cancel the old owner code? It stops working right away. Tesla sign-in and family codes are not affected.';
+  DICT['✅ 旧车主授权码已取消，Tesla 登录和家人授权码不受影响。']='✅ Old owner code cancelled. Tesla sign-in and family codes are not affected.';
+  DICT['取消中…']='Cancelling…';
+  DICT['取消旧车主授权码没成功，请稍后再试。']='Could not cancel the old owner code. Please try again later.';
   DICT['家人 ']= 'Family ';DICT[' 人']=' people';
   DICT['先填车主称呼，如：朋友A。']='Enter an owner name first, e.g. Friend A.';
   DICT['」生成车主主号？他能连接自己的车，并自己生成家人码。']='" as a car owner? They can connect their own car and create their own family codes.';
@@ -2094,6 +2099,7 @@ DICT['清除停车记录']='Clear parking note';DICT['停车位置照片']='Park
       <button class="btn" id="saveDataConfigBtn" type="button">保存家人码并连接</button>
       <button class="btn" id="changeCodeBtn" type="button" style="display:none">改用家人授权码</button>
       <button class="btn primary" id="connectTeslaBtn" type="button">连接我的 Tesla（车主登录）</button>
+      <button class="btn" id="revokeLegacyCodeBtn" type="button" style="display:none">取消旧车主授权码</button>
       <button class="btn" id="clearDataConfigBtn" type="button">清除本机设置</button>
     </div>
     <p class="hint">车主在 Tesla 官网页面登录，TeHappy 看不到你的 Tesla 密码。家人授权码一人一个，只保存在本机。</p>
@@ -6101,6 +6107,10 @@ function showAuthorizedView(){
     ?'✅ 已用 Tesla 账号登录本机，不用授权码。'
     :'✅ 已连接本机。车主可点下面红色按钮用 Tesla 登录，之后不用再填码；家人不用点。';
   document.getElementById('connectTeslaBtn').className='btn primary';
+  const revokeBtn=document.getElementById('revokeLegacyCodeBtn');
+  let legacyRevoked=false;
+  try{legacyRevoked=localStorage.getItem('tehappy-legacy-code-revoked')==='1';}catch(e){}
+  revokeBtn.style.display=(cfg&&cfg.authType==='tesla'&&String(cfg.accessCode||'').startsWith('ths_')&&!legacyRevoked)?'':'none';
 }
 document.getElementById('changeCodeBtn').addEventListener('click',()=>{
   document.getElementById('accessCodeLabel').style.display='';
@@ -6143,6 +6153,26 @@ dataEls.clear.addEventListener('click',async()=>{
   input.addEventListener('keydown',event=>{
     if(event.key==='Enter')dataEls.save.click();
   });
+});
+document.getElementById('revokeLegacyCodeBtn').addEventListener('click',async()=>{
+  const cfg=loadDataConfig();
+  if(!cfg||cfg.authType!=='tesla'||!String(cfg.accessCode||'').startsWith('ths_'))return;
+  if(!confirm('取消旧车主授权码？取消后旧码立刻失效，Tesla 登录和家人授权码不受影响。'))return;
+  const btn=document.getElementById('revokeLegacyCodeBtn');
+  btn.disabled=true;btn.textContent='取消中…';
+  try{
+    const response=await fetch(cfg.serverUrl+'/api/auth/legacy-code/revoke',{
+      method:'POST',headers:{'X-Access-Code':cfg.accessCode},cache:'no-store'});
+    const data=await response.json().catch(()=>null);
+    if(!response.ok||!data||!data.ok)throw new Error((data&&data.message)||'取消旧车主授权码没成功，请稍后再试。');
+    try{localStorage.setItem('tehappy-legacy-code-revoked','1');}catch(e){}
+    btn.style.display='none';
+    document.getElementById('dataStateText').textContent='✅ 旧车主授权码已取消，Tesla 登录和家人授权码不受影响。';
+    showToast('✅ 旧车主授权码已取消，Tesla 登录和家人授权码不受影响。');
+  }catch(error){
+    btn.disabled=false;btn.textContent='取消旧车主授权码';
+    showToast(error.message||'取消旧车主授权码没成功，请稍后再试。');
+  }
 });
 document.getElementById('connectTeslaBtn').addEventListener('click',async()=>{
   const config=loadDataConfig();
