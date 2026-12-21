@@ -3556,11 +3556,15 @@ async function roadtripEnrichNames(items,token,renderFn){
 // 搜，Google 回「没有任何结果」。有真店名（gname）就只搜店名、
 // 以该处坐标为地图中心锚定分店；没真店名（泛名/地标复合名/街道名）
 // 就只用坐标落点，落点卡片能看附近照片/街景，绝不会搜不到。
+// v296 坐标落点改 maps.google.com/?q=lat,lon：2026-12-20 Sam 关开
+// App 后实测 v295 的 search/?api=1&query=lat,lon 在 iPhone Google
+// 地图里仍回「没有任何结果」（它把坐标当搜索词搜）。?q=坐标是经典
+// 落点格式，直接在该坐标放图钉，点图钉卡片看街景/附近照片分辨店面。
 function roadtripGoogleMapsUrl(it){
   const lat=Number(it.lat).toFixed(6),lon=Number(it.lon).toFixed(6);
   const gname=String(it.gname||'').trim();
   if(gname)return 'https://www.google.com/maps/search/'+encodeURIComponent(gname)+'/@'+lat+','+lon+',17z';
-  return 'https://www.google.com/maps/search/?api=1&query='+lat+','+lon;
+  return 'https://maps.google.com/?q='+lat+','+lon;
 }
 function roadtripRender(items,extraFn){
   const list=document.getElementById('roadtripList');
@@ -3872,7 +3876,7 @@ async function runQueryButton(kind){
     const loc=d.location||{},lat=loc.latitude,lon=loc.longitude;
     if(lat==null||lon==null){showToast('车还没返回位置，唤醒车辆后再查');return;}
     showToast('车在 '+Number(lat).toFixed(5)+', '+Number(lon).toFixed(5)+'，打开地图');
-    window.open('https://www.google.com/maps/search/?api=1&query='+lat+','+lon,'_blank');
+    window.open('https://maps.google.com/?q='+lat+','+lon,'_blank');
     return;
   }
   if(kind==='tire'){
