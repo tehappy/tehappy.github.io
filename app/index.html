@@ -7247,10 +7247,11 @@ document.getElementById('updateNotesModal').addEventListener('click',e=>{if(e.ta
     if(batt>=50&&batt<=100)adj('电池健康 '+batt+'%',(batt-95)*.004);
     else lines.push('电池健康：未填，未计入');
     if($('resaleFsd').value==='owned'&&$('resaleModel').value!=='roadster'){base+=2500;lines.push('买断 FSD：+'+money(2500))}
-    var mid=Math.max(m.floor,base);if(buy&&mid>buy*1.02){mid=buy*1.02;lines.push('已按购买价封顶（挂牌有时高于新车价）')}var low=mid*(1-m.spread),high=mid*(1+m.spread*.6);
-    var t='<b>评估价：'+money(low)+' – '+money(high)+'</b><br>中间价约 '+money(mid)+'（挂牌参考，成交可能低 2–5%）<br>'+lines.join('<br>');
-    if(buy)t+='<br>购买价 '+money(buy)+'，已贬值约 '+money(Math.max(0,buy-mid))+'（'+Math.max(0,(buy-mid)/buy*100).toFixed(1)+'%）';
-    t+='<br>评估日期 '+now.toISOString().slice(0,10)+' · 市场数据 2026-12-21';
+    var mid=Math.max(m.floor,base);if(buy&&mid>buy*1.02){mid=buy*1.02;lines.push('已按购买价封顶（挂牌有时高于新车价）')}
+    if(buy)lines.push('购买价 '+money(buy)+'，已贬值约 '+money(Math.max(0,buy-mid))+'（'+Math.max(0,(buy-mid)/buy*100).toFixed(1)+'%）');
+    lines.push('成交参考：挂牌价不是成交价，实际成交可能低 2–5%');
+    lines.push('评估日期 '+now.toISOString().slice(0,10)+' · 市场数据 2026-12-21');
+    var t='<b>建议价：'+money(mid)+'</b><br>依据：<br>'+lines.map(function(s,i){return (i+1)+'. '+s}).join('<br>');
     var d={};F.forEach(function(id){d[id]=$(id).value});
     try{localStorage.setItem('tehappy-resale-profile',JSON.stringify(d))}catch(e){}
     showResult(t,fromClick);
