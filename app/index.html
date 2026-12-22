@@ -7640,12 +7640,13 @@ menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.style.
 
   var btn=$('sosBtn');
   /* v320 Sam：点一次就启动，10 秒倒计时防误触，不再按住 2 秒。 */
-  btn.addEventListener('click',function(){initAudio();openSos();});
+  btn.addEventListener('pointerdown',function(){unlockAudio();});
+  btn.addEventListener('click',function(){if(!window.__sosRecordTopOpen)startSiren();openSos();});
   /* v333 Siri 急救：和点首页 SOS 一样进 10 秒倒数，可取消防误触；
      已在 SOS 里就不重复触发。 */
   window.__tehappyStartSOS=function(){
     if($('sosModal').style.display==='flex')return;
-    initAudio();openSos();
+    if(!window.__sosRecordTopOpen)startSiren();openSos();
   };
   $('sosCloseBtn').addEventListener('click',closeSos);
 
@@ -7928,31 +7929,109 @@ menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.style.
   /* 救人模式 v237/v279：倒计时10秒可取消，结束自动导航医院+闪灯鸣笛+解锁+语音+打开短信/拨号。
      边界：不能远程启动FSD/开车/刹车，不能自动发短信/拨号（最后一下要点）。 */
   var audioCtx=null,sirenOsc=null,sirenGain=null,sirenTimer=null;
-  function initAudio(){
+  /* v341 Sam 真机点 SOS 有倒数没救护车声。原因叠加：AudioContext 可能停在
+     suspended/interrupted，resume() 是异步的、旧代码不等它就开振荡器；
+     gain 0.12 正弦又太轻；原生壳没设 AVAudioSession playback，静音开关会 mute。
+     修：点按手势里同步解锁（建 context+resume+无声 buffer），警笛加大音量加压缩，
+     350ms 内 context 没 running 就用 <audio> 循环兜底，看门狗持续尝试恢复。 */
+  var sirenAudioEl=null,sirenWatch=null,sirenWanted=false,sirenFallbackTimer=null;
+  function sirenPlaying(){return !!(sirenOsc||(sirenAudioEl&&!sirenAudioEl.paused));}
+  function unlockAudio(){
     try{
       if(!audioCtx){var AC=window.AudioContext||window.webkitAudioContext;if(AC)audioCtx=new AC();}
-      if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume();
+      if(audioCtx){
+        if(audioCtx.state!=='running'&&audioCtx.resume)audioCtx.resume().catch(function(){});
+        /* 手势内播一帧无声 buffer，iOS 才算真正解锁 */
+        var buf=audioCtx.createBuffer(1,1,audioCtx.sampleRate);
+        var src=audioCtx.createBufferSource();src.buffer=buf;
+        src.connect(audioCtx.destination);src.start(0);
+      }
+    }catch(e){}
+    return audioCtx;
+  }
+  function initAudio(){return unlockAudio();}
+  function sirenDataURI(){
+    /* 运行时生成 2 秒警笛 WAV 给 <audio> 兜底，不用外部文件 */
+    var rate=22050,secs=2,n=rate*secs,data=new Int16Array(n);
+    for(var i=0;i<n;i++){
+      var t=i/rate,phase=(t%0.8)/0.8;
+      var f=phase<0.5?750+1000*phase:1750-1000*phase;
+      var ph=2*Math.PI*f*t;
+      data[i]=Math.max(-32767,Math.min(32767,Math.round(20000*Math.sin(ph)+6000*Math.sin(2*ph))));
+    }
+    var bytes=new Uint8Array(44+n*2),dv=new DataView(bytes.buffer);
+    function wstr(off,str){for(var j=0;j<str.length;j++)bytes[off+j]=str.charCodeAt(j);}
+    wstr(0,'RIFF');dv.setUint32(4,36+n*2,true);wstr(8,'WAVEfmt ');
+    dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,1,true);
+    dv.setUint32(24,rate,true);dv.setUint32(28,rate*2,true);
+    dv.setUint16(32,2,true);dv.setUint16(34,16,true);wstr(36,'data');
+    dv.setUint32(40,n*2,true);
+    for(var k=0;k<n;k++)dv.setInt16(44+k*2,data[k],true);
+    var bin='';for(var m=0;m<bytes.length;m+=8192)
+      bin+=String.fromCharCode.apply(null,bytes.subarray(m,m+8192));
+    return 'data:audio/wav;base64,'+btoa(bin);
+  }
+  function startSirenFallback(){
+    try{
+      if(!sirenAudioEl){
+        sirenAudioEl=new Audio(sirenDataURI());
+        sirenAudioEl.loop=true;sirenAudioEl.volume=1;
+        sirenAudioEl.setAttribute('playsinline','');
+      }
+      var pr=sirenAudioEl.play();
+      if(pr&&pr.catch)pr.catch(function(){});
     }catch(e){}
   }
   function startSiren(){
-    initAudio();if(sirenBurstTimer){clearTimeout(sirenBurstTimer);sirenBurstTimer=null;}stopSiren();
-    if(!audioCtx)return;
-    try{
-      sirenOsc=audioCtx.createOscillator();sirenGain=audioCtx.createGain();
-      sirenOsc.type='sine';sirenOsc.frequency.value=750;sirenGain.gain.value=0.12;
-      sirenOsc.connect(sirenGain);sirenGain.connect(audioCtx.destination);
-      sirenOsc.start();
-      var hi=false;
-      sirenTimer=setInterval(function(){
-        if(!sirenOsc)return;hi=!hi;
-        try{sirenOsc.frequency.linearRampToValueAtTime(hi?1250:750,audioCtx.currentTime+0.35);}catch(e){}
-      },400);
-    }catch(e){sirenOsc=null;}
+    sirenWanted=true;
+    unlockAudio();
+    if(sirenBurstTimer){clearTimeout(sirenBurstTimer);sirenBurstTimer=null;}
+    if(sirenPlaying()&&audioCtx&&audioCtx.state==='running')return;
+    stopSirenNodes();
+    if(audioCtx){
+      try{
+        var comp=audioCtx.createDynamicsCompressor();
+        comp.threshold.value=-12;comp.ratio.value=8;comp.connect(audioCtx.destination);
+        sirenGain=audioCtx.createGain();sirenGain.gain.value=0.55;
+        sirenGain.connect(comp);
+        sirenOsc=audioCtx.createOscillator();sirenOsc.type='triangle';
+        sirenOsc.frequency.value=750;
+        sirenOsc.connect(sirenGain);sirenOsc.start();
+        var hi=false;
+        sirenTimer=setInterval(function(){
+          if(!sirenOsc||!audioCtx)return;hi=!hi;
+          try{sirenOsc.frequency.linearRampToValueAtTime(hi?1250:750,audioCtx.currentTime+0.35);}catch(e){}
+        },400);
+      }catch(e){sirenOsc=null;}
+    }
+    /* context 没真正 running 就 <audio> 兜底出声，不能没声 */
+    if(sirenFallbackTimer)clearTimeout(sirenFallbackTimer);
+    sirenFallbackTimer=setTimeout(function(){
+      if(sirenWanted&&(!audioCtx||audioCtx.state!=='running'))startSirenFallback();
+    },350);
+    if(sirenWatch)clearInterval(sirenWatch);
+    sirenWatch=setInterval(function(){
+      if(!sirenWanted)return;
+      if(audioCtx&&audioCtx.state!=='running'){
+        unlockAudio();
+        if(sirenAudioEl&&sirenAudioEl.paused)startSirenFallback();
+      }else if(sirenAudioEl&&!sirenAudioEl.paused&&sirenOsc){
+        /* WebAudio 恢复了，停兜底免双声 */
+        try{sirenAudioEl.pause();}catch(e){}
+      }
+    },1000);
   }
-  function stopSiren(){
+  function stopSirenNodes(){
     if(sirenTimer){clearInterval(sirenTimer);sirenTimer=null;}
     if(sirenOsc){try{sirenOsc.stop();}catch(e){}try{sirenOsc.disconnect();}catch(e){}sirenOsc=null;}
     if(sirenGain){try{sirenGain.disconnect();}catch(e){}sirenGain=null;}
+  }
+  function stopSiren(){
+    sirenWanted=false;
+    if(sirenFallbackTimer){clearTimeout(sirenFallbackTimer);sirenFallbackTimer=null;}
+    if(sirenWatch){clearInterval(sirenWatch);sirenWatch=null;}
+    stopSirenNodes();
+    if(sirenAudioEl){try{sirenAudioEl.pause();sirenAudioEl.currentTime=0;}catch(e){}}
   }
   var sirenBurstTimer=null;
   /* v321 Sam：倒计时结束救护车声持续循环，直到在医院停稳到院或手动停止；
@@ -7965,7 +8044,7 @@ menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.style.
   function startSirenContinuous(){
     sirenContinuous=true;sirenPaused=false;
     if(sirenBurstTimer){clearTimeout(sirenBurstTimer);sirenBurstTimer=null;}
-    if(!sirenOsc)startSiren();
+    if(!sirenPlaying())startSiren();
     sirenButtons(true);
   }
   function stopSirenContinuous(){
@@ -7975,7 +8054,7 @@ menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.style.
   }
   function pauseSiren(){if(sirenContinuous){sirenPaused=true;stopSiren();}}
   function resumeSiren(){
-    if(sirenContinuous&&sirenPaused){sirenPaused=false;if(!sirenOsc)startSiren();}
+    if(sirenContinuous&&sirenPaused){sirenPaused=false;if(!sirenPlaying())startSiren();}
   }
   function sirenSuccessBurst(){
     /* v321：成功不再只响 3 秒，持续响到到院停稳或手动停止。 */
@@ -8653,7 +8732,7 @@ menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.style.
     window.TeHappySOS.grokCommandText=grokCommandText;
     window.TeHappySOS.routeMatchesHospital=routeMatchesHospital;
     window.TeHappySOS.grokCfg=grokCfg;
-    window.TeHappySOS.sirenState=function(){return{continuous:sirenContinuous,paused:sirenPaused,playing:!!sirenOsc};};
+    window.TeHappySOS.sirenState=function(){return{continuous:sirenContinuous,paused:sirenPaused,playing:sirenPlaying()};};
     window.TeHappySOS.stopSirenContinuous=stopSirenContinuous;
   }
   function needConfig(){
