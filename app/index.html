@@ -1215,6 +1215,12 @@ DICT['清除停车记录']='Clear parking note';DICT['停车位置照片']='Park
   DICT['忘锁 10 分钟自动锁车']='Auto-lock after 10 minutes';
   DICT['停车未锁超过 10 分钟，自动补锁。']='If the car stays unlocked for over 10 minutes while parked, it locks automatically.';
   DICT['把现在位置设为家']='Set current location as home';
+  DICT['正在按车辆位置查家里地址…']='Looking up your home address from the car location…';
+  DICT['家已设好：']='Home set: ';
+  DICT['。地址框和导航「家」已自动填上，记得保存规则。']=". The address box and navigation Home are filled in — remember to save rules.";
+  DICT['家的位置已设（车现在的位置），地址没查到，可在下面手动填；记得保存规则。']='Home location set (where the car is now). Address lookup failed — type it below if you like, and remember to save rules.';
+  DICT['家的位置已选好，导航「家」已同步，记得按「保存规则」。']='Home selected and navigation Home synced — remember to tap Save rules.';
+  DICT['✅ 家已设好，导航「家」已同步']='✅ Home set, navigation Home synced';
   DICT['SOS 通知和救援解锁始终保留，不能关。敏感操作就算打开，每次也要在他自己手机上确认。']='SOS alerts and rescue unlock always stay on. Even with sensitive actions enabled, each one still needs confirmation on their own phone.';
   DICT['SOS 通知和救援解锁始终保留。敏感操作打开后，每次仍要在他自己手机上确认。']='SOS alerts and rescue unlock always stay on. Sensitive actions still need confirmation on their own phone each time.';
   DICT['权限设置']='Permission settings';DICT['保存权限']='Save permissions';DICT['保存中…']='Saving…';
@@ -3260,11 +3266,54 @@ document.getElementById('datalogCsvBtn').addEventListener('click',()=>{
   a.href=URL.createObjectURL(new Blob([head+'\n'+rows.join('\n')],{type:'text/csv'}));
   a.download='tehappy-datalog.csv';a.click();
 });
-document.getElementById('setHomeBtn').addEventListener('click',()=>{
+// v389 设家一条龙：车辆坐标反查地址 → 填进地址框 → 同步导航「家」。
+// 地址只存本机常用地点（云备份白名单已含），不往 Worker 多存一份；
+// 反查失败不编地址，坐标照样设好，车主可手动填地址框。
+function syncNavigationHome(addr,lat,lon){
+  try{
+    const a=loadPlaces().filter(pl=>pl.name!=='家');
+    a.push({name:'家',addr,lat,lon});
+    localStorage.setItem(PLACES_KEY,JSON.stringify(a.slice(-10)));
+    renderPlaces();
+  }catch(e){}
+}
+function fillHomeAddressBox(addr,lat,lon){
+  const inp=document.getElementById('homeAddr');
+  if(!inp)return;
+  inp.value=addr;inp.dataset.lat=lat;inp.dataset.lon=lon;
+}
+async function reverseHomeAddress(lat,lon){
+  const r=await fetchWithAbort('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&addressdetails=1&accept-language=en&lat='+
+    encodeURIComponent(lat)+'&lon='+encodeURIComponent(lon),{},12000);
+  if(!r.ok)throw new Error('reverse '+r.status);
+  const d=await r.json();const a=(d&&d.address)||{};
+  const street=[a.house_number,a.road||a.pedestrian||a.footway].filter(Boolean).join(' ');
+  const city=a.city||a.town||a.village||a.suburb||a.neighbourhood||'';
+  const addr=[street,city,a.state,a.postcode,a.country].filter(Boolean).join(', ');
+  return addr||String((d&&d.display_name)||'').trim();
+}
+document.getElementById('setHomeBtn').addEventListener('click',async()=>{
   const loc=window.__vehicleLoc;
-  if(!loc){showToast('先刷新车辆状态拿到位置');return}
-  automationHome={lat:loc.lat,lon:loc.lon};
-  document.getElementById('automationState').textContent='家的位置已设（车现在的位置），记得保存规则。';
+  if(!loc||!isFinite(loc.lat)||!isFinite(loc.lon)){showToast('先刷新车辆状态拿到位置');return}
+  const lat=Number(loc.lat),lon=Number(loc.lon);
+  automationHome={lat,lon};
+  const state=document.getElementById('automationState');
+  const btn=document.getElementById('setHomeBtn');
+  btn.disabled=true;
+  state.textContent='正在按车辆位置查家里地址…';
+  try{
+    const addr=await reverseHomeAddress(lat,lon);
+    if(addr){
+      fillHomeAddressBox(addr,lat,lon);
+      syncNavigationHome(addr,lat,lon);
+      state.textContent='家已设好：'+addr+'。地址框和导航「家」已自动填上，记得保存规则。';
+      showToast('✅ 家已设好，导航「家」已同步');
+    }else{
+      state.textContent='家的位置已设（车现在的位置），地址没查到，可在下面手动填；记得保存规则。';
+    }
+  }catch(e){
+    state.textContent='家的位置已设（车现在的位置），地址没查到，可在下面手动填；记得保存规则。';
+  }finally{btn.disabled=false}
 });
 async function saveAutomationRules(){
   if(!automationLoaded){showToast('自动化设置还没读到，先点看记录刷新，免得覆盖原规则');return false}
@@ -6050,7 +6099,9 @@ document.getElementById('homeAddr').addEventListener('change',()=>{
   const inp=document.getElementById('homeAddr');
   if(inp.dataset.lat&&inp.dataset.lon){
     automationHome={lat:parseFloat(inp.dataset.lat),lon:parseFloat(inp.dataset.lon)};
-    document.getElementById('automationState').textContent='家的位置已选好，记得按「保存规则」。';
+    // v389 手动选的家地址同样同步导航「家」，两处永远一致。
+    if(inp.value.trim())syncNavigationHome(inp.value.trim(),automationHome.lat,automationHome.lon);
+    document.getElementById('automationState').textContent='家的位置已选好，导航「家」已同步，记得按「保存规则」。';
   }
 });
 const tabs=[...document.querySelectorAll('nav.tabbar a')];
