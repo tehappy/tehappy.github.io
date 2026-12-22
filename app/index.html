@@ -680,7 +680,8 @@ body:not(.dash-exit) .dash01-bottom{padding-right:215px}
 /* v374 软件更新预告框：标题/状态/建议为主层级，条目收紧行高，
    数据量与预告日期降为小字注脚，不再全框灰字+条目大字撑高 */
 #updatePreview .up-card{border:1px solid rgba(255,159,10,.55);background:rgba(255,159,10,.10);border-radius:16px;padding:14px 16px;margin:10px 0}
-#updatePreview .up-card p,#updatePreview .up-list li{text-align:justify;text-justify:inter-ideograph;line-break:strict;overflow-wrap:break-word}
+/* v377 左对齐自然排版：两端对齐会把短行字距拉开（标题/条目被撑散），已去掉 */
+#updatePreview .up-card p,#updatePreview .up-list li{text-align:left;line-break:strict;overflow-wrap:break-word}
 #updatePreview .up-title{margin:0;font-size:15.5px;font-weight:700;line-height:1.45;color:var(--ink);text-align:left}
 #updatePreview .up-ver{white-space:nowrap}
 #updatePreview .up-status{margin:8px 0 0;font-size:14.5px;font-weight:700;line-height:1.55;white-space:pre-line}
