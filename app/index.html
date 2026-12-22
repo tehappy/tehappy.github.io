@@ -676,6 +676,20 @@ body:not(.dash-exit) .dash01-bottom{padding-right:215px}
 .grid .card.stat-card .note{margin-top:0;padding-top:0;font-size:14px;line-height:1.55;white-space:pre-line;font-variant-numeric:tabular-nums;min-height:65px}
 @media(max-width:760px){.grid .card.stat-card .big-num{font-size:24px;min-height:30px}}
 @media(max-width:400px){.grid .card.stat-card{padding:12px}.grid .card.stat-card .note{font-size:13.5px;min-height:63px}}
+
+/* v374 软件更新预告框：标题/状态/建议为主层级，条目收紧行高，
+   数据量与预告日期降为小字注脚，不再全框灰字+条目大字撑高 */
+#updatePreview .up-card{border:1px solid rgba(255,159,10,.55);background:rgba(255,159,10,.10);border-radius:16px;padding:14px 16px;margin:10px 0}
+#updatePreview .up-title{margin:0;font-size:15.5px;font-weight:700;line-height:1.4;color:var(--ink)}
+#updatePreview .up-status{margin:8px 0 0;font-size:14.5px;font-weight:700;line-height:1.55}
+#updatePreview .up-head{margin:14px 0 4px;font-size:13px;font-weight:700;line-height:1.4;color:var(--muted)}
+#updatePreview .up-list{margin:0;padding-left:18px;font-size:14.5px;line-height:1.6;color:var(--ink)}
+#updatePreview .up-list li{margin:3px 0}
+#updatePreview .up-list li::marker{color:#ff9f0a}
+#updatePreview .up-body{margin:12px 0 0;padding-top:12px;border-top:1px solid rgba(255,159,10,.28);font-size:14px;line-height:1.65;color:var(--ink)}
+#updatePreview .up-body b{font-weight:700}
+#updatePreview .up-wifi{margin:10px 0 0;font-size:14.5px;font-weight:700;line-height:1.55;color:#ff453a}
+#updatePreview .up-meta{margin:8px 0 0;font-size:12.5px;line-height:1.6;color:var(--muted)}
 </style>
 <script>
 /* 单位按浏览器语言地区判断：CA CAD+km / US USD+mile+°F / MX MXN+km / GB GBP+mile / 欧洲 EUR+km+bar。
@@ -6749,26 +6763,31 @@ function renderUpdatePreview(currentVersion,upd){
     if(cmpVer(UPDATE_PREVIEWS[i].version,currentVersion)>0){pv=UPDATE_PREVIEWS[i];break;}
   }
   var card=document.createElement('div');
-  card.style.cssText='border:1px solid rgba(255,159,10,.55);background:rgba(255,159,10,.10);border-radius:14px;padding:12px 14px;margin:10px 0';
-  function line(text,bold,color){
-    var p=document.createElement('p');p.className='state';p.style.margin='6px 0';
-    if(bold)p.style.fontWeight='700'; if(color)p.style.color=color;
+  card.className='up-card';
+  function line(text,cls,color){
+    var p=document.createElement('p');p.className=cls;
+    if(color)p.style.color=color;
     p.textContent=text;card.appendChild(p);return p;
   }
   if(pv){
     var pushed=pushedVersion&&cmpVer(pushedVersion,pv.version)>=0;
-    line('🔔 新版本预告 · '+pv.version+'（'+pv.fsd+'）',true);
-    line(pushed?'已推送到本车，可以决定装不装。':'已发布，还没推送到本车。若推送到本车，将会第一时间通知你。',true,pushed?'#30d158':'#ff9f0a');
-    line('更新了什么：',true);
+    line('🔔 新版本预告 · '+pv.version+'（'+pv.fsd+'）','up-title');
+    line(pushed?'已推送到本车，可以决定装不装。':'已发布，还没推送到本车。若推送到本车，将会第一时间通知你。','up-status',pushed?'#30d158':'#ff9f0a');
+    line('更新了什么：','up-head');
     var ul=document.createElement('ul');
-    ul.style.cssText='line-height:1.8;margin:4px 0;padding-left:20px';
+    ul.className='up-list';
     pv.notes.forEach(function(n){var li=document.createElement('li');li.textContent=n;ul.appendChild(li);});
     card.appendChild(ul);
-    line((pv.verdict==='update'?'建议：可以更新。':'建议：观望。')+pv.reason);
-    if(pv.installs||pv.drives)line('已收集数据量：'+(pv.installs||0)+'台已安装记录、'+(pv.drives||0)+'次行车记录（'+(pv.sampleSource||'公开')+'跟踪样本，不是 Tesla 全部车辆）。');
-    else line('已收集数据量：还没收集到足够样本。');
-    if(pushed){line(updateWifiNotice(upd),true,'#ff453a');line('不用车时再点下面「现在安装更新」，装不装由你决定。');}
-    line('预告资料更新于 '+pv.checked+'；是否推送到本车，以车上显示为准。');
+    var verdict=document.createElement('p');verdict.className='up-body';
+    var vb=document.createElement('b');
+    vb.textContent=(pv.verdict==='update'?'建议：可以更新。':'建议：观望。');
+    verdict.appendChild(vb);
+    verdict.appendChild(document.createTextNode(pv.reason));
+    card.appendChild(verdict);
+    if(pv.installs||pv.drives)line('已收集数据量：'+(pv.installs||0)+'台已安装记录、'+(pv.drives||0)+'次行车记录（'+(pv.sampleSource||'公开')+'跟踪样本，不是 Tesla 全部车辆）。','up-meta');
+    else line('已收集数据量：还没收集到足够样本。','up-meta');
+    if(pushed){line(updateWifiNotice(upd),'up-wifi');line('不用车时再点下面「现在安装更新」，装不装由你决定。','up-meta');}
+    line('预告资料更新于 '+pv.checked+'；是否推送到本车，以车上显示为准。','up-meta');
     el.appendChild(card);
     updatePreviewNotify(pv.version+(pushed?'-pushed':'-preview'),
       '新版本预告 · '+pv.version+'（'+pv.fsd+'）',
@@ -6780,10 +6799,10 @@ function renderUpdatePreview(currentVersion,upd){
   }
   // 预告表里没有、但车已经推送了更新的版本：自动通知，建议先观望。
   if(pushedVersion&&cmpVer(pushedVersion,currentVersion)>0){
-    line('🔔 新版本已推送到本车 · '+pushedVersion,true);
-    line(updateWifiNotice(upd),true,'#ff453a');
-    line('这个版本的更新内容还没确认。建议：观望几天，看车主反馈没问题再装。');
-    line('已收集数据量：还没收集到足够样本。');
+    line('🔔 新版本已推送到本车 · '+pushedVersion,'up-title');
+    line(updateWifiNotice(upd),'up-wifi');
+    line('这个版本的更新内容还没确认。建议：观望几天，看车主反馈没问题再装。','up-body');
+    line('已收集数据量：还没收集到足够样本。','up-meta');
     el.appendChild(card);
     updatePreviewNotify(pushedVersion+'-pushed','新版本已推送到本车 · '+pushedVersion,
       [{text:updateWifiNotice(upd),color:'#ff453a',bold:true},
