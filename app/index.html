@@ -4182,6 +4182,8 @@ async function loadFamily(){
       :missing.length?('⚠️ '+missing.map(m=>m.name||'副驾驶人员').join('、')+
         '还没开通知，SOS 时收不到。让他们在自己手机打开 TeHappy，点「开启本机 SOS 通知」。')
       :'同车共 '+members.length+' 人，通知都已开启，SOS 会自动通知副驾驶人员。';
+    // v392：降级刷新只回本人，不能抹掉已显示的列表（改名后新名字要留住）。
+    if(!(data.list_degraded&&list.querySelector('.family-member')))
     list.innerHTML=members.map(m=>{
       const permLine=m.role==='member'&&m.permissions
         ?'<div class="s">权限：'+escHtml(familyPermSummary(m.permissions))+'</div>':'';
@@ -4194,7 +4196,7 @@ async function loadFamily(){
           escHtml(m.id)+'" data-family-name="'+escHtml(m.name||'副驾驶人员')+
           '" data-family-sensitive-was="'+(m.permissions&&m.permissions.sensitive?'1':'0')+
           '"><span class="row">保存权限</span></button></div></details>':'';
-      return '<div class="family-member"><div class="row-item"><div style="flex:1;min-width:0"><div class="t" data-no-i18n="1">'+
+      return '<div class="family-member" data-family-member="'+escHtml(m.id||'')+'"><div class="row-item"><div style="flex:1;min-width:0"><div class="t" data-no-i18n="1" data-family-display-name="1">'+
       escHtml(m.name||'未命名')+(m.is_me?'（本机）':'')+'</div><div class="s">'+
       (m.notify_on?'🔔 通知已开，SOS 自动收到':'⚠️ 通知未开，SOS 收不到')+
       '</div>'+permLine+'</div><div class="v">'+
@@ -4300,7 +4302,18 @@ async function renameFamilyMember(id,oldName){
   try{
     const data=await workerApi('/api/family',{method:'PATCH',
       body:JSON.stringify({user_id:id,name:name})});
-    showToast('✅ '+((data&&data.message)||'已改名'));
+    // v392：确定后立刻把新名字刷到画面上，不等列表重读；
+    // 列表读不到/降级时新名字也留得住。
+    const newName=(data&&data.user&&data.user.name)||name;
+    document.querySelectorAll('[data-family-member]').forEach(row=>{
+      if(row.getAttribute('data-family-member')!==id)return;
+      const title=row.querySelector('[data-family-display-name]');
+      if(title)title.textContent=newName+
+        (/（本机）$/.test(title.textContent)?'（本机）':'');
+      row.querySelectorAll('[data-family-name]').forEach(el=>
+        el.setAttribute('data-family-name',newName));
+    });
+    showToast('✅ '+((data&&data.message)||('已改名为 '+newName)));
     loadFamily();
   }catch(e){showToast('❌ '+e.message);}
 }
