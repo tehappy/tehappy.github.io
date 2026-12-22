@@ -1105,6 +1105,10 @@ DICT['还没开启：通知服务没准备好']='Not turned on: the alert servic
 DICT['还没开启：通知订阅失败']='Not turned on: alert subscription failed';
 DICT['还没开启：通知登记失败']='Not turned on: alert registration failed';
 DICT['还没开启：开启通知失败']='Not turned on: turning on alerts failed';
+DICT['⚠️ 通知订阅已过期，SOS 收不到，请点「开启本机 SOS 通知」重新开启']='⚠️ Alert subscription expired; SOS will not arrive. Tap “Enable SOS alerts on this phone” to turn it on again';
+DICT['⚠️ 通知订阅已过期，SOS 收不到，请他在自己手机点「开启本机 SOS 通知」重新开启']='⚠️ Alert subscription expired; SOS will not arrive. Ask them to tap “Enable SOS alerts on this phone” on their own phone';
+DICT['这台手机的通知订阅已过期，请点「开启本机 SOS 通知」重新开启。']='This phone’s alert subscription has expired. Tap “Enable SOS alerts on this phone” to turn it on again.';
+DICT['还没开启：通知订阅已过期，自动换新没成功。请点「开启本机 SOS 通知」重新开启。']='Not turned on: the alert subscription expired and automatic renewal failed. Tap “Enable SOS alerts on this phone” to turn it on again.';
 DICT['已发布，还没推送到本车。若推送到本车，将会第一时间通知你。']='Released, but not pushed to your car yet. You will be notified as soon as it is pushed to your car.';
 DICT['已推送到本车，可以决定装不装。']='Pushed to your car — you decide whether to install.';
 DICT['已推送到本车，可以决定装不装。\n车在休眠，这是上次确认的状态。']='Pushed to your car — you decide whether to install.\nThe car is asleep; this is the last confirmed state.';
@@ -3242,7 +3246,10 @@ async function workerApi(path,options){
     headers:{'X-Access-Code':config.accessCode,'Content-Type':'application/json'}},
     (options&&options.timeoutMs)||30000);
   const data=await res.json().catch(()=>null);
-  if(!res.ok||!data||data.ok===false)throw new Error((data&&data.message)||'连接异常');
+  if(!res.ok||!data||data.ok===false){
+    const err=new Error((data&&data.message)||'连接异常');
+    err.code=data&&(data.code||data.error);err.status=res.status;throw err;
+  }
   return data;
 }
 async function refreshAutomationState(){
@@ -4218,6 +4225,7 @@ function sanitizeFamilyMember(m){
     name:m.name?collapseDoubledFamilyName(m.name):null,
     role:m.role?String(m.role):null,
     notify_on:typeof m.notify_on==='boolean'?m.notify_on:null,
+    notify_state:['on','off','expired'].includes(m.notify_state)?m.notify_state:null,
     is_me:!!m.is_me,
     can_rename:!!m.can_rename,
     can_delete:!!m.can_delete,
@@ -4331,8 +4339,10 @@ function renderFamilyMembers(){
         escHtml(m.id)+'" data-family-name="'+escHtml(m.name||'副驾驶人员')+
         '" data-family-sensitive-was="'+(m.permissions&&m.permissions.sensitive?'1':'0')+
         '"><span class="row">保存权限</span></button></div></details>':'';
-    const notifyLine=m.notify_on===true
-      ?'🔔 通知已开，SOS 自动收到'
+    const notifyLine=m.notify_state==='expired'
+      ?(m.is_me?'⚠️ 通知订阅已过期，SOS 收不到，请点「开启本机 SOS 通知」重新开启'
+        :'⚠️ 通知订阅已过期，SOS 收不到，请他在自己手机点「开启本机 SOS 通知」重新开启')
+      :m.notify_on===true?'🔔 通知已开，SOS 自动收到'
       :m.notify_on===false?'⚠️ 通知未开，SOS 收不到'
       :'通知状态暂时读不到';
     const renameEditor=familyRenameEditor&&m.id&&familyRenameEditor.id===m.id
@@ -4493,14 +4503,22 @@ async function loadFamily(){
     }
     setFamilyKnownMembers(members,data.can_manage,
       data.my_role||(me?me.role:null));
-    const missing=familyKnownMembers.filter(m=>m.notify_on===false);
+    const expiredMembers=familyKnownMembers.filter(m=>m.notify_state==='expired');
+    const missing=familyKnownMembers.filter(m=>
+      m.notify_on===false&&m.notify_state!=='expired');
+    const notifyWarnings=[
+      expiredMembers.length?('⚠️ '+expiredMembers.map(m=>m.name||'副驾驶人员').join('、')+
+        '的通知订阅已过期，SOS 收不到，请他在自己手机点「开启本机 SOS 通知」重新开启。'):'',
+      missing.length?('⚠️ '+missing.map(m=>m.name||'副驾驶人员').join('、')+
+        '还没开通知，SOS 时收不到。让他们在自己手机打开 TeHappy，点「开启本机 SOS 通知」。'):'',
+    ].filter(Boolean).join(' ');
     state.textContent=data.list_degraded
       ?(familyKnownMembers.some(m=>m.role==='member')
-        ?'副驾驶人员列表暂时读不完整，下面是已确认的名单，可继续改名或改权限，不要重复生成授权码。'
+        ?'副驾驶人员列表暂时读不完整，下面是已确认的名单，可继续改名或改权限，不要重复生成授权码。'+
+          (notifyWarnings?' '+notifyWarnings:'')
         :'副驾驶人员列表暂时读不到，生成授权码仍可用：填称呼、选权限，点下面生成。稍后点「刷新副驾驶人员列表」再看。')
       :!familyKnownMembers.length?'还没有副驾驶人员。'
-      :missing.length?('⚠️ '+missing.map(m=>m.name||'副驾驶人员').join('、')+
-        '还没开通知，SOS 时收不到。让他们在自己手机打开 TeHappy，点「开启本机 SOS 通知」。')
+      :notifyWarnings?notifyWarnings
       :'同车共 '+familyKnownMembers.length+' 人，通知都已开启，SOS 会自动通知副驾驶人员。';
   }catch(e){
     if(seq!==familyLoadSeq||familyMutationCount>0)return;
@@ -7495,6 +7513,35 @@ function urlBase64ToUint8Array(base64String){
   for(let i=0;i<raw.length;i++)out[i]=raw.charCodeAt(i);
   return out;
 }
+async function maintRegisterPushSubscription(reg){
+  // v397：浏览器还留着已过期订阅时，服务器会明确回 expired；
+  // 自动退订旧的、换新订阅再登记，老婆不用重输授权码。
+  // 换新仍失败才把过期原因显示出来，让她点按钮重新开启。
+  let sub=await reg.pushManager.getSubscription();
+  async function createFresh(){
+    const v=await workerApi('/api/push/vapid',{method:'GET'});
+    if(!v||!v.public_key)throw new Error('missing public key');
+    return reg.pushManager.subscribe({userVisibleOnly:true,
+      applicationServerKey:urlBase64ToUint8Array(v.public_key)});
+  }
+  if(!sub)sub=await createFresh();
+  if(!sub||typeof sub.toJSON!=='function')
+    throw new Error('subscription unavailable');
+  try{
+    await workerApi('/api/push/subscribe',{method:'POST',
+      body:JSON.stringify({subscription:sub.toJSON(),summary:maintSummary()})});
+    return sub;
+  }catch(e){
+    if(!e||e.code!=='push_subscription_expired')throw e;
+    try{await sub.unsubscribe();}catch(_){}
+    const fresh=await createFresh();
+    if(!fresh||typeof fresh.toJSON!=='function')
+      throw new Error('subscription unavailable');
+    await workerApi('/api/push/subscribe',{method:'POST',
+      body:JSON.stringify({subscription:fresh.toJSON(),summary:maintSummary()})});
+    return fresh;
+  }
+}
 async function maintEnableNotify(){
   const note=document.getElementById('maintNotifyNote');
   const finish=function(result){if(note)note.textContent=result.zh;return result;};
@@ -7531,19 +7578,7 @@ async function maintEnableNotify(){
     ]);
     if(!reg||!reg.pushManager)throw new Error('push manager unavailable');
     stage='subscription';
-    let sub=await reg.pushManager.getSubscription();
-    if(!sub){
-      stage='server-key';
-      const v=await workerApi('/api/push/vapid',{method:'GET'});
-      if(!v||!v.public_key)throw new Error('missing public key');
-      stage='subscription';
-      sub=await reg.pushManager.subscribe({userVisibleOnly:true,
-        applicationServerKey:urlBase64ToUint8Array(v.public_key)});
-    }
-    if(!sub||typeof sub.toJSON!=='function')throw new Error('subscription unavailable');
-    stage='server-register';
-    await workerApi('/api/push/subscribe',{method:'POST',
-      body:JSON.stringify({subscription:sub.toJSON(),summary:maintSummary()})});
+    await maintRegisterPushSubscription(reg);
     const result=finish(maintNotifyResult(true,'success',
       '✅ 本机通知已开启并登记成功，SOS 会推送到这台手机。',
       '✅ Alerts are on and registered on this phone; SOS will be pushed to this phone.'));
@@ -7554,6 +7589,9 @@ async function maintEnableNotify(){
     if(stage==='service-worker')return finish(maintNotifyResult(false,'service-worker-error',
       '还没开启：通知服务没准备好（'+detail+'）。关掉 TeHappy 再打开，然后重试。',
       'Not turned on: the alert service is not ready ('+detail+'). Close and reopen TeHappy, then try again.'));
+    if(e&&e.code==='push_subscription_expired')return finish(maintNotifyResult(false,'subscription-expired',
+      '还没开启：通知订阅已过期，自动换新没成功。请点「开启本机 SOS 通知」重新开启。',
+      'Not turned on: the alert subscription expired and automatic renewal failed. Tap “Enable SOS alerts on this phone” to turn it on again.'));
     if(stage==='subscription')return finish(maintNotifyResult(false,'subscription-error',
       '还没开启：通知订阅失败（'+detail+'）。请确认已从主屏幕图标打开，再重试。',
       'Not turned on: alert subscription failed ('+detail+'). Make sure TeHappy was opened from the Home Screen icon, then try again.'));
@@ -7567,21 +7605,28 @@ async function maintEnableNotify(){
 }
 // 弹窗 HTML 在本脚本之后，须等 DOM 解析完再绑定，否则按钮元素不存在、点了没反应
 async function maintResyncPush(){
-  // v275：已允许通知就每次打开自动补登记。之前只在保养面板点按钮那一刻
-  // 登记，副驾驶人员没点过就永远收不到 SOS，界面也看不出来。
+  // v275/v397：已允许通知就每次打开自动补登记；旧订阅过期时
+  // 自动换新登记。换新失败才明确提示副驾驶人员重新开启，
+  // 不再表面显示已开、实际收不到。
   try{
     if(!maintNotifySupported()||Notification.permission!=='granted')return;
     if(!getDataConfigSafe())return;
     const reg=await navigator.serviceWorker.ready;
-    let sub=await reg.pushManager.getSubscription();
-    if(!sub){
-      const v=await workerApi('/api/push/vapid',{method:'GET'});
-      sub=await reg.pushManager.subscribe({userVisibleOnly:true,
-        applicationServerKey:urlBase64ToUint8Array(v.public_key)});
+    await maintRegisterPushSubscription(reg);
+    if(window.__tehappyNotifyResult&&
+        window.__tehappyNotifyResult.code==='subscription-expired')
+      window.__tehappyNotifyResult=null;
+  }catch(e){
+    if(e&&e.code==='push_subscription_expired'){
+      const result=maintNotifyResult(false,'subscription-expired',
+        '这台手机的通知订阅已过期，请点「开启本机 SOS 通知」重新开启。',
+        'This phone’s alert subscription has expired. Tap “Enable SOS alerts on this phone” to turn it on again.');
+      const note=document.getElementById('maintNotifyNote');
+      if(note)note.textContent=result.zh;
+      const sosNote=document.getElementById('sosNotifyNote');
+      if(sosNote)sosNote.textContent=result.zh;
     }
-    await workerApi('/api/push/subscribe',{method:'POST',
-      body:JSON.stringify({subscription:sub.toJSON(),summary:maintSummary()})});
-  }catch(e){}
+  }
 }
 document.addEventListener('DOMContentLoaded',function(){
   maintResyncPush();
@@ -9869,10 +9914,29 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
       if(typeof getDataConfigSafe==='function'&&getDataConfigSafe()&&typeof workerApi==='function'){
         var data=await workerApi('/api/family',{method:'GET'});
         var members=(data&&data.members)||[];
-        var missing=members.filter(function(m){return m.notify_on===false;});
-        if(missing.length)note.textContent=base+' '+L('⚠️ '+missing.map(function(m){return m.name||'副驾驶人员';}).join('、')+'还没开通知，SOS 收不到。',
-          '⚠️ '+missing.map(function(m){return m.name||'Co-driver';}).join(', ')+' has alerts off and cannot receive SOS.');
+        var expired=members.filter(function(m){return m.notify_state==='expired';});
+        var missing=members.filter(function(m){
+          return m.notify_on===false&&m.notify_state!=='expired';});
+        var warnings=[];
+        if(data.my_notify_state==='expired'&&!resultText){
+          base=L('这台手机的通知订阅已过期，请点「开启本机 SOS 通知」重新开启。',
+            'This phone’s alert subscription has expired. Tap “Enable SOS alerts on this phone” to turn it on again.');
+        }
+        var expiredOthers=expired.filter(function(m){return !m.is_me;});
+        if(expiredOthers.length)warnings.push(L(
+          '⚠️ '+expiredOthers.map(function(m){return m.name||'副驾驶人员';}).join('、')+
+            '的通知订阅已过期，SOS 收不到，请他在自己手机点「开启本机 SOS 通知」重新开启。',
+          '⚠️ '+expiredOthers.map(function(m){return m.name||'Co-driver';}).join(', ')+
+            ' has an expired alert subscription and cannot receive SOS. Ask them to tap “Enable SOS alerts on this phone” on their own phone.'));
+        if(missing.length)warnings.push(L(
+          '⚠️ '+missing.map(function(m){return m.name||'副驾驶人员';}).join('、')+'还没开通知，SOS 收不到。',
+          '⚠️ '+missing.map(function(m){return m.name||'Co-driver';}).join(', ')+' has alerts off and cannot receive SOS.'));
+        if(data.members_complete===false)warnings.push(L(
+          '副驾驶人员名单暂时找不完整，通知状态可能还没确认齐。',
+          'The co-driver list is temporarily incomplete, so alert status may not be fully confirmed yet.'));
+        if(warnings.length)note.textContent=base+' '+warnings.join(' ');
         else if(members.length>1)note.textContent=base+' '+L('副驾驶人员通知都已开启。','All co-drivers on this car have alerts on.');
+        else note.textContent=base;
       }
     }catch(e){}
   }
@@ -9891,13 +9955,39 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
   var sosNotifyTestBtn=$('sosNotifyTestBtn');
   if(sosNotifyTestBtn)sosNotifyTestBtn.addEventListener('click',async function(){
     var note=$('sosNotifyNote');
+    sosNotifyTestBtn.disabled=true;
     if(note)note.textContent=L('正在发测试通知给副驾驶人员…','Sending test alert to co-drivers…');
     try{
       var d=await workerApi('/api/push/test',{method:'POST',body:'{}'});
-      if(note)note.textContent=(d&&d.message)||L('测试通知已发，请副驾驶人员看手机。','Test alert sent; ask co-drivers to check their phone.');
+      var c=(d&&d.counts)||null;
+      if(note&&c){
+        var names=function(list){return list&&list.length?'（'+list.join('、')+'）':'';};
+        var parts=[L('副驾驶人员共 '+c.co_drivers+' 人','Co-drivers: '+c.co_drivers),
+          L('已发出 '+c.sent+' 人'+names(d.sent_names),
+            'Sent: '+c.sent+names(d.sent_names))];
+        if(c.failed)parts.push(L('发送失败 '+c.failed+' 人'+names(d.failed_names),
+          'Failed: '+c.failed+names(d.failed_names)));
+        if(c.expired)parts.push(L(
+          '订阅已过期 '+c.expired+' 人'+names(d.expired_names)+'，请他在自己手机点「开启本机 SOS 通知」重新开启',
+          'Expired subscription: '+c.expired+names(d.expired_names)+
+            '. Ask them to tap “Enable SOS alerts on this phone” on their own phone'));
+        if(c.missing)parts.push(d.lookup_complete
+          ?L('还没开启通知 '+c.missing+' 人'+names(d.missing_names),
+            'Alerts not enabled: '+c.missing+names(d.missing_names))
+          :L('暂时确认不到通知登记 '+c.missing+' 人'+names(d.missing_names),
+            'Alert registration not confirmed yet: '+c.missing+names(d.missing_names)));
+        if(d.lookup_complete===false)parts.push(L(
+          '通知名单暂时找不完整，已按家人名单直读恢复能找到的订阅，稍后再测一次',
+          'The alert list is temporarily incomplete; subscriptions found from the family list were recovered. Test again later'));
+        note.textContent=L('测试结果：','Test result: ')+parts.join('；')+
+          L('。请副驾驶人员看手机有没有收到。','. Ask the co-driver to check their phone.');
+      }else if(note){
+        note.textContent=(d&&d.message)||L('测试通知已发，请副驾驶人员看手机。','Test alert sent; ask co-drivers to check their phone.');
+      }
+      if(typeof loadFamily==='function')loadFamily();
     }catch(e){
       if(note)note.textContent=L('测试通知没发成功：'+(e&&e.message||e),'Test alert failed: '+(e&&e.message||e));
-    }
+    }finally{sosNotifyTestBtn.disabled=false;}
   });
   refreshSosNotifyNote();
   /* v280/v281 SOS记录：副驾驶人员打开 App 首页弹窗显示详情、点关闭才消失，也能回看谁出事、去哪间医院、地址和时间，
