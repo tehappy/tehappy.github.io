@@ -1067,8 +1067,8 @@ DICT['更新内容还没确认，建议观望几天再装。']='Changes not conf
 DICT['知道了']='Got it';
 DICT['新版本预告']='New version preview';
 DICT['新版本已推送到本车']='New version pushed to your car';
-DICT['预告资料更新于']='Preview info updated'; DICT['已收集数据量：']='Data collected so far: '; DICT['台已安装记录、']=' tracked installs, '; DICT['次行车记录（']=' recorded drives ('; DICT['跟踪样本，不是 Tesla 全部车辆）。']=' tracking sample, not all Tesla vehicles).'; DICT['已收集数据量：还没收集到足够样本。']='Data collected so far: not enough sample yet.';
-DICT['；是否推送到本车，以车上显示为准。']='; whether it has reached your car follows what the car shows.';
+DICT['预告资料更新于']='Preview info updated'; DICT['已收集数据量：']='Data collected so far:'; DICT['台已安装记录 · ']=' tracked installs · '; DICT['次行车记录']=' recorded drives'; DICT['跟踪样本']='tracking sample'; DICT['不是 Tesla 全部车辆']='Not all Tesla vehicles'; DICT['已收集数据量：还没收集到足够样本。']='Data collected so far: not enough sample yet.';
+DICT['是否推送到本车，以车上显示为准。']='Whether it has reached your car follows what the car shows.';
 DICT['下载进度']='Download progress';DICT['安装进度']='Install progress';DICT['下载完成']='Download complete';
 DICT['等 Wi-Fi 下载']='Waiting for Wi-Fi to download';DICT['下载完成后可安装']='Install unlocks when the download finishes';
 DICT['已下载完，可安装']='Downloaded — ready to install';DICT['暂无更新可安装']='No update ready to install';
@@ -6808,10 +6808,10 @@ function renderUpdatePreview(currentVersion,upd){
     verdict.appendChild(vb);
     verdict.appendChild(document.createTextNode(pv.reason));
     card.appendChild(verdict);
-    if(pv.installs||pv.drives)line('已收集数据量：'+(pv.installs||0)+'台已安装记录、'+(pv.drives||0)+'次行车记录\n（'+(pv.sampleSource||'公开')+'跟踪样本，不是 Tesla 全部车辆）。','up-meta');
+    if(pv.installs||pv.drives)line('已收集数据量：\n'+(pv.installs||0)+'台已安装记录 · '+(pv.drives||0)+'次行车记录\n'+(pv.sampleSource||'公开')+' 跟踪样本\n不是 Tesla 全部车辆','up-meta');
     else line('已收集数据量：还没收集到足够样本。','up-meta');
     if(pushed){line(updateWifiNotice(upd),'up-wifi');line('不用车时再点下面「现在安装更新」，装不装由你决定。','up-meta');}
-    line('预告资料更新于 '+pv.checked+'；\n是否推送到本车，以车上显示为准。','up-meta');
+    line('预告资料更新于 '+pv.checked+'\n是否推送到本车，以车上显示为准。','up-meta');
     el.appendChild(card);
     updatePreviewNotify(pv.version+(pushed?'-pushed':'-preview'),
       '新版本预告 · '+pv.version+'（'+pv.fsd+'）',
