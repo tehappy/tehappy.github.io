@@ -457,6 +457,8 @@ label.sched-row:has(>input[type=checkbox]){min-height:48px;margin:2px 0;cursor:p
 .engine-choice{min-height:48px;padding:6px 2px;border-radius:14px;border:1px solid var(--line,#333);background:var(--panel2,#1c1c22);color:var(--ink);font-size:14px;font-weight:650;cursor:pointer;overflow-wrap:anywhere}
 .engine-choice.sel{background:#c81e1e;border-color:#c81e1e;color:#fff}
 .dash-engine .dash-sub{margin-top:2px}
+@keyframes enginePulse{0%,100%{box-shadow:0 0 0 0 rgba(200,30,30,.55)}50%{box-shadow:0 0 0 10px rgba(200,30,30,0)}}
+#engineBtn.engine-attention{animation:enginePulse 1s ease-in-out infinite;border-color:#c81e1e}
 /* 仪表盘趣味数据 v332：0-100/G力/罗盘海拔/行程/超速 */
 .dash-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
 .dash-stat{background:var(--panel2,#1c1c22);border:1px solid var(--line,#333);border-radius:14px;padding:8px 4px;min-width:0}
@@ -2569,6 +2571,28 @@ document.getElementById('dashBtn').addEventListener('click',()=>{
     if(d)document.getElementById('dashInfo').textContent='电量 '+(d.battery.level_percent??'--')+'% · 续航 '+TU.fmtDist(d.battery.range_km)+' · 档位 '+((d.location||{}).shift_state||'--');
   },()=>showToast('定位没开，仪表盘用不了'),{enableHighAccuracy:true});
 });
+// v333 Siri 打开引擎声：原生 App 带 ?engine=1 或喊 Siri 时叫这个
+window.__tehappyStartEngine=function(){
+  var btn=document.getElementById('engineBtn');
+  btn.scrollIntoView({block:'center'});
+  if(!eng.on){
+    if(!engStart())return;
+    if(dashWatch===null)document.getElementById('dashBtn').click();
+  }
+  // 声音被系统拦住（没出声）就闪按钮提示点一下，点任意处解锁
+  setTimeout(function(){
+    if(eng.on&&eng.ctx&&eng.ctx.state!=='running'){
+      btn.classList.add('engine-attention');
+      showToast('点一下引擎声按钮开始出声');
+      var unlock=function(){
+        if(eng.ctx)eng.ctx.resume();
+        btn.classList.remove('engine-attention');
+        document.removeEventListener('pointerdown',unlock,true);
+      };
+      document.addEventListener('pointerdown',unlock,true);
+    }
+  },600);
+};
 // 锁车提示音
 function wavBlob(samples,sampleRate){
   const buf=new ArrayBuffer(44+samples.length*2),v=new DataView(buf);
@@ -7364,6 +7388,12 @@ menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.style.
   var btn=$('sosBtn');
   /* v320 Sam：点一次就启动，10 秒倒计时防误触，不再按住 2 秒。 */
   btn.addEventListener('click',function(){initAudio();openSos();});
+  /* v333 Siri 急救：和点首页 SOS 一样进 10 秒倒数，可取消防误触；
+     已在 SOS 里就不重复触发。 */
+  window.__tehappyStartSOS=function(){
+    if($('sosModal').style.display==='flex')return;
+    initAudio();openSos();
+  };
   $('sosCloseBtn').addEventListener('click',closeSos);
 
   $('sosProfileSave').addEventListener('click',function(){
@@ -9045,6 +9075,23 @@ menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.style.
       state('✅ 本机资料已导入，重新打开 App 生效');showToast('✅ 本机资料已导入，重新打开 App 生效');
     }catch(e){fail('导入没成功，请再试一次');}
   });
+})();
+</script>
+<script>
+// v333 Siri 入口：?sos=1 进 SOS 倒数（优先），?engine=1 开引擎声；用完清掉参数防刷新重触发
+(function(){
+  try{
+    var q=new URLSearchParams(location.search);
+    var sos=q.get('sos')==='1',engine=q.get('engine')==='1';
+    if(!sos&&!engine)return;
+    q.delete('sos');q.delete('engine');
+    var rest=q.toString();
+    history.replaceState(null,'',location.pathname+(rest?'?'+rest:'')+location.hash);
+    setTimeout(function(){
+      if(sos&&window.__tehappyStartSOS)window.__tehappyStartSOS();
+      else if(engine&&window.__tehappyStartEngine)window.__tehappyStartEngine();
+    },350);
+  }catch(e){}
 })();
 </script>
 </body>

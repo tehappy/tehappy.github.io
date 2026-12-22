@@ -1,4 +1,4 @@
-const CACHE = 'tehappy-v332-engine-sound';
+const CACHE = 'tehappy-v333-siri-engine-sos';
 const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()).catch(() => self.skipWaiting()));
