@@ -389,6 +389,18 @@ nav.tabbar a{font-size:13px;line-height:1.15;text-align:center;white-space:norma
 #familyCodeInput,#ownerCodeInput{width:100%;text-align:center;font-weight:700;letter-spacing:.02em}
 .family-rename{margin-top:6px;margin-left:6px;min-height:40px;padding:7px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface2);color:var(--text);font:inherit;font-size:13px;font-weight:650;cursor:pointer}
 .family-del{margin-top:6px;min-height:40px;padding:7px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface2);color:var(--red,#cc1f26);font:inherit;font-size:13px;font-weight:650;cursor:pointer}
+.family-perm-box{margin-top:12px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface2)}
+.family-perm-box .state{margin-top:0}
+.family-perm-grid{display:grid;grid-template-columns:1fr 1fr;gap:2px 12px}
+.family-perm-grid label.sched-row{min-height:48px;margin:0;align-items:flex-start;padding-top:8px}
+.family-perm-grid input[type=checkbox]{width:22px;height:22px;flex:0 0 auto;margin-top:1px}
+.family-perm-name{font-weight:650;font-size:15px;line-height:1.35}
+.family-perm-desc{display:block;color:var(--muted);font-size:12.5px;line-height:1.45;margin-top:1px}
+.family-member{border-top:1px solid var(--line)}
+.family-member .row-item{border-top:none}
+.family-perm-details{margin:0 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--surface2)}
+.family-perm-details summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}
+@media(max-width:430px){.family-perm-grid{grid-template-columns:1fr}}
 .deploy-badge{display:inline-block;vertical-align:2px;margin-left:7px;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:650;line-height:1.5;color:#92400e;background:#fde68a;border:1px solid #f59e0b;white-space:nowrap}
 .panel-head{flex-wrap:wrap}
 .btn .deploy-badge{margin-left:8px;vertical-align:1px}
@@ -1145,6 +1157,23 @@ DICT['清除停车记录']='Clear parking note';DICT['停车位置照片']='Park
   DICT['副驾驶人员授权码（副驾驶人员填，车主不用填）']='Co-driver code (co-drivers enter this; owners do not)';
   DICT['副驾驶人员填这里']='Co-drivers enter here';DICT['保存副驾驶人员码并连接']='Save co-driver code and connect';
   DICT['改用副驾驶人员授权码']='Use a co-driver code instead';DICT['副驾驶人员授权码']='Co-driver code';
+  DICT['给他的权限（车主选择，之后随时能改）']='Permissions you give them (change any time)';
+  DICT['常用组合']='Preset';DICT['日常使用']='Daily use';DICT['只看车']='View only';
+  DICT['完全控制']='Full control';DICT['自己勾选']='Custom';
+  DICT['看车状态']='View vehicle status';DICT['电量、锁车、哨兵、胎压等']='Battery, locks, Sentry, tire pressure, etc.';
+  DICT['看车辆位置']='View vehicle location';DICT['地图位置和寻车']='Map location and find-my-car';
+  DICT['基本控制']='Basic controls';DICT['空调、锁车、闪灯鸣笛、媒体等（SOS 闪灯鸣笛也用这个）']='Climate, lock, flash/honk, media, etc. (SOS flash/honk uses this too)';
+  DICT['发送导航']='Send navigation';DICT['把目的地发到车上（SOS 改去医院也用这个）']='Send destinations to the car (SOS hospital reroute uses this too)';
+  DICT['唤醒车辆']='Wake the car';DICT['把睡着的车叫醒']='Wake the car from sleep';
+  DICT['充电设置']='Charging settings';DICT['上限、电流、定时充电、充电口']='Limit, amps, scheduled charging, charge port';
+  DICT['安全与车辆设置']='Security & vehicle settings';DICT['关哨兵、开窗通风、访客、改车名等']='Sentry off, vent windows, guest mode, rename, etc.';
+  DICT['敏感操作']='Sensitive actions';DICT['解锁、开备箱、远程启动、PIN、限速等']='Unlock, frunk/trunk, remote start, PIN, speed limit, etc.';
+  DICT['自动化设置']='Automation settings';DICT['自动化规则、提醒和盯守']='Automation rules, reminders and watches';
+  DICT['SOS 通知和救援解锁始终保留，不能关。敏感操作就算打开，每次也要在他自己手机上确认。']='SOS alerts and rescue unlock always stay on. Even with sensitive actions enabled, each one still needs confirmation on their own phone.';
+  DICT['SOS 通知和救援解锁始终保留。敏感操作打开后，每次仍要在他自己手机上确认。']='SOS alerts and rescue unlock always stay on. Sensitive actions still need confirmation on their own phone each time.';
+  DICT['权限设置']='Permission settings';DICT['保存权限']='Save permissions';DICT['保存中…']='Saving…';
+  DICT['权限：']='Permissions: ';DICT['自己勾选：']='Custom: ';DICT['自己勾选：全部关闭']='Custom: all off';
+  DICT['SOS 和忘关提醒会推送给已开启通知的副驾驶人员。权限由车主逐人选择，保存后立刻生效；没打开的权限，他点了也会被拦下。已生成的授权码不在这里显示；删除副驾驶人员后，他的授权码立刻失效。']='SOS and reminder alerts go to co-drivers who enabled notifications. The owner chooses each person\'s permissions; saving applies right away, and anything not enabled is blocked even if tapped. Existing codes are not shown here; removing a person disables their code right away.';
   DICT['先填车主称呼，如：朋友A。']='Enter an owner name first, e.g. Friend A.';
   DICT['」生成车主主号？他能连接自己的车，并自己生成副驾驶人员码。']='" as a car owner? They can connect their own car and create their own co-driver codes.';
   DICT['已生成，私下发给车主']='Created — send it to the owner privately';
@@ -1961,6 +1990,12 @@ DICT['清除停车记录']='Clear parking note';DICT['停车位置照片']='Park
     <div id="familyList"></div>
     <div id="familyManage" hidden>
       <input class="maint-input" id="familyNameInput" type="text" maxlength="30" autocomplete="off" placeholder="副驾驶人员称呼，如：老婆、爸爸" aria-label="副驾驶人员称呼，如：老婆、爸爸">
+      <div class="family-perm-box">
+        <p class="state">给他的权限（车主选择，之后随时能改）</p>
+        <div class="sched-row"><span class="grow">常用组合</span><select id="familyPermPreset" aria-label="常用组合"><option value="daily" selected>日常使用</option><option value="view">只看车</option><option value="full">完全控制</option><option value="custom">自己勾选</option></select></div>
+        <div class="family-perm-grid" id="familyNewPerms"></div>
+        <p class="hint">SOS 通知和救援解锁始终保留，不能关。敏感操作就算打开，每次也要在他自己手机上确认。</p>
+      </div>
       <div class="btns" style="margin-top:10px"><button class="btn primary wide" id="familyCreateBtn" type="button"><span class="row">生成副驾驶人员授权码</span></button></div>
       <div class="family-code-box" id="familyCodeBox" hidden>
         <p class="state" id="familyCodeName"></p>
@@ -1974,7 +2009,7 @@ DICT['清除停车记录']='Clear parking note';DICT['停车位置照片']='Park
     </div>
     <p class="hint" id="familyManageHint" hidden>只有车主能添加或删除副驾驶人员。</p>
     <div class="btns" style="margin-top:10px"><button class="btn" id="familyRefreshBtn"><span class="row">刷新副驾驶人员列表</span></button></div>
-    <p class="hint">SOS 和忘关提醒会推送给已开启通知的副驾驶人员。副驾驶人员能看车和发非敏感命令；解锁、开备箱、关哨兵、改自动化等要车主操作。已生成的授权码不在这里显示；删除副驾驶人员后，他的授权码立刻失效。</p>
+    <p class="hint">SOS 和忘关提醒会推送给已开启通知的副驾驶人员。权限由车主逐人选择，保存后立刻生效；没打开的权限，他点了也会被拦下。已生成的授权码不在这里显示；删除副驾驶人员后，他的授权码立刻失效。</p>
   </div>
 
   <div class="panel" id="ownerAdminPanel" hidden>
@@ -3668,6 +3703,66 @@ function syncAlertToggleDisabled(){
     const el=document.getElementById(id);if(el)el.disabled=!on;});
 }
 // 副驾驶人员看车 v290：车主在 App 内自己生成副驾驶人员授权码，每人独立、可删除。
+// v381：权限由车主逐人选择（新建时选、之后随时改），Worker 强制执行。
+const FAMILY_PERMISSIONS=[
+  ['view','看车状态','电量、锁车、哨兵、胎压等'],
+  ['location','看车辆位置','地图位置和寻车'],
+  ['basic','基本控制','空调、锁车、闪灯鸣笛、媒体等（SOS 闪灯鸣笛也用这个）'],
+  ['navigate','发送导航','把目的地发到车上（SOS 改去医院也用这个）'],
+  ['wake','唤醒车辆','把睡着的车叫醒'],
+  ['charging','充电设置','上限、电流、定时充电、充电口'],
+  ['security','安全与车辆设置','关哨兵、开窗通风、访客、改车名等'],
+  ['sensitive','敏感操作','解锁、开备箱、远程启动、PIN、限速等'],
+  ['automation','自动化设置','自动化规则、提醒和盯守'],
+];
+const FAMILY_PERM_PRESETS={
+  daily:{view:true,location:true,basic:true,navigate:true,wake:false,charging:false,security:false,sensitive:false,automation:false},
+  view:{view:true,location:true,basic:false,navigate:false,wake:false,charging:false,security:false,sensitive:false,automation:false},
+  full:{view:true,location:true,basic:true,navigate:true,wake:true,charging:true,security:true,sensitive:true,automation:true},
+};
+function familyPermDefaults(){return {...FAMILY_PERM_PRESETS.daily};}
+function normalizeFamilyPerms(raw){
+  const out=familyPermDefaults();
+  if(raw&&typeof raw==='object')FAMILY_PERMISSIONS.forEach(([k])=>{
+    if(typeof raw[k]==='boolean')out[k]=raw[k];});
+  return out;
+}
+function familyPermPresetName(perms){
+  const p=normalizeFamilyPerms(perms);
+  for(const [name,preset] of Object.entries(FAMILY_PERM_PRESETS)){
+    if(FAMILY_PERMISSIONS.every(([k])=>p[k]===preset[k]))return name;
+  }
+  return 'custom';
+}
+function familyPermSummary(perms){
+  const name=familyPermPresetName(perms);
+  if(name==='daily')return '日常使用';
+  if(name==='view')return '只看车';
+  if(name==='full')return '完全控制';
+  const p=normalizeFamilyPerms(perms);
+  const on=FAMILY_PERMISSIONS.filter(([k])=>p[k]).map(([,label])=>label);
+  return on.length?('自己勾选：'+on.join('、')):'自己勾选：全部关闭';
+}
+function familyPermCheckboxes(perms,attr){
+  const p=normalizeFamilyPerms(perms);
+  return FAMILY_PERMISSIONS.map(([k,label,desc])=>
+    '<label class="sched-row"><input type="checkbox" '+attr+'="'+k+'"'+
+    (p[k]?' checked':'')+'><span class="grow"><span class="family-perm-name">'+
+    label+'</span><span class="family-perm-desc">'+desc+'</span></span></label>').join('');
+}
+function readFamilyPerms(container,attr){
+  const out={};
+  FAMILY_PERMISSIONS.forEach(([k])=>{
+    const el=container?container.querySelector('['+attr+'="'+k+'"]'):null;
+    out[k]=!!(el&&el.checked);
+  });
+  return out;
+}
+function renderNewFamilyPerms(){
+  const box=document.getElementById('familyNewPerms');
+  if(box&&!box.innerHTML)box.innerHTML=
+    familyPermCheckboxes(familyPermDefaults(),'data-new-family-permission');
+}
 let familyCodeUserId=null;
 function hideFamilyCode(){
   familyCodeUserId=null;
@@ -3704,6 +3799,7 @@ async function loadFamily(){
     const me=(data.members||[]).find(m=>m.is_me);
     window.__myRole=me?me.role:null;
     if(data.is_super)loadOwnerAdmin();
+    renderNewFamilyPerms();
     const roleLabel={owner:'车主',member:'副驾驶人员',friend:'车主'};
     const members=data.members||[];
     const missing=members.filter(m=>m.notify_on===false);
@@ -3711,10 +3807,22 @@ async function loadFamily(){
       :missing.length?('⚠️ '+missing.map(m=>m.name||'副驾驶人员').join('、')+
         '还没开通知，SOS 时收不到。让他们在自己手机打开 TeHappy，点「开启本机 SOS 通知」。')
       :'同车共 '+members.length+' 人，通知都已开启，SOS 会自动通知副驾驶人员。';
-    list.innerHTML=members.map(m=>'<div class="row-item"><div style="flex:1;min-width:0"><div class="t" data-no-i18n="1">'+
+    list.innerHTML=members.map(m=>{
+      const permLine=m.role==='member'&&m.permissions
+        ?'<div class="s">权限：'+escHtml(familyPermSummary(m.permissions))+'</div>':'';
+      const editor=m.can_manage_permissions&&m.id
+        ?'<details class="family-perm-details"><summary>权限设置</summary>'+
+          '<div class="family-perm-grid">'+
+          familyPermCheckboxes(m.permissions,'data-family-permission-'+m.id)+
+          '</div><p class="hint">SOS 通知和救援解锁始终保留。敏感操作打开后，每次仍要在他自己手机上确认。</p>'+
+          '<div class="btns" style="margin-top:10px"><button class="btn primary wide" type="button" data-family-perm-save="'+
+          escHtml(m.id)+'" data-family-name="'+escHtml(m.name||'副驾驶人员')+
+          '" data-family-sensitive-was="'+(m.permissions&&m.permissions.sensitive?'1':'0')+
+          '"><span class="row">保存权限</span></button></div></details>':'';
+      return '<div class="family-member"><div class="row-item"><div style="flex:1;min-width:0"><div class="t" data-no-i18n="1">'+
       escHtml(m.name||'未命名')+(m.is_me?'（本机）':'')+'</div><div class="s">'+
       (m.notify_on?'🔔 通知已开，SOS 自动收到':'⚠️ 通知未开，SOS 收不到')+
-      '</div></div><div class="v">'+
+      '</div>'+permLine+'</div><div class="v">'+
       escHtml(roleLabel[m.role]||m.role||'')+
       ((m.can_rename||m.can_delete)&&m.id?'<br>'+
         (m.can_rename?'<button class="family-rename" type="button" data-family-rename="'+
@@ -3722,7 +3830,8 @@ async function loadFamily(){
         (m.can_delete?'<button class="family-del" type="button" data-family-delete="'+
           escHtml(m.id)+'" data-family-name="'+escHtml(m.name||'副驾驶人员')+'">删除</button>':'')
         :'')+
-      '</div></div>').join('');
+      '</div></div>'+editor+'</div>';
+    }).join('');
   }catch(e){state.textContent='副驾驶人员列表读不到：'+e.message;}
 }
 async function createFamilyCode(){
@@ -3730,10 +3839,16 @@ async function createFamilyCode(){
   const btn=document.getElementById('familyCreateBtn');
   const name=(nameInput?nameInput.value:'').replace(/\s+/g,' ').trim();
   if(!name){showToast('先填副驾驶人员称呼，如：老婆、爸爸。');if(nameInput)nameInput.focus();return;}
-  if(!confirm('给「'+name+'」生成授权码？他填入后能看这台车，也能发控制命令。'))return;
+  renderNewFamilyPerms();
+  const permissions=readFamilyPerms(document.getElementById('familyNewPerms'),
+    'data-new-family-permission');
+  if(!confirm('给「'+name+'」生成授权码？权限：'+familyPermSummary(permissions)+
+    '。'+(permissions.sensitive?'含敏感操作（解锁、开备箱等），每次仍要他自己确认。':'')+
+    '之后随时能在列表里改。'))return;
   if(btn){btn.disabled=true;btn.innerHTML='<span class="row">生成中…</span>';}
   try{
-    const data=await workerApi('/api/family',{method:'POST',body:JSON.stringify({name:name})});
+    const data=await workerApi('/api/family',{method:'POST',
+      body:JSON.stringify({name:name,permissions:permissions})});
     if(!data||!data.access_code)throw new Error('生成没成功，请稍后再试');
     familyCodeUserId=(data.user&&data.user.id)||null;
     const box=document.getElementById('familyCodeBox');
@@ -3759,6 +3874,24 @@ async function copyFamilyCode(){
   }catch(e){
     input.focus();input.select();
     showToast('请长按授权码复制');
+  }
+}
+async function saveFamilyPermissions(id,name,btn){
+  if(!id)return;
+  const details=btn?btn.closest('.family-perm-details'):null;
+  const permissions=readFamilyPerms(details,'data-family-permission-'+id);
+  const sensitiveWas=btn&&btn.getAttribute('data-family-sensitive-was')==='1';
+  if(permissions.sensitive&&!sensitiveWas&&
+      !confirm('给「'+name+'」打开敏感操作？他能解锁、开备箱、远程启动等，每次仍要在他自己手机上确认。'))return;
+  if(btn){btn.disabled=true;btn.innerHTML='<span class="row">保存中…</span>';}
+  try{
+    const data=await workerApi('/api/family/permissions',{method:'PUT',
+      body:JSON.stringify({user_id:id,permissions:permissions})});
+    showToast('✅ '+((data&&data.message)||'权限已保存，立刻生效'));
+    loadFamily();
+  }catch(e){
+    showToast('❌ '+e.message);
+    if(btn){btn.disabled=false;btn.innerHTML='<span class="row">保存权限</span>';}
   }
 }
 async function deleteFamilyMember(id,name){
@@ -5020,8 +5153,25 @@ document.addEventListener('DOMContentLoaded',function(){
     if(del){deleteFamilyMember(del.getAttribute('data-family-delete'),
       del.getAttribute('data-family-name')||'副驾驶人员');return;}
     const ren=e.target.closest?e.target.closest('[data-family-rename]'):null;
-    if(ren)renameFamilyMember(ren.getAttribute('data-family-rename'),
-      ren.getAttribute('data-family-name')||'');
+    if(ren){renameFamilyMember(ren.getAttribute('data-family-rename'),
+      ren.getAttribute('data-family-name')||'');return;}
+    const save=e.target.closest?e.target.closest('[data-family-perm-save]'):null;
+    if(save)saveFamilyPermissions(save.getAttribute('data-family-perm-save'),
+      save.getAttribute('data-family-name')||'副驾驶人员',save);
+  });
+  renderNewFamilyPerms();
+  const familyPermPreset=document.getElementById('familyPermPreset');
+  if(familyPermPreset)familyPermPreset.addEventListener('change',()=>{
+    const preset=FAMILY_PERM_PRESETS[familyPermPreset.value];
+    const box=document.getElementById('familyNewPerms');
+    if(preset&&box)box.innerHTML=
+      familyPermCheckboxes(preset,'data-new-family-permission');
+  });
+  const familyNewPerms=document.getElementById('familyNewPerms');
+  if(familyNewPerms)familyNewPerms.addEventListener('change',()=>{
+    const preset=document.getElementById('familyPermPreset');
+    if(preset)preset.value=familyPermPresetName(
+      readFamilyPerms(familyNewPerms,'data-new-family-permission'));
   });
   const ownerCreateBtn=document.getElementById('ownerCreateBtn');
   if(ownerCreateBtn)ownerCreateBtn.addEventListener('click',createOwnerAccount);
