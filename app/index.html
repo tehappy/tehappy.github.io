@@ -9169,19 +9169,88 @@ menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.style.
 })();
 </script>
 <script>
-// v333 Siri 入口：?sos=1 进 SOS 倒数（优先），?engine=1 开引擎声；用完清掉参数防刷新重触发
+// v336 Siri 入口：原生 App 带 ?siri=动作，或 App 已开时叫 __tehappySiri。
+// 只执行白名单动作；每个动作最多发一条车命令，不重试、不叠加；无解锁等敏感动作。
 (function(){
+  var lastAction='',lastAt=0;
+  function toast(t){if(typeof showToast==='function')showToast(t);}
+  async function oneCommand(action,label){
+    if(typeof getDataConfigSafe!=='function'||!getDataConfigSafe()){
+      if(typeof needAccessCode==='function')needAccessCode();return;
+    }
+    toast(label+'中…');
+    try{
+      var res=await sendCommand(action,{});
+      toast(res&&res.ok?'✅ '+label+'已执行':'❌ '+((res&&res.message)||label+'没成功'));
+      if(res&&res.ok&&typeof fetchLiveStatus==='function')setTimeout(function(){fetchLiveStatus(false);},2000);
+    }catch(e){toast('❌ '+(e.message||label+'没成功'));}
+  }
+  async function showBattery(charging){
+    if(typeof fetchLiveStatus==='function')await fetchLiveStatus(false);
+    var d=window.__lastStatus||{},b=d.battery||{},c=d.charging||{};
+    var el=document.getElementById(charging?'chargeBigCard':'home');
+    if(el)el.scrollIntoView({behavior:'smooth',block:'start'});
+    if(b.level_percent==null){toast('还读不到电量，车可能休眠，唤醒后再查');return;}
+    var range=(window.TU&&TU.fmtDist)?TU.fmtDist(b.range_km):((b.range_km??'--')+' km');
+    if(charging){
+      var state=c.state==='Charging'?'正在充电':c.state==='Disconnected'?'未插充电枪':c.state==='Complete'?'充电完成':c.state==='Stopped'?'充电已停止':'充电状态未知';
+      toast(state+' · 电量 '+b.level_percent+'% · 续航 '+range+(c.power_kw!=null?' · '+c.power_kw+' kW':''));
+    }else toast('电量 '+b.level_percent+'% · 续航 '+range+(c.state==='Charging'?' · 正在充电'+(c.power_kw!=null?' '+c.power_kw+' kW':''):' · 未在充电'));
+  }
+  async function navigateSaved(names,label){
+    var places=[];
+    try{places=JSON.parse(localStorage.getItem('tehappy-places')||'[]');}catch(e){}
+    var place=null;
+    for(var i=0;i<names.length&&!place;i++)place=places.find(function(x){return x&&x.name===names[i]&&x.addr;});
+    if(!place){
+      var depart=document.getElementById('depart');
+      if(depart)depart.scrollIntoView({behavior:'smooth'});
+      toast('还没保存「'+label+'」地址，先在常用地点填好保存');
+      return;
+    }
+    if(typeof getDataConfigSafe!=='function'||!getDataConfigSafe()){
+      if(typeof needAccessCode==='function')needAccessCode();return;
+    }
+    toast('发送导航'+label+'中…');
+    try{
+      var res=await sendCommand('navigate',{address:place.addr});
+      toast(res&&res.ok?'✅ 导航'+label+'已发送到车上':'❌ '+((res&&res.message)||'导航没发送成功'));
+    }catch(e){toast('❌ '+(e.message||'导航没发送成功'));}
+  }
+  var ALLOWED={sos:1,engine:1,lock:1,preheat:1,'climate-off':1,battery:1,charging:1,flash:1,sentry:1,'nav-home':1,'nav-company':1,dashboard:1};
+  window.__tehappySiri=function(action){
+    if(!ALLOWED[action])return false;
+    var now=Date.now();
+    if(action===lastAction&&now-lastAt<3000)return true;
+    lastAction=action;lastAt=now;
+    switch(action){
+      case 'sos': if(window.__tehappyStartSOS)window.__tehappyStartSOS(); break;
+      case 'engine': if(window.__tehappyStartEngine)window.__tehappyStartEngine(); break;
+      case 'lock': oneCommand('lock','锁车'); break;
+      case 'preheat': oneCommand('climate-on','预热'); break;
+      case 'climate-off': oneCommand('climate-off','关空调'); break;
+      case 'battery': showBattery(false); break;
+      case 'charging': showBattery(true); break;
+      case 'flash': oneCommand('flash','闪灯找车'); break;
+      case 'sentry': oneCommand('sentry-on','开哨兵'); break;
+      case 'nav-home': navigateSaved(['家'],'回家'); break;
+      case 'nav-company': navigateSaved(['自己公司','公司'],'去公司'); break;
+      case 'dashboard': {
+        var btn=document.getElementById('dashBtn');
+        if(btn){btn.scrollIntoView({block:'center'});if(typeof dashWatch==='undefined'||dashWatch===null)btn.click();}
+        break;
+      }
+    }
+    return true;
+  };
   try{
     var q=new URLSearchParams(location.search);
-    var sos=q.get('sos')==='1',engine=q.get('engine')==='1';
-    if(!sos&&!engine)return;
-    q.delete('sos');q.delete('engine');
+    var action=q.get('siri')||(q.get('sos')==='1'?'sos':q.get('engine')==='1'?'engine':'');
+    if(!action)return;
+    q.delete('siri');q.delete('sos');q.delete('engine');
     var rest=q.toString();
     history.replaceState(null,'',location.pathname+(rest?'?'+rest:'')+location.hash);
-    setTimeout(function(){
-      if(sos&&window.__tehappyStartSOS)window.__tehappyStartSOS();
-      else if(engine&&window.__tehappyStartEngine)window.__tehappyStartEngine();
-    },350);
+    setTimeout(function(){window.__tehappySiri(action);},350);
   }catch(e){}
 })();
 </script>
