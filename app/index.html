@@ -450,16 +450,45 @@ label.sched-row:has(>input[type=checkbox]){min-height:48px;margin:2px 0;cursor:p
 .dash-speed.is-empty{font-size:56px;font-weight:700;letter-spacing:.1em;color:var(--muted)}
 .dash-sub{color:var(--muted);font-size:13px;line-height:1.6;overflow-wrap:anywhere}
 .dash-info{margin:12px 0;color:var(--muted);font-size:15px;line-height:1.6;overflow-wrap:anywhere}
+/* 引擎声 v332 */
+.dash-engine{margin:4px 0 12px}
+.dash-engine .btn{width:100%}
+.dash-engine-choices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0}
+.engine-choice{min-height:48px;padding:6px 2px;border-radius:14px;border:1px solid var(--line,#333);background:var(--panel2,#1c1c22);color:var(--ink);font-size:14px;font-weight:650;cursor:pointer;overflow-wrap:anywhere}
+.engine-choice.sel{background:#c81e1e;border-color:#c81e1e;color:#fff}
+.dash-engine .dash-sub{margin-top:2px}
+/* 仪表盘趣味数据 v332：0-100/G力/罗盘海拔/行程/超速 */
+.dash-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.dash-stat{background:var(--panel2,#1c1c22);border:1px solid var(--line,#333);border-radius:14px;padding:8px 4px;min-width:0}
+.dash-stat b{display:block;font-size:19px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.dash-stat span{color:var(--muted);font-size:12px}
+.dash-over{display:flex;gap:8px;align-items:center;justify-content:center;margin:0 0 10px;flex-wrap:wrap}
+.dash-over label{color:var(--muted);font-size:14px}
+.dash-over input{width:76px;min-height:44px;font-size:16px;text-align:center;border-radius:12px}
+.dash-over .engine-choice{min-height:44px;padding:6px 14px}
+.dash-speed.over{color:#ff3b30}
+.dash-warn{display:none;background:#c81e1e;color:#fff;font-weight:800;font-size:20px;border-radius:14px;padding:8px;margin:8px 0}
+.dash-warn.show{display:block}
 @media(orientation:landscape) and (max-height:560px){
 /* 横屏启动仪表盘：只显示仪表盘全屏 */
 body.dash-full{overflow:hidden}
 body.dash-full header.hero,body.dash-full nav.tabbar{display:none!important}
 body.dash-full .dash-panel{position:fixed;inset:0;z-index:60;margin:0;border:0;border-radius:0;background:var(--bg);display:flex;flex-direction:column;justify-content:center;align-items:center;padding:calc(env(safe-area-inset-top) + 4px) calc(env(safe-area-inset-right) + 24px) calc(env(safe-area-inset-bottom) + 8px) calc(env(safe-area-inset-left) + 24px);box-sizing:border-box}
-body.dash-full .dash-speed{font-size:min(52vh,240px);min-height:0;line-height:1}
+body.dash-full .dash-speed{font-size:min(38vh,210px);min-height:0;line-height:1}
 body.dash-full .dash-speed.is-empty{font-size:min(42vh,180px)}
 body.dash-full .dash-sub{font-size:17px}
 body.dash-full .dash-info{font-size:24px;font-weight:650;color:var(--ink);margin:8px 0 12px;white-space:nowrap}
 body.dash-full .dash-panel .btn{width:auto!important;min-width:180px;min-height:44px;padding:0 28px}
+body.dash-full .dash-engine{width:min(640px,100%);margin:2px 0 8px}
+body.dash-full .dash-engine .btn{width:100%!important}
+body.dash-full .engine-choice{min-height:42px;font-size:15px}
+body.dash-full .dash-engine .dash-sub{display:none}
+body.dash-full .dash-speed{font-size:min(30vh,170px)}
+body.dash-full .dash-stats{grid-template-columns:repeat(6,minmax(0,1fr));width:min(900px,100%);margin:4px 0}
+body.dash-full .dash-stat{padding:5px 2px}
+body.dash-full .dash-stat b{font-size:17px}
+body.dash-full .dash-over{display:none}
+body.dash-full .dash-warn{width:min(640px,100%);margin:2px 0}
 }
 @media(orientation:landscape) and (max-height:560px) and (max-width:700px){body.dash-full .dash-info{font-size:19px}}
 /* 锁车提示音：自定义中文文件按钮 */
@@ -897,6 +926,13 @@ DICT['清除停车记录']='Clear parking note';DICT['停车位置照片']='Park
   DICT['超级账号']='Super account';DICT['车主主号']='Car owner';
   DICT['已连接 Tesla']='Tesla connected';DICT['还没连接 Tesla']='Tesla not connected yet';
   DICT['取消旧车主授权码']='Cancel old owner code';
+  DICT['0-100 加速']='0-100 sprint';DICT['G 力']='G-force';DICT['方向 · 海拔']='Heading · altitude';
+  DICT['行程距离']='Trip distance';DICT['最高速']='Top speed';DICT['平均速']='Average speed';
+  DICT['超速提醒']='Speed alert';DICT['⚠️ 超速了']='⚠️ Over the limit';
+  DICT['提示音：关']='Beep: Off';DICT['提示音：开']='Beep: On';
+  DICT['🏎️ 引擎声：关']='🏎️ Engine sound: Off';DICT['🏎️ 引擎声：开']='🏎️ Engine sound: On';
+  DICT['V8 低沉']='V8 rumble';DICT['赛车高转']='Race high-rev';DICT['F1 尖叫']='F1 scream';DICT['电车未来声']='EV future';
+  DICT['引擎声跟车速走，停车怠速。声音从手机出，接车蓝牙从车喇叭出。']='Engine sound follows your speed and idles when stopped. It plays from the phone, or car speakers over Bluetooth.';
   DICT['本机资料搬家']='Move my data';
   DICT['导出本机资料']='Export my data';
   DICT['导入本机资料']='Import my data';
@@ -2054,6 +2090,29 @@ DICT['清除停车记录']='Clear parking note';DICT['停车位置照片']='Park
     <div id="dashSpeed" class="dash-speed is-empty">--</div>
     <div class="dash-sub"><span id="dashSpeedUnit">km/h</span> · <span id="dashSource">点下面开始，用手机 GPS 测速</span></div>
     <div id="dashInfo" class="dash-info">电量 -- · 续航 -- · 档位 --</div>
+    <div class="dash-warn" id="dashWarn">⚠️ 超速了</div>
+    <div class="dash-stats">
+      <div class="dash-stat"><b id="stat0100">--</b><span>0-100 加速</span></div>
+      <div class="dash-stat"><b id="statG">--</b><span>G 力</span></div>
+      <div class="dash-stat"><b id="statCompass">--</b><span>方向 · 海拔</span></div>
+      <div class="dash-stat"><b id="statTripDist">--</b><span>行程距离</span></div>
+      <div class="dash-stat"><b id="statTripMax">--</b><span>最高速</span></div>
+      <div class="dash-stat"><b id="statTripAvg">--</b><span>平均速</span></div>
+    </div>
+    <div class="dash-over">
+      <label>超速提醒 <input id="overLimit" type="number" inputmode="numeric" min="30" max="200" step="10"> <span id="overUnit">km/h</span></label>
+      <button class="engine-choice" id="overBeep" type="button">提示音：关</button>
+    </div>
+    <div class="dash-engine">
+      <button class="btn" id="engineBtn" type="button"><span class="row">🏎️ 引擎声：关</span></button>
+      <div class="dash-engine-choices">
+        <button class="engine-choice" type="button" data-engine="v8">V8 低沉</button>
+        <button class="engine-choice" type="button" data-engine="race">赛车高转</button>
+        <button class="engine-choice" type="button" data-engine="f1">F1 尖叫</button>
+        <button class="engine-choice" type="button" data-engine="ev">电车未来声</button>
+      </div>
+      <div class="dash-sub">引擎声跟车速走，停车怠速。声音从手机出，接车蓝牙从车喇叭出。</div>
+    </div>
     <button class="btn" id="dashBtn" style="width:100%"><span class="row">开始仪表盘</span></button>
   </div>
 </section>
@@ -2274,20 +2333,237 @@ document.getElementById('speedLimitSetBtn').addEventListener('click',()=>{
   simpleCmd('speed-limit-set',{kmh},'限速设为 '+TU.fmtSpeed(kmh),true);
 });
 
+// 引擎声 v332：WebAudio 合成，无外部音频；音调/音量跟 GPS 车速，停车怠速，档位段模拟换挡
+const ENG_PROFILES={
+  v8:{idle:52,max:230,wave:'sawtooth',harm:.45,sub:.6,noise:.20,filter:520,vol:.16},
+  race:{idle:88,max:540,wave:'sawtooth',harm:.35,sub:.3,noise:.14,filter:1600,vol:.13},
+  f1:{idle:135,max:920,wave:'sawtooth',harm:.5,sub:.15,noise:.08,filter:3200,vol:.11},
+  ev:{idle:75,max:1250,wave:'sine',harm:.25,sub:.1,noise:0,filter:4000,vol:.10}
+};
+const ENG_GEARS=[0,28,52,82,118,160,999];
+const eng={ctx:null,nodes:null,on:false,type:localStorage.getItem('tehappy-engine-type')||'v8',
+  targetKmh:0,kmh:0,gear:0,timer:null,blipUntil:0};
+if(!ENG_PROFILES[eng.type])eng.type='v8';
+function engMarkChoices(){
+  document.querySelectorAll('.engine-choice').forEach(b=>b.classList.toggle('sel',b.dataset.engine===eng.type));
+  document.querySelector('#engineBtn .row').textContent=eng.on?'🏎️ 引擎声：开':'🏎️ 引擎声：关';
+}
+function engBuild(){
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;
+  if(!eng.ctx)eng.ctx=new AC();
+  const ctx=eng.ctx,p=ENG_PROFILES[eng.type];
+  const comp=ctx.createDynamicsCompressor();
+  comp.threshold.value=-18;comp.ratio.value=12;comp.connect(ctx.destination);
+  const master=ctx.createGain();master.gain.value=0;master.connect(comp);
+  const filter=ctx.createBiquadFilter();filter.type='lowpass';filter.frequency.value=p.filter;filter.Q.value=2;filter.connect(master);
+  const mk=(type,f,g)=>{const o=ctx.createOscillator();o.type=type;o.frequency.value=f;
+    const gn=ctx.createGain();gn.gain.value=g;o.connect(gn);gn.connect(filter);o.start();return{o,gn}};
+  const main=mk(p.wave,p.idle,.7),harm=mk(p.wave,p.idle*2.01,p.harm),sub=mk('sine',p.idle/2,p.sub);
+  let noise=null,noiseGain=null,noiseFilter=null;
+  if(p.noise>0){
+    const len=ctx.sampleRate*2,buf=ctx.createBuffer(1,len,ctx.sampleRate),d=buf.getChannelData(0);
+    for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
+    noise=ctx.createBufferSource();noise.buffer=buf;noise.loop=true;
+    noiseFilter=ctx.createBiquadFilter();noiseFilter.type='bandpass';noiseFilter.frequency.value=p.idle*3;noiseFilter.Q.value=1.2;
+    noiseGain=ctx.createGain();noiseGain.gain.value=p.noise;
+    noise.connect(noiseFilter);noiseFilter.connect(noiseGain);noiseGain.connect(filter);noise.start();
+  }
+  // 怠速抖动 LFO 调制主增益
+  const lfo=ctx.createOscillator();lfo.frequency.value=eng.type==='v8'?11:17;
+  const lfoGain=ctx.createGain();lfoGain.gain.value=.12;
+  lfo.connect(lfoGain);lfoGain.connect(main.gn.gain);lfo.start();
+  eng.nodes={master,filter,main,harm,sub,noise,noiseFilter,lfo};
+  master.gain.setTargetAtTime(p.vol,ctx.currentTime,.25);
+  return true;
+}
+function engTeardown(){
+  if(!eng.nodes)return;const ctx=eng.ctx,n=eng.nodes;eng.nodes=null;
+  try{n.master.gain.setTargetAtTime(0,ctx.currentTime,.08)}catch(e){}
+  setTimeout(()=>{try{[n.main,n.harm,n.sub].forEach(x=>x.o.stop());if(n.noise)n.noise.stop();n.lfo.stop();n.master.disconnect()}catch(e){}},350);
+}
+function engTick(){
+  if(!eng.on||!eng.nodes)return;
+  const ctx=eng.ctx,p=ENG_PROFILES[eng.type],now=performance.now();
+  eng.kmh+=(eng.targetKmh-eng.kmh)*.18; // GPS 1Hz 平滑
+  const kmh=Math.max(0,eng.kmh);
+  let gear=0;while(gear<ENG_GEARS.length-2&&kmh>=ENG_GEARS[gear+1])gear++;
+  if(gear!==eng.gear&&kmh>8){eng.blipUntil=now+260} // 换挡顿挫
+  eng.gear=gear;
+  const lo=ENG_GEARS[gear],hi=Math.min(ENG_GEARS[gear+1],lo+45);
+  const prog=kmh<2?0:Math.min(1,(kmh-lo)/Math.max(1,hi-lo));
+  const norm=kmh<2?.06:.42+.58*prog; // 怠速低转，档内爬升
+  let freq=p.idle+(p.max-p.idle)*Math.pow(norm,1.25);
+  let vol=p.vol*(kmh<2?.55:.75+.45*norm);
+  if(now<eng.blipUntil){freq*=.62;vol*=.45}
+  const t=ctx.currentTime,tc=now<eng.blipUntil?.03:.09;
+  eng.nodes.main.o.frequency.setTargetAtTime(freq,t,tc);
+  eng.nodes.harm.o.frequency.setTargetAtTime(freq*2.01,t,tc);
+  eng.nodes.sub.o.frequency.setTargetAtTime(freq/2,t,tc);
+  eng.nodes.filter.frequency.setTargetAtTime(p.filter*(0.6+1.6*norm),t,.12);
+  if(eng.nodes.noiseFilter)eng.nodes.noiseFilter.frequency.setTargetAtTime(freq*3,t,.1);
+  eng.nodes.master.gain.setTargetAtTime(Math.min(.2,vol),t,.12);
+}
+function engStart(){
+  if(eng.on)return true;
+  if(!engBuild()){showToast('这个浏览器不支持引擎声');return false}
+  eng.on=true;eng.kmh=eng.targetKmh;eng.gear=0;
+  if(eng.ctx.state==='suspended')eng.ctx.resume();
+  eng.timer=setInterval(engTick,90);engTick();engMarkChoices();return true;
+}
+function engStop(){
+  if(!eng.on)return;eng.on=false;
+  if(eng.timer){clearInterval(eng.timer);eng.timer=null}
+  engTeardown();engMarkChoices();
+}
+document.getElementById('engineBtn').addEventListener('click',()=>{
+  if(eng.on){engStop();return}
+  if(engStart()&&dashWatch===null)document.getElementById('dashBtn').click(); // 没开仪表盘就一起开，拿 GPS 车速
+});
+document.querySelectorAll('.engine-choice').forEach(b=>b.addEventListener('click',()=>{
+  eng.type=b.dataset.engine;localStorage.setItem('tehappy-engine-type',eng.type);
+  if(eng.on){engTeardown();engBuild();engTick()}
+  engMarkChoices();
+}));
+document.addEventListener('visibilitychange',()=>{
+  if(!eng.ctx||!eng.on)return;
+  if(document.hidden)eng.ctx.suspend();else eng.ctx.resume();
+});
+engMarkChoices();
+
+
+// 仪表盘趣味数据 v332：0-100 / G力 / 罗盘海拔 / 行程 / 超速提醒（全手机传感器，不发车命令）
+const dashFun={startAt:0,distM:0,lastPos:null,maxKmh:0,
+  sprint:{state:'idle',t0:0,best:Number(localStorage.getItem('tehappy-0100-best'))||null,last:null},
+  g:0,gPeak:0,motionOn:false,
+  over:{limit:Number(localStorage.getItem('tehappy-over-limit'))||100,
+        beep:localStorage.getItem('tehappy-over-beep')==='1',active:false,lastBeep:0}};
+function dashHaversineM(a,b){
+  const R=6371000,dLa=(b.lat-a.lat)*Math.PI/180,dLo=(b.lon-a.lon)*Math.PI/180;
+  const h=Math.sin(dLa/2)**2+Math.cos(a.lat*Math.PI/180)*Math.cos(b.lat*Math.PI/180)*Math.sin(dLo/2)**2;
+  return 2*R*Math.asin(Math.sqrt(h));
+}
+function dashCompassText(heading,alt){
+  const dirs=['北','东北','东','东南','南','西南','西','西北'];
+  const dir=(heading===null||heading===undefined||isNaN(heading))?'--':dirs[Math.round(((heading%360)+360)%360/45)%8];
+  const altTxt=(alt===null||alt===undefined||isNaN(alt))?'--':Math.round(alt)+'m';
+  return dir+' · '+altTxt;
+}
+function dashSprintUpdate(kmh,now){
+  const sp=dashFun.sprint;
+  if(sp.state==='idle'&&kmh<3)sp.state='armed';
+  else if(sp.state==='armed'&&kmh>=5){sp.state='running';sp.t0=now}
+  else if(sp.state==='running'){
+    if(kmh>=100){sp.last=(now-sp.t0)/1000;sp.state='done';
+      if(!sp.best||sp.last<sp.best){sp.best=sp.last;localStorage.setItem('tehappy-0100-best',String(sp.best))}}
+    else if(kmh<3)sp.state='armed';
+  }
+  else if(sp.state==='done'&&kmh<3)sp.state='armed';
+  const el=document.getElementById('stat0100');
+  if(sp.state==='running')el.textContent=((now-sp.t0)/1000).toFixed(1)+'s…';
+  else if(sp.last)el.textContent=sp.last.toFixed(1)+'s'+(sp.best?' · 最佳 '+sp.best.toFixed(1)+'s':'');
+  else el.textContent=sp.best?'最佳 '+sp.best.toFixed(1)+'s':'--';
+}
+function dashBeep(){
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+    if(!dashFun.beepCtx)dashFun.beepCtx=new AC();
+    const ctx=dashFun.beepCtx;if(ctx.state==='suspended')ctx.resume();
+    const o=ctx.createOscillator(),g=ctx.createGain();
+    o.type='sine';o.frequency.value=880;g.gain.value=.12;
+    o.connect(g);g.connect(ctx.destination);o.start();
+    g.gain.setTargetAtTime(0,ctx.currentTime+.15,.03);o.stop(ctx.currentTime+.3);
+  }catch(e){}
+}
+function dashFunUpdate(pos,kmh){
+  const now=Date.now(),c=pos.coords;
+  if(c.accuracy==null||c.accuracy<=60){
+    const here={lat:c.latitude,lon:c.longitude};
+    if(dashFun.lastPos){
+      const d=dashHaversineM(dashFun.lastPos,here);
+      if(d<500)dashFun.distM+=d; // 跳点不计
+    }
+    dashFun.lastPos=here;
+  }
+  dashFun.maxKmh=Math.max(dashFun.maxKmh,kmh);
+  const elapsedH=Math.max(1,(now-dashFun.startAt)/3600000);
+  const avgKmh=(dashFun.distM/1000)/elapsedH;
+  document.getElementById('statTripDist').textContent=TU.fmtDist(dashFun.distM/1000);
+  document.getElementById('statTripMax').textContent=TU.fmtSpeed(dashFun.maxKmh);
+  document.getElementById('statTripAvg').textContent=TU.fmtSpeed(avgKmh);
+  document.getElementById('statCompass').textContent=dashCompassText(c.heading,c.altitude);
+  dashSprintUpdate(kmh,now);
+  const over=dashFun.over;
+  if(!over.active&&kmh>over.limit+3)over.active=true;
+  if(over.active&&kmh<=over.limit)over.active=false;
+  document.getElementById('dashSpeed').classList.toggle('over',over.active);
+  document.getElementById('dashWarn').classList.toggle('show',over.active);
+  if(over.active&&over.beep&&now-over.lastBeep>5000){over.lastBeep=now;dashBeep()}
+}
+function dashMotion(e){
+  const a=e.acceleration;
+  let g=null;
+  if(a&&a.x!==null&&a.x!==undefined)g=Math.hypot(a.x||0,a.y||0,a.z||0)/9.81;
+  else if(e.accelerationIncludingGravity){
+    const b=e.accelerationIncludingGravity;
+    g=Math.abs(Math.hypot(b.x||0,b.y||0,b.z||0)-9.81)/9.81;
+  }
+  if(g===null||isNaN(g))return;
+  dashFun.g=dashFun.g*.7+g*.3;
+  dashFun.gPeak=Math.max(dashFun.gPeak*.995,dashFun.g);
+  document.getElementById('statG').textContent=dashFun.g.toFixed(2)+'G';
+}
+function dashMotionStart(){
+  if(dashFun.motionOn||!window.DeviceMotionEvent)return;
+  const add=()=>{window.addEventListener('devicemotion',dashMotion);dashFun.motionOn=true};
+  if(typeof DeviceMotionEvent.requestPermission==='function'){
+    DeviceMotionEvent.requestPermission().then(r=>{if(r==='granted')add()}).catch(()=>{});
+  }else add();
+}
+function dashMotionStop(){
+  if(dashFun.motionOn)window.removeEventListener('devicemotion',dashMotion);
+  dashFun.motionOn=false;dashFun.g=0;dashFun.gPeak=0;
+}
+(function dashOverInit(){
+  const inp=document.getElementById('overLimit'),btn=document.getElementById('overBeep');
+  document.getElementById('overUnit').textContent=TU.speedUnit;
+  inp.value=TU.dist==='mi'?Math.round(dashFun.over.limit*0.621371):dashFun.over.limit;
+  const mark=()=>{btn.textContent=dashFun.over.beep?'提示音：开':'提示音：关';btn.classList.toggle('sel',dashFun.over.beep)};
+  inp.addEventListener('change',()=>{
+    let v=Number(inp.value);if(!(v>=20&&v<=200))return;
+    dashFun.over.limit=TU.dist==='mi'?Math.round(v/0.621371):v;
+    localStorage.setItem('tehappy-over-limit',String(dashFun.over.limit));
+  });
+  btn.addEventListener('click',()=>{
+    dashFun.over.beep=!dashFun.over.beep;
+    localStorage.setItem('tehappy-over-beep',dashFun.over.beep?'1':'0');mark();
+    if(dashFun.over.beep)dashBeep();
+  });
+  mark();
+})();
+
 // 驾驶仪表盘（手机 GPS 测速）
 let dashWatch=null;
 document.getElementById('dashBtn').addEventListener('click',()=>{
   const btn=document.getElementById('dashBtn');
   if(dashWatch!==null){navigator.geolocation.clearWatch(dashWatch);dashWatch=null;
+    engStop();eng.targetKmh=0;eng.kmh=0;dashMotionStop();
+    document.getElementById('dashSpeed').classList.remove('over');
+    document.getElementById('dashWarn').classList.remove('show');
     document.body.classList.remove('dash-full');
     btn.querySelector('.row').textContent='开始仪表盘';return}
   if(!navigator.geolocation){showToast('这个浏览器不支持定位');return}
+  dashFun.startAt=Date.now();dashFun.distM=0;dashFun.lastPos=null;dashFun.maxKmh=0;
+  dashFun.sprint.state='idle';dashFun.sprint.last=null;dashFun.over.active=false;
+  dashMotionStart();
   btn.querySelector('.row').textContent='停止仪表盘';document.body.classList.add('dash-full');
   dashWatch=navigator.geolocation.watchPosition(pos=>{
     const sp=pos.coords.speed;
     const dashEl=document.getElementById('dashSpeed');
-    dashEl.textContent=(sp===null||sp===undefined)?'--':Math.round(sp*3.6);
+    const kmh=(sp===null||sp===undefined)?0:Math.max(0,sp*3.6);
+    dashEl.textContent=(sp===null||sp===undefined)?'--':Math.round(TU.dist==='mi'?kmh*0.621371:kmh);
+    dashFunUpdate(pos,kmh);
     dashEl.classList.toggle('is-empty',sp===null||sp===undefined);
+    eng.targetKmh=kmh;
     document.getElementById('dashSource').textContent='手机 GPS';
     const d=window.__lastStatus;
     if(d)document.getElementById('dashInfo').textContent='电量 '+(d.battery.level_percent??'--')+'% · 续航 '+TU.fmtDist(d.battery.range_km)+' · 档位 '+((d.location||{}).shift_state||'--');
