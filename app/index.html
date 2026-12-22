@@ -454,6 +454,24 @@ input[type=checkbox]:checked{background:var(--red);border-color:var(--red)}
 input[type=checkbox]:checked::after{content:"";position:absolute;left:7px;top:3px;width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
 input[type=checkbox]:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 label.sched-row:has(>input[type=checkbox]){min-height:48px;margin:2px 0;cursor:pointer}
+/* v387 自动化规则：每项一张小卡，标题、建议标签、说明分行，不再挤成一串 */
+.auto-rules-head{margin:18px 0 10px;font-size:17px;font-weight:700}
+.auto-recommend{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border:1px solid var(--blue);border-radius:14px;background:var(--blue-bg);font-size:13.5px;line-height:1.6}
+.auto-recommend strong{flex:none;color:var(--blue);white-space:nowrap}
+.auto-recommend span{min-width:0}
+.auto-rules{display:grid;gap:10px;margin:12px 0}
+label.auto-rule{display:flex;align-items:flex-start;gap:12px;margin:0;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--surface2);cursor:pointer}
+label.auto-rule:has(>input[type=checkbox]:checked){border-color:var(--green);background:var(--green-bg)}
+label.auto-rule:focus-within{outline:2px solid var(--blue);outline-offset:2px}
+.auto-rule>input[type=checkbox]{margin-top:2px}
+.auto-rule-main{display:grid;gap:5px;flex:1;min-width:0}
+.auto-rule-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.auto-rule-title{font-size:16.5px;font-weight:650;line-height:1.4;min-width:0}
+.auto-rule-badge{flex:none;padding:2px 8px;border:1px solid var(--green);border-radius:999px;background:var(--surface);color:var(--green);font-size:11.5px;font-weight:700;line-height:1.5;white-space:nowrap}
+.auto-rule-badge.optional{border-color:var(--amber-line);color:var(--amber);background:var(--amber-bg)}
+.auto-rule-desc{color:var(--muted);font-size:13.5px;line-height:1.55}
+.auto-home-btns{grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);margin-top:12px}
+.auto-home-btns .btn{padding-inline:10px}
 /* 哨兵视频控制：三等分均匀分布，进度条整行 */
 .controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:stretch}
 .controls button{padding:0 8px;justify-content:center;text-align:center;line-height:1.35;overflow-wrap:anywhere}
@@ -1182,6 +1200,21 @@ DICT['清除停车记录']='Clear parking note';DICT['停车位置照片']='Park
   DICT['安全与车辆设置']='Security & vehicle settings';DICT['关哨兵、开窗通风、访客、改车名等']='Sentry off, vent windows, guest mode, rename, etc.';
   DICT['敏感操作']='Sensitive actions';DICT['解锁、开备箱、远程启动、PIN、限速等']='Unlock, frunk/trunk, remote start, PIN, speed limit, etc.';
   DICT['自动化设置']='Automation settings';DICT['自动化规则、提醒和盯守']='Automation rules, reminders and watches';
+  DICT['每 15 分钟自动记录电量、里程和充电。']='Battery, mileage and charging are recorded every 15 minutes.';
+  DICT['车休眠时跳过，不唤醒。']='Skipped while the car sleeps — it is not woken.';
+  DICT['建议']='Recommended';
+  DICT['忘锁保护建议开；到家、离家哨兵成对开（先设家）；防虫鼠户外停车建议开，安全室内车库可关。勾选后点「保存规则」。']='Auto-lock is recommended. Use home/away Sentry as a pair (set home first). Turn pest protection on for outdoor parking; it can stay off in a secure indoor garage. Tap Save rules after choosing.';
+  DICT['停车保护（防虫鼠）']='Parked protection (pests)';
+  DICT['按环境选']='Depends on parking';
+  DICT['人离开后自动内循环、关窗、锁车；不在家时开哨兵。户外或虫鼠多建议开，安全室内车库可关。']='After you leave: recirculation on, windows closed, car locked, and Sentry on away from home. Recommended outdoors or where pests are common; optional in a secure indoor garage.';
+  DICT['到家自动关哨兵']='Sentry off at home';
+  DICT['建议开']='Recommended';
+  DICT['只在自己家关哨兵，省电；先设家。家里停车不安全，就不要开。']='Turns Sentry off only at your own home to save power. Set home first. Do not use it if parking at home is not secure.';
+  DICT['离家停车自动开哨兵']='Sentry on away from home';
+  DICT['与到家关哨兵成对使用，避免出门忘记开；先设家。']='Pair it with Sentry off at home so you do not forget to turn Sentry back on when you go out. Set home first.';
+  DICT['忘锁 10 分钟自动锁车']='Auto-lock after 10 minutes';
+  DICT['停车未锁超过 10 分钟，自动补锁。']='If the car stays unlocked for over 10 minutes while parked, it locks automatically.';
+  DICT['把现在位置设为家']='Set current location as home';
   DICT['SOS 通知和救援解锁始终保留，不能关。敏感操作就算打开，每次也要在他自己手机上确认。']='SOS alerts and rescue unlock always stay on. Even with sensitive actions enabled, each one still needs confirmation on their own phone.';
   DICT['SOS 通知和救援解锁始终保留。敏感操作打开后，每次仍要在他自己手机上确认。']='SOS alerts and rescue unlock always stay on. Sensitive actions still need confirmation on their own phone each time.';
   DICT['权限设置']='Permission settings';DICT['保存权限']='Save permissions';DICT['保存中…']='Saving…';
@@ -2463,19 +2496,22 @@ DICT['清除停车记录']='Clear parking note';DICT['停车位置照片']='Park
 
   <div class="panel" id="data-auto">
     <div class="panel-head"><span class="icon-tile big tone-blue"><svg class="ic"><use href="#i-list"/></svg></span><h3>数据记录与自动化</h3></div>
-    <p class="state" id="datalogState">每 15 分钟自动记录电量、里程和充电（车休眠时跳过，不唤醒）。</p>
+    <p class="state" id="datalogState">每 15 分钟自动记录电量、里程和充电。<br>车休眠时跳过，不唤醒。</p>
     <div id="datalogList" style="font-size:13px;color:var(--muted);line-height:1.7"></div>
     <div class="btns">
       <button class="btn" id="datalogRefreshBtn"><span class="row">看记录</span></button>
       <button class="btn" id="datalogCsvBtn"><span class="row">导出 CSV</span></button>
     </div>
-    <div style="margin-top:14px;font-weight:600">自动化规则</div>
-    <label class="sched-row"><input type="checkbox" id="ruleParkProtect"><span class="grow">停车离开自动内循环+关窗+锁车+哨兵（防虫鼠）</span></label>
-    <label class="sched-row"><input type="checkbox" id="ruleHomeSentry"><span class="grow">到家自动关哨兵（省电）</span></label>
-    <label class="sched-row"><input type="checkbox" id="ruleAwaySentry"><span class="grow">离开这些地方停车自动开哨兵</span></label>
-    <label class="sched-row"><input type="checkbox" id="ruleAutoLock"><span class="grow">忘锁 10 分钟自动锁车</span></label>
-    <div class="btns">
-      <button class="btn" id="setHomeBtn"><span class="row">把车现在位置设为家</span></button>
+    <div class="auto-rules-head">自动化规则</div>
+    <div class="auto-recommend"><strong>建议</strong><span>忘锁保护建议开；到家、离家哨兵成对开（先设家）；防虫鼠户外停车建议开，安全室内车库可关。勾选后点「保存规则」。</span></div>
+    <div class="auto-rules">
+      <label class="auto-rule"><input type="checkbox" id="ruleParkProtect"><span class="auto-rule-main"><span class="auto-rule-top"><span class="auto-rule-title">停车保护（防虫鼠）</span><span class="auto-rule-badge optional">按环境选</span></span><span class="auto-rule-desc">人离开后自动内循环、关窗、锁车；不在家时开哨兵。户外或虫鼠多建议开，安全室内车库可关。</span></span></label>
+      <label class="auto-rule"><input type="checkbox" id="ruleHomeSentry"><span class="auto-rule-main"><span class="auto-rule-top"><span class="auto-rule-title">到家自动关哨兵</span><span class="auto-rule-badge">建议开</span></span><span class="auto-rule-desc">只在自己家关哨兵，省电；先设家。家里停车不安全，就不要开。</span></span></label>
+      <label class="auto-rule"><input type="checkbox" id="ruleAwaySentry"><span class="auto-rule-main"><span class="auto-rule-top"><span class="auto-rule-title">离家停车自动开哨兵</span><span class="auto-rule-badge">建议开</span></span><span class="auto-rule-desc">与到家关哨兵成对使用，避免出门忘记开；先设家。</span></span></label>
+      <label class="auto-rule"><input type="checkbox" id="ruleAutoLock"><span class="auto-rule-main"><span class="auto-rule-top"><span class="auto-rule-title">忘锁 10 分钟自动锁车</span><span class="auto-rule-badge">建议开</span></span><span class="auto-rule-desc">停车未锁超过 10 分钟，自动补锁。</span></span></label>
+    </div>
+    <div class="btns auto-home-btns">
+      <button class="btn" id="setHomeBtn"><span class="row">把现在位置设为家</span></button>
       <button class="btn" id="automationSaveBtn"><span class="row">保存规则</span></button>
     </div>
     <div style="position:relative;margin-top:10px">

@@ -1,4 +1,4 @@
-const CACHE = 'tehappy-v386-nearby-charging-name';
+const CACHE = 'tehappy-v387-automation-recommendations';
 const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()).catch(() => self.skipWaiting()));
