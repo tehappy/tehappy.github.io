@@ -680,16 +680,18 @@ body:not(.dash-exit) .dash01-bottom{padding-right:215px}
 /* v374 软件更新预告框：标题/状态/建议为主层级，条目收紧行高，
    数据量与预告日期降为小字注脚，不再全框灰字+条目大字撑高 */
 #updatePreview .up-card{border:1px solid rgba(255,159,10,.55);background:rgba(255,159,10,.10);border-radius:16px;padding:14px 16px;margin:10px 0}
-#updatePreview .up-title{margin:0;font-size:15.5px;font-weight:700;line-height:1.4;color:var(--ink)}
-#updatePreview .up-status{margin:8px 0 0;font-size:14.5px;font-weight:700;line-height:1.55}
+#updatePreview .up-card p,#updatePreview .up-list li{text-align:justify;text-justify:inter-ideograph;line-break:strict;overflow-wrap:break-word}
+#updatePreview .up-title{margin:0;font-size:15.5px;font-weight:700;line-height:1.45;color:var(--ink);text-align:left}
+#updatePreview .up-ver{white-space:nowrap}
+#updatePreview .up-status{margin:8px 0 0;font-size:14.5px;font-weight:700;line-height:1.55;white-space:pre-line}
 #updatePreview .up-head{margin:14px 0 4px;font-size:13px;font-weight:700;line-height:1.4;color:var(--muted)}
 #updatePreview .up-list{margin:0;padding-left:18px;font-size:14.5px;line-height:1.6;color:var(--ink)}
-#updatePreview .up-list li{margin:3px 0}
+#updatePreview .up-list li{margin:3px 0;padding-left:2px}
 #updatePreview .up-list li::marker{color:#ff9f0a}
 #updatePreview .up-body{margin:12px 0 0;padding-top:12px;border-top:1px solid rgba(255,159,10,.28);font-size:14px;line-height:1.65;color:var(--ink)}
 #updatePreview .up-body b{font-weight:700}
 #updatePreview .up-wifi{margin:10px 0 0;font-size:14.5px;font-weight:700;line-height:1.55;color:#ff453a}
-#updatePreview .up-meta{margin:8px 0 0;font-size:12.5px;line-height:1.6;color:var(--muted)}
+#updatePreview .up-meta{margin:8px 0 0;font-size:12.5px;line-height:1.6;color:var(--muted);white-space:pre-line}
 /* v375 下载进度条+百分比；下载完成前安装键灰色不可点，防重复安装 */
 #updateProgress{margin:12px 0 4px}
 #updateProgress .up-prog-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:14.5px;font-weight:700;line-height:1.4;color:var(--ink)}
@@ -6791,8 +6793,9 @@ function renderUpdatePreview(currentVersion,upd){
   }
   if(pv){
     var pushed=pushedVersion&&cmpVer(pushedVersion,pv.version)>=0;
-    line('🔔 新版本预告 · '+pv.version+'（'+pv.fsd+'）','up-title');
-    line(pushed?'已推送到本车，可以决定装不装。':'已发布，还没推送到本车。若推送到本车，将会第一时间通知你。','up-status',pushed?'#30d158':'#ff9f0a');
+    var tp=line('','up-title');tp.appendChild(document.createTextNode('🔔 新版本预告 · '));
+    var tv=document.createElement('span');tv.className='up-ver';tv.textContent=pv.version+'（'+pv.fsd+'）';tp.appendChild(tv);
+    line(pushed?'已推送到本车，可以决定装不装。':'已发布，还没推送到本车。\n若推送到本车，将会第一时间通知你。','up-status',pushed?'#30d158':'#ff9f0a');
     line('更新了什么：','up-head');
     var ul=document.createElement('ul');
     ul.className='up-list';
@@ -6804,10 +6807,10 @@ function renderUpdatePreview(currentVersion,upd){
     verdict.appendChild(vb);
     verdict.appendChild(document.createTextNode(pv.reason));
     card.appendChild(verdict);
-    if(pv.installs||pv.drives)line('已收集数据量：'+(pv.installs||0)+'台已安装记录、'+(pv.drives||0)+'次行车记录（'+(pv.sampleSource||'公开')+'跟踪样本，不是 Tesla 全部车辆）。','up-meta');
+    if(pv.installs||pv.drives)line('已收集数据量：'+(pv.installs||0)+'台已安装记录、'+(pv.drives||0)+'次行车记录\n（'+(pv.sampleSource||'公开')+'跟踪样本，不是 Tesla 全部车辆）。','up-meta');
     else line('已收集数据量：还没收集到足够样本。','up-meta');
     if(pushed){line(updateWifiNotice(upd),'up-wifi');line('不用车时再点下面「现在安装更新」，装不装由你决定。','up-meta');}
-    line('预告资料更新于 '+pv.checked+'；是否推送到本车，以车上显示为准。','up-meta');
+    line('预告资料更新于 '+pv.checked+'；\n是否推送到本车，以车上显示为准。','up-meta');
     el.appendChild(card);
     updatePreviewNotify(pv.version+(pushed?'-pushed':'-preview'),
       '新版本预告 · '+pv.version+'（'+pv.fsd+'）',
@@ -6819,7 +6822,8 @@ function renderUpdatePreview(currentVersion,upd){
   }
   // 预告表里没有、但车已经推送了更新的版本：自动通知，建议先观望。
   if(pushedVersion&&cmpVer(pushedVersion,currentVersion)>0){
-    line('🔔 新版本已推送到本车 · '+pushedVersion,'up-title');
+    var tp2=line('','up-title');tp2.appendChild(document.createTextNode('🔔 新版本已推送到本车 · '));
+    var tv2=document.createElement('span');tv2.className='up-ver';tv2.textContent=pushedVersion;tp2.appendChild(tv2);
     line(updateWifiNotice(upd),'up-wifi');
     line('这个版本的更新内容还没确认。建议：观望几天，看车主反馈没问题再装。','up-body');
     line('已收集数据量：还没收集到足够样本。','up-meta');
@@ -6936,8 +6940,8 @@ function applyLiveStatus(data,stale){
   // v375：已装到该版本（或更新）就不再当新版本，防重复安装。
   const updNewer=!!(upd&&(upd.status||upd.version)&&
     (!upd.version||!vehicle.software_version||cmpVer(upd.version,vehicle.software_version)>0));
-  if(swState)swState.innerHTML='当前版本：'+(vehicle.software_version||'未知')+(fsdMap[vehicle.software_version]?'（'+fsdMap[vehicle.software_version]+'）':'')+
-    (updNewer?'<br><span style="color:#ff453a;font-weight:700">有新版本 '+(upd.version||'')+(fsdMap[upd.version]?'（'+fsdMap[upd.version]+'）':'')+'</span>'+'<br><span style="color:#ff453a;font-weight:700">'+(upd.status==='downloading_wifi_wait'?'🔴 等 Wi-Fi 下载，连上 Wi-Fi 后会自动下载，下载完可安装。':upd.status==='downloading'?'🔴 正在下载，下载完可安装。':upd.status==='available'?'🔴 已下载完，现在可安装。':upd.status==='installing'?'🔴 正在安装。':'🔴 在 Wi-Fi 下可下载和安装。')+'</span>':'<br>暂无升级。');
+  if(swState)swState.innerHTML='当前版本：'+(vehicle.software_version||'未知')+(fsdMap[vehicle.software_version]?'<span style="white-space:nowrap">（'+fsdMap[vehicle.software_version]+'）</span>':'')+
+    (updNewer?'<br><span style="color:#ff453a;font-weight:700">有新版本 '+(upd.version||'')+(fsdMap[upd.version]?'<span style="white-space:nowrap">（'+fsdMap[upd.version]+'）</span>':'')+'</span>'+'<br><span style="color:#ff453a;font-weight:700">'+(upd.status==='downloading_wifi_wait'?'🔴 等 Wi-Fi 下载，连上 Wi-Fi 后会自动下载，下载完可安装。':upd.status==='downloading'?'🔴 正在下载，下载完可安装。':upd.status==='available'?'🔴 已下载完，现在可安装。':upd.status==='installing'?'🔴 正在安装。':'🔴 在 Wi-Fi 下可下载和安装。')+'</span>':'<br>暂无升级。');
   renderUpdatePreview(vehicle.software_version,updNewer?upd:null);
   // v375 下载进度+百分比：等 Wi-Fi/下载中/下载完成/安装中都显示；
   // 百分比只用车辆回传的 download_percent/install_percent，没回传显示 --%，不编造。
