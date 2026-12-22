@@ -1016,6 +1016,9 @@ DICT['记下停车位置']='Save parking spot';DICT['拍停车照片']='Take par
 DICT['清除停车记录']='Clear parking note';DICT['停车位置照片']='Parking spot photo';
   DICT['同车家人每人一个授权码，看同一台车。']='Each family member gets their own code for the same car.';
   DICT['家人称呼，如：老婆、爸爸']='Family name, e.g. Wife, Dad';
+  DICT['云备份（自动）']='Cloud backup (automatic)';
+  DICT['登录账号后，本机资料会自动加密备份到你的账号；删掉 App 重装后，登录同一账号会自动恢复，不用记密码。授权码和登录不备份。']='Once signed in, your on-device data is automatically backed up encrypted to your account. After reinstalling, sign in to the same account and it restores automatically — no password to remember. Access codes and login are never backed up.';
+  DICT['立即备份']='Back up now';DICT['从云端恢复']='Restore from cloud';DICT['删除云备份']='Delete cloud backup';
   DICT['生成家人授权码']='Create family code';DICT['生成中…']='Creating…';
   DICT['复制授权码']='Copy code';DICT['我已保存，隐藏']='Saved — hide it';
   DICT['只有车主能添加或删除家人。']='Only the car owner can add or remove family.';
@@ -1047,9 +1050,6 @@ DICT['清除停车记录']='Clear parking note';DICT['停车位置照片']='Park
   DICT['🏎️ 引擎声：关']='🏎️ Engine sound: Off';DICT['🏎️ 引擎声：开']='🏎️ Engine sound: On';
   DICT['V8 低沉']='V8 rumble';DICT['赛车高转']='Race high-rev';DICT['F1 尖叫']='F1 scream';DICT['电车未来声']='EV future';
   DICT['引擎声跟车速走，停车怠速。声音从手机出，接车蓝牙从车喇叭出。']='Engine sound follows your speed and idles when stopped. It plays from the phone, or car speakers over Bluetooth.';
-  DICT['本机资料搬家']='Move my data';
-  DICT['导出本机资料']='Export my data';
-  DICT['导入本机资料']='Import my data';
   DICT['把这台手机填的资料（保养、急救资料、常用地点、路线和历史记录、停车记录）导出成一个文件，再到新 App 导入。授权码和登录不会导出。充电和开车记录在账号里，登录后自动回来，不用搬。']='Export the data saved on this phone (maintenance, emergency info, saved places, routes and history, parking note) to a file, then import it in the new app. Codes and login are never exported. Charging and driving records stay with your account and return after login.';
   DICT['导入会覆盖这台手机现在的本机资料，历史记录会合并。确定导入吗？']='Import will overwrite the data on this phone; history lists will be merged. Continue?';
   DICT['✅ 本机资料已导出']='✅ Data exported';
@@ -2402,15 +2402,14 @@ DICT['清除停车记录']='Clear parking note';DICT['停车位置照片']='Park
       <button class="btn" id="clearDataConfigBtn" type="button">清除本机设置</button>
     </div>
     <p class="hint">车主在 Tesla 官网页面登录，TeHappy 看不到你的 Tesla 密码。家人授权码一人一个，只保存在本机。</p>
-    <h3>本机资料搬家</h3>
-    <p class="hint">把这台手机填的资料（保养、急救资料、常用地点、路线和历史记录、停车记录）导出成一个文件，再到新 App 导入。授权码和登录不会导出。充电和开车记录在账号里，登录后自动回来，不用搬。</p>
+    <h3>云备份（自动）</h3>
+    <p class="hint">登录账号后，本机资料会自动加密备份到你的账号；删掉 App 重装后，登录同一账号会自动恢复，不用记密码。授权码和登录不备份。</p>
     <div class="actions">
-      <button class="btn" id="exportLocalBtn" type="button">导出本机资料</button>
-      <button class="btn" id="importLocalBtn" type="button">导入本机资料</button>
-      <button class="btn primary" id="importConfirmBtn" type="button" style="display:none">确认导入</button>
-      <input id="importLocalInput" type="file" accept=".json,application/json,text/plain,*/*" style="position:absolute;opacity:0;width:1px;height:1px;overflow:hidden">
+      <button class="btn primary" id="cloudBackupBtn" type="button">立即备份</button>
+      <button class="btn" id="cloudRestoreBtn" type="button">从云端恢复</button>
+      <button class="btn" id="cloudBackupDeleteBtn" type="button">删除云备份</button>
     </div>
-    <p class="state" id="localDataState"></p>
+    <p class="state" id="cloudBackupState"></p>
     <div class="fields">
       <label>语言 Language<select id="langSelect" style="width:100%;max-width:100%;min-width:0;box-sizing:border-box;min-height:48px;font-size:16px"><option value="auto">跟随手机 Follow phone</option><option value="zh">简体中文 Simplified</option><option value="zh-Hant">繁體中文 Traditional</option><option value="en">English 英文</option></select></label>
     </div>
@@ -10147,53 +10146,17 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
 </script>
 
 <script>
-// v329 本机资料导出/导入（网页版 -> 原生 App 搬家）。白名单，绝不导出授权码/session/推送。
+// v360 云备份资料白名单（原 v329 本机导出/导入已删，改自动云备份）。
+// 绝不备份授权码/session/推送。
 (function(){
   var KEYS=['tehappy-maintenance-profile','tehappy-last-service','tehappy-maint-snooze','tehappy-maint-notified','tehappy-emergency-profile-v1','tehappy-places','tehappy-routes','tehappy-nav-history','tehappy-roadtrip-history','tehappy-roadtrip-hidden','tehappy-parking-note-v1','tehappy-alert-settings','tehappy-comfort','tehappy-buy-price','tehappy-resale-price','tehappy-resale-date','tehappy-resale-profile','tehappy-insurance-profile','tehappy-lang'];
   var MERGE={'tehappy-places':10,'tehappy-routes':50,'tehappy-nav-history':20,'tehappy-roadtrip-history':20,'tehappy-roadtrip-hidden':200,'tehappy-comfort':6};
   function $(id){return document.getElementById(id);}
-  function state(t){var el=$('localDataState');if(el)el.textContent=t;}
-  $('exportLocalBtn').addEventListener('click',async function(){
-    var data={};KEYS.forEach(function(k){var v=localStorage.getItem(k);if(v!==null)data[k]=v;});
-    var payload=JSON.stringify({app:'TeHappy',type:'local-data',version:1,exportedAt:new Date().toISOString(),data:data},null,2);
-    var name='TeHappy本机资料.json';
-    var file=new File([payload],name,{type:'application/json'});
-    try{
-      if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});}
-      else{var a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},4000);}
-      state('✅ 本机资料已导出');showToast('✅ 本机资料已导出');
-    }catch(e){if(e&&e.name==='AbortError')return;state('导入没成功，请再试一次');}
-  });
-  var pendingImport=null;
-  function fail(t){state(t);showToast(t);}
-  $('importLocalBtn').addEventListener('click',function(){
-    pendingImport=null;$('importConfirmBtn').style.display='none';
-    state('请选择导出的本机资料文件');showToast('请选择导出的本机资料文件');
-    $('importLocalInput').click();
-  });
-  $('importLocalInput').addEventListener('cancel',function(){state('已取消导入');});
-  $('importLocalInput').addEventListener('change',function(){
-    var f=this.files&&this.files[0];this.value='';
-    if(!f){state('已取消导入');return;}
-    state('正在读取文件…');showToast('正在读取文件…');
-    if(f.size>5*1024*1024){fail('这个文件不是 TeHappy 本机资料');return;}
-    var read=(f.text?f.text():new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(r.result);};r.onerror=rej;r.readAsText(f);}));
-    read.then(function(text){
-      var obj;try{obj=JSON.parse(text);}catch(e){fail('这个文件不是 TeHappy 本机资料');return;}
-      if(!obj||obj.app!=='TeHappy'||obj.type!=='local-data'||!obj.data||typeof obj.data!=='object'){fail('这个文件不是 TeHappy 本机资料');return;}
-      var entries=Object.keys(obj.data).filter(function(k){return KEYS.indexOf(k)>=0&&typeof obj.data[k]==='string'&&obj.data[k].length<2*1024*1024;});
-      if(!entries.length){fail('这个文件不是 TeHappy 本机资料');return;}
-      pendingImport={obj:obj,entries:entries};
-      var msg='已读到 '+entries.length+' 项资料。导入会覆盖这台手机现在的本机资料，历史记录会合并。点「确认导入」继续。';
-      state(msg);showToast(msg);
-      $('importConfirmBtn').style.display='';
-      $('importConfirmBtn').scrollIntoView({block:'center'});
-    }).catch(function(){fail('导入没成功，请再试一次');});
-  });
-  $('importConfirmBtn').addEventListener('click',function(){
-    if(!pendingImport){fail('导入没成功，请再试一次');return;}
-    var obj=pendingImport.obj,entries=pendingImport.entries;
-    try{
+  function validEntries(obj){
+    if(!obj||obj.app!=='TeHappy'||obj.type!=='local-data'||!obj.data||typeof obj.data!=='object')return [];
+    return Object.keys(obj.data).filter(function(k){return KEYS.indexOf(k)>=0&&typeof obj.data[k]==='string'&&obj.data[k].length<2*1024*1024;});
+  }
+  function applyEntries(obj,entries){
       entries.forEach(function(k){
         var incoming=obj.data[k];
         if(MERGE[k]){
@@ -10208,9 +10171,130 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
         if(k==='tehappy-parking-note-v1'){var n=JSON.parse(incoming);if(n.photo&&!/^data:image\//.test(n.photo))delete n.photo;incoming=JSON.stringify(n);}
         localStorage.setItem(k,incoming);
       });
-      pendingImport=null;$('importConfirmBtn').style.display='none';
-      state('✅ 本机资料已导入，重新打开 App 生效');showToast('✅ 本机资料已导入，重新打开 App 生效');
-    }catch(e){fail('导入没成功，请再试一次');}
+  }
+  // v360 自动云备份：绑账号。登录后资料有变化自动备份（白名单同上，
+  // 授权码/session/推送永不进备份）；删 App 重装、本机没资料时，
+  // 登录同一账号自动恢复。服务器加密后只存密文。
+  var CLOUD_META_KEY='tehappy-cloud-backup-meta';
+  var cloudBusyFlag=false,cloudLastTry=0;
+  function cloudState(t){var el=$('cloudBackupState');if(el)el.textContent=t;}
+  function cloudMeta(){try{return JSON.parse(localStorage.getItem(CLOUD_META_KEY)||'{}')||{};}catch(e){return{};}}
+  function saveCloudMeta(m){try{localStorage.setItem(CLOUD_META_KEY,JSON.stringify(m));}catch(e){}}
+  function collectData(){var data={};KEYS.forEach(function(k){var v=localStorage.getItem(k);if(v!==null)data[k]=v;});return data;}
+  function meaningfulCount(data){return Object.keys(data).filter(function(k){return k!=='tehappy-lang';}).length;}
+  async function dataHash(data){
+    var canonical=JSON.stringify(Object.keys(data).sort().map(function(k){return[k,data[k]];}));
+    if(window.crypto&&crypto.subtle){
+      var digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(canonical));
+      return Array.from(new Uint8Array(digest)).map(function(b){return b.toString(16).padStart(2,'0');}).join('');
+    }
+    var h=0;for(var i=0;i<canonical.length;i++)h=((h<<5)-h+canonical.charCodeAt(i))|0;
+    return 'h'+h+'-'+canonical.length;
+  }
+  async function cloudApi(path,method,body){
+    var config=(typeof getDataConfigSafe==='function')?getDataConfigSafe():null;
+    if(!config)throw new Error('先连接 Tesla（车主）或填家人授权码，云备份绑你的账号');
+    var res=await fetchWithAbort(config.serverUrl+path,{method:method,keepalive:true,
+      headers:{'X-Access-Code':config.accessCode,'Content-Type':'application/json'},
+      body:body?JSON.stringify(body):undefined,cache:'no-store'},60000);
+    var data=await res.json().catch(function(){return null;});
+    if(!res.ok||!data||data.ok===false)throw new Error((data&&data.message)||'连接异常，请稍后再试');
+    return data;
+  }
+  function fmtBackupTime(iso){var d=new Date(iso);return isNaN(d)?iso:d.toLocaleString();}
+  async function doCloudBackup(manual){
+    if(cloudBusyFlag)return;
+    if(typeof getDataConfigSafe!=='function'||!getDataConfigSafe()){
+      if(manual)cloudState('先连接 Tesla（车主）或填家人授权码，云备份绑你的账号');
+      return;
+    }
+    var meta=cloudMeta();
+    if(meta.disabled&&!manual)return;
+    var data=collectData(),count=Object.keys(data).length;
+    if(!meaningfulCount(data)){if(manual)cloudState('还没有可备份的资料');return;}
+    var hash=await dataHash(data);
+    if(!manual&&meta.hash===hash)return;
+    if(!manual&&Date.now()-cloudLastTry<60000)return;
+    cloudLastTry=Date.now();cloudBusyFlag=true;
+    if(manual)cloudState('正在备份…');
+    try{
+      var d=await cloudApi('/api/backup','POST',{version:2,data:data});
+      saveCloudMeta({hash:hash,updated_at:d.backup.updated_at});
+      cloudState('✅ 已自动备份到云端（'+count+' 项，'+fmtBackupTime(d.backup.updated_at)+'）');
+      if(manual)showToast('✅ 已备份到云端');
+    }catch(e){
+      cloudState(manual?('❌ '+(e.message||'备份没成功，请再试一次')):'云备份稍后会自动重试');
+      if(manual)showToast('❌ 备份没成功');
+    }finally{cloudBusyFlag=false;}
+  }
+  async function doCloudRestore(manual){
+    if(cloudBusyFlag)return false;
+    cloudBusyFlag=true;
+    if(manual)cloudState('正在从云端恢复…');
+    try{
+      var d=await cloudApi('/api/backup','GET');
+      if(!d.backup){if(manual)cloudState('账号里还没有云备份');return false;}
+      var obj={app:'TeHappy',type:'local-data',data:d.backup.data};
+      var entries=validEntries(obj);
+      if(!entries.length){if(manual)cloudState('❌ 这份备份里没有可恢复的资料');return false;}
+      if(manual&&!confirm('恢复 '+fmtBackupTime(d.backup.updated_at)+' 的云备份（'+entries.length+' 项）？会覆盖这台手机现在的本机资料，历史记录会合并。')){
+        cloudState('已取消恢复');return false;
+      }
+      applyEntries(obj,entries);
+      saveCloudMeta({hash:await dataHash(collectData()),updated_at:d.backup.updated_at});
+      cloudState('✅ 已从云端恢复（'+entries.length+' 项）');
+      return true;
+    }catch(e){
+      if(manual){cloudState('❌ '+(e.message||'恢复没成功，请再试一次'));showToast('❌ 恢复没成功');}
+      return false;
+    }finally{cloudBusyFlag=false;}
+  }
+  async function cloudInit(){
+    if(typeof getDataConfigSafe!=='function'||!getDataConfigSafe())return;
+    var meta=null;
+    try{meta=(await cloudApi('/api/backup?meta=1','GET')).backup;}
+    catch(e){return;}
+    if(meta){
+      cloudState('上次云备份：'+fmtBackupTime(meta.updated_at)+'（'+meta.item_count+' 项）');
+      // 重装后本机没资料：自动恢复并重开一次让资料生效。
+      // SOS 倒数中绝不重开页面。
+      var sosEl=$('sosCountdown');
+      var sosBusy=sosEl&&!sosEl.hidden;
+      if(!meaningfulCount(collectData())&&!sosBusy&&
+          !sessionStorage.getItem('tehappy-cloud-restored')){
+        sessionStorage.setItem('tehappy-cloud-restored','1');
+        cloudState('正在自动恢复云备份…');
+        if(await doCloudRestore(false)){
+          showToast('✅ 已自动恢复云备份');
+          setTimeout(function(){location.reload();},800);
+          return;
+        }
+      }
+    }else if(cloudMeta().disabled){
+      cloudState('云备份已删除，自动备份已关。点「立即备份」重新开启。');
+    }
+    doCloudBackup(false);
+  }
+  setTimeout(cloudInit,3000);
+  setInterval(function(){doCloudBackup(false);},60000);
+  document.addEventListener('visibilitychange',function(){
+    if(document.hidden)doCloudBackup(false);
+  });
+  $('cloudBackupBtn').addEventListener('click',function(){doCloudBackup(true);});
+  $('cloudRestoreBtn').addEventListener('click',async function(){
+    if(await doCloudRestore(true))showToast('✅ 已从云端恢复，重新打开 App 生效');
+  });
+  $('cloudBackupDeleteBtn').addEventListener('click',async function(){
+    if(cloudBusyFlag)return;
+    if(!confirm('删除账号里的云备份，并关闭自动备份？'))return;
+    cloudBusyFlag=true;
+    try{
+      await cloudApi('/api/backup','DELETE');
+      saveCloudMeta({disabled:true});
+      cloudState('云备份已删除，自动备份已关。点「立即备份」重新开启。');
+      showToast('云备份已删除');
+    }catch(e){cloudState('❌ '+(e.message||'删除没成功，请再试一次'));}
+    finally{cloudBusyFlag=false;}
   });
 })();
 </script>
