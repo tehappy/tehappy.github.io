@@ -744,6 +744,7 @@ body:not(.dash-exit) .dash01-bottom{padding-right:215px}
 #updatePreview .up-body{margin:12px 0 0;padding-top:12px;border-top:1px solid rgba(255,159,10,.28);font-size:14px;line-height:1.65;color:var(--ink)}
 #updatePreview .up-body b{font-weight:700}
 #updatePreview .up-wifi{margin:10px 0 0;font-size:14.5px;font-weight:700;line-height:1.55;color:#ff453a}
+#updatePreview .up-feedback{margin-top:12px}#updatePreview .up-feedback .btn{width:100%}#updatePreview .up-feedback-out{white-space:pre-line;font-size:13px;line-height:1.6;margin-top:10px;color:var(--muted)}
 #updatePreview .up-meta{margin:8px 0 0;font-size:12.5px;line-height:1.6;color:var(--muted);white-space:pre-line}
 /* v375 下载进度条+百分比；下载完成前安装键灰色不可点，防重复安装 */
 #updateProgress{margin:12px 0 4px}
@@ -7981,7 +7982,7 @@ function finishFirstConnect(){
 // 并再通知一次。没在预告表里的新版本推送到车，也会自动通知+建议观望。
 // 只显示和通知，不发任何车辆命令，装不装永远车主手动决定。
 var UPDATE_PREVIEWS=[
-  {version:'2026.44.25.8',fsd:'FSD v15.1.3',date:'2026-12-17',checked:'2026-12-21',installs:411,drives:291,sampleSource:'Teslascope',
+  {version:'2026.44.25.8',fsd:'FSD v15.1.3',date:'2026-12-17',checked:'2026-12-22',installs:677,drives:793,sampleSource:'Teslascope',
    verdict:'wait',
    notes:['圣诞模式雪景：Reality View 画面变成雪地、雪橇和驯鹿',
           'FSD 说明和 v15.1.2 基本相同，没有公布驾驶方面的改动',
@@ -8141,6 +8142,69 @@ function resolveUpdateDisplay(currentVersion,upd,stale,vehicleKey,serverRec){
   }
   return {upd:null,state:'unknown',remembered:false,confirmed_at:null};
 }
+
+// v402：车主点按查找最新车主反馈并重新评估。只查公开样本/已核实反馈，
+// 不唤醒车、不发车辆命令；查失败和没有新反馈分开显示。
+var updateFeedbackState={};
+function updateFeedbackLastChecked(version){
+  try{return localStorage.getItem('tehappy-update-feedback-checked-'+version)||'';}catch(e){return '';}
+}
+function appendUpdateFeedbackButton(card,version){
+  var wrap=document.createElement('div');wrap.className='up-feedback';
+  var btn=document.createElement('button');btn.type='button';btn.className='btn secondary';
+  btn.textContent='查找最新车主反馈并重新评估';
+  var out=document.createElement('div');out.className='up-feedback-out';
+  var st=updateFeedbackState[version];
+  function show(htmlText){out.textContent=htmlText;}
+  if(st&&st.text)show(st.text);
+  else{
+    var last=updateFeedbackLastChecked(version);
+    if(last)show('上次查找：'+last);
+  }
+  btn.disabled=!!(st&&st.checking);
+  if(st&&st.checking)btn.textContent='正在查找最新反馈…';
+  btn.addEventListener('click',async function(){
+    if(updateFeedbackState[version]&&updateFeedbackState[version].checking)return;
+    updateFeedbackState[version]={checking:true,text:'正在查找最新车主反馈…'};
+    btn.disabled=true;btn.textContent='正在查找最新反馈…';show('正在查找最新车主反馈…');
+    try{
+      var data=await workerApi('/api/software-update/feedback',{method:'POST',
+        body:JSON.stringify({version:version}),timeoutMs:20000});
+      var checkedText=(typeof fmtDataTime==='function'&&data.checked_at)
+        ?fmtDataTime(data.checked_at):String(data.checked_at||'');
+      try{localStorage.setItem('tehappy-update-feedback-checked-'+version,checkedText);}catch(e){}
+      var lines=[];
+      if(data.status==='failed'){
+        lines.push(data.message||'这次没查成功，不是没有新反馈。稍后再点一次。');
+      }else{
+        lines.push(data.message||'已重新查找并评估。');
+        if(data.sample&&(data.sample.installs||data.sample.drives)){
+          lines.push('最新已收集数据量：'+(data.sample.installs||0)+'台已安装记录 · '+(data.sample.drives||0)+'次行车记录');
+          lines.push((data.sample.source||'公开')+' 跟踪样本，不是 Tesla 全部车辆');
+        }else lines.push('最新样本量这次没查到。');
+        if(data.feedback&&data.feedback.length){
+          lines.push('车主反馈：');
+          data.feedback.forEach(function(f){
+            lines.push('• '+f.text+'（'+f.source+'，'+f.date+'）');
+          });
+        }else lines.push('还没收集到已核实的车主使用反馈。');
+        if(data.verdict)lines.push((data.verdict==='update'?'重新评估建议：可以更新。':'重新评估建议：观望。')+(data.reason||''));
+      }
+      lines.push('上次查找：'+checkedText);
+      var text=lines.join('\n');
+      updateFeedbackState[version]={checking:false,text:text};
+      show(text);
+    }catch(e){
+      var last2=updateFeedbackLastChecked(version);
+      var text2='这次没查成功，不是没有新反馈。稍后再点一次。'+(last2?'\n上次查找：'+last2:'');
+      updateFeedbackState[version]={checking:false,text:text2};
+      show(text2);
+    }finally{
+      btn.disabled=false;btn.textContent='查找最新车主反馈并重新评估';
+    }
+  });
+  wrap.appendChild(btn);wrap.appendChild(out);card.appendChild(wrap);
+}
 function renderUpdatePreview(currentVersion,upd,display){
   var el=document.getElementById('updatePreview'); if(!el)return;
   el.innerHTML='';
@@ -8185,6 +8249,7 @@ function renderUpdatePreview(currentVersion,upd,display){
     else line('已收集数据量：还没收集到足够样本。','up-meta');
     if(pushed){line(updateWifiNotice(upd),'up-wifi');line('不用车时再点下面「现在安装更新」，装不装由你决定。','up-meta');}
     line('预告资料更新于 '+pv.checked+'\n是否推送到本车，以车上显示为准。','up-meta');
+    appendUpdateFeedbackButton(card,pv.version);
     el.appendChild(card);
     // 休眠确认不到时不通知、也不标记已通知，等实时确认后再按真实状态通知一次。
     if(state!=='unknown')updatePreviewNotify(pv.version+(pushed?'-pushed':'-preview'),
@@ -8203,6 +8268,7 @@ function renderUpdatePreview(currentVersion,upd,display){
     if(remembered)line('车在休眠，这是上次确认的状态。'+confirmedText,'up-meta');
     line('这个版本的更新内容还没确认。建议：观望几天，看车主反馈没问题再装。','up-body');
     line('已收集数据量：还没收集到足够样本。','up-meta');
+    appendUpdateFeedbackButton(card,pushedVersion);
     el.appendChild(card);
     updatePreviewNotify(pushedVersion+'-pushed','新版本已推送到本车 · '+pushedVersion,
       [{text:updateWifiNotice(upd),color:'#ff453a',bold:true},
