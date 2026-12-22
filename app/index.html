@@ -7611,7 +7611,12 @@ async function maintResyncPush(){
   try{
     if(!maintNotifySupported()||Notification.permission!=='granted')return;
     if(!getDataConfigSafe())return;
-    const reg=await navigator.serviceWorker.ready;
+    // v398：serviceWorker.ready 卡住时不能无限等；超时后回到前台再试。
+    const reg=await Promise.race([
+      navigator.serviceWorker.ready,
+      new Promise(function(_,reject){setTimeout(function(){
+        reject(new Error('service worker not ready after 10 seconds'));},10000);})
+    ]);
     await maintRegisterPushSubscription(reg);
     if(window.__tehappyNotifyResult&&
         window.__tehappyNotifyResult.code==='subscription-expired')
@@ -7628,10 +7633,26 @@ async function maintResyncPush(){
     }
   }
 }
+let rosterSeedLastAt=0;
+async function seedRosterSelf(){
+  // v398：打开就种回副驾驶/通知索引，不等 3.5 秒后的名单加载；
+  // 旧缓存即使没这段，任意已登录请求也会在服务器端种子。
+  if(!getDataConfigSafe()||typeof workerApi!=='function')return;
+  if(Date.now()-rosterSeedLastAt<60000)return;
+  rosterSeedLastAt=Date.now();
+  try{await workerApi('/api/roster/seed',{method:'POST',body:'{}'});}
+  catch(e){rosterSeedLastAt=0;}
+}
 document.addEventListener('DOMContentLoaded',function(){
+  seedRosterSelf();
   maintResyncPush();
   const note=document.getElementById('maintNotifyNote');
   if(note)note.textContent=maintNotifyNoteText();
+  document.addEventListener('visibilitychange',function(){
+    if(document.visibilityState==='visible'){
+      seedRosterSelf();maintResyncPush();
+    }
+  });
   const btn=document.getElementById('maintNotifyBtn');
   if(btn)btn.addEventListener('click',maintEnableNotify);
   const modal=document.getElementById('maintAlertModal');
@@ -9977,8 +9998,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
           :L('暂时确认不到通知登记 '+c.missing+' 人'+names(d.missing_names),
             'Alert registration not confirmed yet: '+c.missing+names(d.missing_names)));
         if(d.lookup_complete===false)parts.push(L(
-          '通知名单暂时找不完整，已按家人名单直读恢复能找到的订阅，稍后再测一次',
-          'The alert list is temporarily incomplete; subscriptions found from the family list were recovered. Test again later'));
+          '通知名单暂时找不完整，已按副驾驶名单直读恢复能找到的订阅，稍后再测一次',
+          'The alert list is temporarily incomplete; subscriptions found from the co-driver list were recovered. Test again later'));
         note.textContent=L('测试结果：','Test result: ')+parts.join('；')+
           L('。请副驾驶人员看手机有没有收到。','. Ask the co-driver to check their phone.');
       }else if(note){
