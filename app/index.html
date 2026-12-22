@@ -445,34 +445,41 @@ label.sched-row:has(>input[type=checkbox]){min-height:48px;margin:2px 0;cursor:p
 .controls-jump input[type=text]{width:100%;min-height:48px;padding:11px 8px}
 .controls-jump select{min-height:48px;padding:11px 8px}
 .controls-jump button{min-height:48px}
-/* 驾驶仪表盘 v335：深色弧形仪表，横竖屏都不重叠 */
-.dash-panel{background:radial-gradient(120% 90% at 50% 0%,#232a32 0%,#12161b 52%,#07090b 100%);color:#f5f7fa;border:1px solid rgba(255,255,255,.09);border-radius:28px;padding:20px 16px 16px;display:flex;flex-direction:column;align-items:center;gap:12px;overflow:hidden}
+/* 驾驶仪表盘 v337：01 赛道圆表，黑红圆表+右侧卡片，文字不叠表盘 */
+.dash-panel{background:radial-gradient(90% 70% at 18% 45%,rgba(200,30,30,.16) 0%,transparent 55%),linear-gradient(160deg,#14171c 0%,#07090b 60%,#040506 100%);color:#f5f7fa;border:1px solid rgba(255,255,255,.1);border-radius:28px;padding:18px 16px 16px;display:flex;flex-direction:column;align-items:center;gap:12px;overflow:hidden}
 .dash-panel>*{flex:0 0 auto;min-width:0;max-width:100%}
-.dash-gauge{position:relative;width:min(370px,92vw);margin:0 auto}
-.dash-gauge svg{display:block;width:100%;height:auto;overflow:visible}
-.dash-arc-track{fill:none;stroke:rgba(255,255,255,.13);stroke-width:13;stroke-linecap:round}
-.dash-arc-ticks{fill:none;stroke:rgba(255,255,255,.38);stroke-width:9;stroke-dasharray:2 24.2}
-.dash-arc-value{fill:none;stroke:url(#dashGrad);stroke-width:13;stroke-linecap:round;stroke-dasharray:523.6;stroke-dashoffset:523.6;transition:stroke-dashoffset .35s linear;filter:drop-shadow(0 0 7px rgba(255,70,60,.45))}
-.dash-gauge.over .dash-arc-value{stroke:#ff3b30;filter:drop-shadow(0 0 10px rgba(255,59,48,.8))}
-.dash-arc-label{fill:rgba(255,255,255,.48);font-size:13px;font-weight:650;font-variant-numeric:tabular-nums}
-.dash-gauge-center{position:absolute;inset:16% 8% 4%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none}
-.dash-speed{font-size:clamp(74px,22vw,98px);font-weight:800;line-height:.95;min-height:0;display:block;font-variant-numeric:tabular-nums;letter-spacing:-.02em;color:#fff;text-shadow:0 4px 24px rgba(0,0,0,.45)}
+.dash-gauge{position:relative;width:min(350px,90vw);margin:0 auto}
+.dash-gauge svg{display:block;width:100%;height:auto}
+.dash-face{fill:url(#dashFace)}
+.dash-rim{fill:none;stroke:rgba(255,255,255,.22);stroke-width:2}
+.dash-tick{stroke:rgba(255,255,255,.45);stroke-width:2}
+.dash-tick.major{stroke:rgba(255,255,255,.9);stroke-width:3}
+.dash-num{fill:rgba(255,255,255,.82);font-size:15px;font-weight:650;font-variant-numeric:tabular-nums}
+.dash-arc-track{fill:none;stroke:rgba(255,60,50,.16);stroke-width:7;stroke-linecap:round}
+.dash-arc-value{fill:none;stroke:url(#dashGrad);stroke-width:7;stroke-linecap:round;stroke-dasharray:452.4;stroke-dashoffset:452.4;transition:stroke-dashoffset .35s linear;filter:drop-shadow(0 0 8px rgba(255,45,35,.65))}
+.dash-gauge.over .dash-arc-value{stroke:#ff3b30;filter:drop-shadow(0 0 12px rgba(255,59,48,.9))}
+.dash-needle{transform:rotate(-135deg);transform-origin:160px 160px;transition:transform .35s linear}
+.dash-needle path{fill:#ff3b30;filter:drop-shadow(0 0 5px rgba(255,59,48,.7))}
+.dash-hub{fill:#15181d;stroke:rgba(255,255,255,.35);stroke-width:2}
+.dash-gauge-center{position:absolute;left:22%;right:22%;top:34%;display:flex;flex-direction:column;align-items:center;text-align:center;pointer-events:none}
+.dash-speed-label{color:rgba(255,255,255,.55);font-size:13px;letter-spacing:.35em;text-indent:.35em}
+.dash-speed{font-size:clamp(62px,19vw,84px);font-weight:800;line-height:1.05;display:block;font-variant-numeric:tabular-nums;letter-spacing:-.02em;color:#fff;text-shadow:0 4px 24px rgba(0,0,0,.5)}
 .dash-speed.is-empty{color:rgba(255,255,255,.72);letter-spacing:.06em}
 .dash-speed.over{color:#ff453a}
-.dash-sub{color:rgba(255,255,255,.58);font-size:13px;line-height:1.35;overflow-wrap:anywhere;margin-top:5px}
-#dashSpeedUnit{color:#fff;font-size:17px;font-weight:750}
-.dash-info{margin:0;color:#fff;font-size:16px;font-weight:680;line-height:1.35;overflow-wrap:anywhere;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:999px;padding:8px 18px;text-align:center}
+#dashSpeedUnit{color:rgba(255,255,255,.75);font-size:15px;font-weight:700;line-height:1.2}
+.dash-source{color:rgba(255,255,255,.5);font-size:12.5px;line-height:1.35;text-align:center;overflow-wrap:anywhere}
+.dash-sub{color:rgba(255,255,255,.55);font-size:13px;line-height:1.35;overflow-wrap:anywhere}
+.dash-info{margin:0;color:#fff;font-size:16px;font-weight:700;line-height:1.35;overflow-wrap:anywhere;background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.035));border:1px solid rgba(255,255,255,.13);border-left:3px solid #e01e1e;border-radius:16px;padding:11px 16px;text-align:center;width:100%;box-sizing:border-box}
 .dash-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0;width:100%}
-.dash-stat{background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.09);border-radius:16px;padding:10px 4px 9px;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px}
+.dash-stat{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.11);border-radius:16px;padding:10px 4px 9px;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px}
 .dash-stat b{order:2;display:block;font-size:19px;line-height:1.15;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;color:#fff}
 .dash-stat span{order:1;color:rgba(255,255,255,.52);font-size:11.5px;line-height:1.2;letter-spacing:.04em}
 .dash-over{display:flex;gap:8px;align-items:center;justify-content:center;margin:0;flex-wrap:wrap;width:100%}
 .dash-over label{color:rgba(255,255,255,.68);font-size:14px}
 .dash-over input{width:76px;min-height:44px;font-size:16px;text-align:center;border-radius:12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);color:#fff}
 .dash-over .engine-choice{min-height:44px;padding:6px 14px}
-.dash-warn{display:none;background:linear-gradient(90deg,#c81e1e,#ff3b30);color:#fff;font-weight:800;font-size:18px;line-height:1.3;border-radius:14px;padding:8px 14px;margin:0;width:100%;text-align:center}
+.dash-warn{display:none;background:linear-gradient(90deg,#c81e1e,#ff3b30);color:#fff;font-weight:800;font-size:18px;line-height:1.3;border-radius:14px;padding:8px 14px;margin:0;width:100%;text-align:center;box-sizing:border-box}
 .dash-warn.show{display:block}
-/* 引擎声 */
 .dash-engine{margin:0;width:100%}
 .dash-engine .btn{width:100%}
 .dash-panel .btn{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14);color:#fff;border-radius:16px}
@@ -483,16 +490,16 @@ label.sched-row:has(>input[type=checkbox]){min-height:48px;margin:2px 0;cursor:p
 .dash-engine .dash-sub{margin-top:7px;text-align:center}
 @keyframes enginePulse{0%,100%{box-shadow:0 0 0 0 rgba(255,69,58,.55)}50%{box-shadow:0 0 0 10px rgba(255,69,58,0)}}
 #engineBtn.engine-attention{animation:enginePulse 1s ease-in-out infinite;border-color:#ff453a}
-@media(max-width:380px){.dash-panel{padding:16px 12px 12px;gap:10px}.dash-stat b{font-size:17px}.engine-choice{font-size:13px}.dash-info{font-size:15px;padding:7px 12px}}
+@media(max-width:380px){.dash-panel{padding:14px 12px 12px;gap:10px}.dash-stat b{font-size:17px}.engine-choice{font-size:13px}.dash-info{font-size:15px;padding:9px 12px}}
 @media(orientation:landscape) and (min-height:561px){.dash-stats{grid-template-columns:repeat(6,minmax(0,1fr))}}
 @media(orientation:landscape) and (max-height:560px){
-/* 横屏启动仪表盘：左大仪表，右数据卡，只显示仪表盘全屏 */
 body.dash-full{overflow:hidden}
 body.dash-full header.hero,body.dash-full nav.tabbar{display:none!important}
-body.dash-full .dash-panel{position:fixed;inset:0;z-index:60;margin:0;border:0;border-radius:0;display:grid;grid-template-columns:minmax(270px,44%) minmax(0,1fr);grid-template-areas:"gauge info" "gauge warn" "gauge stats" "gauge engine" "gauge stop";align-content:center;align-items:center;column-gap:22px;row-gap:8px;padding:calc(env(safe-area-inset-top) + 6px) calc(env(safe-area-inset-right) + 22px) calc(env(safe-area-inset-bottom) + 8px) calc(env(safe-area-inset-left) + 22px);box-sizing:border-box}
-body.dash-full .dash-gauge{grid-area:gauge;width:min(100%,84vh);justify-self:center}
-body.dash-full .dash-speed{font-size:min(23vh,112px)}
-body.dash-full .dash-info{grid-area:info;justify-self:center;font-size:19px;white-space:nowrap}
+body.dash-full .dash-panel{position:fixed;inset:0;z-index:60;margin:0;border:0;border-radius:0;display:grid;grid-template-columns:minmax(260px,42%) minmax(0,1fr);grid-template-areas:"gauge info" "gauge warn" "gauge stats" "gauge engine" "gauge stop";align-content:center;align-items:center;column-gap:20px;row-gap:8px;padding:calc(env(safe-area-inset-top) + 6px) calc(env(safe-area-inset-right) + 20px) calc(env(safe-area-inset-bottom) + 8px) calc(env(safe-area-inset-left) + 20px);box-sizing:border-box}
+body.dash-full .dash-gauge{grid-area:gauge;width:min(100%,92vh);justify-self:center}
+body.dash-full .dash-source{display:none}
+body.dash-full .dash-speed{font-size:min(19vh,84px)}
+body.dash-full .dash-info{grid-area:info;justify-self:stretch;font-size:19px;white-space:nowrap}
 body.dash-full .dash-warn{grid-area:warn;font-size:16px;padding:6px 12px}
 body.dash-full .dash-stats{grid-area:stats;grid-template-columns:repeat(3,minmax(0,1fr))}
 body.dash-full .dash-stat{padding:8px 3px 7px;border-radius:14px}
@@ -507,9 +514,9 @@ body.dash-full #dashBtn{grid-area:stop;width:100%!important}
 }
 @media(orientation:landscape) and (max-height:420px){
 body.dash-full .dash-panel{column-gap:16px;row-gap:6px}
-body.dash-full .dash-gauge{width:min(100%,80vh)}
-body.dash-full .dash-speed{font-size:min(21vh,96px)}
-body.dash-full .dash-info{font-size:17px;padding:6px 14px}
+body.dash-full .dash-gauge{width:min(100%,94vh)}
+body.dash-full .dash-speed{font-size:min(18vh,76px)}
+body.dash-full .dash-info{font-size:17px;padding:8px 14px}
 body.dash-full .dash-stat{padding:6px 2px 5px}
 body.dash-full .dash-stat b{font-size:15.5px}
 body.dash-full .dash-stat span{font-size:10.5px}
@@ -518,7 +525,7 @@ body.dash-full .dash-panel .btn{min-height:38px;padding:5px 16px}
 body.dash-full .dash-warn{font-size:15px;padding:5px 10px}
 }
 @media(orientation:landscape) and (max-height:560px) and (max-width:760px){
-body.dash-full .dash-panel{grid-template-columns:minmax(240px,42%) minmax(0,1fr);column-gap:14px}
+body.dash-full .dash-panel{grid-template-columns:minmax(230px,40%) minmax(0,1fr);column-gap:14px}
 body.dash-full .dash-info{font-size:16px}
 body.dash-full .engine-choice{font-size:13px}
 }
@@ -2119,19 +2126,55 @@ DICT['清除停车记录']='Clear parking note';DICT['停车位置照片']='Park
   <div class="sec-head"><h2>驾驶仪表盘</h2><span>横屏放着看 · 原生app上锁屏</span></div>
   <div class="panel dash-panel" style="text-align:center">
     <div class="dash-gauge">
-      <svg viewBox="0 0 320 232" aria-hidden="true">
-        <defs><linearGradient id="dashGrad" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#32ade6"/><stop offset=".55" stop-color="#ffd60a"/><stop offset="1" stop-color="#ff3b30"/></linearGradient></defs>
-        <path class="dash-arc-ticks" d="M40.5 214 A138 138 0 1 1 279.5 214"/>
-        <path class="dash-arc-track" d="M51.8 207.5 A125 125 0 1 1 268.2 207.5"/>
-        <path id="dashArc" class="dash-arc-value" d="M51.8 207.5 A125 125 0 1 1 268.2 207.5"/>
-        <text class="dash-arc-label" x="38" y="230">0</text>
-        <text id="dashGaugeMax" class="dash-arc-label" x="282" y="230" text-anchor="end">200</text>
+      <svg viewBox="0 0 320 320" aria-hidden="true">
+        <defs><linearGradient id="dashGrad" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#7a0d0d"/><stop offset=".55" stop-color="#e01e1e"/><stop offset="1" stop-color="#ff5a4e"/></linearGradient>
+        <radialGradient id="dashFace" cx=".5" cy=".42" r=".75"><stop offset="0" stop-color="#1b1e24"/><stop offset=".7" stop-color="#0b0d10"/><stop offset="1" stop-color="#050607"/></radialGradient></defs>
+        <circle class="dash-face" cx="160" cy="160" r="152"/>
+        <circle class="dash-rim" cx="160" cy="160" r="152"/>
+        <line class="dash-tick major" x1="76.6" y1="243.4" x2="62.4" y2="257.6"/>
+        <line class="dash-tick" x1="52.6" y1="225.8" x2="42.3" y2="232.1"/>
+        <line class="dash-tick major" x1="47.8" y1="196.5" x2="28.8" y2="202.6"/>
+        <line class="dash-tick" x1="34.4" y1="169.9" x2="22.4" y2="170.8"/>
+        <line class="dash-tick major" x1="43.5" y1="141.5" x2="23.7" y2="138.4"/>
+        <line class="dash-tick" x1="43.6" y1="111.8" x2="32.5" y2="107.2"/>
+        <line class="dash-tick major" x1="64.5" y1="90.6" x2="48.4" y2="78.9"/>
+        <line class="dash-tick" x1="78.2" y1="64.2" x2="70.4" y2="55.1"/>
+        <line class="dash-tick major" x1="106.4" y1="54.9" x2="97.3" y2="37.0"/>
+        <line class="dash-tick" x1="130.6" y1="37.5" x2="127.8" y2="25.8"/>
+        <line class="dash-tick major" x1="160.0" y1="42.0" x2="160.0" y2="22.0"/>
+        <line class="dash-tick" x1="189.4" y1="37.5" x2="192.2" y2="25.8"/>
+        <line class="dash-tick major" x1="213.6" y1="54.9" x2="222.7" y2="37.0"/>
+        <line class="dash-tick" x1="241.8" y1="64.2" x2="249.6" y2="55.1"/>
+        <line class="dash-tick major" x1="255.5" y1="90.6" x2="271.6" y2="78.9"/>
+        <line class="dash-tick" x1="276.4" y1="111.8" x2="287.5" y2="107.2"/>
+        <line class="dash-tick major" x1="276.5" y1="141.5" x2="296.3" y2="138.4"/>
+        <line class="dash-tick" x1="285.6" y1="169.9" x2="297.6" y2="170.8"/>
+        <line class="dash-tick major" x1="272.2" y1="196.5" x2="291.2" y2="202.6"/>
+        <line class="dash-tick" x1="267.4" y1="225.8" x2="277.7" y2="232.1"/>
+        <line class="dash-tick major" x1="243.4" y1="243.4" x2="257.6" y2="257.6"/>
+        <text class="dash-num" data-frac="0.0" x="87.9" y="237.1" text-anchor="middle">0</text>
+        <text class="dash-num" data-frac="0.1" x="63.0" y="196.5" text-anchor="middle">20</text>
+        <text class="dash-num" data-frac="0.2" x="59.3" y="149.0" text-anchor="middle">40</text>
+        <text class="dash-num" data-frac="0.3" x="77.5" y="105.0" text-anchor="middle">60</text>
+        <text class="dash-num" data-frac="0.4" x="113.7" y="74.1" text-anchor="middle">80</text>
+        <text class="dash-num" data-frac="0.5" x="160.0" y="63.0" text-anchor="middle">100</text>
+        <text class="dash-num" data-frac="0.6" x="206.3" y="74.1" text-anchor="middle">120</text>
+        <text class="dash-num" data-frac="0.7" x="242.5" y="105.0" text-anchor="middle">140</text>
+        <text class="dash-num" data-frac="0.8" x="260.7" y="149.0" text-anchor="middle">160</text>
+        <text class="dash-num" data-frac="0.9" x="257.0" y="196.5" text-anchor="middle">180</text>
+        <text class="dash-num" data-frac="1.0" x="232.1" y="237.1" text-anchor="middle">200</text>
+        <path class="dash-arc-track" d="M92.1 227.9 A96 96 0 1 1 227.9 227.9"/>
+        <path id="dashArc" class="dash-arc-value" d="M92.1 227.9 A96 96 0 1 1 227.9 227.9"/>
+        <g id="dashNeedle" class="dash-needle"><path d="M160 52 L163.5 160 L156.5 160 Z"/></g>
+        <circle class="dash-hub" cx="160" cy="160" r="10"/>
       </svg>
       <div class="dash-gauge-center">
+        <div class="dash-speed-label">车速</div>
         <div id="dashSpeed" class="dash-speed is-empty">--</div>
-        <div class="dash-sub"><span id="dashSpeedUnit">km/h</span> · <span id="dashSource">点下面开始，用手机 GPS 测速</span></div>
+        <div id="dashSpeedUnit">km/h</div>
       </div>
     </div>
+    <div class="dash-source" id="dashSource">点下面开始，用手机 GPS 测速</div>
     <div id="dashInfo" class="dash-info">电量 -- · 续航 -- · 档位 --</div>
     <div class="dash-warn" id="dashWarn">⚠️ 超速了</div>
     <div class="dash-stats">
@@ -2559,9 +2602,12 @@ function dashBeep(){
 function dashGaugeUpdate(kmh,hasSpeed){
   const arc=document.getElementById('dashArc');if(!arc)return;
   const max=TU.dist==='mi'?140:200;
-  const frac=hasSpeed?Math.min(1,Math.max(0,kmh/max)):0;
-  arc.style.strokeDashoffset=String(523.6*(1-frac));
-  const maxEl=document.getElementById('dashGaugeMax');if(maxEl)maxEl.textContent=String(max);
+  const disp=TU.dist==='mi'?kmh*0.621371:kmh;
+  const frac=hasSpeed?Math.min(1,Math.max(0,disp/max)):0;
+  arc.style.strokeDashoffset=String(452.4*(1-frac));
+  const needle=document.getElementById('dashNeedle');
+  if(needle)needle.style.transform='rotate('+(-135+frac*270)+'deg)';
+  document.querySelectorAll('.dash-num').forEach(el=>{el.textContent=String(Math.round(Number(el.dataset.frac)*max))});
 }
 function dashFunUpdate(pos,kmh){
   const now=Date.now(),c=pos.coords;
