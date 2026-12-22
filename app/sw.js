@@ -1,4 +1,4 @@
-const CACHE = 'tehappy-v399-web-native-sync';
+const CACHE = 'tehappy-v400-complete-native-web-sync';
 const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()).catch(() => self.skipWaiting()));
