@@ -225,8 +225,9 @@ nav.tabbar a.on{color:var(--red)}
 .charge-slider:disabled{cursor:default;opacity:.75}
 .charge-ticks{position:relative;height:16px;color:var(--muted);font-size:12px;margin-top:1px;font-variant-numeric:tabular-nums}
 .charge-ticks span{position:absolute;top:0;white-space:nowrap}
-.charge-ticks .tick-50{left:0}
-.charge-ticks .tick-80{left:60%;transform:translateX(-50%)}
+.charge-ticks .tick-0{left:0}
+.charge-ticks .tick-50{left:50%;transform:translateX(-50%)}
+.charge-ticks .tick-80{left:80%;transform:translateX(-50%)}
 .charge-ticks .tick-100{right:0}
 .charge-live-line{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin-top:14px;font-size:15px;font-variant-numeric:tabular-nums}
 .charge-live-line .dot{color:var(--muted)}
@@ -1703,8 +1704,8 @@ DICT['清除停车记录']='Clear parking note';DICT['停车位置照片']='Park
     <p class="charge-eta-line" id="chargeEtaLine" style="display:none"></p>
     <div class="charge-limit-row"><span>充电限制：<b id="chargeLimitVal">--</b></span><span class="sep">·</span><span id="chargeLimitState">等真实数据</span></div>
     <div class="charge-slider-wrap">
-      <input type="range" class="charge-slider" id="chargeLimitSlider" min="50" max="100" step="1" value="80" disabled aria-label="拖动设置充电上限">
-      <div class="charge-ticks"><span class="tick-50">50%</span><span class="tick-80">80%</span><span class="tick-100">100%</span></div>
+      <input type="range" class="charge-slider" id="chargeLimitSlider" min="0" max="100" step="1" value="80" disabled aria-label="拖动设置充电上限">
+      <div class="charge-ticks"><span class="tick-0">0%</span><span class="tick-50">50%</span><span class="tick-80">80%</span><span class="tick-100">100%</span></div>
     </div>
     <div class="charge-live-line" id="chargeLiveLine">
       <span id="chargePower">-- kW</span><span class="dot">·</span><span id="chargeRate">--</span><span class="dot">·</span><span id="chargeAdded">--</span><span class="dot">·</span><span id="chargeRangeAdded">--</span><span class="dot">·</span><span id="chargeCost">费用 —</span>
@@ -5761,7 +5762,7 @@ function renderChargeCard(data){
       :(lim!=null&&isFinite(lim)?Math.max(50,Math.min(100,lim)):Number(slider.value));
     if(!chargeSliderBusy&&lim!=null&&isFinite(lim))slider.value=shownLim;
     slider.disabled=lim==null||!isFinite(lim);
-    const fillPct=lvl!=null&&isFinite(lvl)?Math.max(0,Math.min(100,(lvl-50)/50*100)):0;
+    const fillPct=lvl!=null&&isFinite(lvl)?Math.max(0,Math.min(100,lvl)):0; // v379 0-100 全刻度
     slider.style.setProperty('--charge-track',
       'linear-gradient(90deg,var(--green) 0 '+fillPct+'%,rgba(128,128,128,.25) '+fillPct+'% 100%)');
   }
@@ -5828,13 +5829,14 @@ document.addEventListener('DOMContentLoaded',function(){
   if(slider){
     slider.addEventListener('input',function(){
       chargeSliderBusy=true;
+      if(Number(slider.value)<50)slider.value=50; // 刻度0-100，车辆上限最低50%
       const el=document.getElementById('chargeLimitVal');
       if(el)el.textContent=slider.value+'%';
       const tip=document.getElementById('chargeTip80');
       if(tip)tip.style.display=Number(slider.value)>80?'':'none';
     });
     slider.addEventListener('change',async function(){
-      const percent=Number(slider.value);
+      const percent=Math.max(50,Math.min(100,Number(slider.value))); slider.value=percent;
       const restore=()=>{chargeSliderBusy=false;
         if(window.__lastStatus)renderChargeCard(window.__lastStatus);};
       if(!getDataConfigSafe()){showToast('未连接车辆，先连接 Tesla 或填家人授权码');restore();return;}
