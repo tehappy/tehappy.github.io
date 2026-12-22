@@ -1137,7 +1137,7 @@ DICT['清除停车记录']='Clear parking note';DICT['停车位置照片']='Park
   DICT['云备份（自动）']='Cloud backup (automatic)';
   DICT['登录账号后，本机资料会自动加密备份到你的账号；删掉 App 重装后，登录同一账号会自动恢复，不用记密码。授权码和登录不备份。']='Once signed in, your on-device data is automatically backed up encrypted to your account. After reinstalling, sign in to the same account and it restores automatically — no password to remember. Access codes and login are never backed up.';
   DICT['立即备份']='Back up now';DICT['从云端恢复']='Restore from cloud';DICT['删除云备份']='Delete cloud backup';
-  DICT['生成副驾驶人员授权码']='Create co-driver code';DICT['生成中…']='Creating…';
+  DICT['生成副驾驶人员授权码']='Create co-driver code';DICT['车主登录']='Owner login';DICT['车主在 Tesla 官网页面登录，副驾驶人员授权码由车主生成，一人一个，只储存在本机。']='The owner signs in on Tesla\'s official website. Co-driver codes are created by the owner, one per person, and stored only on this phone.';DICT['生成中…']='Creating…';
   DICT['复制授权码']='Copy code';DICT['我已保存，隐藏']='Saved — hide it';
   DICT['只有车主能添加或删除副驾驶人员。']='Only the car owner can add or remove co-drivers.';
   DICT['授权码只显示这一次，私下发给副驾驶人员，不要发到群里。副驾驶人员填入后看同一台车，不用再连接 Tesla。丢了就删除这位副驾驶人员，再重新生成。']='This code is shown only once. Send it to the co-driver privately, not in a group chat. They enter it to see the same car — no need to connect Tesla again. If lost, remove that person and create a new code.';
@@ -2036,34 +2036,6 @@ DICT['清除停车记录']='Clear parking note';DICT['停车位置照片']='Park
     <p class="hint">提醒靠手机通知推送：先在保养面板点「开启手机通知」，副驾驶人员也要在自己手机上开启。车睡着时读不到状态，不会为提醒去唤醒车；下次车醒来被读到时才提醒，所以可能晚一点。每类提醒 6 小时最多推一次，恢复正常后清掉。</p>
     <div class="row-item"><div><div class="t">充电完成 / 胎压低 / 到家离家<span class="deploy-badge">部署中</span></div><div class="s">还没开通</div></div><div class="v">部署中</div></div>
   </div>
-  <div class="panel" id="familyPanel">
-    <div class="panel-head"><span class="icon-tile big tone-green"><svg class="ic"><use href="#i-shield"/></svg></span><h3>副驾驶权限</h3></div>
-    <p class="state" id="familyState">副驾驶人员每人一个授权码，看同一台车。</p>
-    <div id="familyList"></div>
-    <div id="familyManage" hidden>
-      <input class="maint-input" id="familyNameInput" type="text" maxlength="30" autocomplete="off" placeholder="副驾驶人员称呼，如：老婆、爸爸" aria-label="副驾驶人员称呼，如：老婆、爸爸">
-      <div class="family-perm-box">
-        <p class="state">给他的权限（车主选择，之后随时能改）</p>
-        <div class="sched-row"><span class="grow">常用组合</span><select id="familyPermPreset" aria-label="常用组合"><option value="daily" selected>日常使用</option><option value="view">只看车</option><option value="full">完全控制</option><option value="custom">自己勾选</option></select></div>
-        <div class="family-perm-grid" id="familyNewPerms"></div>
-        <p class="hint">SOS 通知和救援解锁始终保留，不能关。敏感操作就算打开，每次也要在他自己手机上确认。</p>
-      </div>
-      <div class="btns" style="margin-top:10px"><button class="btn primary wide" id="familyCreateBtn" type="button"><span class="row">生成副驾驶人员授权码</span></button></div>
-      <div class="family-code-box" id="familyCodeBox" hidden>
-        <p class="state" id="familyCodeName"></p>
-        <input class="maint-input" id="familyCodeInput" type="text" readonly autocomplete="off" aria-label="副驾驶人员授权码">
-        <p class="hint">授权码只显示这一次，私下发给副驾驶人员，不要发到群里。副驾驶人员填入后看同一台车，不用再连接 Tesla。丢了就删除这位副驾驶人员，再重新生成。</p>
-        <div class="btns" style="margin-top:10px">
-          <button class="btn" id="familyCodeCopyBtn" type="button"><span class="row">复制授权码</span></button>
-          <button class="btn" id="familyCodeHideBtn" type="button"><span class="row">我已保存，隐藏</span></button>
-        </div>
-      </div>
-    </div>
-    <p class="hint" id="familyManageHint" hidden>只有车主能添加或删除副驾驶人员。</p>
-    <div class="btns" style="margin-top:10px"><button class="btn" id="familyRefreshBtn"><span class="row">刷新副驾驶人员列表</span></button></div>
-    <p class="hint">SOS 和忘关提醒会推送给已开启通知的副驾驶人员。权限由车主逐人选择，保存后立刻生效；没打开的功能在他的 App 里直接不显示。已生成的授权码不在这里显示；删除副驾驶人员后，他的授权码立刻失效。</p>
-  </div>
-
   <div class="panel" id="ownerAdminPanel" hidden>
     <div class="panel-head"><span class="icon-tile big tone-blue"><svg class="ic"><use href="#i-key"/></svg></span><h3>车主主号（超级账号）</h3></div>
     <p class="state" id="ownerAdminState">只有你能看到。生成车主主号后，车主自己生成副驾驶人员码。</p>
@@ -2560,7 +2532,7 @@ DICT['清除停车记录']='Clear parking note';DICT['停车位置照片']='Park
 <section id="data-settings" class="data-settings">
   <div class="sec-head"><h2>数据接入</h2><span>真实数据 · 直接控制</span></div>
   <div class="panel">
-    <div class="panel-head"><span class="icon-tile big tone-blue"><svg class="ic"><use href="#i-key"/></svg></span><h3>连接真实数据</h3></div>
+    <div class="panel-head"><span class="icon-tile big tone-blue"><svg class="ic"><use href="#i-key"/></svg></span><h3>车主登录</h3></div>
     <p class="state" id="dataStateText">车主不用授权码：点下面「连接我的 Tesla」，用自己的 Tesla 账号登录即可。副驾驶人员填车主给的副驾驶人员授权码。</p>
     <div class="fields">
       <input id="dataServerUrl" type="hidden" value="https://tehappy.sam-he1975.workers.dev">
@@ -2573,7 +2545,34 @@ DICT['清除停车记录']='Clear parking note';DICT['停车位置照片']='Park
       <button class="btn" id="revokeLegacyCodeBtn" type="button" style="display:none">取消旧车主授权码</button>
       <button class="btn" id="clearDataConfigBtn" type="button">清除本机设置</button>
     </div>
-    <p class="hint">车主在 Tesla 官网页面登录，TeHappy 看不到你的 Tesla 密码。副驾驶人员授权码一人一个，只保存在本机。</p>
+    <p class="hint">车主在 Tesla 官网页面登录，副驾驶人员授权码由车主生成，一人一个，只储存在本机。</p>
+  <div class="panel" id="familyPanel" style="margin:14px 0">
+    <div class="panel-head"><span class="icon-tile big tone-green"><svg class="ic"><use href="#i-shield"/></svg></span><h3>副驾驶权限</h3></div>
+    <p class="state" id="familyState">副驾驶人员每人一个授权码，看同一台车。</p>
+    <div id="familyList"></div>
+    <div id="familyManage" hidden>
+      <input class="maint-input" id="familyNameInput" type="text" maxlength="30" autocomplete="off" placeholder="副驾驶人员称呼，如：老婆、爸爸" aria-label="副驾驶人员称呼，如：老婆、爸爸">
+      <div class="family-perm-box">
+        <p class="state">给他的权限（车主选择，之后随时能改）</p>
+        <div class="sched-row"><span class="grow">常用组合</span><select id="familyPermPreset" aria-label="常用组合"><option value="daily" selected>日常使用</option><option value="view">只看车</option><option value="full">完全控制</option><option value="custom">自己勾选</option></select></div>
+        <div class="family-perm-grid" id="familyNewPerms"></div>
+        <p class="hint">SOS 通知和救援解锁始终保留，不能关。敏感操作就算打开，每次也要在他自己手机上确认。</p>
+      </div>
+      <div class="btns" style="margin-top:10px"><button class="btn primary wide" id="familyCreateBtn" type="button"><span class="row">生成副驾驶人员授权码</span></button></div>
+      <div class="family-code-box" id="familyCodeBox" hidden>
+        <p class="state" id="familyCodeName"></p>
+        <input class="maint-input" id="familyCodeInput" type="text" readonly autocomplete="off" aria-label="副驾驶人员授权码">
+        <p class="hint">授权码只显示这一次，私下发给副驾驶人员，不要发到群里。副驾驶人员填入后看同一台车，不用再连接 Tesla。丢了就删除这位副驾驶人员，再重新生成。</p>
+        <div class="btns" style="margin-top:10px">
+          <button class="btn" id="familyCodeCopyBtn" type="button"><span class="row">复制授权码</span></button>
+          <button class="btn" id="familyCodeHideBtn" type="button"><span class="row">我已保存，隐藏</span></button>
+        </div>
+      </div>
+    </div>
+    <p class="hint" id="familyManageHint" hidden>只有车主能添加或删除副驾驶人员。</p>
+    <div class="btns" style="margin-top:10px"><button class="btn" id="familyRefreshBtn"><span class="row">刷新副驾驶人员列表</span></button></div>
+    <p class="hint">SOS 和忘关提醒会推送给已开启通知的副驾驶人员。权限由车主逐人选择，保存后立刻生效；没打开的功能在他的 App 里直接不显示。已生成的授权码不在这里显示；删除副驾驶人员后，他的授权码立刻失效。</p>
+  </div>
     <h3 id="cloudBackupHead">云备份（自动）</h3>
     <p class="hint">登录账号后，本机资料会自动加密备份到你的账号；删掉 App 重装后，登录同一账号会自动恢复，不用记密码。授权码和登录不备份。</p>
     <div class="actions">
@@ -2598,7 +2597,7 @@ DICT['清除停车记录']='Clear parking note';DICT['停车位置照片']='Park
 </section>
 <script>
 // v363 首次安装：还没连接（无本机配置）或已登录但还没拿到真实数据时，
-// 把「连接真实数据」登录块移到页头最上面，新车主一打开就看到；拿到真实
+// 把「车主登录」登录块移到页头最上面，新车主一打开就看到；拿到真实
 // 数据后由 finishFirstConnect() 移回下面数据接入原位。已连接的老用户
 // （有配置且不在等待真实数据）不移动，页面和原来一样。
 (function(){
@@ -2617,7 +2616,7 @@ DICT['清除停车记录']='Clear parking note';DICT['停车位置照片']='Park
     var panel=sec.querySelector('.panel');
     if(!panel)return;
     var nodes=[],n=panel.firstElementChild;
-    while(n&&n!==cloud){nodes.push(n);n=n.nextElementSibling;}
+    while(n&&n!==cloud){if(n.id!=='familyPanel')nodes.push(n);n=n.nextElementSibling;}
     if(!nodes.length)return;
     var top=document.createElement('section');
     top.id='firstConnectTop';top.className='data-settings';top.style.marginTop='0';
@@ -7243,7 +7242,9 @@ function finishFirstConnect(){
   var src=top.querySelector('.panel');
   if(!panel||!src){top.remove();window.__firstConnectTop=false;return;}
   var h=top.offsetHeight;
-  while(src.firstElementChild)panel.insertBefore(src.firstElementChild,cloud);
+  var fam=document.getElementById('familyPanel');
+  var ref=(fam&&fam.parentElement===panel)?fam:cloud;
+  while(src.firstElementChild)panel.insertBefore(src.firstElementChild,ref);
   var bottomHead=sec.querySelector('.sec-head');
   if(bottomHead)bottomHead.style.display='';
   top.remove();window.__firstConnectTop=false;
