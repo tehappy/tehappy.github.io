@@ -668,6 +668,14 @@ body:not(.dash-exit) .dash01-bottom{padding-right:215px}
 .grid .card-head .label{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;font-size:15px;line-height:1.3}
 .grid .card-head .tag{flex:0 0 auto;margin-left:auto;white-space:nowrap;font-size:11.5px;font-weight:600;line-height:1.35;padding:2px 7px;border-radius:999px;text-align:center}
 @media(max-width:400px){.grid .card{padding:12px}.grid .card-head{gap:4px}.grid .card-head .icon-tile{width:30px;height:30px;border-radius:9px}.grid .card-head .icon-tile .ic{width:20px;height:20px}.grid .card-head .label{font-size:14px}.grid .card-head .tag{font-size:10px;padding:1px 5px}}
+
+/* v368 充电/空调/位置/里程四卡：大字统一字号，注文逐项分行、贴在大字下方不再沉底 */
+.grid .card.stat-card{padding:14px}
+.grid .card.stat-card .big-num{font-size:27px;line-height:1.2;min-height:33px;margin:12px 0 6px;overflow-wrap:anywhere}
+.grid .card.stat-card .big-num small{font-size:14px}
+.grid .card.stat-card .note{margin-top:0;padding-top:0;font-size:14px;line-height:1.55;white-space:pre-line;font-variant-numeric:tabular-nums;min-height:65px}
+@media(max-width:760px){.grid .card.stat-card .big-num{font-size:24px;min-height:30px}}
+@media(max-width:400px){.grid .card.stat-card{padding:12px}.grid .card.stat-card .note{font-size:13.5px;min-height:63px}}
 </style>
 <script>
 /* 单位按浏览器语言地区判断：CA CAD+km / US USD+mile+°F / MX MXN+km / GB GBP+mile / 欧洲 EUR+km+bar。
@@ -1452,10 +1460,10 @@ DICT['清除停车记录']='Clear parking note';DICT['停车位置照片']='Park
     <div class="card"><div class="card-head"><span class="icon-tile tone-green"><svg class="ic"><use href="#i-battery"/></svg></span><span class="label">电量</span><span class="tag" data-live-tag>示例</span></div><div class="big-num" id="cardBattery">--<small> %</small></div><div class="note" id="cardBatteryNote">等真实数据</div></div>
     <div class="card"><div class="card-head"><span class="icon-tile tone-blue"><svg class="ic"><use href="#i-route"/></svg></span><span class="label">续航</span><span class="tag" data-live-tag>示例</span></div><div class="big-num" id="cardRange">--<small> km</small></div><div class="note" id="cardRangeNote">等真实数据</div></div>
     <div class="card" style="grid-column:1/-1;padding:14px 16px"><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px"><div style="background:var(--surface2);border-radius:14px;padding:10px 4px;text-align:center;min-width:0"><div id="rangeAt100" style="font-size:19px;font-weight:720;font-variant-numeric:tabular-nums;white-space:nowrap">--</div><div style="font-size:13px;color:var(--muted);margin-top:3px">100% 约</div></div><div style="background:var(--surface2);border-radius:14px;padding:10px 4px;text-align:center;min-width:0"><div id="rangeAt80" style="font-size:19px;font-weight:720;font-variant-numeric:tabular-nums;white-space:nowrap">--</div><div style="font-size:13px;color:var(--muted);margin-top:3px">80% 约</div></div><div style="background:var(--surface2);border-radius:14px;padding:10px 4px;text-align:center;min-width:0"><div id="rangeAt20" style="font-size:19px;font-weight:720;font-variant-numeric:tabular-nums;white-space:nowrap">--</div><div style="font-size:13px;color:var(--muted);margin-top:3px">剩 20% 约</div></div></div><div class="note" id="rangeLevelsNote" style="margin-top:10px">按当前电量续航推算，官方标定 <span data-km="542">542 km</span>，实际受温度和速度影响。</div></div>
-    <div class="card"><div class="card-head"><span class="icon-tile tone-amber"><svg class="ic"><use href="#i-plug"/></svg></span><span class="label">充电</span><span class="tag" data-live-tag>示例</span></div><div class="big-num txt" id="cardCharging">--</div><div class="note" id="cardChargingNote">等真实数据</div></div>
-    <div class="card"><div class="card-head"><span class="icon-tile tone-cyan"><svg class="ic"><use href="#i-wind"/></svg></span><span class="label">空调</span><span class="tag" data-live-tag>示例</span></div><div class="big-num" id="cardClimate">--<small> °C</small></div><div class="note" id="cardClimateNote">等真实数据</div></div>
-    <div class="card"><div class="card-head"><span class="icon-tile tone-red"><svg class="ic"><use href="#i-pin"/></svg></span><span class="label">位置</span><span class="tag" data-live-tag>示例</span></div><div class="big-num txt" id="cardLocation">--</div><div class="note" id="cardLocationNote">等真实数据</div></div>
-    <div class="card"><div class="card-head"><span class="icon-tile tone-graphite"><svg class="ic"><use href="#i-gauge"/></svg></span><span class="label">里程</span><span class="tag" data-live-tag>示例</span></div><div class="big-num txt" id="cardOdometer">--<small> km</small></div><div class="note" id="cardOdometerNote">等真实数据</div></div>
+    <div class="card stat-card"><div class="card-head"><span class="icon-tile tone-amber"><svg class="ic"><use href="#i-plug"/></svg></span><span class="label">充电</span><span class="tag" data-live-tag>示例</span></div><div class="big-num txt" id="cardCharging">--</div><div class="note" id="cardChargingNote">等真实数据</div></div>
+    <div class="card stat-card"><div class="card-head"><span class="icon-tile tone-cyan"><svg class="ic"><use href="#i-wind"/></svg></span><span class="label">空调</span><span class="tag" data-live-tag>示例</span></div><div class="big-num" id="cardClimate">--<small> °C</small></div><div class="note" id="cardClimateNote">等真实数据</div></div>
+    <div class="card stat-card"><div class="card-head"><span class="icon-tile tone-red"><svg class="ic"><use href="#i-pin"/></svg></span><span class="label">位置</span><span class="tag" data-live-tag>示例</span></div><div class="big-num txt" id="cardLocation">--</div><div class="note" id="cardLocationNote">等真实数据</div></div>
+    <div class="card stat-card"><div class="card-head"><span class="icon-tile tone-graphite"><svg class="ic"><use href="#i-gauge"/></svg></span><span class="label">里程</span><span class="tag" data-live-tag>示例</span></div><div class="big-num txt" id="cardOdometer">--<small> km</small></div><div class="note" id="cardOdometerNote">等真实数据</div></div>
   <div class="panel tire-panel">
     <div class="panel-head"><span class="icon-tile big tone-graphite"><svg class="ic"><use href="#i-tire"/></svg></span><h3>轮胎气压</h3></div>
     <div class="tire-grid">
@@ -6684,23 +6692,23 @@ function applyLiveStatus(data,stale){
     ?charging.minutes_to_full_charge:(charging.time_to_full_hours?charging.time_to_full_hours*60:null);
   if(etaMin!==null)chargingNotes.push('距上限约 '+(etaMin>180?(etaMin/60).toFixed(1)+' 小时':Math.round(etaMin)+' 分钟'));
   document.getElementById('cardChargingNote').textContent=
-    chargingNotes.join(' · ')||'充电状态来自 Tesla 官方';
+    chargingNotes.join('\n')||'充电状态来自 Tesla 官方';
   setMetric('cardClimate',TU.tempVal(climate.inside_temp_c),'°'+TU.temp);
   document.getElementById('cardClimateNote').textContent=
-    boolText(climate.is_climate_on??climate.is_on,'空调开','空调关')+
-    ' · 车外 '+TU.fmtTemp(climate.outside_temp_c)+
-    (climate.driver_temp_setting_c!==null&&climate.driver_temp_setting_c!==undefined
-      ?' · 设定 '+TU.fmtTemp(climate.driver_temp_setting_c):'');
+    [boolText(climate.is_climate_on??climate.is_on,'空调开','空调关'),
+     '车外 '+TU.fmtTemp(climate.outside_temp_c)]
+    .concat(climate.driver_temp_setting_c!==null&&climate.driver_temp_setting_c!==undefined
+      ?['设定 '+TU.fmtTemp(climate.driver_temp_setting_c)]:[]).join('\n');
   const hasLocation=location.latitude!==null&&location.latitude!==undefined&&
     location.longitude!==null&&location.longitude!==undefined;
   document.getElementById('cardLocation').textContent=hasLocation?'已定位':'位置未知';
   const locAgeMs=location.updated_at?Date.now()-Date.parse(location.updated_at):0;
   document.getElementById('cardLocationNote').textContent=hasLocation
-    ?location.latitude+', '+location.longitude+' · '+
+    ?location.latitude+',\n'+location.longitude+'\n'+
       boolText(security.locked,'已锁车','未锁车')+' · '+
       boolText(security.sentry_mode,'哨兵开','哨兵关')+
       (locAgeMs>120000&&typeof fmtDataTime==='function'
-        ?' · 位置更新 '+fmtDataTime(location.updated_at):'')
+        ?'\n位置更新 '+fmtDataTime(location.updated_at):'')
     :'Tesla 暂未返回位置';
   setMetric('cardOdometer',
     vehicle.odometer_km===null||vehicle.odometer_km===undefined
