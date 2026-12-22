@@ -897,6 +897,15 @@ DICT['清除停车记录']='Clear parking note';DICT['停车位置照片']='Park
   DICT['超级账号']='Super account';DICT['车主主号']='Car owner';
   DICT['已连接 Tesla']='Tesla connected';DICT['还没连接 Tesla']='Tesla not connected yet';
   DICT['取消旧车主授权码']='Cancel old owner code';
+  DICT['本机资料搬家']='Move my data';
+  DICT['导出本机资料']='Export my data';
+  DICT['导入本机资料']='Import my data';
+  DICT['把这台手机填的资料（保养、急救资料、常用地点、路线和历史记录、停车记录）导出成一个文件，再到新 App 导入。授权码和登录不会导出。充电和开车记录在账号里，登录后自动回来，不用搬。']='Export the data saved on this phone (maintenance, emergency info, saved places, routes and history, parking note) to a file, then import it in the new app. Codes and login are never exported. Charging and driving records stay with your account and return after login.';
+  DICT['导入会覆盖这台手机现在的本机资料，历史记录会合并。确定导入吗？']='Import will overwrite the data on this phone; history lists will be merged. Continue?';
+  DICT['✅ 本机资料已导出']='✅ Data exported';
+  DICT['✅ 本机资料已导入，重新打开 App 生效']='✅ Data imported. Reopen the app to apply.';
+  DICT['这个文件不是 TeHappy 本机资料']='This file is not TeHappy data';
+  DICT['导入没成功，请再试一次']='Import failed. Please try again.';
   DICT['取消旧车主授权码？取消后旧码立刻失效，Tesla 登录和家人授权码不受影响。']='Cancel the old owner code? It stops working right away. Tesla sign-in and family codes are not affected.';
   DICT['✅ 旧车主授权码已取消，Tesla 登录和家人授权码不受影响。']='✅ Old owner code cancelled. Tesla sign-in and family codes are not affected.';
   DICT['取消中…']='Cancelling…';
@@ -2115,6 +2124,14 @@ DICT['清除停车记录']='Clear parking note';DICT['停车位置照片']='Park
       <button class="btn" id="clearDataConfigBtn" type="button">清除本机设置</button>
     </div>
     <p class="hint">车主在 Tesla 官网页面登录，TeHappy 看不到你的 Tesla 密码。家人授权码一人一个，只保存在本机。</p>
+    <h3>本机资料搬家</h3>
+    <p class="hint">把这台手机填的资料（保养、急救资料、常用地点、路线和历史记录、停车记录）导出成一个文件，再到新 App 导入。授权码和登录不会导出。充电和开车记录在账号里，登录后自动回来，不用搬。</p>
+    <div class="actions">
+      <button class="btn" id="exportLocalBtn" type="button">导出本机资料</button>
+      <button class="btn" id="importLocalBtn" type="button">导入本机资料</button>
+      <input id="importLocalInput" type="file" accept="application/json,.json" style="display:none">
+    </div>
+    <p class="state" id="localDataState"></p>
     <div class="fields">
       <label>语言 Language<select id="langSelect" style="width:100%;max-width:100%;min-width:0;box-sizing:border-box;min-height:48px;font-size:16px"><option value="auto">跟随手机 Follow phone</option><option value="zh">简体中文 Simplified</option><option value="zh-Hant">繁體中文 Traditional</option><option value="en">English 英文</option></select></label>
     </div>
@@ -8669,6 +8686,56 @@ menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.style.
   });
   showNote();
   window.__findCar={havM:havM,bearing:bearing,fmtDist:fmtDist,angDiff:angDiff,smoothAngle:smoothAngle};
+})();
+</script>
+
+<script>
+// v329 本机资料导出/导入（网页版 -> 原生 App 搬家）。白名单，绝不导出授权码/session/推送。
+(function(){
+  var KEYS=['tehappy-maintenance-profile','tehappy-last-service','tehappy-maint-snooze','tehappy-maint-notified','tehappy-emergency-profile-v1','tehappy-places','tehappy-routes','tehappy-nav-history','tehappy-roadtrip-history','tehappy-roadtrip-hidden','tehappy-parking-note-v1','tehappy-alert-settings','tehappy-comfort','tehappy-buy-price','tehappy-resale-price','tehappy-lang'];
+  var MERGE={'tehappy-places':10,'tehappy-routes':50,'tehappy-nav-history':20,'tehappy-roadtrip-history':20,'tehappy-roadtrip-hidden':200,'tehappy-comfort':6};
+  function $(id){return document.getElementById(id);}
+  function state(t){var el=$('localDataState');if(el)el.textContent=t;}
+  $('exportLocalBtn').addEventListener('click',async function(){
+    var data={};KEYS.forEach(function(k){var v=localStorage.getItem(k);if(v!==null)data[k]=v;});
+    var payload=JSON.stringify({app:'TeHappy',type:'local-data',version:1,exportedAt:new Date().toISOString(),data:data},null,2);
+    var name='TeHappy本机资料.json';
+    var file=new File([payload],name,{type:'application/json'});
+    try{
+      if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});}
+      else{var a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},4000);}
+      state('✅ 本机资料已导出');showToast('✅ 本机资料已导出');
+    }catch(e){if(e&&e.name==='AbortError')return;state('导入没成功，请再试一次');}
+  });
+  $('importLocalBtn').addEventListener('click',function(){$('importLocalInput').click();});
+  $('importLocalInput').addEventListener('change',function(){
+    var f=this.files&&this.files[0];this.value='';if(!f)return;
+    if(f.size>5*1024*1024){state('这个文件不是 TeHappy 本机资料');return;}
+    f.text().then(function(text){
+      var obj;try{obj=JSON.parse(text);}catch(e){state('这个文件不是 TeHappy 本机资料');return;}
+      if(!obj||obj.app!=='TeHappy'||obj.type!=='local-data'||!obj.data||typeof obj.data!=='object'){state('这个文件不是 TeHappy 本机资料');return;}
+      var entries=Object.keys(obj.data).filter(function(k){return KEYS.indexOf(k)>=0&&typeof obj.data[k]==='string'&&obj.data[k].length<2*1024*1024;});
+      if(!entries.length){state('这个文件不是 TeHappy 本机资料');return;}
+      if(!confirm('导入会覆盖这台手机现在的本机资料，历史记录会合并。确定导入吗？'))return;
+      try{
+        entries.forEach(function(k){
+          var incoming=obj.data[k];
+          if(MERGE[k]){
+            var a=[],b=[];try{a=JSON.parse(incoming)||[];}catch(e){}
+            try{b=JSON.parse(localStorage.getItem(k)||'[]')||[];}catch(e){}
+            if(Array.isArray(a)&&Array.isArray(b)){
+              var seen={},merged=[];
+              a.concat(b).forEach(function(x){var id=JSON.stringify(x);if(!seen[id]){seen[id]=1;merged.push(x);}});
+              localStorage.setItem(k,JSON.stringify(merged.slice(0,MERGE[k])));return;
+            }
+          }
+          if(k==='tehappy-parking-note-v1'){var n=JSON.parse(incoming);if(n.photo&&!/^data:image\//.test(n.photo))delete n.photo;incoming=JSON.stringify(n);}
+          localStorage.setItem(k,incoming);
+        });
+        state('✅ 本机资料已导入，重新打开 App 生效');showToast('✅ 本机资料已导入，重新打开 App 生效');
+      }catch(e){state('导入没成功，请再试一次');}
+    }).catch(function(){state('导入没成功，请再试一次');});
+  });
 })();
 </script>
 </body>
