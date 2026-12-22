@@ -905,6 +905,11 @@ DICT['清除停车记录']='Clear parking note';DICT['停车位置照片']='Park
   DICT['✅ 本机资料已导出']='✅ Data exported';
   DICT['✅ 本机资料已导入，重新打开 App 生效']='✅ Data imported. Reopen the app to apply.';
   DICT['这个文件不是 TeHappy 本机资料']='This file is not TeHappy data';
+  DICT['请选择导出的本机资料文件']='Choose the exported data file';
+  DICT['正在读取文件…']='Reading file…';
+  DICT['确认导入']='Confirm import';
+  DICT['已取消导入']='Import cancelled';
+  DICT['导入没成功，请再试一次']='Import failed, please try again';
   DICT['导入没成功，请再试一次']='Import failed. Please try again.';
   DICT['取消旧车主授权码？取消后旧码立刻失效，Tesla 登录和家人授权码不受影响。']='Cancel the old owner code? It stops working right away. Tesla sign-in and family codes are not affected.';
   DICT['✅ 旧车主授权码已取消，Tesla 登录和家人授权码不受影响。']='✅ Old owner code cancelled. Tesla sign-in and family codes are not affected.';
@@ -2129,7 +2134,8 @@ DICT['清除停车记录']='Clear parking note';DICT['停车位置照片']='Park
     <div class="actions">
       <button class="btn" id="exportLocalBtn" type="button">导出本机资料</button>
       <button class="btn" id="importLocalBtn" type="button">导入本机资料</button>
-      <input id="importLocalInput" type="file" accept="application/json,.json" style="display:none">
+      <button class="btn primary" id="importConfirmBtn" type="button" style="display:none">确认导入</button>
+      <input id="importLocalInput" type="file" accept=".json,application/json,text/plain,*/*" style="position:absolute;opacity:0;width:1px;height:1px;overflow:hidden">
     </div>
     <p class="state" id="localDataState"></p>
     <div class="fields">
@@ -8707,34 +8713,53 @@ menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.style.
       state('✅ 本机资料已导出');showToast('✅ 本机资料已导出');
     }catch(e){if(e&&e.name==='AbortError')return;state('导入没成功，请再试一次');}
   });
-  $('importLocalBtn').addEventListener('click',function(){$('importLocalInput').click();});
+  var pendingImport=null;
+  function fail(t){state(t);showToast(t);}
+  $('importLocalBtn').addEventListener('click',function(){
+    pendingImport=null;$('importConfirmBtn').style.display='none';
+    state('请选择导出的本机资料文件');showToast('请选择导出的本机资料文件');
+    $('importLocalInput').click();
+  });
+  $('importLocalInput').addEventListener('cancel',function(){state('已取消导入');});
   $('importLocalInput').addEventListener('change',function(){
-    var f=this.files&&this.files[0];this.value='';if(!f)return;
-    if(f.size>5*1024*1024){state('这个文件不是 TeHappy 本机资料');return;}
-    f.text().then(function(text){
-      var obj;try{obj=JSON.parse(text);}catch(e){state('这个文件不是 TeHappy 本机资料');return;}
-      if(!obj||obj.app!=='TeHappy'||obj.type!=='local-data'||!obj.data||typeof obj.data!=='object'){state('这个文件不是 TeHappy 本机资料');return;}
+    var f=this.files&&this.files[0];this.value='';
+    if(!f){state('已取消导入');return;}
+    state('正在读取文件…');showToast('正在读取文件…');
+    if(f.size>5*1024*1024){fail('这个文件不是 TeHappy 本机资料');return;}
+    var read=(f.text?f.text():new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(r.result);};r.onerror=rej;r.readAsText(f);}));
+    read.then(function(text){
+      var obj;try{obj=JSON.parse(text);}catch(e){fail('这个文件不是 TeHappy 本机资料');return;}
+      if(!obj||obj.app!=='TeHappy'||obj.type!=='local-data'||!obj.data||typeof obj.data!=='object'){fail('这个文件不是 TeHappy 本机资料');return;}
       var entries=Object.keys(obj.data).filter(function(k){return KEYS.indexOf(k)>=0&&typeof obj.data[k]==='string'&&obj.data[k].length<2*1024*1024;});
-      if(!entries.length){state('这个文件不是 TeHappy 本机资料');return;}
-      if(!confirm('导入会覆盖这台手机现在的本机资料，历史记录会合并。确定导入吗？'))return;
-      try{
-        entries.forEach(function(k){
-          var incoming=obj.data[k];
-          if(MERGE[k]){
-            var a=[],b=[];try{a=JSON.parse(incoming)||[];}catch(e){}
-            try{b=JSON.parse(localStorage.getItem(k)||'[]')||[];}catch(e){}
-            if(Array.isArray(a)&&Array.isArray(b)){
-              var seen={},merged=[];
-              a.concat(b).forEach(function(x){var id=JSON.stringify(x);if(!seen[id]){seen[id]=1;merged.push(x);}});
-              localStorage.setItem(k,JSON.stringify(merged.slice(0,MERGE[k])));return;
-            }
+      if(!entries.length){fail('这个文件不是 TeHappy 本机资料');return;}
+      pendingImport={obj:obj,entries:entries};
+      var msg='已读到 '+entries.length+' 项资料。导入会覆盖这台手机现在的本机资料，历史记录会合并。点「确认导入」继续。';
+      state(msg);showToast(msg);
+      $('importConfirmBtn').style.display='';
+      $('importConfirmBtn').scrollIntoView({block:'center'});
+    }).catch(function(){fail('导入没成功，请再试一次');});
+  });
+  $('importConfirmBtn').addEventListener('click',function(){
+    if(!pendingImport){fail('导入没成功，请再试一次');return;}
+    var obj=pendingImport.obj,entries=pendingImport.entries;
+    try{
+      entries.forEach(function(k){
+        var incoming=obj.data[k];
+        if(MERGE[k]){
+          var a=[],b=[];try{a=JSON.parse(incoming)||[];}catch(e){}
+          try{b=JSON.parse(localStorage.getItem(k)||'[]')||[];}catch(e){}
+          if(Array.isArray(a)&&Array.isArray(b)){
+            var seen={},merged=[];
+            a.concat(b).forEach(function(x){var id=JSON.stringify(x);if(!seen[id]){seen[id]=1;merged.push(x);}});
+            localStorage.setItem(k,JSON.stringify(merged.slice(0,MERGE[k])));return;
           }
-          if(k==='tehappy-parking-note-v1'){var n=JSON.parse(incoming);if(n.photo&&!/^data:image\//.test(n.photo))delete n.photo;incoming=JSON.stringify(n);}
-          localStorage.setItem(k,incoming);
-        });
-        state('✅ 本机资料已导入，重新打开 App 生效');showToast('✅ 本机资料已导入，重新打开 App 生效');
-      }catch(e){state('导入没成功，请再试一次');}
-    }).catch(function(){state('导入没成功，请再试一次');});
+        }
+        if(k==='tehappy-parking-note-v1'){var n=JSON.parse(incoming);if(n.photo&&!/^data:image\//.test(n.photo))delete n.photo;incoming=JSON.stringify(n);}
+        localStorage.setItem(k,incoming);
+      });
+      pendingImport=null;$('importConfirmBtn').style.display='none';
+      state('✅ 本机资料已导入，重新打开 App 生效');showToast('✅ 本机资料已导入，重新打开 App 生效');
+    }catch(e){fail('导入没成功，请再试一次');}
   });
 })();
 </script>
