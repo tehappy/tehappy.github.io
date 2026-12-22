@@ -55,11 +55,11 @@ svg.ic.sm{width:16px;height:16px}svg.ic.lg{width:22px;height:22px}
 .hero{overflow:hidden}.hero img{width:calc(100% + 44px);max-width:none;display:block;margin:12px -22px 2px;height:auto;object-fit:cover;object-position:center;background:#050607}
 .battbar{height:8px;background:rgba(255,255,255,.2);border-radius:99px;overflow:hidden;margin:14px 0}
 .battbar i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#37b26d,#6fd598);border-radius:99px}
-.hero-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:6px 0 0}
+.hero-stats{display:grid;grid-template-columns:.92fr 1.08fr 1.25fr;gap:10px;padding:6px 0 0} /* v367 锁车栏加宽，哨兵·P档一行 */
 .hero-stats>div{border-top:1px solid rgba(255,255,255,.2);padding-top:10px;padding-bottom:2px}
 .hero-stats .num{font-size:24px;font-weight:650;font-variant-numeric:tabular-nums}
 .hero-stats .num small{font-size:13px;color:#ccd5de;font-weight:400}
-.hero-stats .lab{font-size:12.5px;color:#c2ccd6;display:flex;align-items:center;gap:5px;margin-top:2px}
+.hero-stats .lab{font-size:12.5px;color:#c2ccd6;display:flex;align-items:center;gap:5px;margin-top:2px;white-space:nowrap;min-width:0}.hero-stats .lab .ic{flex:0 0 auto}
 section{margin-top:26px;scroll-margin-top:16px}
 #safety,#modes,#snow,#audio,#charging{scroll-margin-top:16px}
 .sec-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0 2px 12px}
@@ -6652,7 +6652,7 @@ function applyLiveStatus(data,stale){
     boolText(security.locked,'已锁车','未锁车');
   document.getElementById('heroLockLabel').textContent=
     boolText(security.sentry_mode,'哨兵开','哨兵关')+
-    (location.shift_state?' · '+location.shift_state+'档':'');
+    (location.shift_state?'·'+location.shift_state+'档':'');
   document.getElementById('sentryState').textContent=
     '当前状态：'+boolText(security.sentry_mode,'哨兵开','哨兵关');
   document.getElementById('sentryOnBtn').classList.toggle('primary',security.sentry_mode===true);
