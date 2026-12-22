@@ -499,83 +499,85 @@ label.sched-row:has(>input[type=checkbox]){min-height:48px;margin:2px 0;cursor:p
 .dash-auto{color:rgba(255,255,255,.62);font-size:11.5px;line-height:1.35;margin-top:3px}
 @media(max-width:380px){.dash-panel{padding:14px 12px 12px;gap:10px}.dash-stat b{font-size:17px}.engine-choice{font-size:13px}.dash-info{font-size:15px;padding:9px 12px}}
 @media(orientation:landscape) and (min-height:561px){.dash-stats{grid-template-columns:repeat(6,minmax(0,1fr))}}
+#dashExitBtn{display:none!important}
 @media(orientation:landscape) and (max-height:560px){
-body{overflow:hidden}
-body header.hero,body nav.tabbar{display:none!important}
-body .dash-panel{position:fixed;inset:0;z-index:60;margin:0;border:1px solid rgba(255,255,255,.16);border-radius:18px;display:grid;grid-template-columns:minmax(250px,47%) minmax(92px,15%) minmax(190px,38%);grid-template-rows:36px minmax(0,1fr) 38px;grid-template-areas:"top top top" "gauge mid right" "bottom bottom bottom";align-items:stretch;column-gap:10px;row-gap:4px;padding:calc(env(safe-area-inset-top) + 4px) calc(env(safe-area-inset-right) + 14px) calc(env(safe-area-inset-bottom) + 4px) calc(env(safe-area-inset-left) + 14px);box-sizing:border-box;background:radial-gradient(55% 80% at 22% 55%,rgba(200,30,30,.20) 0%,transparent 58%),linear-gradient(155deg,#15181e 0%,#07090b 58%,#030405 100%)}
-.dash01-top{grid-area:top;display:flex;align-items:center;justify-content:space-between;gap:12px;color:rgba(255,255,255,.88);border-bottom:1px solid rgba(255,255,255,.07);padding:0 2px;min-width:0}
-.dash01-car{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:650;white-space:nowrap;overflow:hidden}
-.dash01-car .car-ic{font-size:19px;color:rgba(255,255,255,.75)}
-.dash01-dot{width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.65)}
-.dash01-clock{text-align:center;line-height:1.1}
-.dash01-clock b{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}
-.dash01-clock span{display:block;font-size:10.5px;color:rgba(255,255,255,.55)}
-.dash01-weather{display:flex;align-items:center;gap:9px;font-size:14px;white-space:nowrap}
-.dash01-signal{letter-spacing:1px;color:rgba(255,255,255,.8);font-size:12px}
-body .dash-gauge{grid-area:gauge;width:min(100%,calc(100vh - 92px));justify-self:center;align-self:center}
-body .dash-speed{font-size:min(17vh,76px)}
-body .dash-gauge-center{top:29%}
-.dash-gear{font-size:min(4.6vh,21px)}
-.dash-auto{font-size:min(2.7vh,12px)}
-body .dash-source,body .dash-info,body .dash-stats,body .dash-over{display:none!important}
-body .dash-warn{position:absolute;top:42px;left:50%;transform:translateX(-50%);width:auto;z-index:5;font-size:15px;padding:5px 16px}
-.dash01-mid{grid-area:mid;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;text-align:center;color:rgba(255,255,255,.78);min-width:0;padding:4px 0}
-.dash01-power{width:100%}
-.dash01-power .lab{font-size:12px;color:rgba(255,255,255,.62)}
-.dash01-power .val{font-size:min(4.8vh,22px);font-weight:750;color:#fff;font-variant-numeric:tabular-nums;line-height:1.15}
-.dash01-power .val small{font-size:12px;color:rgba(255,255,255,.65)}
-.dash01-power .sub{font-size:10.5px;color:rgba(255,255,255,.5)}
-.dash01-bar{height:5px;border-radius:3px;background:rgba(255,255,255,.13);overflow:hidden;margin:4px 2px}
-.dash01-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8f1111,#ff3b30);border-radius:3px;transition:width .4s}
-.dash01-assist{font-size:12px;line-height:1.35}
-.dash01-assist .ic2{font-size:22px;line-height:1.1;color:rgba(255,255,255,.85)}
-.dash01-assist .st{color:rgba(255,255,255,.45);font-size:11px}
-.dash01-assist .dotline{width:34px;height:3px;border-radius:2px;background:rgba(255,255,255,.18);margin:4px auto 0;position:relative}
-.dash01-assist .dotline:before{content:"";position:absolute;left:-7px;top:-2px;width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.35)}
-.dash01-limit{width:52px;height:52px;border-radius:50%;background:#fff;color:#111;border:5px solid #e01e1e;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;box-sizing:border-box}
-.dash01-limit span{font-size:10px;font-weight:700}
-.dash01-limit b{font-size:19px;font-variant-numeric:tabular-nums}
-.dash01-right{grid-area:right;display:grid;grid-template-rows:repeat(4,minmax(0,1fr));gap:7px;min-width:0;padding:2px 0}
-.dash01-card{background:linear-gradient(180deg,rgba(255,255,255,.065),rgba(255,255,255,.028));border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:7px 12px;display:flex;flex-direction:column;justify-content:center;min-width:0;overflow:hidden}
-.dash01-card .lab{font-size:12px;color:rgba(255,255,255,.66);line-height:1.2}
-.dash01-card .big{font-size:min(6.4vh,30px);font-weight:780;color:#fff;line-height:1.12;font-variant-numeric:tabular-nums;white-space:nowrap}
-.dash01-card .big small{font-size:14px;color:rgba(255,255,255,.7);font-weight:650}
-.dash01-card .sub{font-size:11px;color:rgba(255,255,255,.5);line-height:1.25}
-.dash01-battbar{height:7px;border-radius:4px;background:rgba(255,255,255,.13);overflow:hidden;margin-top:4px}
-.dash01-battbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#25c2a0,#69e58a);transition:width .4s}
-.dash01-row{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;color:rgba(255,255,255,.72);line-height:1.5;white-space:nowrap}
-.dash01-row b{color:#fff;font-size:15px;font-variant-numeric:tabular-nums}
-.dash01-vc{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center}
-.dash01-vc .big{font-size:min(5.2vh,24px)}
-.dash01-bottom{grid-area:bottom;display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid rgba(255,255,255,.08);color:rgba(255,255,255,.72);font-size:12px;padding:0 118px 0 2px;min-width:0;white-space:nowrap;overflow:hidden}
-.dash01-bottom .grp{display:flex;align-items:center;gap:14px;min-width:0}
-.dash01-sport{color:#ff453a;font-weight:800;text-align:center;line-height:1.1;letter-spacing:.06em}
-.dash01-sport span{display:block;color:rgba(255,120,110,.85);font-size:10.5px;font-weight:650;letter-spacing:0}
-.dash01-regen{text-align:right}
-.dash01-regen .dash01-bar{width:110px;margin:3px 0 0 auto}
-.dash01-regen .dash01-bar i{background:linear-gradient(90deg,#1c7ed6,#69db7c)}
-body .dash-engine{position:absolute;right:calc(env(safe-area-inset-right) + 108px);bottom:calc(env(safe-area-inset-bottom) + 5px);width:auto;z-index:6}
-body .dash-engine .btn{min-height:30px;padding:3px 12px;font-size:12.5px;border-radius:10px}
-body .dash-engine-choices{display:none;position:absolute;right:0;bottom:36px;width:300px;margin:0;background:rgba(12,14,17,.96)}
-body .dash-engine:focus-within .dash-engine-choices,body .dash-engine.engine-on .dash-engine-choices{display:grid}
-body .dash-engine .dash-sub{display:none}
-body .engine-choice{min-height:38px;font-size:13.5px}
-body #dashBtn{position:absolute;right:calc(env(safe-area-inset-right) + 14px);bottom:calc(env(safe-area-inset-bottom) + 5px);width:86px!important;min-height:30px;padding:3px 6px;font-size:12.5px;border-radius:10px;z-index:6}
+body:not(.dash-exit) #dashExitBtn{display:block!important;position:absolute;right:calc(env(safe-area-inset-right) + 14px);top:calc(env(safe-area-inset-top) + 40px);width:auto;min-height:32px;padding:3px 12px;font-size:12.5px;border-radius:10px;z-index:7;background:rgba(20,22,26,.85);color:#fff;border:1px solid rgba(255,255,255,.25)}
+body:not(.dash-exit){overflow:hidden}
+body:not(.dash-exit) header.hero,body:not(.dash-exit) nav.tabbar{display:none!important}
+body:not(.dash-exit) .dash-panel{position:fixed;inset:0;z-index:60;margin:0;border:1px solid rgba(255,255,255,.16);border-radius:18px;display:grid;grid-template-columns:minmax(250px,47%) minmax(92px,15%) minmax(190px,38%);grid-template-rows:36px minmax(0,1fr) 38px;grid-template-areas:"top top top" "gauge mid right" "bottom bottom bottom";align-items:stretch;column-gap:10px;row-gap:4px;padding:calc(env(safe-area-inset-top) + 4px) calc(env(safe-area-inset-right) + 14px) calc(env(safe-area-inset-bottom) + 4px) calc(env(safe-area-inset-left) + 14px);box-sizing:border-box;background:radial-gradient(55% 80% at 22% 55%,rgba(200,30,30,.20) 0%,transparent 58%),linear-gradient(155deg,#15181e 0%,#07090b 58%,#030405 100%)}
+body:not(.dash-exit) .dash01-top{grid-area:top;display:flex;align-items:center;justify-content:space-between;gap:12px;color:rgba(255,255,255,.88);border-bottom:1px solid rgba(255,255,255,.07);padding:0 2px;min-width:0}
+body:not(.dash-exit) .dash01-car{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:650;white-space:nowrap;overflow:hidden}
+body:not(.dash-exit) .dash01-car .car-ic{font-size:19px;color:rgba(255,255,255,.75)}
+body:not(.dash-exit) .dash01-dot{width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.65)}
+body:not(.dash-exit) .dash01-clock{text-align:center;line-height:1.1}
+body:not(.dash-exit) .dash01-clock b{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}
+body:not(.dash-exit) .dash01-clock span{display:block;font-size:10.5px;color:rgba(255,255,255,.55)}
+body:not(.dash-exit) .dash01-weather{display:flex;align-items:center;gap:9px;font-size:14px;white-space:nowrap}
+body:not(.dash-exit) .dash01-signal{letter-spacing:1px;color:rgba(255,255,255,.8);font-size:12px}
+body:not(.dash-exit) .dash-gauge{grid-area:gauge;width:min(100%,calc(100vh - 92px));justify-self:center;align-self:center}
+body:not(.dash-exit) .dash-speed{font-size:min(17vh,76px)}
+body:not(.dash-exit) .dash-gauge-center{top:29%}
+body:not(.dash-exit) .dash-gear{font-size:min(4.6vh,21px)}
+body:not(.dash-exit) .dash-auto{font-size:min(2.7vh,12px)}
+body:not(.dash-exit) .dash-source,body:not(.dash-exit) .dash-info,body:not(.dash-exit) .dash-stats,body:not(.dash-exit) .dash-over{display:none!important}
+body:not(.dash-exit) .dash-warn{position:absolute;top:42px;left:50%;transform:translateX(-50%);width:auto;z-index:5;font-size:15px;padding:5px 16px}
+body:not(.dash-exit) .dash01-mid{grid-area:mid;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;text-align:center;color:rgba(255,255,255,.78);min-width:0;padding:4px 0}
+body:not(.dash-exit) .dash01-power{width:100%}
+body:not(.dash-exit) .dash01-power .lab{font-size:12px;color:rgba(255,255,255,.62)}
+body:not(.dash-exit) .dash01-power .val{font-size:min(4.8vh,22px);font-weight:750;color:#fff;font-variant-numeric:tabular-nums;line-height:1.15}
+body:not(.dash-exit) .dash01-power .val small{font-size:12px;color:rgba(255,255,255,.65)}
+body:not(.dash-exit) .dash01-power .sub{font-size:10.5px;color:rgba(255,255,255,.5)}
+body:not(.dash-exit) .dash01-bar{height:5px;border-radius:3px;background:rgba(255,255,255,.13);overflow:hidden;margin:4px 2px}
+body:not(.dash-exit) .dash01-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8f1111,#ff3b30);border-radius:3px;transition:width .4s}
+body:not(.dash-exit) .dash01-assist{font-size:12px;line-height:1.35}
+body:not(.dash-exit) .dash01-assist .ic2{font-size:22px;line-height:1.1;color:rgba(255,255,255,.85)}
+body:not(.dash-exit) .dash01-assist .st{color:rgba(255,255,255,.45);font-size:11px}
+body:not(.dash-exit) .dash01-assist .dotline{width:34px;height:3px;border-radius:2px;background:rgba(255,255,255,.18);margin:4px auto 0;position:relative}
+body:not(.dash-exit) .dash01-assist .dotline:before{content:"";position:absolute;left:-7px;top:-2px;width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.35)}
+body:not(.dash-exit) .dash01-limit{width:52px;height:52px;border-radius:50%;background:#fff;color:#111;border:5px solid #e01e1e;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;box-sizing:border-box}
+body:not(.dash-exit) .dash01-limit span{font-size:10px;font-weight:700}
+body:not(.dash-exit) .dash01-limit b{font-size:19px;font-variant-numeric:tabular-nums}
+body:not(.dash-exit) .dash01-right{grid-area:right;display:grid;grid-template-rows:repeat(4,minmax(0,1fr));gap:7px;min-width:0;padding:2px 0}
+body:not(.dash-exit) .dash01-card{background:linear-gradient(180deg,rgba(255,255,255,.065),rgba(255,255,255,.028));border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:7px 12px;display:flex;flex-direction:column;justify-content:center;min-width:0;overflow:hidden}
+body:not(.dash-exit) .dash01-card .lab{font-size:12px;color:rgba(255,255,255,.66);line-height:1.2}
+body:not(.dash-exit) .dash01-card .big{font-size:min(6.4vh,30px);font-weight:780;color:#fff;line-height:1.12;font-variant-numeric:tabular-nums;white-space:nowrap}
+body:not(.dash-exit) .dash01-card .big small{font-size:14px;color:rgba(255,255,255,.7);font-weight:650}
+body:not(.dash-exit) .dash01-card .sub{font-size:11px;color:rgba(255,255,255,.5);line-height:1.25}
+body:not(.dash-exit) .dash01-battbar{height:7px;border-radius:4px;background:rgba(255,255,255,.13);overflow:hidden;margin-top:4px}
+body:not(.dash-exit) .dash01-battbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#25c2a0,#69e58a);transition:width .4s}
+body:not(.dash-exit) .dash01-row{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;color:rgba(255,255,255,.72);line-height:1.5;white-space:nowrap}
+body:not(.dash-exit) .dash01-row b{color:#fff;font-size:15px;font-variant-numeric:tabular-nums}
+body:not(.dash-exit) .dash01-vc{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center}
+body:not(.dash-exit) .dash01-vc .big{font-size:min(5.2vh,24px)}
+body:not(.dash-exit) .dash01-bottom{grid-area:bottom;display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid rgba(255,255,255,.08);color:rgba(255,255,255,.72);font-size:12px;padding:0 118px 0 2px;min-width:0;white-space:nowrap;overflow:hidden}
+body:not(.dash-exit) .dash01-bottom .grp{display:flex;align-items:center;gap:14px;min-width:0}
+body:not(.dash-exit) .dash01-sport{color:#ff453a;font-weight:800;text-align:center;line-height:1.1;letter-spacing:.06em}
+body:not(.dash-exit) .dash01-sport span{display:block;color:rgba(255,120,110,.85);font-size:10.5px;font-weight:650;letter-spacing:0}
+body:not(.dash-exit) .dash01-regen{text-align:right}
+body:not(.dash-exit) .dash01-regen .dash01-bar{width:110px;margin:3px 0 0 auto}
+body:not(.dash-exit) .dash01-regen .dash01-bar i{background:linear-gradient(90deg,#1c7ed6,#69db7c)}
+body:not(.dash-exit) .dash-engine{position:absolute;right:calc(env(safe-area-inset-right) + 108px);bottom:calc(env(safe-area-inset-bottom) + 5px);width:auto;z-index:6}
+body:not(.dash-exit) .dash-engine .btn{min-height:30px;padding:3px 12px;font-size:12.5px;border-radius:10px}
+body:not(.dash-exit) .dash-engine-choices{display:none;position:absolute;right:0;bottom:36px;width:300px;margin:0;background:rgba(12,14,17,.96)}
+body:not(.dash-exit) .dash-engine:focus-within .dash-engine-choices,body:not(.dash-exit) .dash-engine.engine-on .dash-engine-choices{display:grid}
+body:not(.dash-exit) .dash-engine .dash-sub{display:none}
+body:not(.dash-exit) .engine-choice{min-height:38px;font-size:13.5px}
+body:not(.dash-exit) #dashBtn{position:absolute;right:calc(env(safe-area-inset-right) + 14px);bottom:calc(env(safe-area-inset-bottom) + 5px);width:86px!important;min-height:30px;padding:3px 6px;font-size:12.5px;border-radius:10px;z-index:6}
 }
 @media(orientation:landscape) and (max-height:420px){
-body .dash-panel{grid-template-rows:32px minmax(0,1fr) 34px;column-gap:8px}
-body .dash-gauge{width:min(100%,calc(100vh - 84px))}
-body .dash-speed{font-size:min(16vh,68px)}
-.dash01-clock b{font-size:17px}.dash01-car{font-size:14px}
-.dash01-card{padding:5px 10px;border-radius:12px}
-.dash01-limit{width:46px;height:46px;border-width:4px}.dash01-limit b{font-size:17px}
-.dash01-assist .ic2{font-size:19px}
+body:not(.dash-exit) .dash-panel{grid-template-rows:32px minmax(0,1fr) 34px;column-gap:8px}
+body:not(.dash-exit) .dash-gauge{width:min(100%,calc(100vh - 84px))}
+body:not(.dash-exit) .dash-speed{font-size:min(16vh,68px)}
+body:not(.dash-exit) .dash01-clock b{font-size:17px}body:not(.dash-exit) .dash01-car{font-size:14px}
+body:not(.dash-exit) .dash01-card{padding:5px 10px;border-radius:12px}
+body:not(.dash-exit) .dash01-limit{width:46px;height:46px;border-width:4px}.dash01-limit b{font-size:17px}
+body:not(.dash-exit) .dash01-assist .ic2{font-size:19px}
 }
 @media(orientation:landscape) and (max-height:560px) and (max-width:760px){
-body .dash-panel{grid-template-columns:minmax(215px,45%) minmax(82px,15%) minmax(170px,40%);column-gap:7px}
-.dash01-bottom{font-size:11px;padding-right:104px}.dash01-bottom .grp{gap:9px}
-body .dash-engine{right:calc(env(safe-area-inset-right) + 96px)}
-body #dashBtn{width:76px!important}
+body:not(.dash-exit) .dash-panel{grid-template-columns:minmax(215px,45%) minmax(82px,15%) minmax(170px,40%);column-gap:7px}
+body:not(.dash-exit) .dash01-bottom{font-size:11px;padding-right:104px}body:not(.dash-exit) .dash01-bottom .grp{gap:9px}
+body:not(.dash-exit) .dash-engine{right:calc(env(safe-area-inset-right) + 96px)}
+body:not(.dash-exit) #dashBtn{width:76px!important}
 }
 /* 锁车提示音：自定义中文文件按钮 */
 .chime-file-row{align-items:center}
@@ -1410,6 +1412,7 @@ DICT['清除停车记录']='Clear parking note';DICT['停车位置照片']='Park
       <div class="dash-sub">引擎声跟车速走，停车怠速。声音从手机出，接车蓝牙从车喇叭出。</div>
     </div>
     <button class="btn" id="dashBtn" style="width:100%"><span class="row">开始仪表盘</span></button>
+    <button class="btn" id="dashExitBtn" type="button" style="display:none"><span class="row">退出横屏仪表盘</span></button>
   </div>
 </section>
 
@@ -2426,13 +2429,13 @@ function needAccessCode(){
   const el=document.getElementById('data-settings');
   if(el)el.scrollIntoView({behavior:'smooth'});
 }
-async function sendCommand(action,params,confirm){
+async function sendCommand(action,params,confirm,opts){
   const config=getDataConfigSafe();
   if(!config)throw new Error('no_access_code');
   const response=await fetch(config.serverUrl+'/api/command',{
     method:'POST',
     headers:{'X-Access-Code':config.accessCode,'Content-Type':'application/json'},
-    body:JSON.stringify({command:action,params:params||{},confirm:!!confirm}),
+    body:JSON.stringify({command:action,params:params||{},confirm:!!confirm,rescue:!!(opts&&opts.rescue)}),
     cache:'no-store'
   });
   const data=await response.json().catch(()=>null);
@@ -2478,8 +2481,12 @@ async function simpleCmd(action,params,label,confirmIt){
   }catch(e){showToast('❌ '+e.message)}
 }
 document.getElementById('ampsSetBtn').addEventListener('click',()=>{
+  const btn=document.getElementById('ampsSetBtn');if(btn.disabled)return;
   const amps=Number(document.getElementById('ampsSelect').value);
-  simpleCmd('charge-amps',{amps},'充电电流设为 '+amps+'A');
+  const cur=(window.__lastStatus&&window.__lastStatus.charging||{}).amps;
+  if(cur!=null&&Number(cur)===amps){showToast('充电电流已经是 '+amps+'A，不用改');return}
+  btn.disabled=true;setTimeout(()=>{btn.disabled=false},3000);
+  simpleCmd('charge-amps',{amps},'充电电流设为 '+amps+'A（家充插头不热才调大）',true);
 });
 document.getElementById('vehicleNameBtn').addEventListener('click',()=>{
   const name=document.getElementById('vehicleNameInput').value.trim();
@@ -2615,11 +2622,13 @@ function engStop(){
   if(eng.timer){clearInterval(eng.timer);eng.timer=null}
   engTeardown();engMarkChoices();
 }
-document.getElementById('engineBtn').addEventListener('click',()=>{
+document.getElementById('engineBtn').addEventListener('click',async()=>{
   if(eng.on){engStop();return}
-  if(engStart()&&dashWatch===null)document.getElementById('dashBtn').click(); // 没开仪表盘就一起开，拿 GPS 车速
+  const ok=await engStart();
+  if(ok&&dashWatch===null)document.getElementById('dashBtn').click(); // 没开仪表盘就一起开，拿 GPS 车速
 });
-document.querySelectorAll('.engine-choice').forEach(b=>b.addEventListener('click',()=>{
+document.querySelectorAll('.engine-choice[data-engine]').forEach(b=>b.addEventListener('click',()=>{
+  if(!b.dataset.engine||!ENG_PROFILES[b.dataset.engine])return;
   eng.type=b.dataset.engine;localStorage.setItem('tehappy-engine-type',eng.type);
   if(eng.on){engTeardown();eng.on=false;engStart()}
   engMarkChoices();
@@ -2628,6 +2637,7 @@ document.addEventListener('visibilitychange',()=>{
   if(!eng.ctx||!eng.on)return;
   if(document.hidden)eng.ctx.suspend();else eng.ctx.resume();
 });
+if(!ENG_PROFILES[eng.type]){eng.type='v8';localStorage.setItem('tehappy-engine-type','v8');}
 engMarkChoices();
 
 
@@ -2793,6 +2803,10 @@ dash01Update(null);
 
 // 驾驶仪表盘（手机 GPS 测速）
 let dashWatch=null;
+document.getElementById('dashExitBtn').addEventListener('click',()=>{
+  document.body.classList.add('dash-exit');
+  showToast('已退出横屏仪表盘；点开始仪表盘可再进全屏');
+});
 document.getElementById('dashBtn').addEventListener('click',()=>{
   const btn=document.getElementById('dashBtn');
   if(dashWatch!==null){navigator.geolocation.clearWatch(dashWatch);dashWatch=null;
@@ -2801,13 +2815,13 @@ document.getElementById('dashBtn').addEventListener('click',()=>{
     const gaugeEl=document.querySelector('.dash-gauge');if(gaugeEl)gaugeEl.classList.remove('over');
     dashGaugeUpdate(0,false);
     document.getElementById('dashWarn').classList.remove('show');
-    document.body.classList.remove('dash-full');
+    document.body.classList.remove('dash-full');document.body.classList.add('dash-exit');
     btn.querySelector('.row').textContent='开始仪表盘';return}
   if(!navigator.geolocation){showToast('这个浏览器不支持定位');return}
   dashFun.startAt=Date.now();dashFun.distM=0;dashFun.lastPos=null;dashFun.maxKmh=0;
   dashFun.sprint.state='idle';dashFun.sprint.last=null;dashFun.over.active=false;
   dashMotionStart();
-  btn.querySelector('.row').textContent='停止仪表盘';document.body.classList.add('dash-full');
+  btn.querySelector('.row').textContent='停止仪表盘';document.body.classList.add('dash-full');document.body.classList.remove('dash-exit');
   dashWatch=navigator.geolocation.watchPosition(pos=>{
     const sp=pos.coords.speed;
     const dashEl=document.getElementById('dashSpeed');
@@ -5178,7 +5192,7 @@ document.getElementById('departBtn').addEventListener('click',async()=>{
     }).join(' → ');
     const box=document.getElementById('departTimeline');
     box.style.display='block';
-    box.innerHTML='<p class="state" style="margin:0">🛣️ 约'+Math.round(totalKm)+'公里 · '+timeline+'</p><p class="hint" style="margin:4px 0 0">进入雨区前会自动切换模式，不用你管。</p>';
+    box.innerHTML='<p class="state" style="margin:0">🛣️ 约'+Math.round(totalKm)+'公里 · '+timeline+'</p><p class="hint" style="margin:4px 0 0">同意开天气模式后，进入雨区前才会自动切换；不同意就只导航，不动空调。</p>';
     // 现在只按出发地天气开模式。
     const originMode=segments[0].mode;
     let msg='✅ 导航已发，出发地'+segments[0].label;
@@ -5190,12 +5204,8 @@ document.getElementById('departBtn').addEventListener('click',async()=>{
       msg+=res.ok?'，已开对应模式':'，模式：'+res.message;
       if(res.ok&&originMode==='snow-mode')showSlipperyReminder();
     }else{
-      msg+=originMode?'，没开天气模式':'，不用开模式';
-      // 正常导航不用模式：空调自动 + 左右座椅自动气候
-      await sendCommand('climate-on',{}).catch(()=>null);
-      await sendCommand('auto-seat',{seat:0,on:true}).catch(()=>null);
-      await sendCommand('auto-seat',{seat:1,on:true}).catch(()=>null);
-      msg+='，空调和座椅已设自动';
+      // v342 P0: 出发只发导航；拒绝/不用天气模式时绝不偷开空调和座椅。
+      msg+=originMode?'，没开天气模式，空调没动':'，不用开模式，空调没动';
     }
     let comfort=[];
     try{comfort=JSON.parse(localStorage.getItem('tehappy-comfort')||'[]')}catch(e){}
@@ -6607,6 +6617,10 @@ function applyLiveStatus(data){
   chgBtn.querySelector('.row').textContent=chgOn?('定时充电已开 '+chgT):'设置定时充电';
   const copMap={On:'空调',FanOnly:'风扇',Off:'关'};
   const plugged=charging.state&&charging.state!=='Disconnected';
+  {const as=document.getElementById('ampsSelect');
+   if(as&&charging.amps!=null&&document.activeElement!==as&&
+      [...as.options].some(o=>Number(o.value)===Number(charging.amps)))
+     as.value=String(charging.amps);}
   setState('vehicleSettingsState','当前状态：'+(plugged?('充电 '+(charging.amps??'-')+'A'+
     (charging.voltage?' · '+charging.voltage+'V':'')):'未插枪')+
     ' · 过热保护 '+(copMap[climate.cabin_overheat]||climate.cabin_overheat||'未知')+
@@ -6638,7 +6652,10 @@ function applyLiveStatus(data){
 }
 function applyServerState(data){
   if(data.state==='asleep_or_offline'&&data.last_status&&!hasLiveData){
-    try{applyLiveData(data.last_status);}catch(e){}
+    // v342 P0: 原来调用不存在的 applyLiveData，休眠时电量/车名永远 --。
+    // 用已有渲染函数画最后一次数据，但不冒充实时：渲染后恢复 hasLiveData=false，
+    // 下方状态条会标注「最后一次数据+时间」。
+    try{applyLiveStatus(data.last_status);hasLiveData=false;}catch(e){}
   }
   const updated=fmtDataTime(data.updated_at||new Date().toISOString());
   dataEls.updatedAt.textContent='已连接 · '+updated+'';
@@ -7055,7 +7072,7 @@ menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.style.
     <div class="sos-med" id="sosMedicalCard"></div>
     <p class="sos-boundary">FSD 说明：FSD 已经开着时，改导航去医院车会自己开过去；没开 FSD 要在车屏或方向盘上启动，App 不能远程启动 FSD、开车或刹车。</p>
     <p class="sos-boundary">能力边界：App 不能远程启动 FSD、开车、刹车或停车。救人模式 10 秒倒计时结束会自动改导航去医院（先发一条命令，未确认就自动叫 Grok）、自动通知家人（不用点短信）；停稳时闪灯鸣笛、解锁车门（不再二次确认，倒计时内点取消就是确认机制）。手机声音若经蓝牙进车喇叭，Grok 叫不醒，网页也无法强制切回手机喇叭；平时把音频输出切到 iPhone、音量开最大、蓝牙保持开。自动短信还没开通（部署中），开通后也会自动发。</p>
-    <button class="sos-action" id="sosCloseBtn" type="button">关闭急救面板</button>
+    <button class="sos-action" id="sosCloseBtn" type="button">关闭面板（救援继续）</button>
   </div>
   <div class="sos-fsd" id="sosFsdPrompt" hidden role="alertdialog" aria-modal="true" aria-label="请手动启动 FSD">
     <h4 id="sosFsdTitle">请手动启动 FSD</h4>
@@ -7627,15 +7644,16 @@ menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.style.
   function openSos(){
     if(window.__sosRecordTopOpen)return;
     renderSos();$('sosModal').style.display='flex';
+    if(rescue.active||rescue.launched)return; // 已在救援：只重开面板，不重复发射
     startRescueCountdown(10000);
   }
   function closeSos(){
-    hideFsdPrompt();
-    releaseWakeLock();
-    if(typeof stopArrival==='function'&&(arrival.watching||arrival.active))stopArrival();
-    if(rescue.active)cancelRescue(true);
-    stopSirenContinuous();stopVibrate();
+    // v342 P0: 关面板只是关界面，绝不停救援/警笛/到院监测。
+    // 停救援只能点「已获救 / 停止求救」；倒计时中取消点「取消」。
+    // 再点首页 SOS 会重新打开面板，不会重复发射。
     $('sosModal').style.display='none';
+    if((rescue.active||rescue.launched)&&typeof showToast==='function')
+      showToast(L('面板已关，救援继续；点 SOS 可重新打开','Panel closed; rescue continues. Tap SOS to reopen'));
   }
 
   var btn=$('sosBtn');
@@ -8149,7 +8167,7 @@ menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.style.
   /* v312：单独 FSD 改导航测试复用找医院（只查，不触发 SOS） */
   window.__tehappyFindHospital=findHospital;
   window.__tehappyHospitalDist=hospitalDistText;
-  var rescue={active:false,launched:false,timer:null,deadline:0,hospital:null,hospitalPromise:null,loc:null,navOk:false,navAttempts:0,navHospital:null,grokAttempts:0,grokStop:false,navVerified:null};
+  var rescue={active:false,launched:false,timer:null,deadline:0,hospital:null,hospitalPromise:null,loc:null,navOk:false,navAttempts:0,navHospital:null,grokAttempts:0,grokStop:false,navVerified:null,gen:0,cancelled:false};
   /* v242 屏幕常亮：救人期间尽量不锁屏（锁屏后语音/监测会停） */
   var wakeLockObj=null,wakeLockWanted=false;
   function setWakeNote(text){var el=$('sosWakeNote');if(el)el.textContent=text;}
@@ -8311,10 +8329,10 @@ menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.style.
       rescue.grokAttempts=attempt;
       if(onStatus)onStatus(attempt);
       try{if(window.speechSynthesis)window.speechSynthesis.cancel();}catch(e){}
-      await speakEn('Hey Grok.');
+      pauseSiren();await speakEn('Hey Grok.');resumeSiren();
       await grokSleep(grokCfg.wakePauseMs);
       if(rescue.grokStop)return false;
-      await speakEn(grokCommandText(hospital));
+      pauseSiren();await speakEn(grokCommandText(hospital));resumeSiren();
       await grokSleep(grokCfg.commandWaitMs);
       if(rescue.grokStop)return false;
       var verified=await verifyRouteViaStatus(hospital);
@@ -8325,7 +8343,8 @@ menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.style.
     return false;
   }
   function startRescueCountdown(ms){
-    if(rescue.active)return;
+    if(rescue.active||rescue.launched)return;
+    rescue.gen++;rescue.cancelled=false;
     if(arrival.watching||arrival.active)stopArrival();
     rescue.active=true;rescue.launched=false;rescue.hospital=null;rescue.loc=window.__vehicleLoc||null;rescue.navOk=false;rescue.navAttempts=0;rescue.navHospital=null;rescue.grokAttempts=0;rescue.grokStop=false;rescue.navVerified=null;
     $('sosRescueResult').hidden=true;
@@ -8354,16 +8373,21 @@ menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.style.
     rescue.timer=setInterval(tick,200);
   }
   function cancelRescue(silent){
-    rescue.grokStop=true;
+    // v342 P0 真取消：倒计时和已发射都停；gen 失效让后台异步流程
+    // （导航兜底/闪灯/解锁/到院/播报）回来后不再继续、不重启警笛。
+    // 已发出的家人通知/导航命令无法撤回，如实不假装。
+    rescue.gen++;rescue.cancelled=true;rescue.grokStop=true;
     try{if(window.speechSynthesis)window.speechSynthesis.cancel();}catch(e){}
-    if(!rescue.active)return;
-    rescue.active=false;
+    var wasActive=rescue.active||rescue.launched;
+    rescue.active=false;rescue.launched=false;
     if(rescue.timer){clearInterval(rescue.timer);rescue.timer=null;}
     stopSirenContinuous();stopVibrate();
-    if(!arrival.watching&&!arrival.active)releaseWakeLock();
+    if(typeof stopArrivalWatch==='function')stopArrivalWatch();
+    if(arrival.active&&typeof stopArrival==='function')stopArrival();
+    releaseWakeLock();hideFsdPrompt();
     $('sosCountdown').hidden=true;
-    if(!silent&&typeof showToast==='function')
-      showToast(L('已取消救人模式','Rescue mode cancelled'));
+    if(!silent&&wasActive&&typeof showToast==='function')
+      showToast(L('已取消救人模式（已发出的通知/导航无法撤回）','Rescue cancelled (alerts/navigation already sent cannot be recalled)'));
   }
 
   /* 到院求救 v240：救人模式启动后每30秒监测位置/状态，距医院≤300米且停稳→
@@ -8426,7 +8450,7 @@ menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.style.
   async function arrivalUnlockIfLocked(ev){
     if(ev&&ev.locked!==true)return;
     if(typeof sendCommand!=='function')return;
-    try{await sendCommand('unlock',{},true);}catch(e){}
+    try{await sendCommand('unlock',{},true,{rescue:true});}catch(e){}
   }
   async function arrivalCycle(){
     if(!arrival.active)return;
@@ -8503,7 +8527,7 @@ menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.style.
     notifyRescueServer('arrived',h,loc);
     arrival.ventNote='';
     if(typeof sendCommand==='function'){
-      try{await sendCommand('unlock',{},true);}catch(e){}
+      try{await sendCommand('unlock',{},true,{rescue:true});}catch(e){}
       // v241 到院停稳自动降窗通风，让循环语音传到车外；失败如实显示
       try{
         var ventRes=await sendCommand('windows-vent',{});
@@ -8556,7 +8580,8 @@ menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.style.
     if(arrival.pollTimer){clearTimeout(arrival.pollTimer);arrival.pollTimer=null;}
   }
   function stopArrival(reason,keepOverlay){
-    rescue.grokStop=true;
+    rescue.grokStop=true;rescue.gen++;rescue.cancelled=true;
+    rescue.active=false;rescue.launched=false;
     stopSirenContinuous(); /* v321：结束救援/到院循环结束，警笛停。 */
     stopArrivalWatch();
     releaseWakeLock();
@@ -8574,7 +8599,8 @@ menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.style.
   }
   async function launchRescue(){
     if(rescue.launched)return null;
-    rescue.launched=true;rescue.active=false;
+    var myGen=rescue.gen;
+    rescue.launched=true;rescue.active=false;rescue.cancelled=false;
     if(rescue.timer){clearInterval(rescue.timer);rescue.timer=null;}
     stopVibrate();
     startSirenContinuous(); /* v321：持续救护车声直到在医院停稳或手动停止。 */
@@ -8594,6 +8620,7 @@ menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.style.
       try{hospital=await Promise.race([rescue.hospitalPromise,
         new Promise(function(r){setTimeout(function(){r(null);},20000);})]);}catch(e){hospital=null;}
     }
+    if(myGen!==rescue.gen||rescue.cancelled)return null;
     rescue.navHospital=hospital||null;
     var loc=rescue.loc||(hospital&&hospital.loc)||window.__vehicleLoc||null;
     var connected=typeof getDataConfigSafe==='function'&&!!getDataConfigSafe();
@@ -8605,6 +8632,11 @@ menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.style.
     setFsdNotify(L('正在自动通知家人，不用点短信。','Alerting family automatically — no need to text.'));
     /* v318：不先播中文提示，避免盖住 Grok 唤醒语音；结果出来再播。 */
     var notifyPromise=notifyRescueServer('started',hospital,loc);
+    /* v342 P0: 到院监测与导航/通知并行启动，不等 Grok 兜底结束。 */
+    {var p0=profile(),c0=splitContact(p0);
+     startArrivalWatch(hospital,
+       cleanPhone(c0.phone)||cleanPhone(p0.family1Phone)||cleanPhone(p0.family2Phone),
+       c0.name||p0.family1Name||p0.family2Name||L('家人','family'));}
     var navPromise=(async function(){
       /* v319：SOS 只发一条 E 方法命令（医院名称＋地址，order 1），
          2026-12-21 FSD 行驶中实测直接改去 Delta Hospital；
@@ -8629,14 +8661,15 @@ menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.style.
           }
         }catch(e){}
       }
-      pauseSiren(); /* v321：Grok 语音期间警笛暂停，不盖住唤醒声，之后恢复。 */
+      /* v342 P0: 警笛只在 Grok 播报那几秒暂停，等待期间继续响，
+         不再整段兜底静默 45-100 秒。 */
       var grokOk=await runGrokReroute(hospital,function(attempt){
         lis[0].textContent='⏳ '+labels[0]+'：'+L(
           '正在自动叫 Grok 改去'+(hospital?hospital.name:'最近医院')+'（第 '+attempt+' 次）',
           'Calling Grok to reroute to '+(hospital?hospital.name:'the nearest hospital')+' (try '+attempt+')');
         showFsdPrompt(hospital,fsdConfirmed(),'grok');
       });
-      resumeSiren();
+      if(!rescue.cancelled)resumeSiren();
       if(grokOk){
         rescue.navOk=true;results[0]=true;
         setStep(0,true,L((hospital?hospital.name:'医院')+'，车已确认改好。FSD 开着车会自己开过去；没开 FSD 要在车屏或方向盘启动',
@@ -8652,6 +8685,8 @@ menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.style.
     if(!connected){
       setStep(1,false,L('还没连接车辆','Vehicle not connected'));
       setStep(2,false,L('还没连接车辆','Vehicle not connected'));
+    }else if(myGen!==rescue.gen||rescue.cancelled){
+      setStep(1,false,L('已取消','Cancelled'));setStep(2,false,L('已取消','Cancelled'));
     }else{
       if(typeof fetchLiveStatus==='function'){
         try{await Promise.race([fetchLiveStatus(false,'loc'),
@@ -8669,7 +8704,7 @@ menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.style.
           results[1]=!!((rf&&rf.ok)||(rh&&rh.ok));
           setStep(1,results[1],results[1]?'':L('没成功','Failed'));
         }catch(e){setStep(1,false,L('没成功：'+(e.message||''),'Failed: '+(e.message||'')));}
-        try{var ru=await sendCommand('unlock',{},true);
+        try{var ru=await sendCommand('unlock',{},true,{rescue:true});
           results[2]=!!(ru&&ru.ok);
           setStep(2,results[2],results[2]?L('救援人员能开门','Rescuers can open the doors'):L('没成功','Failed'));
         }catch(e){setStep(2,false,L('没成功：'+(e.message||''),'Failed: '+(e.message||'')));}
@@ -8688,9 +8723,9 @@ menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.style.
       :L('自动通知结果还没回来，正在重试','Alert result not back yet; retrying'));
     fsdOn=fsdConfirmed();
     showFsdPrompt(hospital,fsdOn,hospital?(navOk?'ok':'failed'):'none');
+    if(myGen!==rescue.gen||rescue.cancelled)return null;
     var speech=rescueSpeechText(hospital,navOk?'ok':'failed',fsdOn,notifyState);
     speakText(speech,true);
-    startArrivalWatch(hospital,phone,who);
     acquireWakeLock();
     return {hospital:hospital,results:results,speech:speech,notify:notifyData};
   }
@@ -8750,7 +8785,7 @@ menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>menu.style.
   $('sosUnlockBtn').addEventListener('click',async function(){
     if(!confirm('确认解锁车门吗？解锁后救援人员能开门。'))return;
     if(!needConfig())return;
-    try{showToast('解锁中…');var r=await sendCommand('unlock',{},true);
+    try{showToast('解锁中…');var r=await sendCommand('unlock',{},true,{rescue:true});
       showToast(r&&r.ok?'✅ 车门已解锁':'❌ '+((r&&r.message)||'没成功'));
     }catch(e){showToast('❌ '+(e.message||'没成功'));}
   });
