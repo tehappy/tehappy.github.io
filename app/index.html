@@ -1025,9 +1025,19 @@ DICT['12月17日起小范围推送（美国、加拿大 AI4 车型），还没�
 DICT['建议：观望。']='Recommendation: wait. ';
 DICT['建议：可以更新。']='Recommendation: OK to update. ';
 DICT['这次主要是圣诞雪景，驾驶基本没变，又是刚开始小范围推送。先观望，等推送到本车、再看几天车主反馈，没问题再装也不迟。']='This one is mainly the Santa snow scene; driving is basically unchanged and rollout just started. Wait until it reaches your car, watch owner feedback for a few days, then install.';
-DICT['要装的话：停在家里连 WiFi、不用车时再点下面「现在安装更新」。']='To install: park at home on WiFi and tap Install update now below when you do not need the car.';
+DICT['🔴 已推送到本车：在 Wi-Fi 下可下载和安装。']='🔴 Pushed to your car: download and install over Wi-Fi.';
+DICT['🔴 已推送到本车：等 Wi-Fi 下载，连上 Wi-Fi 后会自动下载，下载完可安装。']='🔴 Pushed to your car: waiting for Wi-Fi to download; it will download automatically on Wi-Fi, then you can install.';
+DICT['🔴 已推送到本车：正在下载，下载完可安装。']='🔴 Pushed to your car: downloading now; install when the download finishes.';
+DICT['🔴 已推送到本车：已下载完，现在可安装。']='🔴 Pushed to your car: download complete; ready to install.';
+DICT['🔴 已推送到本车：正在安装。']='🔴 Pushed to your car: installing now.';
+DICT['🔴 等 Wi-Fi 下载，连上 Wi-Fi 后会自动下载，下载完可安装。']='🔴 Waiting for Wi-Fi to download; it will download automatically on Wi-Fi, then you can install.';
+DICT['🔴 正在下载，下载完可安装。']='🔴 Downloading now; install when the download finishes.';
+DICT['🔴 已下载完，现在可安装。']='🔴 Download complete; ready to install.';
+DICT['🔴 正在安装。']='🔴 Installing now.';
+DICT['🔴 在 Wi-Fi 下可下载和安装。']='🔴 Download and install over Wi-Fi.';
+DICT['不用车时再点下面「现在安装更新」，装不装由你决定。']='Tap Install update now below when you do not need the car — installing is your choice.';
 DICT['详情在软件更新里看。']='See Software update for details.';
-DICT['这个版本的更新内容还没确认。建议：观望几天，看车主反馈没问题再装；要装就停在家里连 WiFi、不用车时手动安装。']='What this version changes is not confirmed yet. Recommendation: wait a few days for owner feedback; to install, park at home on WiFi and install manually when you do not need the car.';
+DICT['这个版本的更新内容还没确认。建议：观望几天，看车主反馈没问题再装。']='What this version changes is not confirmed yet. Recommendation: wait a few days for owner feedback before installing.';
 DICT['更新内容还没确认，建议观望几天再装。']='Changes not confirmed yet — wait a few days before installing.';
 DICT['知道了']='Got it';
 DICT['新版本预告']='New version preview';
@@ -6705,7 +6715,10 @@ function updatePreviewNotify(key,title,bodyLines){
     box.innerHTML='';
     var h=document.createElement('h3');h.style.margin='0 0 10px';h.textContent=title;box.appendChild(h);
     bodyLines.forEach(function(line){
-      var p=document.createElement('p');p.className='state';p.textContent=line;box.appendChild(p);
+      var p=document.createElement('p');p.className='state';
+      if(line&&typeof line==='object'){p.textContent=line.text;if(line.color)p.style.color=line.color;if(line.bold)p.style.fontWeight='700';}
+      else p.textContent=line;
+      box.appendChild(p);
     });
     modal.style.display='flex';
   }
@@ -6713,10 +6726,18 @@ function updatePreviewNotify(key,title,bodyLines){
   try{
     if('Notification' in window&&Notification.permission==='granted'&&navigator.serviceWorker){
       navigator.serviceWorker.ready.then(function(reg){
-        reg.showNotification(title,{body:bodyLines[0]||'',tag:'tehappy-update-'+key});
+        reg.showNotification(title,{body:(bodyLines[0]&&bodyLines[0].text)||bodyLines[0]||'',tag:'tehappy-update-'+key});
       }).catch(function(){});
     }
   }catch(e){}
+}
+function updateWifiNotice(upd){
+  var st=upd&&upd.status;
+  if(st==='downloading_wifi_wait')return '🔴 已推送到本车：等 Wi-Fi 下载，连上 Wi-Fi 后会自动下载，下载完可安装。';
+  if(st==='downloading')return '🔴 已推送到本车：正在下载，下载完可安装。';
+  if(st==='available')return '🔴 已推送到本车：已下载完，现在可安装。';
+  if(st==='installing')return '🔴 已推送到本车：正在安装。';
+  return '🔴 已推送到本车：在 Wi-Fi 下可下载和安装。';
 }
 function renderUpdatePreview(currentVersion,upd){
   var el=document.getElementById('updatePreview'); if(!el)return;
@@ -6744,23 +6765,26 @@ function renderUpdatePreview(currentVersion,upd){
     pv.notes.forEach(function(n){var li=document.createElement('li');li.textContent=n;ul.appendChild(li);});
     card.appendChild(ul);
     line((pv.verdict==='update'?'建议：可以更新。':'建议：观望。')+pv.reason);
-    if(pushed)line('要装的话：停在家里连 WiFi、不用车时再点下面「现在安装更新」。');
+    if(pushed){line(updateWifiNotice(upd),true,'#ff453a');line('不用车时再点下面「现在安装更新」，装不装由你决定。');}
     line('预告资料更新于 '+pv.checked+'；是否推送到本车，以车上显示为准。');
     el.appendChild(card);
     updatePreviewNotify(pv.version+(pushed?'-pushed':'-preview'),
       '新版本预告 · '+pv.version+'（'+pv.fsd+'）',
-      [pushed?'已推送到本车，可以决定装不装。':'已发布，还没推送到本车。若推送到本车，将会第一时间通知你。',
-       (pv.verdict==='update'?'建议：可以更新。':'建议：观望。')+pv.reason,
-       '详情在软件更新里看。']);
+      [pushed?'已推送到本车，可以决定装不装。':'已发布，还没推送到本车。若推送到本车，将会第一时间通知你。']
+       .concat(pushed?[{text:updateWifiNotice(upd),color:'#ff453a',bold:true}]:[])
+       .concat([(pv.verdict==='update'?'建议：可以更新。':'建议：观望。')+pv.reason,
+       '详情在软件更新里看。']));
     return;
   }
   // 预告表里没有、但车已经推送了更新的版本：自动通知，建议先观望。
   if(pushedVersion&&cmpVer(pushedVersion,currentVersion)>0){
     line('🔔 新版本已推送到本车 · '+pushedVersion,true);
-    line('这个版本的更新内容还没确认。建议：观望几天，看车主反馈没问题再装；要装就停在家里连 WiFi、不用车时手动安装。');
+    line(updateWifiNotice(upd),true,'#ff453a');
+    line('这个版本的更新内容还没确认。建议：观望几天，看车主反馈没问题再装。');
     el.appendChild(card);
     updatePreviewNotify(pushedVersion+'-pushed','新版本已推送到本车 · '+pushedVersion,
-      ['更新内容还没确认，建议观望几天再装。','详情在软件更新里看。']);
+      [{text:updateWifiNotice(upd),color:'#ff453a',bold:true},
+       '更新内容还没确认，建议观望几天再装。','详情在软件更新里看。']);
   }
 }
 function applyLiveStatus(data,stale){
@@ -6867,7 +6891,7 @@ function applyLiveStatus(data,stale){
   const swState=document.getElementById('softwareUpdateState');
   const fsdMap={'2026.44.25.8':'FSD v15.1.3 · 圣诞雪景','2026.44.25.7':'FSD v15.1.2 · 圣诞大更新','2026.44.25.6':'FSD v15.1.1 · 圣诞大更新','2026.44.3.2':'提车版本'};
   if(swState)swState.innerHTML='当前版本：'+(vehicle.software_version||'未知')+(fsdMap[vehicle.software_version]?'（'+fsdMap[vehicle.software_version]+'）':'')+
-    (upd&&(upd.status||upd.version)?'<br><span style="color:#ff453a;font-weight:700">有新版本 '+(upd.version||'')+(fsdMap[upd.version]?'（'+fsdMap[upd.version]+'）':'')+'</span>'+(upd.status==='downloading_wifi_wait'?'<br>等 WiFi 下载中，连上 WiFi 后自动下载。':upd.status==='downloading'?'<br>下载中…':upd.status==='available'?'<br>已下载完，点下面手动安装。':upd.status==='installing'?'<br>安装中…':'<br>点下面手动安装。'):'<br>暂无升级。');
+    (upd&&(upd.status||upd.version)?'<br><span style="color:#ff453a;font-weight:700">有新版本 '+(upd.version||'')+(fsdMap[upd.version]?'（'+fsdMap[upd.version]+'）':'')+'</span>'+'<br><span style="color:#ff453a;font-weight:700">'+(upd.status==='downloading_wifi_wait'?'🔴 等 Wi-Fi 下载，连上 Wi-Fi 后会自动下载，下载完可安装。':upd.status==='downloading'?'🔴 正在下载，下载完可安装。':upd.status==='available'?'🔴 已下载完，现在可安装。':upd.status==='installing'?'🔴 正在安装。':'🔴 在 Wi-Fi 下可下载和安装。')+'</span>':'<br>暂无升级。');
   renderUpdatePreview(vehicle.software_version,upd);
   const up=document.getElementById('updateProgress'),ub=document.getElementById('updateProgressBar');
   window.tehappyUpdateActive=!!(upd&&(upd.status==='downloading'||upd.status==='installing'));
