@@ -2179,6 +2179,34 @@ DICT['清除停车记录']='Clear parking note';DICT['停车位置照片']='Park
     <p class="hint">市场依据：基准为 2026-12-21 查 BC/加拿大在售挂牌（AutoTrader.ca、CarSnag 温哥华、AutoMarketAtlas 加拿大中位价）推算的加币价；选其他国家/城市时，按约数汇率换成本地货币，再乘当地市场系数（需求、税费、二手供给差异的估算，不是当地实时挂牌价）。挂牌价不是成交价，实际成交通常再低一些；S/X/Cybertruck/Roadster 在售少、选配差异大，评估范围已放宽。汇率和市场会变，卖之前再查一次当地挂牌。</p>
   </div>
 
+  <div class="sec-head" id="insurance" style="margin-top:26px"><h2>车保险</h2><span>到期提前提醒续期</span></div>
+  <div class="panel" id="insurancePanel" style="margin-top:16px">
+    <div class="panel-head"><span class="icon-tile big tone-blue"><svg class="ic"><use href="#i-shield"/></svg></span><h3>车保险续期提醒</h3></div>
+    <p class="state" id="insState">填保险到期日，快到期时提前提醒你找经纪续期。</p>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px">
+      <label class="hint" style="margin:0">保险到期日<span style="position:relative;display:block;margin-top:6px"><input id="insExpiry" type="date" aria-label="保险到期日" style="width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--panel2,#26262e);color:inherit;font-size:16px;min-height:50px;text-align:left"><span id="insExpiryHint" style="position:absolute;left:13px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--muted,#8e8e93);font-size:16px;white-space:nowrap">请选择日期</span></span></label>
+      <label class="hint" style="margin:0">提前提醒<select id="insAdvance" style="width:100%;box-sizing:border-box;margin-top:6px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--panel2,#26262e);color:inherit;font-size:16px;min-height:50px"><option value="7">提前 7 天</option><option value="14">提前 14 天</option><option value="30" selected>提前 30 天</option></select></label>
+      <label class="hint" style="margin:0">保险公司<input id="insInsurer" type="text" autocomplete="off" placeholder="如 ICBC" style="width:100%;box-sizing:border-box;margin-top:6px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--panel2,#26262e);color:inherit;font-size:16px;min-height:50px"></label>
+      <label class="hint" style="margin:0">保单号（可不填）<input id="insPolicy" type="text" autocomplete="off" placeholder="保单上的号码" style="width:100%;box-sizing:border-box;margin-top:6px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--panel2,#26262e);color:inherit;font-size:16px;min-height:50px"></label>
+      <label class="hint" style="margin:0">经纪姓名<input id="insBroker" type="text" autocomplete="off" placeholder="保险经纪" style="width:100%;box-sizing:border-box;margin-top:6px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--panel2,#26262e);color:inherit;font-size:16px;min-height:50px"></label>
+      <label class="hint" style="margin:0">经纪电话<input id="insBrokerPhone" type="tel" autocomplete="off" placeholder="如 604-555-0123" style="width:100%;box-sizing:border-box;margin-top:6px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--panel2,#26262e);color:inherit;font-size:16px;min-height:50px"></label>
+      <label class="hint" style="margin:0">经纪邮箱<input id="insBrokerEmail" type="email" autocomplete="off" placeholder="broker@example.com" style="width:100%;box-sizing:border-box;margin-top:6px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--panel2,#26262e);color:inherit;font-size:16px;min-height:50px"></label>
+      <label class="hint" style="margin:0">保险公司理赔电话<input id="insClaimsPhone" type="tel" autocomplete="off" placeholder="出事时打这个" style="width:100%;box-sizing:border-box;margin-top:6px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--panel2,#26262e);color:inherit;font-size:16px;min-height:50px"></label>
+      <label class="hint" style="margin:0">一年保费（可不填）<input id="insPremium" type="number" inputmode="decimal" min="0" placeholder="续期时对比" style="width:100%;box-sizing:border-box;margin-top:6px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--panel2,#26262e);color:inherit;font-size:16px;min-height:50px"></label>
+      <label class="hint" style="margin:0">备注（可不填）<input id="insNote" type="text" autocomplete="off" placeholder="如含碰撞险/免赔额" style="width:100%;box-sizing:border-box;margin-top:6px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--panel2,#26262e);color:inherit;font-size:16px;min-height:50px"></label>
+    </div>
+    <div class="btn-grid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px">
+      <button class="btn primary" id="insSaveBtn" type="button"><span class="row">保存保险资料</span></button>
+      <button class="btn" id="insClearBtn" type="button"><span class="row">清除</span></button>
+    </div>
+    <div class="btns" style="margin-top:10px">
+      <a class="btn" id="insCallBroker" href="#" style="display:none;text-align:center;text-decoration:none;color:inherit"><span class="row">📞 一键打给经纪</span></a>
+      <a class="btn" id="insEmailBroker" href="#" style="display:none;text-align:center;text-decoration:none;color:inherit"><span class="row">✉️ 一键发邮件给经纪</span></a>
+      <a class="btn wide" id="insCallClaims" href="#" style="display:none;text-align:center;text-decoration:none;color:inherit"><span class="row">📞 打保险公司理赔电话</span></a>
+    </div>
+    <p class="hint">资料只存在这台手机。到期前按你选的天数弹窗提醒；开了手机通知的话，不开 App 也会推送提醒。续期后回来把到期日改成新的就行。</p>
+  </div>
+
   <div class="sec-head" id="roadtrip" style="margin-top:26px"><h2>自驾游</h2><span>睡车里 · 附近便利</span></div>
   <div class="panel" id="roadtripPanel">
         <p class="state" id="roadtripState">按车辆当前位置查附近：洗衣、游泳洗澡、厕所、过夜停车、公园路边停车、补水倒灰、超市药房、露营地。过夜点按停车+厕所+充电组合靠近优先排，每处先显示实际店名/地点名（如洗衣店店名、图书馆停车场），地图没写店名就用附近地标或街道名加类型（如「XX 旁洗衣店」），收费和停留/过夜规定（最长停多久、禁止时段）查到就写明，查不到标未确认不编，到了看现场牌子。游泳洗澡只找室内社区中心/水上中心/健身房体育馆，不列海滩和户外池。</p>
@@ -5731,6 +5759,28 @@ function maintParseDate(str){
 }
 function maintFmtDate(ms){const d=new Date(ms);
   return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0');}
+// 车保险 v357：到期日+经纪/保险公司资料存本机；提醒并入保养到期弹窗与后台推送。
+const INSURANCE_KEY='tehappy-insurance-profile';
+function insuranceProfile(){
+  try{const v=JSON.parse(localStorage.getItem(INSURANCE_KEY)||'null');
+    if(v&&typeof v==='object')return v;}catch(e){}
+  return {};
+}
+function insuranceAdvanceDays(prof){
+  const n=Number(prof&&prof.advance);return [7,14,30].indexOf(n)>=0?n:30;
+}
+function insuranceAlert(todayUtc){
+  const prof=insuranceProfile(),due=maintParseDate(prof.expiry);
+  if(due==null)return null;
+  const leftDays=Math.round((due-todayUtc)/86400000);
+  if(leftDays>insuranceAdvanceDays(prof))return null;
+  const who=prof.broker?('经纪 '+prof.broker):'经纪';
+  return {key:'insurance',label:'车保险续期',kind:'insurance',overdue:leftDays<0,
+    text:(leftDays<0?('保险已过期 '+(-leftDays).toLocaleString()+' 天（'+maintFmtDate(due)+' 到期），没保险不要开车'):
+      leftDays===0?('保险今天到期（'+maintFmtDate(due)+'）'):
+      ('保险还剩 '+leftDays.toLocaleString()+' 天（'+maintFmtDate(due)+' 到期）'))+
+      '，请联系'+who+'续期'};
+}
 // 低压电池类型按 VIN 年份+车型自动识别 v224：2022+ Model 3/Y/S/X 为16V锂；
 // 2021 为过渡年（年中切换）请确认；2020及以前12V铅酸；Cybertruck 48V。
 // VIN 只能识别类型，查不到安装日期和健康状态。2024+个别车为14.4V锂版本，以车屏为准。
@@ -6111,6 +6161,7 @@ function maintAlerts(data,nowMs){
       text:leftDays<0?('已到期 '+(-leftDays).toLocaleString()+' 天（'+maintFmtDate(due)+'）'):
         ('还剩 '+leftDays.toLocaleString()+' 天（'+maintFmtDate(due)+' 到期）')});
   };
+  const insA=insuranceAlert(todayUtc);if(insA)out.push(insA);
   timeAlert('cabin','空调滤网',2,prof.cabinDate);
   timeAlert('hepa','HEPA滤网',3,prof.hepaDate);
   timeAlert('brake','刹车油检测',4,prof.brakeDate);
@@ -6207,9 +6258,9 @@ async function maintSystemNotify(alerts){
     if(notified[a.key]===today)continue;
     try{
       const reg=await navigator.serviceWorker.ready;
-      await reg.showNotification('TeHappy 保养提醒',{
-        body:a.label+'：'+a.text+(a.kind==='now'?'。':'，建议预约。'),tag:'maint-'+a.key,
-        icon:'icons/icon-192.png',data:{url:'./#maintenance'}});
+      await reg.showNotification(a.kind==='insurance'?'TeHappy 车保险提醒':'TeHappy 保养提醒',{
+        body:a.label+'：'+a.text+(a.kind==='now'||a.kind==='insurance'?'。':'，建议预约。'),tag:'maint-'+a.key,
+        icon:'icons/icon-192.png',data:{url:a.kind==='insurance'?'./#insurance':'./#maintenance'}});
       notified[a.key]=today;changed=true;
     }catch(e){}
   }
@@ -6225,7 +6276,7 @@ function checkMaintAlerts(data,nowMs){
   const list=document.getElementById('maintAlertList');
   if(list)list.innerHTML=alerts.map(a=>'<div class="maint-alert-item'+(a.overdue?' overdue':'')+'">'+
     '<div class="t">'+a.label+((a.overdue&&a.kind!=='now')?'（已到期）':'')+'</div><div class="s">'+a.text+
-    (a.kind==='now'?'。':'，建议预约做这个项目。')+'</div></div>').join('');
+    (a.kind==='now'||a.kind==='insurance'?'。':'，建议预约做这个项目。')+'</div></div>').join('');
   modal.style.display='flex';
   maintSystemNotify(alerts);
   return alerts;
@@ -6233,6 +6284,9 @@ function checkMaintAlerts(data,nowMs){
 // 到期摘要同步给 Worker 做后台推送（只有项目名+到期日/到期里程，无敏感信息）
 function maintSummary(){
   const prof=maintProfile(),DAY=86400000,out=[];
+  (function(){const ip=insuranceProfile(),due=maintParseDate(ip.expiry);
+    if(due!=null)out.push({key:'insurance',label:'车保险续期',
+      due_ms:due-(30-insuranceAdvanceDays(ip))*DAY});})();
   const addTime=(key,label,years,last)=>{
     const base=maintParseDate(last)||maintParseDate(prof.startDate);
     if(base!=null)out.push({key,label,due_ms:base+years*365*DAY});};
@@ -6388,6 +6442,9 @@ document.addEventListener('DOMContentLoaded',function(){
   if(done)done.addEventListener('click',()=>{
     maintCurrentAlerts.forEach(a=>maintDismissedSession.add(a.key));
     if(modal)modal.style.display='none';
+    if(maintCurrentAlerts.length&&maintCurrentAlerts.every(a=>a.kind==='insurance')){
+      const isec=document.getElementById('insurance');
+      if(isec)isec.scrollIntoView({behavior:'smooth'});return;}
     const form=document.getElementById('maintForm');
     if(form&&form.style.display==='none'){
       const fb=document.getElementById('maintFormBtn');if(fb)fb.click();}
@@ -7272,6 +7329,66 @@ document.getElementById('updateNotesModal').addEventListener('click',e=>{if(e.ta
 </script>
 
 
+<script>
+// 车保险面板 v357：填到期日+经纪/保险公司资料，一键打电话/发邮件；提醒走保养到期系统。
+(function(){
+  var FIELDS=['expiry','advance','insurer','policy','broker','brokerPhone','brokerEmail','claimsPhone','premium','note'];
+  var IDS={expiry:'insExpiry',advance:'insAdvance',insurer:'insInsurer',policy:'insPolicy',broker:'insBroker',
+    brokerPhone:'insBrokerPhone',brokerEmail:'insBrokerEmail',claimsPhone:'insClaimsPhone',premium:'insPremium',note:'insNote'};
+  function el(id){return document.getElementById(id);}
+  function telHref(v){var d=String(v||'').replace(/[^0-9+]/g,'');return d.replace(/\D/g,'').length>=7?'tel:'+d:null;}
+  function render(){
+    var prof=insuranceProfile();
+    FIELDS.forEach(function(k){var e=el(IDS[k]);if(e)e.value=prof[k]==null?(k==='advance'?'30':''):prof[k];});
+    var hint=el('insExpiryHint');if(hint)hint.style.display=el('insExpiry').value?'none':'';
+    var call=el('insCallBroker'),mail=el('insEmailBroker'),claims=el('insCallClaims');
+    var th=telHref(prof.brokerPhone);
+    if(call){call.style.display=th?'':'none';if(th)call.href=th;
+      call.querySelector('.row').textContent='📞 一键打给经纪'+(prof.broker?' '+prof.broker:'');}
+    if(mail){var em=String(prof.brokerEmail||'').trim();
+      mail.style.display=/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)?'':'none';
+      if(em){var subj='车保险续期'+(prof.policy?'（保单 '+prof.policy+'）':'');
+        var body='你好'+(prof.broker?' '+prof.broker:'')+'，我的车保险'+(prof.expiry?' '+prof.expiry+' 到期':'快到期了')+
+          '，想续期，请帮我报价。谢谢！';
+        mail.href='mailto:'+encodeURIComponent(em)+'?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(body);}}
+    var ch=telHref(prof.claimsPhone);
+    if(claims){claims.style.display=ch?'':'none';if(ch)claims.href=ch;}
+    var st=el('insState'),due=maintParseDate(prof.expiry);
+    if(!st)return;
+    if(due==null){st.textContent='填保险到期日，快到期时提前提醒你找经纪续期。';st.style.color='';return;}
+    var now=new Date(),today=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());
+    var left=Math.round((due-today)/86400000),adv=insuranceAdvanceDays(prof);
+    var head=(prof.insurer?prof.insurer+' · ':'')+'保险到期日 '+maintFmtDate(due);
+    if(left<0){st.textContent='⚠️ '+head+'，已过期 '+(-left)+' 天，没保险不要开车，马上联系经纪续期。';st.style.color='#e5484d';}
+    else if(left===0){st.textContent='⚠️ '+head+'，今天到期，马上联系经纪续期。';st.style.color='#e5484d';}
+    else if(left<=adv){st.textContent='⏰ '+head+'，还剩 '+left+' 天，该找经纪续期了。';st.style.color='#e5a13d';}
+    else{st.textContent='✅ '+head+'，还剩 '+left+' 天；提前 '+adv+' 天提醒你续期。';st.style.color='';}
+  }
+  el('insExpiry').addEventListener('change',function(){
+    var hint=el('insExpiryHint');if(hint)hint.style.display=this.value?'none':'';});
+  el('insSaveBtn').addEventListener('click',function(){
+    var prof={};
+    FIELDS.forEach(function(k){prof[k]=String(el(IDS[k]).value||'').trim();});
+    if(prof.brokerEmail&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(prof.brokerEmail)){
+      showToast('经纪邮箱格式不对，检查一下');return;}
+    if(prof.brokerPhone&&!telHref(prof.brokerPhone)){showToast('经纪电话号码不对，检查一下');return;}
+    if(prof.claimsPhone&&!telHref(prof.claimsPhone)){showToast('理赔电话号码不对，检查一下');return;}
+    localStorage.setItem(INSURANCE_KEY,JSON.stringify(prof));
+    render();
+    if(typeof maintSyncPushSummary==='function')maintSyncPushSummary();
+    showToast(prof.expiry?'✅ 保险资料已保存，到期前会提醒':'✅ 已保存；填上到期日才会提醒');
+    if(typeof checkMaintAlerts==='function')checkMaintAlerts(window.__lastStatus||{});
+  });
+  el('insClearBtn').addEventListener('click',function(){
+    if(!confirm('清除全部保险资料？'))return;
+    localStorage.removeItem(INSURANCE_KEY);render();
+    if(typeof maintSyncPushSummary==='function')maintSyncPushSummary();
+    showToast('保险资料已清除');
+  });
+  render();
+})();
+</script>
+
 <div id="pullRefresh" style="display:none;position:fixed;top:14px;left:50%;transform:translate(-50%,-70px);background:#0a84ff;color:#fff;padding:10px 22px;border-radius:22px;z-index:300;font-size:15px;font-weight:600;box-shadow:0 6px 24px rgba(0,0,0,.35);transition:transform .18s">下拉刷新</div>
 <script>
 (function(){const bar=document.getElementById('pullRefresh');let y=null,pulling=false,busy=false;
@@ -7294,6 +7411,7 @@ addEventListener('touchcancel',()=>{pulling=false;y=null;if(!busy)hide();},{pass
   <a href="#data-auto" class="btn" style="display:block;text-align:center;text-decoration:none;color:inherit;margin-bottom:8px"><span class="row">数据与自动化</span></a>
   <a href="#basic-test" class="btn super-only" hidden style="display:block;text-align:center;text-decoration:none;color:inherit;margin-bottom:8px"><span class="row">基本控制测试</span></a>
   <a href="#resale" class="btn" style="display:block;text-align:center;text-decoration:none;color:inherit;margin-bottom:8px"><span class="row">二手评估</span></a>
+  <a href="#insurance" class="btn" style="display:block;text-align:center;text-decoration:none;color:inherit;margin-bottom:8px"><span class="row">车保险</span></a>
   <a href="#roadtrip" class="btn" style="display:block;text-align:center;text-decoration:none;color:inherit;margin-bottom:8px"><span class="row">自驾游</span></a>
   <a href="#findcar" class="btn" style="display:block;text-align:center;text-decoration:none;color:inherit"><span class="row">寻车</span></a>
 </div>
@@ -9781,7 +9899,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
 <script>
 // v329 本机资料导出/导入（网页版 -> 原生 App 搬家）。白名单，绝不导出授权码/session/推送。
 (function(){
-  var KEYS=['tehappy-maintenance-profile','tehappy-last-service','tehappy-maint-snooze','tehappy-maint-notified','tehappy-emergency-profile-v1','tehappy-places','tehappy-routes','tehappy-nav-history','tehappy-roadtrip-history','tehappy-roadtrip-hidden','tehappy-parking-note-v1','tehappy-alert-settings','tehappy-comfort','tehappy-buy-price','tehappy-resale-price','tehappy-resale-date','tehappy-resale-profile','tehappy-lang'];
+  var KEYS=['tehappy-maintenance-profile','tehappy-last-service','tehappy-maint-snooze','tehappy-maint-notified','tehappy-emergency-profile-v1','tehappy-places','tehappy-routes','tehappy-nav-history','tehappy-roadtrip-history','tehappy-roadtrip-hidden','tehappy-parking-note-v1','tehappy-alert-settings','tehappy-comfort','tehappy-buy-price','tehappy-resale-price','tehappy-resale-date','tehappy-resale-profile','tehappy-insurance-profile','tehappy-lang'];
   var MERGE={'tehappy-places':10,'tehappy-routes':50,'tehappy-nav-history':20,'tehappy-roadtrip-history':20,'tehappy-roadtrip-hidden':200,'tehappy-comfort':6};
   function $(id){return document.getElementById(id);}
   function state(t){var el=$('localDataState');if(el)el.textContent=t;}
