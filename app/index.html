@@ -1151,7 +1151,7 @@ DICT['清除停车记录']='Clear parking note';DICT['停车位置照片']='Park
   </div>
   <button class="sos-home" id="sosBtn" type="button">🚑 急救 SOS<small>点一次启动 · 10 秒内可取消</small></button>
   <div class="quick-row">
-    <button class="btn quick" data-cmd="预热空调" data-action='climate-on'><span class="row">预热</span></button>
+    <button class="btn quick" id="quickClimateBtn" data-cmd="预热空调" data-action='climate-toggle'><span class="row">预热</span></button>
     <button class="btn quick" data-cmd="锁车" data-action='lock'><span class="row">锁车</span></button>
     <button class="btn quick" data-cmd="打开哨兵模式" data-action='sentry-on'><span class="row">哨兵</span></button>
     <button class="btn quick" data-cmd="开始充电" data-action='charge-start'><span class="row">充电</span></button>
@@ -4263,7 +4263,15 @@ document.querySelectorAll('[data-cmd]').forEach(b=>{
   if(b.dataset.query){await runQueryButton(b.dataset.query);return;}
   if(!actionSpec){showToast('这个按钮还没有可执行功能');return;}
   if(!getDataConfigSafe()){needAccessCode();return;}
-  const steps=actionSpec.split('|').map(part=>{
+  let spec=actionSpec;
+  if(spec==='climate-toggle'){
+    // v327 首页预热是开关：按真实空调状态决定开/关，红色时点按必须关，不能再发 climate-on。
+    let on=(window.__lastStatus&&window.__lastStatus.climate)?(window.__lastStatus.climate.is_climate_on??window.__lastStatus.climate.is_on):null;
+    if(on===null||on===undefined){await fetchLiveStatus(false);on=(window.__lastStatus&&window.__lastStatus.climate)?(window.__lastStatus.climate.is_climate_on??window.__lastStatus.climate.is_on):null;}
+    if(on===null||on===undefined){showToast('还读不到空调状态，刷新后再点');return;}
+    spec=on?'climate-off':'climate-on';
+  }
+  const steps=spec.split('|').map(part=>{
     const idx=part.indexOf(':');
     return idx<0?{action:part,params:{}}:{action:part.slice(0,idx),params:JSON.parse(part.slice(idx+1))};
   });
@@ -4303,7 +4311,7 @@ document.querySelectorAll('[data-cmd]').forEach(b=>{
         headers:{'X-Access-Code':config.accessCode,'Content-Type':'application/json'},
         body:JSON.stringify({minutes:60}),cache:'no-store'}).catch(()=>null);
     }
-    showToast(last?(last.ok?'✅ '+last.message+(text.includes('除异味')?'，1小时后自动关':''):'❌ '+last.message):'执行完成');
+    showToast(last?(last.ok?'✅ '+(actionSpec==='climate-toggle'?(steps[0].action==='climate-off'?'空调已关':'预热已开'):last.message)+(text.includes('除异味')?'，1小时后自动关':''):'❌ '+last.message):'执行完成');
     if(last&&last.ok&&steps.some(step=>step.action==='snow-mode'))showSlipperyReminder();
     if(last&&last.ok)setTimeout(()=>fetchLiveStatus(false),2000);
   }catch(e){
@@ -5949,7 +5957,8 @@ function applyLiveStatus(data){
     const a=b.dataset.action;
     if(['keeper-on','dog-mode','camp-keeper'].includes(a))b.classList.toggle('primary',a===activeAction);
     if(a==='bioweapon-on')b.classList.toggle('primary',climate.bioweapon_mode===true);
-    if(a.startsWith('climate-on'))b.classList.toggle('primary',(climate.is_climate_on??climate.is_on)===true);
+    if(a.startsWith('climate-on')||a==='climate-toggle')b.classList.toggle('primary',(climate.is_climate_on??climate.is_on)===true);
+    if(a==='climate-toggle'){const r=b.querySelector('.row');if(r)r.textContent=(climate.is_climate_on??climate.is_on)===true?'关预热':'预热';}
     if(a.includes('charge-start'))b.classList.toggle('blue',charging.state==='Charging');
     if(a==='sentry-on')b.classList.toggle('primary',security.sentry_mode===true);
     if(a==='lock')b.classList.toggle('primary',security.locked===true);
