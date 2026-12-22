@@ -1170,6 +1170,21 @@ DICT['下载进度']='Download progress';DICT['安装进度']='Install progress'
 DICT['等 Wi-Fi 下载']='Waiting for Wi-Fi to download';DICT['下载完成后可安装']='Install unlocks when the download finishes';
 DICT['已下载完，可安装']='Downloaded — ready to install';DICT['暂无更新可安装']='No update ready to install';
 DICT['正在安装，不能重复安装']='Installing — cannot install again';DICT['先刷新确认下载状态']='Refresh first to confirm the download state';
+DICT['点下面开始，手机 GPS 测速；没定位时用车辆真实速度']='Tap below to start. Phone GPS measures speed; without location, the vehicle speed is used.';
+DICT['手机 GPS']='Phone GPS';
+DICT['车辆已确认停车 · P档']='Vehicle confirmed parked · P';
+DICT['车辆真实速度']='Vehicle speed';
+DICT['车辆状态还没确认，速度未确认']='Vehicle state not confirmed yet; speed unconfirmed';
+DICT['车在休眠，速度未确认']='Car asleep; speed unconfirmed';
+DICT['车辆速度已过期，未确认']='Vehicle speed is stale; unconfirmed';
+DICT['车辆没回传速度，未确认']='Vehicle did not return speed; unconfirmed';
+DICT['手机 GPS 速度未知']='Phone GPS speed unknown';
+DICT['手机定位权限未开']='Phone location permission is off';
+DICT['手机定位信号丢失']='Phone location signal lost';
+DICT['手机定位超时']='Phone location timed out';
+DICT['手机定位不可用']='Phone location unavailable';
+DICT['这个浏览器不支持手机定位']='This browser does not support phone location';
+DICT['速度未确认']='Speed unconfirmed';
 DICT['车还没回传百分比，下一次刷新再看。']='The car has not reported a percentage yet; check again on the next refresh.';
 DICT['下载中，安装键先灰色；下载完成自动变亮。']='Downloading — the install button stays grey until the download finishes.';
 DICT['等 Wi-Fi 下载中，安装键先灰色；下载完成自动变亮。']='Waiting for Wi-Fi — the install button stays grey until the download finishes.';
@@ -1625,7 +1640,7 @@ DICT['清除停车记录']='Clear parking note';DICT['停车位置照片']='Park
       <div class="dash01-sport">SPORT<span>运动模式</span></div>
       <div class="dash01-regen">制动能量回收 · <span id="dash01Regen">--</span><div class="dash01-bar"><i id="dash01RegenBar"></i></div></div>
     </div>
-    <div class="dash-source" id="dashSource">点下面开始，用手机 GPS 测速</div>
+    <div class="dash-source" id="dashSource">点下面开始，手机 GPS 测速；没定位时用车辆真实速度</div>
     <div id="dashInfo" class="dash-info">电量 -- · 续航 -- · 档位 --</div>
     <div class="dash-warn" id="dashWarn">⚠️ 超速了</div>
     <div class="dash-stats">
@@ -3004,7 +3019,7 @@ function engStop(){
 document.getElementById('engineBtn').addEventListener('click',async()=>{
   if(eng.on){engStop();return}
   const ok=await engStart();
-  if(ok&&dashWatch===null)document.getElementById('dashBtn').click(); // 没开仪表盘就一起开，拿 GPS 车速
+  if(ok&&!dashActive)document.getElementById('dashBtn').click(); // 没开仪表盘就一起开，拿真实车速
 });
 document.querySelectorAll('.engine-choice[data-engine]').forEach(b=>b.addEventListener('click',()=>{
   if(!b.dataset.engine||!ENG_PROFILES[b.dataset.engine])return;
@@ -3097,9 +3112,16 @@ function dashFunUpdate(pos,kmh){
   document.getElementById('statTripAvg').textContent=TU.fmtSpeed(avgKmh);
   document.getElementById('statCompass').textContent=dashCompassText(c.heading,c.altitude);
   dashSprintUpdate(kmh,now);
+  dashOverUpdate(kmh,now);
+}
+function dashOverUpdate(kmh,now){
+  now=now||Date.now();
   const over=dashFun.over;
-  if(!over.active&&kmh>over.limit+3)over.active=true;
-  if(over.active&&kmh<=over.limit)over.active=false;
+  if(kmh===null||kmh===undefined||!isFinite(kmh))over.active=false;
+  else{
+    if(!over.active&&kmh>over.limit+3)over.active=true;
+    if(over.active&&kmh<=over.limit)over.active=false;
+  }
   document.getElementById('dashSpeed').classList.toggle('over',over.active);
   const gaugeEl=document.querySelector('.dash-gauge');if(gaugeEl)gaugeEl.classList.toggle('over',over.active);
   document.getElementById('dashWarn').classList.toggle('show',over.active);
@@ -3186,8 +3208,51 @@ function dash01Update(data){
 setInterval(()=>{if(!document.hidden)dash01Clock()},20000);
 dash01Update(null);
 
-// 驾驶仪表盘（手机 GPS 测速）
-let dashWatch=null;
+// 驾驶仪表盘（v401：手机 GPS 实时测速优先；定位权限/信号不可用时
+// 用车辆真实速度/P 档回退。休眠、过期、没回传一律 -- 并写明原因，不编速度。）
+let dashWatch=null,dashActive=false,dashSpeedTimer=null;
+let dashGpsKmh=null,dashGpsAt=0,dashGpsError='',dashGpsToastAt=0;
+function dashVehicleSpeed(now){
+  const d=window.__lastStatus||{},loc=d.location||{};
+  if(!window.__lastStatus||!d.location)
+    return {kmh:null,reason:'车辆状态还没确认，速度未确认'};
+  if(window.__statusStale||d.state==='asleep_or_offline')
+    return {kmh:null,reason:'车在休眠，速度未确认'};
+  const ts=Date.parse(d.updated_at||d.fetched_at||'');
+  if(!isFinite(ts)||now-ts>180000||ts-now>300000)
+    return {kmh:null,reason:'车辆速度已过期，未确认'};
+  const raw=(loc.speed_kmh===null||loc.speed_kmh===undefined)?null:Number(loc.speed_kmh);
+  const speed=(raw!==null&&isFinite(raw)&&raw>=0&&raw<=320)?raw:null;
+  if(loc.shift_state==='P'&&(speed===null||speed<=3))
+    return {kmh:0,source:'车辆已确认停车 · P档'};
+  if(speed!==null)return {kmh:speed,source:'车辆真实速度'};
+  return {kmh:null,reason:'车辆没回传速度，未确认'};
+}
+function dashResolveSpeed(now){
+  now=now||Date.now();
+  if(dashGpsKmh!==null&&now-dashGpsAt<=10000)
+    return {kmh:dashGpsKmh,source:'手机 GPS'};
+  const veh=dashVehicleSpeed(now);
+  if(veh.kmh!==null)return veh;
+  const reason=dashGpsError&&veh.reason?veh.reason+' · '+dashGpsError:
+    (dashGpsError||veh.reason||'速度未确认');
+  return {kmh:null,reason:reason};
+}
+function dashRenderSpeed(){
+  if(!dashActive)return;
+  const r=dashResolveSpeed(),hasSpeed=r.kmh!==null;
+  const dashEl=document.getElementById('dashSpeed');
+  dashEl.textContent=hasSpeed?Math.round(TU.dist==='mi'?r.kmh*0.621371:r.kmh):'--';
+  dashEl.classList.toggle('is-empty',!hasSpeed);
+  dashGaugeUpdate(hasSpeed?r.kmh:0,hasSpeed);
+  dashOverUpdate(hasSpeed?r.kmh:null);
+  eng.targetKmh=hasSpeed?r.kmh:0;
+  document.getElementById('dashSource').textContent=hasSpeed?r.source:r.reason;
+  dash01Update(window.__lastStatus);
+  const d=window.__lastStatus;
+  if(d&&d.battery)document.getElementById('dashInfo').textContent='电量 '+(d.battery.level_percent??'--')+'% · 续航 '+TU.fmtDist(d.battery.range_km)+' · 档位 '+((d.location||{}).shift_state||'--');
+}
+window.__dashRenderSpeed=dashRenderSpeed;
 document.getElementById('dashSosBtn').addEventListener('click',()=>{document.getElementById('sosBtn').click();});
 document.getElementById('dashExitBtn').addEventListener('click',()=>{
   document.body.classList.add('dash-exit');
@@ -3195,56 +3260,61 @@ document.getElementById('dashExitBtn').addEventListener('click',()=>{
 });
 document.getElementById('dashBtn').addEventListener('click',()=>{
   const btn=document.getElementById('dashBtn');
-  if(dashWatch!==null){navigator.geolocation.clearWatch(dashWatch);dashWatch=null;
+  if(dashActive){
+    dashActive=false;window.tehappyDashboardActive=false;
+    if(dashWatch!==null&&navigator.geolocation)navigator.geolocation.clearWatch(dashWatch);
+    dashWatch=null;
+    if(dashSpeedTimer)clearInterval(dashSpeedTimer);dashSpeedTimer=null;
+    dashGpsKmh=null;dashGpsAt=0;dashGpsError='';
     engStop();eng.targetKmh=0;eng.kmh=0;dashMotionStop();
-    document.getElementById('dashSpeed').classList.remove('over');
-    const gaugeEl=document.querySelector('.dash-gauge');if(gaugeEl)gaugeEl.classList.remove('over');
-    dashGaugeUpdate(0,false);
-    document.getElementById('dashWarn').classList.remove('show');
+    const dashEl=document.getElementById('dashSpeed');
+    dashEl.textContent='--';dashEl.classList.add('is-empty');
+    dashOverUpdate(null);dashGaugeUpdate(0,false);
+    document.getElementById('dashSource').textContent='点下面开始，手机 GPS 测速；没定位时用车辆真实速度';
     document.body.classList.remove('dash-full');document.body.classList.add('dash-exit');
     btn.querySelector('.row').textContent='开始仪表盘';return}
-  if(!navigator.geolocation){showToast('这个浏览器不支持定位');return}
+  dashActive=true;window.tehappyDashboardActive=true;
+  dashGpsKmh=null;dashGpsAt=0;dashGpsError='';dashGpsToastAt=0;
   dashFun.startAt=Date.now();dashFun.distM=0;dashFun.lastPos=null;dashFun.maxKmh=0;
   dashFun.sprint.state='idle';dashFun.sprint.last=null;dashFun.over.active=false;
   dashMotionStart();
   btn.querySelector('.row').textContent='停止仪表盘';document.body.classList.add('dash-full');document.body.classList.remove('dash-exit');
+  dashRenderSpeed();
+  if(typeof fetchLiveStatus==='function')
+    fetchLiveStatus(false,'auto').then(dashRenderSpeed).catch(dashRenderSpeed);
+  dashSpeedTimer=setInterval(dashRenderSpeed,1000);
+  if(!navigator.geolocation){
+    dashGpsError='这个浏览器不支持手机定位';dashRenderSpeed();return;
+  }
   dashWatch=navigator.geolocation.watchPosition(pos=>{
     const sp=pos.coords.speed;
-    const dashEl=document.getElementById('dashSpeed');
-    // v344: GPS 速度 null 是「不知道」，不是 0：不重置 0-100/平均速，
-    // 引擎声不回怠速；只把大数字显示 --。
-    const hasSpeed=sp!==null&&sp!==undefined&&isFinite(sp);
-    const kmh=hasSpeed?Math.max(0,sp*3.6):null;
-    dashEl.textContent=hasSpeed?Math.round(TU.dist==='mi'?kmh*0.621371:kmh):'--';
-    if(hasSpeed){dashFunUpdate(pos,kmh);eng.targetKmh=kmh;}
-    dashEl.classList.toggle('is-empty',!hasSpeed);
-    dashGaugeUpdate(hasSpeed?kmh:0,hasSpeed);
-    document.getElementById('dashSource').textContent=hasSpeed?'手机 GPS':'手机 GPS（速度未知）';
-    dash01Update(window.__lastStatus);
-    const d=window.__lastStatus;
-    if(d)document.getElementById('dashInfo').textContent='电量 '+(d.battery.level_percent??'--')+'% · 续航 '+TU.fmtDist(d.battery.range_km)+' · 档位 '+((d.location||{}).shift_state||'--');
-  },()=>{
-    // v344: GPS 丢失清掉旧速度/引擎目标，不把过期速度当实时显示，
-    // 引擎声回怠速（功能保留，不关）。
-    const dashEl=document.getElementById('dashSpeed');
-    dashEl.textContent='--';dashEl.classList.add('is-empty');
-    dashEl.classList.remove('over');
-    const gaugeEl=document.querySelector('.dash-gauge');if(gaugeEl)gaugeEl.classList.remove('over');
-    dashGaugeUpdate(0,false);
-    document.getElementById('dashWarn').classList.remove('show');
-    eng.targetKmh=0;eng.kmh=0;
-    document.getElementById('dashSource').textContent='定位丢失，速度未知';
-    showToast('定位没开或信号丢失，仪表盘速度未知');
-  },{enableHighAccuracy:true});
+    const hasSpeed=sp!==null&&sp!==undefined&&isFinite(sp)&&sp>=0;
+    if(hasSpeed){
+      dashGpsKmh=Math.max(0,sp*3.6);dashGpsAt=Date.now();dashGpsError='';
+      dashFunUpdate(pos,dashGpsKmh);
+    }else{
+      // GPS 有位置但速度 null 是「不知道」，不是 0；交给车辆 P 档/真实速度回退。
+      dashGpsKmh=null;dashGpsAt=Date.now();dashGpsError='手机 GPS 速度未知';
+    }
+    dashRenderSpeed();
+  },err=>{
+    dashGpsKmh=null;dashGpsAt=0;
+    dashGpsError=err&&err.code===1?'手机定位权限未开':
+      err&&err.code===2?'手机定位信号丢失':
+      err&&err.code===3?'手机定位超时':'手机定位不可用';
+    dashRenderSpeed();
+    const r=dashResolveSpeed();
+    if(r.kmh===null&&Date.now()-dashGpsToastAt>30000){
+      dashGpsToastAt=Date.now();showToast(r.reason);
+    }
+  },{enableHighAccuracy:true,maximumAge:1000,timeout:10000});
 });
 // v333 Siri 打开引擎声：原生 App 带 ?engine=1 或喊 Siri 时叫这个
 window.__tehappyStartEngine=function(){
   var btn=document.getElementById('engineBtn');
   btn.scrollIntoView({block:'center'});
-  if(!eng.on){
-    engStart();
-    if(dashWatch===null)document.getElementById('dashBtn').click();
-  }
+  if(!eng.on)engStart();
+  if(!dashActive)document.getElementById('dashBtn').click();
   // 声音被系统拦住（没出声）就闪按钮提示点一下，点任意处解锁
   setTimeout(function(){
     if(eng.on&&eng.ctx&&eng.ctx.state!=='running'){
@@ -8143,6 +8213,7 @@ function applyLiveStatus(data,stale){
   hasLiveData=!stale;window.__statusStale=!!stale;window.__lastStatus=data;
   finishFirstConnect();
   if(typeof dash01Update==='function')dash01Update(data);
+  if(typeof window.__dashRenderSpeed==='function')window.__dashRenderSpeed();
   const battery=data.battery||{},charging=data.charging||{},climate=data.climate||{};
   const security=data.security||{},location=data.location||{},vehicle=data.vehicle||{};
   if(location.latitude!=null&&location.longitude!=null)window.__vehicleLoc={lat:location.latitude,lon:location.longitude,shift:location.shift_state||null,ts:location.updated_at||null};
@@ -8445,7 +8516,7 @@ function applyServerState(data){
       : ((data.message||'请稍后再刷新。')+(hasLiveData?' 页面是最后一次数据。':'')));
 }
 setInterval(()=>{if(document.hidden)return;
-  const fast=window.tehappyUpdateActive||!hasLiveData;
+  const fast=window.tehappyUpdateActive||window.tehappyDashboardActive||!hasLiveData;
   const now=Date.now();
   if(fast||now-(window.__lastStatusFetch||0)>=60000){
     window.__lastStatusFetch=now;fetchLiveStatus(false,'auto');
