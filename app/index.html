@@ -2178,6 +2178,7 @@ DICT['清除停车记录']='Clear parking note';DICT['停车位置照片']='Park
       <button class="btn primary" id="saveValuePrices"><span class="row">开始评估</span></button>
       <button class="btn" id="clearValuePrices"><span class="row">清除</span></button>
     </div>
+    <p class="state" id="resaleResult" style="margin-top:12px"></p>
     <p class="hint">市场依据：基准为 2026-12-21 查 BC/加拿大在售挂牌（AutoTrader.ca、CarSnag 温哥华、AutoMarketAtlas 加拿大中位价）推算的加币价；选其他国家/城市时，按约数汇率换成本地货币，再乘当地市场系数（需求、税费、二手供给差异的估算，不是当地实时挂牌价）。挂牌价不是成交价，实际成交通常再低一些；S/X/Cybertruck/Roadster 在售少、选配差异大，评估范围已放宽。汇率和市场会变，卖之前再查一次当地挂牌。</p>
   </div>
 
@@ -7241,11 +7242,16 @@ document.getElementById('updateNotesModal').addEventListener('click',e=>{if(e.ta
       img.src=url;
     });
   });
-  function evaluate(){
+  function showResult(html,scroll){
+    $('valueState').innerHTML=html;
+    var r=$('resaleResult');if(r){r.innerHTML=html;if(scroll)r.scrollIntoView({behavior:'smooth',block:'center'})}
+  }
+  function evaluate(fromClick){
+   try{
     var rg=curRegion(),ct=curCity(),conv=rg.fx*ct[1];var buy=(Number($('buyPriceInput').value)||0)/conv,year=Number($('resaleYear').value)||0,km=Number($('resaleKm').value);if(rg.unit==='mi'&&isFinite(km))km=km/0.621371;
-    if(!year||isNaN(km)||km<0){$('valueState').innerHTML='先填年份和里程，再评估。';return}
+    if(!year||isNaN(km)||km<0){showResult('先填年份和里程，再评估。',fromClick);return}
     var m=curModel();
-    if(year<m.from||year>m.to){$('valueState').innerHTML=m.label+' 没有 '+year+' 年款，请选对年份（'+m.from+'–'+m.to+'）。';return}
+    if(year<m.from||year>m.to){showResult(m.label+' 没有 '+year+' 年款，请选对年份（'+m.from+'–'+m.to+'）。',fromClick);return}
     var lines=['地区市场：'+rg.label+' · '+ct[0]+'（'+rg.cur+'，当地系数 ×'+ct[1].toFixed(2)+'，汇率约数）'],now=new Date(),anchor=anchorFor(m,year);
     var base=anchor[0];lines.push('市场基准（'+year+' '+m.label+' 同年挂牌推算，典型里程约 '+Math.round(anchor[1]/1000)+'k km）：'+money(base));
     var kmAdj=Math.max(-base*.35,Math.min(base*.25,(anchor[1]-km)*m.perKm));
@@ -7266,21 +7272,22 @@ document.getElementById('updateNotesModal').addEventListener('click',e=>{if(e.ta
     if(buy)t+='<br>购买价 '+money(buy)+'，已贬值约 '+money(Math.max(0,buy-mid))+'（'+Math.max(0,(buy-mid)/buy*100).toFixed(1)+'%）';
     if(photos.length)t+='<br>照片 '+photos.length+' 张已存本机';
     t+='<br>评估日期 '+now.toISOString().slice(0,10)+' · 市场数据 2026-12-21';
-    $('valueState').innerHTML=t;
     var d={photos:photos};F.forEach(function(id){d[id]=$(id).value});
-    try{localStorage.setItem('tehappy-resale-profile',JSON.stringify(d))}catch(e){delete d.photos;localStorage.setItem('tehappy-resale-profile',JSON.stringify(d));$('valueState').innerHTML+='<br>照片太大没存下，评估已保存。'}
+    try{localStorage.setItem('tehappy-resale-profile',JSON.stringify(d))}catch(e){delete d.photos;localStorage.setItem('tehappy-resale-profile',JSON.stringify(d));t+='<br>照片太大没存下，评估已保存。'}
+    showResult(t,fromClick);
     if(buy)localStorage.setItem('tehappy-buy-price',Number($('buyPriceInput').value)||0);
     localStorage.setItem('tehappy-resale-price',Math.round(mid));
     localStorage.setItem('tehappy-resale-date',now.toISOString().slice(0,10));
+   }catch(err){showResult('评估没完成：'+(err&&err.message?err.message:err)+'。请检查填写后重试。',fromClick)}
   }
-  $('saveValuePrices').addEventListener('click',evaluate);
+  $('saveValuePrices').addEventListener('click',function(){evaluate(true)});
   $('clearValuePrices').addEventListener('click',function(){
     ['tehappy-resale-profile','tehappy-buy-price','tehappy-resale-price','tehappy-resale-date'].forEach(function(k){localStorage.removeItem(k)});
     F.forEach(function(id){if($(id))$(id).value=$(id).tagName==='SELECT'&&![].some.call($(id).options,function(o){return o.value===''})?$(id).options[0].value:''});$('resaleModel').value='modely';touched={};applyDetectedRegion();syncTrimLabels();photos=[];drawPhotos();syncBuyDateHint();$('resaleAutoNote').textContent='';autoFill();
-    $('valueState').innerHTML='填下面资料，点「开始评估」。';
+    showResult('填下面资料，点「开始评估」。',false);
   });
   load();
-  if(localStorage.getItem('tehappy-resale-profile'))evaluate();
+  if(localStorage.getItem('tehappy-resale-profile'))evaluate(false);
 })();
 </script>
 
