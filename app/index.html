@@ -2335,20 +2335,22 @@ document.getElementById('speedLimitSetBtn').addEventListener('click',()=>{
   simpleCmd('speed-limit-set',{kmh},'限速设为 '+TU.fmtSpeed(kmh),true);
 });
 
-// 引擎声 v332：WebAudio 合成，无外部音频；音调/音量跟 GPS 车速，停车怠速，档位段模拟换挡
+// 引擎声 v334：真实录音循环（CC0，见 docs/engine-sound-sources.md），点开才下载该声；
+// playbackRate 跟 GPS 车速变调，停车怠速，档位段模拟换挡。载入失败才退回合成声。
 const ENG_PROFILES={
-  v8:{idle:52,max:230,wave:'sawtooth',harm:.45,sub:.6,noise:.20,filter:520,vol:.16},
-  race:{idle:88,max:540,wave:'sawtooth',harm:.35,sub:.3,noise:.14,filter:1600,vol:.13},
-  f1:{idle:135,max:920,wave:'sawtooth',harm:.5,sub:.15,noise:.08,filter:3200,vol:.11},
-  ev:{idle:75,max:1250,wave:'sine',harm:.25,sub:.1,noise:0,filter:4000,vol:.10}
+  v8:{file:'audio/engine-v8.wav',rateIdle:.9,rateMax:2.7,idle:52,max:230,wave:'sawtooth',harm:.45,sub:.6,noise:.20,filter:520,vol:.5},
+  race:{file:'audio/engine-race.wav',rateIdle:.95,rateMax:3.1,idle:88,max:540,wave:'sawtooth',harm:.35,sub:.3,noise:.14,filter:1600,vol:.5},
+  f1:{file:'audio/engine-f1.wav',rateIdle:.38,rateMax:1.25,idle:135,max:920,wave:'sawtooth',harm:.5,sub:.15,noise:.08,filter:3200,vol:.42},
+  ev:{file:'audio/engine-ev.wav',rateIdle:.34,rateMax:1.9,idle:75,max:1250,wave:'sine',harm:.25,sub:.1,noise:0,filter:4000,vol:.45}
 };
+const engBuffers={};
 const ENG_GEARS=[0,28,52,82,118,160,999];
-const eng={ctx:null,nodes:null,on:false,type:localStorage.getItem('tehappy-engine-type')||'v8',
+const eng={ctx:null,nodes:null,on:false,loading:false,gen:0,type:localStorage.getItem('tehappy-engine-type')||'v8',
   targetKmh:0,kmh:0,gear:0,timer:null,blipUntil:0};
 if(!ENG_PROFILES[eng.type])eng.type='v8';
 function engMarkChoices(){
   document.querySelectorAll('.engine-choice').forEach(b=>b.classList.toggle('sel',b.dataset.engine===eng.type));
-  document.querySelector('#engineBtn .row').textContent=eng.on?'🏎️ 引擎声：开':'🏎️ 引擎声：关';
+  document.querySelector('#engineBtn .row').textContent=eng.loading?'🏎️ 引擎声载入中…':(eng.on?'🏎️ 引擎声：开':'🏎️ 引擎声：关');
 }
 function engBuild(){
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;
@@ -2375,13 +2377,32 @@ function engBuild(){
   const lfoGain=ctx.createGain();lfoGain.gain.value=.12;
   lfo.connect(lfoGain);lfoGain.connect(main.gn.gain);lfo.start();
   eng.nodes={master,filter,main,harm,sub,noise,noiseFilter,lfo};
-  master.gain.setTargetAtTime(p.vol,ctx.currentTime,.25);
+  master.gain.setTargetAtTime(Math.min(.16,p.vol),ctx.currentTime,.25);
+  return true;
+}
+async function engBuildSample(gen){
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;
+  if(!eng.ctx)eng.ctx=new AC();
+  const ctx=eng.ctx,p=ENG_PROFILES[eng.type];
+  if(!engBuffers[eng.type]){
+    const res=await fetch(p.file);
+    if(!res.ok)throw new Error('audio '+res.status);
+    engBuffers[eng.type]=await ctx.decodeAudioData(await res.arrayBuffer());
+  }
+  if(gen!==eng.gen||!eng.on)return false; // 载入期间已关/换声，丢弃
+  const comp=ctx.createDynamicsCompressor();
+  comp.threshold.value=-18;comp.ratio.value=12;comp.connect(ctx.destination);
+  const master=ctx.createGain();master.gain.value=0;master.connect(comp);
+  const src=ctx.createBufferSource();src.buffer=engBuffers[eng.type];src.loop=true;
+  src.playbackRate.value=p.rateIdle;src.connect(master);src.start();
+  eng.nodes={master,sample:src};
+  master.gain.setTargetAtTime(p.vol*.55,ctx.currentTime,.25);
   return true;
 }
 function engTeardown(){
   if(!eng.nodes)return;const ctx=eng.ctx,n=eng.nodes;eng.nodes=null;
   try{n.master.gain.setTargetAtTime(0,ctx.currentTime,.08)}catch(e){}
-  setTimeout(()=>{try{[n.main,n.harm,n.sub].forEach(x=>x.o.stop());if(n.noise)n.noise.stop();n.lfo.stop();n.master.disconnect()}catch(e){}},350);
+  setTimeout(()=>{try{if(n.sample)n.sample.stop();else{[n.main,n.harm,n.sub].forEach(x=>x.o.stop());if(n.noise)n.noise.stop();n.lfo.stop()}n.master.disconnect()}catch(e){}},350);
 }
 function engTick(){
   if(!eng.on||!eng.nodes)return;
@@ -2398,22 +2419,40 @@ function engTick(){
   let vol=p.vol*(kmh<2?.55:.75+.45*norm);
   if(now<eng.blipUntil){freq*=.62;vol*=.45}
   const t=ctx.currentTime,tc=now<eng.blipUntil?.03:.09;
+  if(eng.nodes.sample){
+    let rate=p.rateIdle+(p.rateMax-p.rateIdle)*Math.pow(norm,1.15);
+    if(now<eng.blipUntil)rate*=.68;
+    eng.nodes.sample.playbackRate.setTargetAtTime(rate,t,tc);
+    eng.nodes.master.gain.setTargetAtTime(p.vol*(kmh<2?.55:.75+.45*norm)*(now<eng.blipUntil?.55:1),t,.12);
+    return;
+  }
   eng.nodes.main.o.frequency.setTargetAtTime(freq,t,tc);
   eng.nodes.harm.o.frequency.setTargetAtTime(freq*2.01,t,tc);
   eng.nodes.sub.o.frequency.setTargetAtTime(freq/2,t,tc);
   eng.nodes.filter.frequency.setTargetAtTime(p.filter*(0.6+1.6*norm),t,.12);
   if(eng.nodes.noiseFilter)eng.nodes.noiseFilter.frequency.setTargetAtTime(freq*3,t,.1);
-  eng.nodes.master.gain.setTargetAtTime(Math.min(.2,vol),t,.12);
+  eng.nodes.master.gain.setTargetAtTime(Math.min(.2,vol*.35),t,.12);
 }
-function engStart(){
+async function engStart(){
   if(eng.on)return true;
-  if(!engBuild()){showToast('这个浏览器不支持引擎声');return false}
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC){showToast('这个浏览器不支持引擎声');return false}
+  if(!eng.ctx)eng.ctx=new AC();
   eng.on=true;eng.kmh=eng.targetKmh;eng.gear=0;
   if(eng.ctx.state==='suspended')eng.ctx.resume();
-  eng.timer=setInterval(engTick,90);engTick();engMarkChoices();return true;
+  const gen=++eng.gen;
+  eng.loading=!engBuffers[eng.type];engMarkChoices();
+  try{await engBuildSample(gen)}
+  catch(e){
+    if(gen===eng.gen&&eng.on&&!engBuild()){eng.on=false;eng.loading=false;engMarkChoices();showToast('引擎声载入失败');return false}
+  }
+  eng.loading=false;
+  if(gen!==eng.gen||!eng.on){engMarkChoices();return false}
+  if(!eng.timer)eng.timer=setInterval(engTick,90);
+  engTick();engMarkChoices();return true;
 }
 function engStop(){
-  if(!eng.on)return;eng.on=false;
+  if(!eng.on)return;eng.on=false;eng.gen++;eng.loading=false;
   if(eng.timer){clearInterval(eng.timer);eng.timer=null}
   engTeardown();engMarkChoices();
 }
@@ -2423,7 +2462,7 @@ document.getElementById('engineBtn').addEventListener('click',()=>{
 });
 document.querySelectorAll('.engine-choice').forEach(b=>b.addEventListener('click',()=>{
   eng.type=b.dataset.engine;localStorage.setItem('tehappy-engine-type',eng.type);
-  if(eng.on){engTeardown();engBuild();engTick()}
+  if(eng.on){engTeardown();eng.on=false;engStart()}
   engMarkChoices();
 }));
 document.addEventListener('visibilitychange',()=>{
@@ -2576,7 +2615,7 @@ window.__tehappyStartEngine=function(){
   var btn=document.getElementById('engineBtn');
   btn.scrollIntoView({block:'center'});
   if(!eng.on){
-    if(!engStart())return;
+    engStart();
     if(dashWatch===null)document.getElementById('dashBtn').click();
   }
   // 声音被系统拦住（没出声）就闪按钮提示点一下，点任意处解锁
