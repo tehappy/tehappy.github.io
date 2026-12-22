@@ -2156,11 +2156,15 @@ DICT['清除停车记录']='Clear parking note';DICT['停车位置照片']='Park
   <div class="panel tire-panel" id="vehicleValue" style="margin-top:16px">
     <div class="panel-head"><span class="icon-tile big tone-green"><svg class="ic"><use href="#i-gauge"/></svg></span><h3>车辆价值</h3></div>
     <p class="state" id="valueState">购买价：待填写<br>二手估价：自己手动填（不是网上自动估价）</p>
-    <div class="btn-grid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
-      <button class="btn" id="setBuyPrice"><span class="row">填写购买价</span></button>
-      <button class="btn" id="setResalePrice"><span class="row">更新二手估价</span></button>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px">
+      <label class="hint" style="margin:0">购买价<input id="buyPriceInput" type="number" inputmode="decimal" min="0" step="1" placeholder="自己填" style="width:100%;box-sizing:border-box;margin-top:6px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--panel2,#26262e);color:inherit;font-size:16px"></label>
+      <label class="hint" style="margin:0">目前二手价<input id="resalePriceInput" type="number" inputmode="decimal" min="0" step="1" placeholder="查到再填" style="width:100%;box-sizing:border-box;margin-top:6px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--panel2,#26262e);color:inherit;font-size:16px"></label>
     </div>
-    <p class="hint">二手价是自己手动填的参考，不是网上自动估价，不保证成交价。卖车时可对比。</p>
+    <div class="btn-grid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px">
+      <button class="btn primary" id="saveValuePrices"><span class="row">保存评估</span></button>
+      <button class="btn" id="clearValuePrices"><span class="row">清除</span></button>
+    </div>
+    <p class="hint">二手价自己查到再填，保存日期会一起显示。不是网上自动估价，不保证成交价；没填就不显示数字。</p>
   </div>
 
   <div class="sec-head" id="roadtrip" style="margin-top:26px"><h2>自驾游</h2><span>睡车里 · 附近便利</span></div>
@@ -7049,15 +7053,28 @@ document.getElementById('updateNotesModal').addEventListener('click',e=>{if(e.ta
 
 <script>
 (function(){
+  const buyEl=document.getElementById('buyPriceInput'),resaleEl=document.getElementById('resalePriceInput');
   function render(){
     const buy=Number(localStorage.getItem('tehappy-buy-price'))||null;
     const resale=Number(localStorage.getItem('tehappy-resale-price'))||null;
-    let t='购买价：'+(buy?TU.fmtMoney(buy,null,true):'待填写')+'<br>二手价（自己手动填）：'+(resale?TU.fmtMoney(resale,null,true):'--（还没填，不编数字）');
+    const date=localStorage.getItem('tehappy-resale-date')||'';
+    if(buyEl&&document.activeElement!==buyEl)buyEl.value=buy||'';
+    if(resaleEl&&document.activeElement!==resaleEl)resaleEl.value=resale||'';
+    let t='购买价：'+(buy?TU.fmtMoney(buy,null,true):'待填写')+'<br>二手价（自己手动填）：'+(resale?TU.fmtMoney(resale,null,true)+(date?' · '+date:''):'--（还没填，不编数字）');
     if(buy&&resale){const d=buy-resale;t+='<br>'+(d>=0?'已贬值 '+TU.fmtMoney(d,null,true):'估价高于购买价 '+TU.fmtMoney(Math.abs(d),null,true))+'（'+Math.abs(d/buy*100).toFixed(1)+'%）';}
     document.getElementById('valueState').innerHTML=t;
   }
-  document.getElementById('setBuyPrice').addEventListener('click',()=>{const v=Number(prompt('当时购买价（'+TU.currency+'）'));if(v>0){localStorage.setItem('tehappy-buy-price',v);render();}});
-  document.getElementById('setResalePrice').addEventListener('click',()=>{const v=Number(prompt('目前二手价，自己填（'+TU.currency+'，不是网上估价）'));if(v>0){localStorage.setItem('tehappy-resale-price',v);render();}});
+  document.getElementById('saveValuePrices').addEventListener('click',()=>{
+    const buy=Number(buyEl.value),resale=Number(resaleEl.value);
+    if(buy>0)localStorage.setItem('tehappy-buy-price',buy);else localStorage.removeItem('tehappy-buy-price');
+    if(resale>0){localStorage.setItem('tehappy-resale-price',resale);localStorage.setItem('tehappy-resale-date',new Date().toISOString().slice(0,10));}
+    else{localStorage.removeItem('tehappy-resale-price');localStorage.removeItem('tehappy-resale-date');}
+    render();
+  });
+  document.getElementById('clearValuePrices').addEventListener('click',()=>{
+    localStorage.removeItem('tehappy-buy-price');localStorage.removeItem('tehappy-resale-price');localStorage.removeItem('tehappy-resale-date');
+    buyEl.value='';resaleEl.value='';render();
+  });
   render();
 })();
 </script>
@@ -9572,7 +9589,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
 <script>
 // v329 本机资料导出/导入（网页版 -> 原生 App 搬家）。白名单，绝不导出授权码/session/推送。
 (function(){
-  var KEYS=['tehappy-maintenance-profile','tehappy-last-service','tehappy-maint-snooze','tehappy-maint-notified','tehappy-emergency-profile-v1','tehappy-places','tehappy-routes','tehappy-nav-history','tehappy-roadtrip-history','tehappy-roadtrip-hidden','tehappy-parking-note-v1','tehappy-alert-settings','tehappy-comfort','tehappy-buy-price','tehappy-resale-price','tehappy-lang'];
+  var KEYS=['tehappy-maintenance-profile','tehappy-last-service','tehappy-maint-snooze','tehappy-maint-notified','tehappy-emergency-profile-v1','tehappy-places','tehappy-routes','tehappy-nav-history','tehappy-roadtrip-history','tehappy-roadtrip-hidden','tehappy-parking-note-v1','tehappy-alert-settings','tehappy-comfort','tehappy-buy-price','tehappy-resale-price','tehappy-resale-date','tehappy-lang'];
   var MERGE={'tehappy-places':10,'tehappy-routes':50,'tehappy-nav-history':20,'tehappy-roadtrip-history':20,'tehappy-roadtrip-hidden':200,'tehappy-comfort':6};
   function $(id){return document.getElementById(id);}
   function state(t){var el=$('localDataState');if(el)el.textContent=t;}
