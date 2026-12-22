@@ -2171,9 +2171,6 @@ DICT['清除停车记录']='Clear parking note';DICT['停车位置照片']='Park
       <label class="hint" style="margin:0">FSD<select id="resaleFsd" style="width:100%;box-sizing:border-box;margin-top:6px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--panel2,#26262e);color:inherit;font-size:16px;min-height:50px"><option value="none">无/订阅</option><option value="owned">买断 FSD</option></select></label>
       <label class="hint" style="margin:0">车主数<select id="resaleOwners" style="width:100%;box-sizing:border-box;margin-top:6px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--panel2,#26262e);color:inherit;font-size:16px;min-height:50px"><option value="1">一手</option><option value="2">二手</option><option value="3">三手以上</option></select></label>
     </div>
-    <label class="hint" style="display:block;margin-top:12px">车辆照片（存本机，卖车时给买家看；划痕按上面选的算，照片不会自动判伤）
-      <input id="resalePhotos" type="file" accept="image/*" multiple style="width:100%;box-sizing:border-box;margin-top:6px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--panel2,#26262e);color:inherit;font-size:16px"></label>
-    <div id="resalePhotoPreview" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"></div>
     <div class="btn-grid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px">
       <button class="btn primary" id="saveValuePrices"><span class="row">开始评估</span></button>
       <button class="btn" id="clearValuePrices"><span class="row">清除</span></button>
@@ -7078,7 +7075,6 @@ document.getElementById('updateNotesModal').addEventListener('click',e=>{if(e.ta
 (function(){
   var $=function(id){return document.getElementById(id)};
   var F=['resaleRegion','resaleCity','buyPriceInput','resaleBuyDate','resaleModel','resaleYear','resaleTrim','resaleKm','resaleBattery','resaleScratch','resaleCollision','resaleInterior','resaleTires','resaleFsd','resaleOwners'];
-  var photos=[];
   // 全部 Tesla 车型市场锚点（加币，2026-12-21 BC/加拿大挂牌中位推算，非成交价）
   // anchors: 年份->[该年典型挂牌价, 典型里程km]，基准版本=Premium/Long Range AWD
   var MODELS={
@@ -7216,9 +7212,9 @@ document.getElementById('updateNotesModal').addEventListener('click',e=>{if(e.ta
       else applyDetectedRegion();
       F.forEach(function(id){if(d[id]!=null&&$(id))$(id).value=d[id]});
       if(!$('buyPriceInput').value)$('buyPriceInput').value=localStorage.getItem('tehappy-buy-price')||'';
-      photos=Array.isArray(d.photos)?d.photos:[];
+      if(d.photos){delete d.photos;try{localStorage.setItem('tehappy-resale-profile',JSON.stringify(d))}catch(e){}}
     }catch(e){}
-    syncTrimLabels();drawPhotos();syncBuyDateHint();autoFill();
+    syncTrimLabels();syncBuyDateHint();autoFill();
     var tries=0,timer=setInterval(function(){autoFill();if(++tries>20)clearInterval(timer)},3000);
   }
   function syncBuyDateHint(){var h=$('resaleBuyDateHint');if(h)h.style.display=$('resaleBuyDate').value?'none':''}
@@ -7226,22 +7222,6 @@ document.getElementById('updateNotesModal').addEventListener('click',e=>{if(e.ta
   $('resaleBuyDate').addEventListener('input',syncBuyDateHint);
   $('resaleModel').addEventListener('change',function(){syncTrimLabels()});
   $('resaleRegion').addEventListener('change',function(){syncCityOptions()});
-  function drawPhotos(){
-    $('resalePhotoPreview').innerHTML=photos.map(function(src){return '<img src="'+src+'" alt="车辆照片" style="width:76px;height:76px;object-fit:cover;border-radius:12px">'}).join('');
-  }
-  $('resalePhotos').addEventListener('change',function(e){
-    var files=[].slice.call(e.target.files||[]).slice(0,8);photos=[];
-    files.forEach(function(f){
-      var img=new Image(),url=URL.createObjectURL(f);
-      img.onload=function(){
-        var c=document.createElement('canvas'),sc=Math.min(1,640/Math.max(img.width,img.height));
-        c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);
-        c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-        photos.push(c.toDataURL('image/jpeg',.72));URL.revokeObjectURL(url);drawPhotos();
-      };
-      img.src=url;
-    });
-  });
   function showResult(html,scroll){
     $('valueState').innerHTML=html;
     var r=$('resaleResult');if(r){r.innerHTML=html;if(scroll)r.scrollIntoView({behavior:'smooth',block:'center'})}
@@ -7270,10 +7250,9 @@ document.getElementById('updateNotesModal').addEventListener('click',e=>{if(e.ta
     var mid=Math.max(m.floor,base);if(buy&&mid>buy*1.02){mid=buy*1.02;lines.push('已按购买价封顶（挂牌有时高于新车价）')}var low=mid*(1-m.spread),high=mid*(1+m.spread*.6);
     var t='<b>评估价：'+money(low)+' – '+money(high)+'</b><br>中间价约 '+money(mid)+'（挂牌参考，成交可能低 2–5%）<br>'+lines.join('<br>');
     if(buy)t+='<br>购买价 '+money(buy)+'，已贬值约 '+money(Math.max(0,buy-mid))+'（'+Math.max(0,(buy-mid)/buy*100).toFixed(1)+'%）';
-    if(photos.length)t+='<br>照片 '+photos.length+' 张已存本机';
     t+='<br>评估日期 '+now.toISOString().slice(0,10)+' · 市场数据 2026-12-21';
-    var d={photos:photos};F.forEach(function(id){d[id]=$(id).value});
-    try{localStorage.setItem('tehappy-resale-profile',JSON.stringify(d))}catch(e){delete d.photos;localStorage.setItem('tehappy-resale-profile',JSON.stringify(d));t+='<br>照片太大没存下，评估已保存。'}
+    var d={};F.forEach(function(id){d[id]=$(id).value});
+    try{localStorage.setItem('tehappy-resale-profile',JSON.stringify(d))}catch(e){}
     showResult(t,fromClick);
     if(buy)localStorage.setItem('tehappy-buy-price',Number($('buyPriceInput').value)||0);
     localStorage.setItem('tehappy-resale-price',Math.round(mid));
@@ -7283,7 +7262,7 @@ document.getElementById('updateNotesModal').addEventListener('click',e=>{if(e.ta
   $('saveValuePrices').addEventListener('click',function(){evaluate(true)});
   $('clearValuePrices').addEventListener('click',function(){
     ['tehappy-resale-profile','tehappy-buy-price','tehappy-resale-price','tehappy-resale-date'].forEach(function(k){localStorage.removeItem(k)});
-    F.forEach(function(id){if($(id))$(id).value=$(id).tagName==='SELECT'&&![].some.call($(id).options,function(o){return o.value===''})?$(id).options[0].value:''});$('resaleModel').value='modely';touched={};applyDetectedRegion();syncTrimLabels();photos=[];drawPhotos();syncBuyDateHint();$('resaleAutoNote').textContent='';autoFill();
+    F.forEach(function(id){if($(id))$(id).value=$(id).tagName==='SELECT'&&![].some.call($(id).options,function(o){return o.value===''})?$(id).options[0].value:''});$('resaleModel').value='modely';touched={};applyDetectedRegion();syncTrimLabels();syncBuyDateHint();$('resaleAutoNote').textContent='';autoFill();
     showResult('填下面资料，点「开始评估」。',false);
   });
   load();
