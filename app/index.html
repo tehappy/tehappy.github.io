@@ -450,6 +450,18 @@ label.sched-row:has(>input[type=checkbox]){min-height:48px;margin:2px 0;cursor:p
 .dash-speed.is-empty{font-size:56px;font-weight:700;letter-spacing:.1em;color:var(--muted)}
 .dash-sub{color:var(--muted);font-size:13px;line-height:1.6;overflow-wrap:anywhere}
 .dash-info{margin:12px 0;color:var(--muted);font-size:15px;line-height:1.6;overflow-wrap:anywhere}
+@media(orientation:landscape) and (max-height:560px){
+/* 横屏启动仪表盘：只显示仪表盘全屏 */
+body.dash-full{overflow:hidden}
+body.dash-full header.hero,body.dash-full nav.tabbar{display:none!important}
+body.dash-full .dash-panel{position:fixed;inset:0;z-index:60;margin:0;border:0;border-radius:0;background:var(--bg);display:flex;flex-direction:column;justify-content:center;align-items:center;padding:calc(env(safe-area-inset-top) + 4px) calc(env(safe-area-inset-right) + 24px) calc(env(safe-area-inset-bottom) + 8px) calc(env(safe-area-inset-left) + 24px);box-sizing:border-box}
+body.dash-full .dash-speed{font-size:min(52vh,240px);min-height:0;line-height:1}
+body.dash-full .dash-speed.is-empty{font-size:min(42vh,180px)}
+body.dash-full .dash-sub{font-size:17px}
+body.dash-full .dash-info{font-size:24px;font-weight:650;color:var(--ink);margin:8px 0 12px;white-space:nowrap}
+body.dash-full .dash-panel .btn{width:auto!important;min-width:180px;min-height:44px;padding:0 28px}
+}
+@media(orientation:landscape) and (max-height:560px) and (max-width:700px){body.dash-full .dash-info{font-size:19px}}
 /* 锁车提示音：自定义中文文件按钮 */
 .chime-file-row{align-items:center}
 .chime-file-btn{flex:0 0 auto;min-height:48px;cursor:pointer}
@@ -2024,7 +2036,7 @@ DICT['清除停车记录']='Clear parking note';DICT['停车位置照片']='Park
 
 <section>
   <div class="sec-head"><h2>驾驶仪表盘</h2><span>横屏放着看 · 原生app上锁屏</span></div>
-  <div class="panel" style="text-align:center">
+  <div class="panel dash-panel" style="text-align:center">
     <div id="dashSpeed" class="dash-speed is-empty">--</div>
     <div class="dash-sub"><span id="dashSpeedUnit">km/h</span> · <span id="dashSource">点下面开始，用手机 GPS 测速</span></div>
     <div id="dashInfo" class="dash-info">电量 -- · 续航 -- · 档位 --</div>
@@ -2242,9 +2254,10 @@ let dashWatch=null;
 document.getElementById('dashBtn').addEventListener('click',()=>{
   const btn=document.getElementById('dashBtn');
   if(dashWatch!==null){navigator.geolocation.clearWatch(dashWatch);dashWatch=null;
+    document.body.classList.remove('dash-full');
     btn.querySelector('.row').textContent='开始仪表盘';return}
   if(!navigator.geolocation){showToast('这个浏览器不支持定位');return}
-  btn.querySelector('.row').textContent='停止仪表盘';
+  btn.querySelector('.row').textContent='停止仪表盘';document.body.classList.add('dash-full');
   dashWatch=navigator.geolocation.watchPosition(pos=>{
     const sp=pos.coords.speed;
     const dashEl=document.getElementById('dashSpeed');
