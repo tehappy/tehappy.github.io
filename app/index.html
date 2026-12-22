@@ -1061,6 +1061,14 @@ window.TL=(function(){
 DICT['Canadian Tesla 个人开发者']='Canadian Tesla personal developer';
 DICT['已发布，还没推送到本车。若推送到本车，将会第一时间通知你。']='Released, but not pushed to your car yet. You will be notified as soon as it is pushed to your car.';
 DICT['已推送到本车，可以决定装不装。']='Pushed to your car — you decide whether to install.';
+DICT['已推送到本车，可以决定装不装。\n车在休眠，这是上次确认的状态。']='Pushed to your car — you decide whether to install.\nThe car is asleep; this is the last confirmed state.';
+DICT['车在休眠，暂时确认不到是否已推送。\n唤醒或开车后会自动确认。']='The car is asleep, so whether the update has reached it cannot be confirmed yet.\nIt will be confirmed automatically after waking or driving.';
+DICT['车在休眠，更新推送状态等唤醒确认。']='The car is asleep; update delivery will be confirmed after waking.';
+DICT['先唤醒确认下载状态']='Wake the car first to confirm the download state';
+DICT['车休眠，这是上次确认的进度；唤醒后自动刷新。']='The car is asleep; this is the last confirmed progress and will refresh after waking.';
+DICT['车在休眠，这是上次确认的状态。']='The car is asleep; this is the last confirmed state.';
+DICT['车在休眠，暂时确认不到是否已推送。']='The car is asleep, so whether the update has reached it cannot be confirmed yet.';
+DICT['唤醒或开车后会自动确认。']='It will be confirmed automatically after waking or driving.';
 DICT['更新了什么：']="What's new:";
 DICT['圣诞模式雪景：Reality View 画面变成雪地、雪橇和驯鹿']='Santa Mode snow: Reality View turns into snow, a sleigh and reindeer';
 DICT['FSD 说明和 v15.1.2 基本相同，没有公布驾驶方面的改动']='FSD notes are basically the same as v15.1.2; no driving changes announced';
@@ -6843,15 +6851,17 @@ function checkMaintAlerts(data,nowMs){
   maintSystemNotify(alerts);
   return alerts;
 }
-// 到期摘要同步给 Worker 做后台推送（只有项目名+到期日/到期里程，无敏感信息）
+// 到期摘要同步给 Worker 做后台推送（只有项目名+到期日/到期里程+每项自己的提前天数，无敏感信息）
+// v383：每项带 advance_days，与 App 内弹窗同一提前量（每月项7天/年项30天/保险按车主选）；
+// 之前 Worker 一律提前30天，每月项刚过基准日就误推。
 function maintSummary(){
   const prof=maintProfile(),DAY=86400000,out=[];
   (function(){const ip=insuranceProfile(),due=maintParseDate(ip.expiry);
     if(due!=null)out.push({key:'insurance',label:'车保险续期',
-      due_ms:due-(30-insuranceAdvanceDays(ip))*DAY});})();
+      due_ms:due,advance_days:insuranceAdvanceDays(ip)});})();
   const addTime=(key,label,years,last)=>{
     const base=maintParseDate(last)||maintParseDate(prof.startDate);
-    if(base!=null)out.push({key,label,due_ms:base+years*365*DAY});};
+    if(base!=null)out.push({key,label,due_ms:base+years*365*DAY,advance_days:30});};
   addTime('cabin','空调滤网',2,prof.cabinDate);
   addTime('hepa','HEPA滤网',3,prof.hepaDate);
   addTime('brake','刹车油检测',4,prof.brakeDate);
@@ -6866,10 +6876,12 @@ function maintSummary(){
       const now=new Date(),y=now.getFullYear();
       if(st.current!=='winter'){
         let due=Date.UTC(y,9,1);if(due<Date.UTC(y,now.getMonth(),now.getDate())-60*86400000)due=Date.UTC(y+1,9,1);
-        out.push({key:'tire-season',label:'换雪胎',due_ms:due});
+        out.push({key:'tire-season',label:'换雪胎',due_ms:due,
+          advance_days:Math.round((due-Date.UTC(new Date(due).getUTCFullYear(),8,15))/DAY)});
       }else{
         let due=Date.UTC(y,2,1);if(due<Date.UTC(y,now.getMonth(),now.getDate())-60*86400000)due=Date.UTC(y+1,2,1);
-        out.push({key:'tire-season',label:'换回四季/夏季胎',due_ms:due});
+        out.push({key:'tire-season',label:'换回四季/夏季胎',due_ms:due,
+          advance_days:Math.round((due-Date.UTC(new Date(due).getUTCFullYear(),1,15))/DAY)});
       }
     }else{
       let tireBase=kmBase(prof.tireOdo);if(tireBase==null&&hasProfile)tireBase=0;
@@ -6879,10 +6891,11 @@ function maintSummary(){
   CONSUMABLES.forEach(item=>{
     const base=maintParseDate(prof[item.field])||maintParseDate(prof.startDate);
     const label=item.key==='lowVolt'?lowVoltType(window.__lastStatus&&window.__lastStatus.vehicle&&window.__lastStatus.vehicle.vin_model).label:item.label;
-    if(base!=null)out.push({key:item.key,label,due_ms:base+item.days*86400000});
+    if(base!=null)out.push({key:item.key,label,due_ms:base+item.days*86400000,
+      advance_days:item.advance});
   });
   (function(){
-    const bp={key:'brake-pad-check',label:'刹车片检查'};
+    const bp={key:'brake-pad-check',label:'刹车片检查',advance_days:30};
     const bDate=maintParseDate(prof.brakePadDate)||maintParseDate(prof.startDate);
     if(bDate!=null)bp.due_ms=bDate+365*86400000;
     let bBase=(prof.brakePadOdo!=null&&prof.brakePadOdo!=='')?Number(prof.brakePadOdo):
@@ -6890,11 +6903,11 @@ function maintSummary(){
     if(bBase==null&&hasProfile)bBase=0;
     if(bBase!=null)bp.due_odo_km=bBase+20000;
     const mm=brakePadMm(prof);
-    if(mm!=null&&mm<=4){bp.label='刹车片厚度';bp.due_ms=Date.now();}
+    if(mm!=null&&mm<=4){bp.label='刹车片厚度';bp.due_ms=Date.now();bp.advance_days=0;}
     if(bp.due_ms!=null||bp.due_odo_km!=null)out.push(bp);
   })();
   if(caliperNeededAuto(prof,window.__lastStatus&&window.__lastStatus.vehicle&&window.__lastStatus.vehicle.vin_model)){
-    const c={key:'caliper',label:'刹车卡钳清洁润滑'};
+    const c={key:'caliper',label:'刹车卡钳清洁润滑',advance_days:30};
     const cDate=maintParseDate(prof.caliperDate)||maintParseDate(prof.startDate);
     if(cDate!=null)c.due_ms=cDate+365*86400000;
     const cBase=(prof.caliperOdo!=null&&prof.caliperOdo!=='')?Number(prof.caliperOdo):
@@ -6904,10 +6917,10 @@ function maintSummary(){
   }
   (function(){
     const info=tirePressureInfo(window.__lastStatus||{});
-    if(info.level==='low')out.push({key:'tire-pressure-low',label:'胎压过低，请补气',due_ms:Date.now()});
-    else if(info.level==='spread')out.push({key:'tire-pressure-spread',label:'四轮胎压差太大，请检查',due_ms:Date.now()});
+    if(info.level==='low')out.push({key:'tire-pressure-low',label:'胎压过低，请补气',due_ms:Date.now(),advance_days:0});
+    else if(info.level==='spread')out.push({key:'tire-pressure-spread',label:'四轮胎压差太大，请检查',due_ms:Date.now(),advance_days:0});
   })();
-  const w={key:'warranty',label:'电池保修'};
+  const w={key:'warranty',label:'电池保修',advance_days:30};
   const wDate=maintParseDate(prof.warrantyDate)||maintParseDate(prof.startDate);
   if(wDate!=null)w.due_ms=wDate+8*365*DAY;
   let wBase=kmBase(prof.warrantyOdo);if(wBase==null&&hasProfile)wBase=0;
@@ -7213,10 +7226,61 @@ function updateWifiNotice(upd){
   if(st==='installing')return '🔴 已推送到本车：正在安装。';
   return '🔴 已推送到本车：在 Wi-Fi 下可下载和安装。';
 }
-function renderUpdatePreview(currentVersion,upd){
+// v383：车辆休眠时 last_status 可能还是推送前的旧快照，读不到 software_update
+// 不等于「还没推送」。真实读到已推送就按车记住（只存版本/状态/百分比，不存
+// VIN 全号，键只用尾号区分车辆）；休眠读不到时用上次确认的状态显示，
+// 没有记忆就明说暂时确认不到，绝不误报没推送、也不弹错误通知。
+// 实时数据永远优先：实时读到没推送就清掉旧记忆（例如 Tesla 撤回推送）。
+function updatePushedKey(vehicleKey){return 'tehappy-update-pushed-'+(vehicleKey||'unknown');}
+function forgetPushedUpdate(vehicleKey){
+  try{localStorage.removeItem(updatePushedKey(vehicleKey));}catch(e){}
+}
+function rememberPushedUpdate(vehicleKey,currentVersion,upd){
+  if(!upd||!(upd.version||upd.status))return null;
+  if(upd.version&&currentVersion&&cmpVer(upd.version,currentVersion)<=0){
+    forgetPushedUpdate(vehicleKey);return null;
+  }
+  var rec={version:upd.version||null,status:upd.status||null,
+    download_percent:(upd.download_percent===undefined?null:upd.download_percent),
+    install_percent:(upd.install_percent===undefined?null:upd.install_percent),
+    scheduled_time_ms:(upd.scheduled_time_ms===undefined?null:upd.scheduled_time_ms),
+    seen_at:Date.now()};
+  try{localStorage.setItem(updatePushedKey(vehicleKey),JSON.stringify(rec));}catch(e){}
+  return rec;
+}
+function readRememberedPushedUpdate(vehicleKey,currentVersion){
+  var rec=null;
+  try{rec=JSON.parse(localStorage.getItem(updatePushedKey(vehicleKey))||'null');}catch(e){}
+  if(!rec||!(rec.version||rec.status))return null;
+  if(rec.version&&currentVersion&&cmpVer(rec.version,currentVersion)<=0){
+    forgetPushedUpdate(vehicleKey);return null;
+  }
+  return rec;
+}
+// 返回 {upd:要显示的更新状态, state:'pushed'|'not-pushed'|'unknown', remembered:是否上次确认}
+function resolveUpdateDisplay(currentVersion,upd,stale,vehicleKey){
+  var actualNewer=!!(upd&&(upd.status||upd.version)&&
+    (!upd.version||!currentVersion||cmpVer(upd.version,currentVersion)>0));
+  if(!stale){
+    if(actualNewer)rememberPushedUpdate(vehicleKey,currentVersion,upd);
+    else forgetPushedUpdate(vehicleKey);
+    return {upd:actualNewer?upd:null,state:actualNewer?'pushed':'not-pushed',remembered:false};
+  }
+  if(actualNewer){
+    // 休眠快照本身已显示推送：这也是真实读到过的状态，记住它。
+    rememberPushedUpdate(vehicleKey,currentVersion,upd);
+    return {upd:upd,state:'pushed',remembered:true};
+  }
+  var rec=readRememberedPushedUpdate(vehicleKey,currentVersion);
+  if(rec)return {upd:rec,state:'pushed',remembered:true};
+  return {upd:null,state:'unknown',remembered:false};
+}
+function renderUpdatePreview(currentVersion,upd,display){
   var el=document.getElementById('updatePreview'); if(!el)return;
   el.innerHTML='';
   if(!currentVersion)return;
+  var state=(display&&display.state)||((upd&&(upd.version||upd.status))?'pushed':'not-pushed');
+  var remembered=!!(display&&display.remembered);
   var pushedVersion=(upd&&(upd.version||upd.status))?upd.version:null;
   var pv=null;
   for(var i=0;i<UPDATE_PREVIEWS.length;i++){
@@ -7230,10 +7294,12 @@ function renderUpdatePreview(currentVersion,upd){
     p.textContent=text;card.appendChild(p);return p;
   }
   if(pv){
-    var pushed=pushedVersion&&cmpVer(pushedVersion,pv.version)>=0;
+    var pushed=state==='pushed'&&(!pushedVersion||cmpVer(pushedVersion,pv.version)>=0);
     var tp=line('','up-title');tp.appendChild(document.createTextNode('🔔 新版本预告 · '));
     var tv=document.createElement('span');tv.className='up-ver';tv.textContent=pv.version+'（'+pv.fsd+'）';tp.appendChild(tv);
-    line(pushed?'已推送到本车，可以决定装不装。':'已发布，还没推送到本车。\n若推送到本车，将会第一时间通知你。','up-status',pushed?'#30d158':'#ff9f0a');
+    line(pushed?(remembered?'已推送到本车，可以决定装不装。\n车在休眠，这是上次确认的状态。':'已推送到本车，可以决定装不装。')
+      :state==='unknown'?'车在休眠，暂时确认不到是否已推送。\n唤醒或开车后会自动确认。'
+      :'已发布，还没推送到本车。\n若推送到本车，将会第一时间通知你。','up-status',pushed?'#30d158':'#ff9f0a');
     line('更新了什么：','up-head');
     var ul=document.createElement('ul');
     ul.className='up-list';
@@ -7250,7 +7316,8 @@ function renderUpdatePreview(currentVersion,upd){
     if(pushed){line(updateWifiNotice(upd),'up-wifi');line('不用车时再点下面「现在安装更新」，装不装由你决定。','up-meta');}
     line('预告资料更新于 '+pv.checked+'\n是否推送到本车，以车上显示为准。','up-meta');
     el.appendChild(card);
-    updatePreviewNotify(pv.version+(pushed?'-pushed':'-preview'),
+    // 休眠确认不到时不通知、也不标记已通知，等实时确认后再按真实状态通知一次。
+    if(state!=='unknown')updatePreviewNotify(pv.version+(pushed?'-pushed':'-preview'),
       '新版本预告 · '+pv.version+'（'+pv.fsd+'）',
       [pushed?'已推送到本车，可以决定装不装。':'已发布，还没推送到本车。若推送到本车，将会第一时间通知你。']
        .concat(pushed?[{text:updateWifiNotice(upd),color:'#ff453a',bold:true}]:[])
@@ -7263,6 +7330,7 @@ function renderUpdatePreview(currentVersion,upd){
     var tp2=line('','up-title');tp2.appendChild(document.createTextNode('🔔 新版本已推送到本车 · '));
     var tv2=document.createElement('span');tv2.className='up-ver';tv2.textContent=pushedVersion;tp2.appendChild(tv2);
     line(updateWifiNotice(upd),'up-wifi');
+    if(remembered)line('车在休眠，这是上次确认的状态。','up-meta');
     line('这个版本的更新内容还没确认。建议：观望几天，看车主反馈没问题再装。','up-body');
     line('已收集数据量：还没收集到足够样本。','up-meta');
     el.appendChild(card);
@@ -7378,9 +7446,14 @@ function applyLiveStatus(data,stale){
   // v375：已装到该版本（或更新）就不再当新版本，防重复安装。
   const updNewer=!!(upd&&(upd.status||upd.version)&&
     (!upd.version||!vehicle.software_version||cmpVer(upd.version,vehicle.software_version)>0));
+  // v383：休眠读不到推送状态时用上次确认的记忆显示，没有记忆就说确认不到，
+  // 不误报「还没推送/暂无升级」。displayUpd 只用于显示；安装/取消仍要求实时数据。
+  const updDisplay=resolveUpdateDisplay(vehicle.software_version,upd,stale,vehicle.vin_last6);
+  const displayUpd=updDisplay.upd;
   if(swState)swState.innerHTML='当前版本：'+(vehicle.software_version||'未知')+(fsdMap[vehicle.software_version]?'<span style="white-space:nowrap">（'+fsdMap[vehicle.software_version]+'）</span>':'')+
-    (updNewer?'<br><span style="color:#ff453a;font-weight:700">有新版本 '+(upd.version||'')+(fsdMap[upd.version]?'<span style="white-space:nowrap">（'+fsdMap[upd.version]+'）</span>':'')+'</span>'+'<br><span style="color:#ff453a;font-weight:700">'+(upd.status==='downloading_wifi_wait'?'🔴 等 Wi-Fi 下载，连上 Wi-Fi 后会自动下载，下载完可安装。':upd.status==='downloading'?'🔴 正在下载，下载完可安装。':upd.status==='available'?'🔴 已下载完，现在可安装。':upd.status==='installing'?'🔴 正在安装。':'🔴 在 Wi-Fi 下可下载和安装。')+'</span>':'<br>暂无升级。');
-  renderUpdatePreview(vehicle.software_version,updNewer?upd:null);
+    (displayUpd?'<br><span style="color:#ff453a;font-weight:700">有新版本 '+(displayUpd.version||'')+(fsdMap[displayUpd.version]?'<span style="white-space:nowrap">（'+fsdMap[displayUpd.version]+'）</span>':'')+'</span>'+'<br><span style="color:#ff453a;font-weight:700">'+(displayUpd.status==='downloading_wifi_wait'?'🔴 等 Wi-Fi 下载，连上 Wi-Fi 后会自动下载，下载完可安装。':displayUpd.status==='downloading'?'🔴 正在下载，下载完可安装。':displayUpd.status==='available'?'🔴 已下载完，现在可安装。':displayUpd.status==='installing'?'🔴 正在安装。':'🔴 在 Wi-Fi 下可下载和安装。')+'</span>'
+    :updDisplay.state==='unknown'?'<br>车在休眠，更新推送状态等唤醒确认。':'<br>暂无升级。');
+  renderUpdatePreview(vehicle.software_version,displayUpd,updDisplay);
   // v375 下载进度+百分比：等 Wi-Fi/下载中/下载完成/安装中都显示；
   // 百分比只用车辆回传的 download_percent/install_percent，没回传显示 --%，不编造。
   // 安装键下载完成（available/已预约）前灰色不可点；数据是最后一次（车休眠）也先灰色。
@@ -7390,22 +7463,23 @@ function applyLiveStatus(data,stale){
   const installBtn=document.getElementById('softwareUpdateInstallBtn'),
         installHint=document.getElementById('softwareUpdateInstallHint'),
         cancelBtn=document.getElementById('softwareUpdateCancelBtn');
-  window.tehappyUpdateActive=!!(updNewer&&(upd.status==='downloading'||upd.status==='installing'));
+  // 休眠时不因记住的下载状态加速轮询（省用量）；进度条显示上次确认的百分比并标注。
+  window.tehappyUpdateActive=!!(!stale&&updNewer&&(upd.status==='downloading'||upd.status==='installing'));
   const clampPct=v=>(v===null||v===undefined||isNaN(Number(v)))?null:Math.max(0,Math.min(100,Math.round(Number(v))));
-  const dlPct=updNewer?clampPct(upd.download_percent):null;
-  const inPct=updNewer?clampPct(upd.install_percent):null;
-  const scheduled=!!(updNewer&&(upd.status==='scheduled'||upd.scheduled_time_ms));
-  const downloaded=!!(updNewer&&(upd.status==='available'||scheduled));
+  const dlPct=displayUpd?clampPct(displayUpd.download_percent):null;
+  const inPct=displayUpd?clampPct(displayUpd.install_percent):null;
+  const scheduled=!!(displayUpd&&(displayUpd.status==='scheduled'||displayUpd.scheduled_time_ms));
+  const downloaded=!!(displayUpd&&(displayUpd.status==='available'||scheduled));
   let prog=null;
-  if(updNewer&&upd.status==='installing')
+  if(displayUpd&&displayUpd.status==='installing')
     prog={label:'安装进度',pct:inPct,note:'正在安装，安装键灰色，不能重复安装。'};
   else if(downloaded)
     prog={label:'下载完成',pct:100,note:stale?'先刷新确认下载状态':scheduled?'已预约安装；想提前装可点现在安装，想取消点取消更新。':'已下载完成，安装键已变亮；不用车时再装。'};
-  else if(updNewer&&upd.status==='downloading')
+  else if(displayUpd&&displayUpd.status==='downloading')
     prog={label:'下载进度',pct:dlPct,note:dlPct===null?'车还没回传百分比，下一次刷新再看。':'下载中，安装键先灰色；下载完成自动变亮。'};
-  else if(updNewer&&upd.status==='downloading_wifi_wait')
+  else if(displayUpd&&displayUpd.status==='downloading_wifi_wait')
     prog={label:'等 Wi-Fi 下载',pct:dlPct===null?0:dlPct,note:'等 Wi-Fi 下载中，安装键先灰色；下载完成自动变亮。'};
-  else if(updNewer)
+  else if(displayUpd)
     prog={label:'下载进度',pct:dlPct,note:dlPct===null?'车还没回传百分比，下一次刷新再看。':'下载中，安装键先灰色；下载完成自动变亮。'};
   if(up&&ub){
     if(prog){
@@ -7413,20 +7487,21 @@ function applyLiveStatus(data,stale){
       if(upLabel)upLabel.textContent=prog.label;
       if(upPct)upPct.textContent=(prog.pct===null?'--':prog.pct)+'%';
       ub.style.width=(prog.pct===null?0:prog.pct)+'%';
-      if(upNote)upNote.textContent=prog.note+'（自动刷新）';
+      if(upNote)upNote.textContent=stale?'车休眠，这是上次确认的进度；唤醒后自动刷新。':prog.note+'（自动刷新）';
     }else up.style.display='none';
   }
-  const installReady=downloaded&&upd.status!=='installing'&&!stale;
+  const installReady=downloaded&&displayUpd.status!=='installing'&&!stale;
   if(installBtn){
     installBtn.disabled=!installReady;
     installBtn.dataset.stateLocked=installReady?'':'1';
   }
   if(installHint)installHint.textContent=
-    updNewer&&upd.status==='installing'?'正在安装，不能重复安装':
+    displayUpd&&displayUpd.status==='installing'?'正在安装，不能重复安装':
     downloaded?(stale?'先刷新确认下载状态':'已下载完，可安装'):
-    updNewer?'下载完成后可安装':'暂无更新可安装';
+    displayUpd?(stale?'先唤醒确认下载状态':'下载完成后可安装'):
+    updDisplay.state==='unknown'?'先唤醒确认下载状态':'暂无更新可安装';
   if(cancelBtn){
-    const cancelReady=scheduled&&!stale&&upd.status!=='installing';
+    const cancelReady=scheduled&&!stale&&displayUpd.status!=='installing';
     cancelBtn.disabled=!cancelReady;
     cancelBtn.dataset.stateLocked=cancelReady?'':'1';
   }
@@ -7675,7 +7750,9 @@ dataEls.clear.addEventListener('click',async()=>{
   }
   localStorage.removeItem(DATA_CONFIG_KEY);
   try{localStorage.removeItem('tehappy-first-connect-pending');
-    localStorage.removeItem('tehappy-co-driver-perms-v1');}catch(e){}
+    localStorage.removeItem('tehappy-co-driver-perms-v1');
+    Object.keys(localStorage).filter(k=>k.startsWith('tehappy-update-pushed-'))
+      .forEach(k=>localStorage.removeItem(k));}catch(e){}
   showToast('本机登录已清除');
   setTimeout(()=>location.reload(),500);
 });
