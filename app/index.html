@@ -8194,6 +8194,52 @@ document.getElementById('updateNotesModal').addEventListener('click',e=>{if(e.ta
     brokerPhone:'insBrokerPhone',brokerEmail:'insBrokerEmail',claimsPhone:'insClaimsPhone',premium:'insPremium',note:'insNote'};
   function el(id){return document.getElementById(id);}
   function telHref(v){var d=String(v||'').replace(/[^0-9+]/g,'');return d.replace(/\D/g,'').length>=7?'tel:'+d:null;}
+  // v385 保险例子按国家/语言本地化：地区跟随手机语言地区（window.TU.region），
+  // 只换 placeholder 示例（保险公司/经纪电话格式/保费货币/免赔术语），不改已填资料、不发命令。
+  // 电话示例用保留/掩码号段，不写真实号码；认不出国家时用通用说法，不假装当地例子。
+  var INS_EXAMPLES={
+    CA:{insurer:'ICBC / Intact',phone:'604-555-0123',cur:'CAD',noteZh:'如含碰撞险/免赔额',noteEn:'e.g. collision, deductible'},
+    US:{insurer:'State Farm',phone:'212-555-0123',cur:'USD',noteZh:'如含碰撞险/免赔额',noteEn:'e.g. collision, deductible'},
+    GB:{insurer:'Aviva',phone:'020 7946 0123',cur:'GBP',noteZh:'如全险/excess',noteEn:'e.g. comprehensive, excess'},
+    DE:{insurer:'Allianz',phone:'+49 171 xxxx xxxx',cur:'EUR',noteZh:'如全险/Selbstbeteiligung',noteEn:'e.g. comprehensive, Selbstbeteiligung'},
+    FR:{insurer:'AXA',phone:'+33 6 xx xx xx xx',cur:'EUR',noteZh:'如全险/franchise',noteEn:'e.g. comprehensive, franchise'},
+    NL:{insurer:'ANWB',phone:'+31 6 xxxx xxxx',cur:'EUR',noteZh:'如全险/eigen risico',noteEn:'e.g. comprehensive, eigen risico'},
+    ES:{insurer:'Mapfre',phone:'+34 6xx xxx xxx',cur:'EUR',noteZh:'如全险/franquicia',noteEn:'e.g. comprehensive, franquicia'},
+    IT:{insurer:'Generali',phone:'+39 3xx xxx xxxx',cur:'EUR',noteZh:'如全险/franchigia',noteEn:'e.g. comprehensive, franchigia'},
+    CH:{insurer:'Zurich',phone:'+41 79 xxx xx xx',cur:'CHF',noteZh:'如全险/Selbstbehalt',noteEn:'e.g. comprehensive, Selbstbehalt'},
+    SE:{insurer:'If',phone:'+46 70 xxx xx xx',cur:'SEK',noteZh:'如全险/självrisk',noteEn:'e.g. comprehensive, självrisk'},
+    NO:{insurer:'Gjensidige',phone:'+47 xxx xx xxx',cur:'NOK',noteZh:'如全险/egenandel',noteEn:'e.g. comprehensive, egenandel'},
+    DK:{insurer:'Tryg',phone:'+45 xx xx xx xx',cur:'DKK',noteZh:'如全险/selvrisiko',noteEn:'e.g. comprehensive, selvrisiko'},
+    AU:{insurer:'AAMI',phone:'02 5550 0123',cur:'AUD',noteZh:'如全险/excess',noteEn:'e.g. comprehensive, excess'},
+    JP:{insurerZh:'东京海上日动',insurer:'Tokyo Marine',phone:'+81 90-xxxx-xxxx',cur:'JPY',noteZh:'如车损险/免责金额',noteEn:'e.g. collision, deductible'},
+    KR:{insurerZh:'三星火灾',insurer:'Samsung Fire',phone:'+82 10-xxxx-xxxx',cur:'KRW',noteZh:'如自车险/自己负担金',noteEn:'e.g. collision, deductible'},
+    CN:{insurerZh:'中国平安',insurer:'Ping An',phone:'138-xxxx-xxxx',cur:'CNY',noteZh:'如含车损险/免赔额',noteEn:'e.g. collision, deductible'},
+    HK:{insurerZh:'安盛',insurer:'AXA',phone:'+852 xxxx xxxx',cur:'HKD',noteZh:'如全保/自负额',noteEn:'e.g. comprehensive, excess'},
+    TW:{insurerZh:'富邦产险',insurer:'Fubon Insurance',phone:'09xx-xxx-xxx',cur:'TWD',noteZh:'如车体险/自负额',noteEn:'e.g. collision, deductible'},
+    MX:{insurer:'GNP',phone:'+52 55 xxxx xxxx',cur:'MXN',noteZh:'如全险/deducible',noteEn:'e.g. comprehensive, deducible'}
+  };
+  function applyInsuranceExamples(){
+    var region=String((window.TU&&window.TU.region)||'CA').toUpperCase();
+    var ex=INS_EXAMPLES[region]||null;
+    var en=!!(window.TL&&window.TL.lang==='en');
+    function set(id,zh,enText){var e=el(id);if(e)e.placeholder=en?enText:zh;}
+    if(ex){
+      set('insInsurer','如 '+(ex.insurerZh||ex.insurer),'e.g. '+ex.insurer);
+      set('insBrokerPhone','如 '+ex.phone,'e.g. '+ex.phone);
+      set('insPremium','续期时对比（'+ex.cur+'）','Compare at renewal ('+ex.cur+')');
+      set('insNote',ex.noteZh,ex.noteEn);
+    }else{
+      set('insInsurer','保险公司名称','Insurer name');
+      set('insBrokerPhone','含国家区号','Include country code');
+      set('insPremium','续期时对比','Compare at renewal');
+      set('insNote','如含碰撞险/免赔额','e.g. collision, deductible');
+    }
+    set('insPolicy','保单上的号码','Policy number');
+    set('insBroker','保险经纪','Broker name');
+    set('insClaimsPhone','出事时打这个','Call this after a crash');
+  }
+  applyInsuranceExamples();
+  document.addEventListener('tehappy-lang',applyInsuranceExamples);
   function render(){
     var prof=insuranceProfile();
     FIELDS.forEach(function(k){var e=el(IDS[k]);if(e)e.value=prof[k]==null?(k==='advance'?'30':''):prof[k];});
