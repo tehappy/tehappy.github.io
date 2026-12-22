@@ -690,6 +690,14 @@ body:not(.dash-exit) .dash01-bottom{padding-right:215px}
 #updatePreview .up-body b{font-weight:700}
 #updatePreview .up-wifi{margin:10px 0 0;font-size:14.5px;font-weight:700;line-height:1.55;color:#ff453a}
 #updatePreview .up-meta{margin:8px 0 0;font-size:12.5px;line-height:1.6;color:var(--muted)}
+/* v375 下载进度条+百分比；下载完成前安装键灰色不可点，防重复安装 */
+#updateProgress{margin:12px 0 4px}
+#updateProgress .up-prog-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:14.5px;font-weight:700;line-height:1.4;color:var(--ink)}
+#updateProgress .up-prog-pct{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;color:#30d158}
+#updateProgress .up-prog-track{height:10px;border-radius:6px;background:rgba(128,128,128,.25);overflow:hidden;margin:7px 0 6px}
+#updateProgressBar{height:100%;width:0;background:#30d158;border-radius:6px;transition:width .5s}
+#updateProgress .up-prog-note{margin:0;font-size:12.5px;line-height:1.55;color:var(--muted)}
+#softwareUpdateInstallBtn:disabled,#softwareUpdateCancelBtn:disabled{opacity:.42;cursor:default;filter:grayscale(.6)}
 </style>
 <script>
 /* 单位按浏览器语言地区判断：CA CAD+km / US USD+mile+°F / MX MXN+km / GB GBP+mile / 欧洲 EUR+km+bar。
@@ -1058,6 +1066,17 @@ DICT['新版本预告']='New version preview';
 DICT['新版本已推送到本车']='New version pushed to your car';
 DICT['预告资料更新于']='Preview info updated'; DICT['已收集数据量：']='Data collected so far: '; DICT['台已安装记录、']=' tracked installs, '; DICT['次行车记录（']=' recorded drives ('; DICT['跟踪样本，不是 Tesla 全部车辆）。']=' tracking sample, not all Tesla vehicles).'; DICT['已收集数据量：还没收集到足够样本。']='Data collected so far: not enough sample yet.';
 DICT['；是否推送到本车，以车上显示为准。']='; whether it has reached your car follows what the car shows.';
+DICT['下载进度']='Download progress';DICT['安装进度']='Install progress';DICT['下载完成']='Download complete';
+DICT['等 Wi-Fi 下载']='Waiting for Wi-Fi to download';DICT['下载完成后可安装']='Install unlocks when the download finishes';
+DICT['已下载完，可安装']='Downloaded — ready to install';DICT['暂无更新可安装']='No update ready to install';
+DICT['正在安装，不能重复安装']='Installing — cannot install again';DICT['先刷新确认下载状态']='Refresh first to confirm the download state';
+DICT['车还没回传百分比，下一次刷新再看。']='The car has not reported a percentage yet; check again on the next refresh.';
+DICT['下载中，安装键先灰色；下载完成自动变亮。']='Downloading — the install button stays grey until the download finishes.';
+DICT['等 Wi-Fi 下载中，安装键先灰色；下载完成自动变亮。']='Waiting for Wi-Fi — the install button stays grey until the download finishes.';
+DICT['已下载完成，安装键已变亮；不用车时再装。']='Download complete — the install button is now enabled; install when you do not need the car.';
+DICT['正在安装，安装键灰色，不能重复安装。']='Installing — the install button is grey so it cannot be tapped again.';
+DICT['已预约安装；想提前装可点现在安装，想取消点取消更新。']='Install is scheduled; tap Install now to start earlier, or Cancel update to cancel.';
+DICT['（自动刷新）']=' (auto-refreshing)';
 
 DICT['寻车']='Find my car';DICT['距离方向 · 闪灯鸣笛 · 停车记录']='Distance & direction · flash & honk · parking note';
 DICT['点「开始寻车」，大字显示离车多远、哪个方向，走近数字实时变小。']='Tap Start to see how far the car is and which way, updating as you walk.';
@@ -1520,10 +1539,10 @@ DICT['清除停车记录']='Clear parking note';DICT['停车位置照片']='Park
   </div>
   <div class="panel tire-panel">
     <div class="panel-head"><span class="icon-tile big tone-blue"><svg class="ic"><use href="#i-refresh"/></svg></span><h3>软件更新</h3></div>
-    <p class="state" id="softwareUpdateState">等真实数据…</p><div id="updatePreview"></div><div id="updateProgress" style="display:none;height:10px;border-radius:6px;background:rgba(128,128,128,.25);overflow:hidden;margin:8px 0"><div id="updateProgressBar" style="height:100%;width:0;background:#30d158;border-radius:6px;transition:width .5s"></div></div>
+    <p class="state" id="softwareUpdateState">等真实数据…</p><div id="updatePreview"></div><div id="updateProgress" style="display:none"><div class="up-prog-head"><span id="updateProgressLabel">下载进度</span><span class="up-prog-pct" id="updateProgressPct">--%</span></div><div class="up-prog-track"><div id="updateProgressBar"></div></div><p class="up-prog-note" id="updateProgressNote"></p></div>
     <div class="btns">
-      <button class="btn" data-cmd="现在安装软件更新（敏感操作，请先确认）" data-action='software-update-install:{"offset_sec":120}'><span class="row">现在安装更新</span><span class="warn">需逐次确认</span></button>
-      <button class="btn" data-cmd="取消软件更新" data-action='software-update-cancel'><span class="row">取消更新</span></button>
+      <button class="btn" id="softwareUpdateInstallBtn" disabled data-cmd="现在安装软件更新（敏感操作，请先确认）" data-action='software-update-install:{"offset_sec":120}'><span class="row">现在安装更新</span><span class="warn" id="softwareUpdateInstallHint">下载完成后可安装</span></button>
+      <button class="btn" id="softwareUpdateCancelBtn" disabled data-cmd="取消软件更新" data-action='software-update-cancel'><span class="row">取消更新</span></button>
       <button class="btn wide" id="updateNotesBtn"><span class="row">更新内容说明</span></button>
     </div>
 
@@ -5081,6 +5100,7 @@ document.querySelectorAll('[data-cmd]').forEach(b=>{
   ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,endPress));
   b.addEventListener('contextmenu',e=>{if(longPressed)e.preventDefault();});
   b.addEventListener('click',async()=>{
+  if(b.disabled)return;
   if(longPressed){longPressed=false;return;}
   const text=b.dataset.cmd;
   const actionSpec=b.dataset.action;
@@ -5140,7 +5160,7 @@ document.querySelectorAll('[data-cmd]').forEach(b=>{
     if(last&&last.ok)setTimeout(()=>fetchLiveStatus(false),2000);
   }catch(e){
     showToast('❌ '+(e.message==='no_access_code'?'先在数据接入连接 Tesla 或填家人授权码':e.message));
-  }finally{b.disabled=false}
+  }finally{b.disabled=b.dataset.stateLocked==='1'}
   });
 });
 // 长途天气适配：出发按出发地，沿途分段预报，后台临近恶劣天气自动切。
@@ -6913,16 +6933,61 @@ function applyLiveStatus(data,stale){
   if(tn&&rec.front_bar)tn.textContent='官方推荐：前轮 '+TU.fmtTireBar(rec.front_bar)+' / 后轮 '+TU.fmtTireBar(rec.rear_bar)+'（按你的车型轮胎尺寸，车回传）';
   const swState=document.getElementById('softwareUpdateState');
   const fsdMap={'2026.44.25.8':'FSD v15.1.3 · 圣诞雪景','2026.44.25.7':'FSD v15.1.2 · 圣诞大更新','2026.44.25.6':'FSD v15.1.1 · 圣诞大更新','2026.44.3.2':'提车版本'};
+  // v375：已装到该版本（或更新）就不再当新版本，防重复安装。
+  const updNewer=!!(upd&&(upd.status||upd.version)&&
+    (!upd.version||!vehicle.software_version||cmpVer(upd.version,vehicle.software_version)>0));
   if(swState)swState.innerHTML='当前版本：'+(vehicle.software_version||'未知')+(fsdMap[vehicle.software_version]?'（'+fsdMap[vehicle.software_version]+'）':'')+
-    (upd&&(upd.status||upd.version)?'<br><span style="color:#ff453a;font-weight:700">有新版本 '+(upd.version||'')+(fsdMap[upd.version]?'（'+fsdMap[upd.version]+'）':'')+'</span>'+'<br><span style="color:#ff453a;font-weight:700">'+(upd.status==='downloading_wifi_wait'?'🔴 等 Wi-Fi 下载，连上 Wi-Fi 后会自动下载，下载完可安装。':upd.status==='downloading'?'🔴 正在下载，下载完可安装。':upd.status==='available'?'🔴 已下载完，现在可安装。':upd.status==='installing'?'🔴 正在安装。':'🔴 在 Wi-Fi 下可下载和安装。')+'</span>':'<br>暂无升级。');
-  renderUpdatePreview(vehicle.software_version,upd);
+    (updNewer?'<br><span style="color:#ff453a;font-weight:700">有新版本 '+(upd.version||'')+(fsdMap[upd.version]?'（'+fsdMap[upd.version]+'）':'')+'</span>'+'<br><span style="color:#ff453a;font-weight:700">'+(upd.status==='downloading_wifi_wait'?'🔴 等 Wi-Fi 下载，连上 Wi-Fi 后会自动下载，下载完可安装。':upd.status==='downloading'?'🔴 正在下载，下载完可安装。':upd.status==='available'?'🔴 已下载完，现在可安装。':upd.status==='installing'?'🔴 正在安装。':'🔴 在 Wi-Fi 下可下载和安装。')+'</span>':'<br>暂无升级。');
+  renderUpdatePreview(vehicle.software_version,updNewer?upd:null);
+  // v375 下载进度+百分比：等 Wi-Fi/下载中/下载完成/安装中都显示；
+  // 百分比只用车辆回传的 download_percent/install_percent，没回传显示 --%，不编造。
+  // 安装键下载完成（available/已预约）前灰色不可点；数据是最后一次（车休眠）也先灰色。
   const up=document.getElementById('updateProgress'),ub=document.getElementById('updateProgressBar');
-  window.tehappyUpdateActive=!!(upd&&(upd.status==='downloading'||upd.status==='installing'));
-  if(up&&ub&&upd){const rawPct=upd.status==='installing'?upd.install_percent:(upd.status==='downloading'?upd.download_percent:null);
-    if(rawPct!==null&&rawPct!==undefined){const pct=Math.max(0,Math.min(100,Math.round(rawPct)));
-      up.style.display='block';ub.style.width=pct+'%';
-      if(swState)swState.innerHTML+='<br><b>'+(upd.status==='installing'?'安装进度 ':'下载进度 ')+pct+'%</b>（每15秒自动刷新）';}
-    else up.style.display='none';}
+  const upLabel=document.getElementById('updateProgressLabel'),upPct=document.getElementById('updateProgressPct'),
+        upNote=document.getElementById('updateProgressNote');
+  const installBtn=document.getElementById('softwareUpdateInstallBtn'),
+        installHint=document.getElementById('softwareUpdateInstallHint'),
+        cancelBtn=document.getElementById('softwareUpdateCancelBtn');
+  window.tehappyUpdateActive=!!(updNewer&&(upd.status==='downloading'||upd.status==='installing'));
+  const clampPct=v=>(v===null||v===undefined||isNaN(Number(v)))?null:Math.max(0,Math.min(100,Math.round(Number(v))));
+  const dlPct=updNewer?clampPct(upd.download_percent):null;
+  const inPct=updNewer?clampPct(upd.install_percent):null;
+  const scheduled=!!(updNewer&&(upd.status==='scheduled'||upd.scheduled_time_ms));
+  const downloaded=!!(updNewer&&(upd.status==='available'||scheduled));
+  let prog=null;
+  if(updNewer&&upd.status==='installing')
+    prog={label:'安装进度',pct:inPct,note:'正在安装，安装键灰色，不能重复安装。'};
+  else if(downloaded)
+    prog={label:'下载完成',pct:100,note:stale?'先刷新确认下载状态':scheduled?'已预约安装；想提前装可点现在安装，想取消点取消更新。':'已下载完成，安装键已变亮；不用车时再装。'};
+  else if(updNewer&&upd.status==='downloading')
+    prog={label:'下载进度',pct:dlPct,note:dlPct===null?'车还没回传百分比，下一次刷新再看。':'下载中，安装键先灰色；下载完成自动变亮。'};
+  else if(updNewer&&upd.status==='downloading_wifi_wait')
+    prog={label:'等 Wi-Fi 下载',pct:dlPct===null?0:dlPct,note:'等 Wi-Fi 下载中，安装键先灰色；下载完成自动变亮。'};
+  else if(updNewer)
+    prog={label:'下载进度',pct:dlPct,note:dlPct===null?'车还没回传百分比，下一次刷新再看。':'下载中，安装键先灰色；下载完成自动变亮。'};
+  if(up&&ub){
+    if(prog){
+      up.style.display='block';
+      if(upLabel)upLabel.textContent=prog.label;
+      if(upPct)upPct.textContent=(prog.pct===null?'--':prog.pct)+'%';
+      ub.style.width=(prog.pct===null?0:prog.pct)+'%';
+      if(upNote)upNote.textContent=prog.note+'（自动刷新）';
+    }else up.style.display='none';
+  }
+  const installReady=downloaded&&upd.status!=='installing'&&!stale;
+  if(installBtn){
+    installBtn.disabled=!installReady;
+    installBtn.dataset.stateLocked=installReady?'':'1';
+  }
+  if(installHint)installHint.textContent=
+    updNewer&&upd.status==='installing'?'正在安装，不能重复安装':
+    downloaded?(stale?'先刷新确认下载状态':'已下载完，可安装'):
+    updNewer?'下载完成后可安装':'暂无更新可安装';
+  if(cancelBtn){
+    const cancelReady=scheduled&&!stale&&upd.status!=='installing';
+    cancelBtn.disabled=!cancelReady;
+    cancelBtn.dataset.stateLocked=cancelReady?'':'1';
+  }
   const fullEst=document.getElementById('fullRangeEst');
   if(fullEst)fullEst.textContent=(battery.level_percent>0&&battery.range_km)
     ?TU.fmtDist(Math.round(battery.range_km/battery.level_percent*100)):'--';
