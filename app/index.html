@@ -683,7 +683,7 @@ window.TU=(function(){
   else if(region==='MX')cfg={region:region,currency:'MXN',dist:'km',temp:'C',tire:'psi'};
   else if(region&&EU[region])cfg={region:region,currency:'EUR',dist:'km',temp:'C',tire:'bar'};
   else cfg={region:region||'CA',currency:'CAD',dist:'km',temp:'C',tire:'psi',assumed:region!=='CA'};
-  var SYM={CAD:'$',USD:'$',MXN:'$',GBP:'\u00a3',EUR:'\u20ac'};
+  var SYM={CAD:'$',USD:'$',MXN:'$',GBP:'\u00a3',EUR:'\u20ac',CHF:'CHF ',SEK:'kr ',NOK:'kr ',DKK:'kr ',AUD:'$',JPY:'\u00a5',KRW:'\u20a9',CNY:'\u00a5',HKD:'$',TWD:'$'};
   function num(v){return v===null||v===undefined||v===''||isNaN(Number(v))?null:Number(v);}
   cfg.distUnit=cfg.dist; cfg.speedUnit=cfg.dist==='mi'?'mph':'km/h';
   cfg.distVal=function(km){var v=num(km);return v===null?null:Math.round(cfg.dist==='mi'?v*0.621371:v);};
@@ -2158,11 +2158,11 @@ DICT['清除停车记录']='Clear parking note';DICT['停车位置照片']='Park
     <p class="state" id="valueState">填下面资料，点「开始评估」。</p>
     <p class="hint" id="resaleAutoNote" style="margin-top:6px"></p>
     <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px">
-      <label class="hint" style="margin:0">购买价（加币）<input id="buyPriceInput" type="number" inputmode="decimal" min="0" placeholder="自己填" style="width:100%;box-sizing:border-box;margin-top:6px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--panel2,#26262e);color:inherit;font-size:16px;min-height:50px"></label>
+      <label class="hint" style="margin:0">国家/地区<select id="resaleRegion" style="width:100%;box-sizing:border-box;margin-top:6px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--panel2,#26262e);color:inherit;font-size:16px;min-height:50px"></select></label><label class="hint" style="margin:0">城市/市场<select id="resaleCity" style="width:100%;box-sizing:border-box;margin-top:6px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--panel2,#26262e);color:inherit;font-size:16px;min-height:50px"></select></label><label class="hint" style="margin:0"><span id="buyPriceLabel">购买价（加币）</span><input id="buyPriceInput" type="number" inputmode="decimal" min="0" placeholder="自己填" style="width:100%;box-sizing:border-box;margin-top:6px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--panel2,#26262e);color:inherit;font-size:16px;min-height:50px"></label>
       <label class="hint" style="margin:0">购买日期<span style="position:relative;display:block;margin-top:6px"><input id="resaleBuyDate" type="date" aria-label="购买日期" style="width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--panel2,#26262e);color:inherit;font-size:16px;min-height:50px;text-align:left"><span id="resaleBuyDateHint" style="position:absolute;left:13px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--muted,#8e8e93);font-size:16px;white-space:nowrap">请选择日期</span></span></label>
       <label class="hint" style="margin:0">车型<select id="resaleModel" style="width:100%;box-sizing:border-box;margin-top:6px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--panel2,#26262e);color:inherit;font-size:16px;min-height:50px"><option value="model3">Model 3</option><option value="modely" selected>Model Y</option><option value="models">Model S</option><option value="modelx">Model X</option><option value="cybertruck">Cybertruck</option><option value="roadster">Roadster（收藏车）</option></select></label><label class="hint" style="margin:0">年份<select id="resaleYear" style="width:100%;box-sizing:border-box;margin-top:6px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--panel2,#26262e);color:inherit;font-size:16px;min-height:50px"><option value="">请选择年份</option><option value="2030">2030</option><option value="2029">2029</option><option value="2028">2028</option><option value="2027">2027</option><option value="2026">2026</option><option value="2025">2025</option><option value="2024">2024</option><option value="2023">2023</option><option value="2022">2022</option><option value="2021">2021</option><option value="2020">2020</option><option value="2019">2019</option><option value="2018">2018</option><option value="2017">2017</option><option value="2016">2016</option><option value="2015">2015</option><option value="2014">2014</option><option value="2013">2013</option><option value="2012">2012</option><option value="2011">2011</option><option value="2010">2010</option><option value="2009">2009</option><option value="2008">2008</option></select></label>
       <label class="hint" style="margin:0">版本<select id="resaleTrim" style="width:100%;box-sizing:border-box;margin-top:6px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--panel2,#26262e);color:inherit;font-size:16px;min-height:50px"><option value="rwd">后驱 Standard</option><option value="premium" selected>Premium / Long Range AWD</option><option value="performance">Performance AWD</option></select></label>
-      <label class="hint" style="margin:0">里程 km<input id="resaleKm" type="number" inputmode="numeric" min="0" placeholder="如 711" style="width:100%;box-sizing:border-box;margin-top:6px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--panel2,#26262e);color:inherit;font-size:16px;min-height:50px"></label>
+      <label class="hint" style="margin:0"><span id="resaleKmLabel">里程 km</span><input id="resaleKm" type="number" inputmode="numeric" min="0" placeholder="如 711" style="width:100%;box-sizing:border-box;margin-top:6px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--panel2,#26262e);color:inherit;font-size:16px;min-height:50px"></label>
       <label class="hint" style="margin:0">电池健康<select id="resaleBattery" style="width:100%;box-sizing:border-box;margin-top:6px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--panel2,#26262e);color:inherit;font-size:16px;min-height:50px"><option value="">不知道</option><option value="100">100%</option><option value="99">99%</option><option value="98">98%</option><option value="97">97%</option><option value="96">96%</option><option value="95">95%</option><option value="94">94%</option><option value="93">93%</option><option value="92">92%</option><option value="91">91%</option><option value="90">90%</option><option value="89">89%</option><option value="88">88%</option><option value="87">87%</option><option value="86">86%</option><option value="85">85%</option><option value="84">84%</option><option value="83">83%</option><option value="82">82%</option><option value="81">81%</option><option value="80">80%</option><option value="79">79%</option><option value="78">78%</option><option value="77">77%</option><option value="76">76%</option><option value="75">75%</option><option value="74">74%</option><option value="73">73%</option><option value="72">72%</option><option value="71">71%</option><option value="70">70%</option></select></label>
       <label class="hint" style="margin:0">划痕/外观<select id="resaleScratch" style="width:100%;box-sizing:border-box;margin-top:6px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--panel2,#26262e);color:inherit;font-size:16px;min-height:50px"><option value="none">无划痕</option><option value="light">轻微划痕</option><option value="moderate">明显划痕/凹痕</option><option value="heavy">多处损伤</option></select></label>
       <label class="hint" style="margin:0">碰撞记录<select id="resaleCollision" style="width:100%;box-sizing:border-box;margin-top:6px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--panel2,#26262e);color:inherit;font-size:16px;min-height:50px"><option value="none">无碰撞</option><option value="minor">小碰撞已修复</option><option value="major">大碰撞已修复</option><option value="rebuilt">重建/ salvage</option></select></label>
@@ -2178,7 +2178,7 @@ DICT['清除停车记录']='Clear parking note';DICT['停车位置照片']='Park
       <button class="btn primary" id="saveValuePrices"><span class="row">开始评估</span></button>
       <button class="btn" id="clearValuePrices"><span class="row">清除</span></button>
     </div>
-    <p class="hint">市场依据：2026-12-21 查 BC/加拿大在售挂牌（AutoTrader.ca、CarSnag 温哥华、AutoMarketAtlas 加拿大中位价）：Model 3 / Y / S / X / Cybertruck 按各车型年份中位挂牌推算，Roadster 按北美收藏车拍卖/挂牌推算、范围很宽。挂牌价不是成交价，实际成交通常再低一些；S/X/Cybertruck/Roadster 在售少、选配差异大，评估范围已放宽。市场会变，卖之前再查一次。</p>
+    <p class="hint">市场依据：基准为 2026-12-21 查 BC/加拿大在售挂牌（AutoTrader.ca、CarSnag 温哥华、AutoMarketAtlas 加拿大中位价）推算的加币价；选其他国家/城市时，按约数汇率换成本地货币，再乘当地市场系数（需求、税费、二手供给差异的估算，不是当地实时挂牌价）。挂牌价不是成交价，实际成交通常再低一些；S/X/Cybertruck/Roadster 在售少、选配差异大，评估范围已放宽。汇率和市场会变，卖之前再查一次当地挂牌。</p>
   </div>
 
   <div class="sec-head" id="roadtrip" style="margin-top:26px"><h2>自驾游</h2><span>睡车里 · 附近便利</span></div>
@@ -7076,7 +7076,7 @@ document.getElementById('updateNotesModal').addEventListener('click',e=>{if(e.ta
 <script>
 (function(){
   var $=function(id){return document.getElementById(id)};
-  var F=['buyPriceInput','resaleBuyDate','resaleModel','resaleYear','resaleTrim','resaleKm','resaleBattery','resaleScratch','resaleCollision','resaleInterior','resaleTires','resaleFsd','resaleOwners'];
+  var F=['resaleRegion','resaleCity','buyPriceInput','resaleBuyDate','resaleModel','resaleYear','resaleTrim','resaleKm','resaleBattery','resaleScratch','resaleCollision','resaleInterior','resaleTires','resaleFsd','resaleOwners'];
   var photos=[];
   // 全部 Tesla 车型市场锚点（加币，2026-12-21 BC/加拿大挂牌中位推算，非成交价）
   // anchors: 年份->[该年典型挂牌价, 典型里程km]，基准版本=Premium/Long Range AWD
@@ -7106,6 +7106,58 @@ document.getElementById('updateNotesModal').addEventListener('click',e=>{if(e.ta
       trimAdj:{premium:0,performance:.15},
       anchors:{2012:[120000,30000],2011:[115000,40000],2010:[110000,50000],2009:[105000,60000],2008:[105000,70000]}}
   };
+
+  // 地区市场：基准锚点是加币，fx=1加币约合多少本地货币（约数，2026-12），
+  // cities: key->[城市名, 当地市场系数, 纬度, 经度]，系数是相对加拿大同车的估算（需求/税费/供给），非实时挂牌。
+  var REGIONS={
+    CA:{label:'加拿大',cur:'CAD',curName:'加币',fx:1,unit:'km',cities:{vancouver:['温哥华 BC',1.00,49.28,-123.12],calgary:['卡尔加里 AB',0.97,51.05,-114.07],edmonton:['埃德蒙顿 AB',0.96,53.55,-113.49],toronto:['多伦多 ON',0.98,43.65,-79.38],montreal:['蒙特利尔 QC',0.95,45.50,-73.57],winnipeg:['温尼伯 MB',0.94,49.90,-97.14],halifax:['哈利法克斯 NS',0.95,44.65,-63.57],other:['加拿大其他地区',0.96,null,null]}},
+    US:{label:'美国',cur:'USD',curName:'美元',fx:0.71,unit:'mi',cities:{seattle:['西雅图 WA',1.02,47.61,-122.33],california:['加州（洛杉矶/湾区）',1.03,34.05,-118.24],newyork:['纽约 NY',1.00,40.71,-74.01],texas:['德州（休斯顿/达拉斯）',0.96,29.76,-95.37],florida:['佛罗里达 FL',0.95,25.76,-80.19],chicago:['芝加哥 IL',0.97,41.88,-87.63],other:['美国其他地区',0.97,null,null]}},
+    GB:{label:'英国',cur:'GBP',curName:'英镑',fx:0.56,unit:'mi',cities:{london:['伦敦',1.02,51.51,-0.13],manchester:['曼彻斯特',0.97,53.48,-2.24],scotland:['苏格兰（爱丁堡/格拉斯哥）',0.96,55.95,-3.19],other:['英国其他地区',0.97,null,null]}},
+    DE:{label:'德国',cur:'EUR',curName:'欧元',fx:0.65,unit:'km',cities:{berlin:['柏林',0.98,52.52,13.40],munich:['慕尼黑',1.00,48.14,11.58],other:['德国其他地区',0.97,null,null]}},
+    FR:{label:'法国',cur:'EUR',curName:'欧元',fx:0.65,unit:'km',cities:{paris:['巴黎',1.00,48.86,2.35],other:['法国其他地区',0.96,null,null]}},
+    NL:{label:'荷兰',cur:'EUR',curName:'欧元',fx:0.65,unit:'km',cities:{amsterdam:['阿姆斯特丹',0.97,52.37,4.90],other:['荷兰其他地区',0.95,null,null]}},
+    ES:{label:'西班牙',cur:'EUR',curName:'欧元',fx:0.65,unit:'km',cities:{madrid:['马德里',0.95,40.42,-3.70],barcelona:['巴塞罗那',0.96,41.39,2.17],other:['西班牙其他地区',0.93,null,null]}},
+    IT:{label:'意大利',cur:'EUR',curName:'欧元',fx:0.65,unit:'km',cities:{milan:['米兰',0.96,45.46,9.19],rome:['罗马',0.94,41.90,12.50],other:['意大利其他地区',0.92,null,null]}},
+    CH:{label:'瑞士',cur:'CHF',curName:'瑞士法郎',fx:0.63,unit:'km',cities:{zurich:['苏黎世',1.05,47.38,8.54],other:['瑞士其他地区',1.02,null,null]}},
+    SE:{label:'瑞典',cur:'SEK',curName:'瑞典克朗',fx:7.4,unit:'km',cities:{stockholm:['斯德哥尔摩',0.98,59.33,18.07],other:['瑞典其他地区',0.95,null,null]}},
+    NO:{label:'挪威',cur:'NOK',curName:'挪威克朗',fx:7.6,unit:'km',cities:{oslo:['奥斯陆',0.97,59.91,10.75],other:['挪威其他地区',0.94,null,null]}},
+    DK:{label:'丹麦',cur:'DKK',curName:'丹麦克朗',fx:4.9,unit:'km',cities:{copenhagen:['哥本哈根',1.00,55.68,12.57],other:['丹麦其他地区',0.97,null,null]}},
+    AU:{label:'澳大利亚',cur:'AUD',curName:'澳元',fx:1.09,unit:'km',cities:{sydney:['悉尼',1.00,-33.87,151.21],melbourne:['墨尔本',0.98,-37.81,144.96],brisbane:['布里斯班',0.97,-27.47,153.03],perth:['珀斯',0.96,-31.95,115.86],other:['澳大利亚其他地区',0.95,null,null]}},
+    JP:{label:'日本',cur:'JPY',curName:'日元',fx:110,unit:'km',cities:{tokyo:['东京',0.95,35.68,139.69],osaka:['大阪',0.92,34.69,135.50],other:['日本其他地区',0.90,null,null]}},
+    KR:{label:'韩国',cur:'KRW',curName:'韩元',fx:980,unit:'km',cities:{seoul:['首尔',0.95,37.57,126.98],other:['韩国其他地区',0.92,null,null]}},
+    CN:{label:'中国大陆',cur:'CNY',curName:'人民币',fx:5.1,unit:'km',cities:{beijing:['北京',0.88,39.90,116.40],shanghai:['上海',0.90,31.23,121.47],shenzhen:['深圳',0.89,22.55,114.06],other:['中国其他地区',0.85,null,null]}},
+    HK:{label:'香港',cur:'HKD',curName:'港币',fx:5.5,unit:'km',cities:{hongkong:['香港',0.95,22.32,114.17]}},
+    TW:{label:'台湾',cur:'TWD',curName:'新台币',fx:22,unit:'km',cities:{taipei:['台北',0.98,25.03,121.57],taichung:['台中',0.95,24.14,120.68],kaohsiung:['高雄',0.94,22.62,120.31],other:['台湾其他地区',0.93,null,null]}},
+    MX:{label:'墨西哥',cur:'MXN',curName:'墨西哥比索',fx:12.5,unit:'km',cities:{mexicocity:['墨西哥城',0.95,19.43,-99.13],other:['墨西哥其他地区',0.92,null,null]}}
+  };
+  function curRegion(){return REGIONS[$('resaleRegion').value]||REGIONS.CA}
+  function curCity(){var r=curRegion();return r.cities[$('resaleCity').value]||r.cities[Object.keys(r.cities)[0]]}
+  function syncCityOptions(keep){
+    var r=curRegion(),sel=$('resaleCity');
+    sel.innerHTML=Object.keys(r.cities).map(function(k){return '<option value="'+k+'">'+r.cities[k][0]+'</option>'}).join('');
+    sel.value=(keep&&r.cities[keep])?keep:Object.keys(r.cities)[0];
+    $('buyPriceLabel').textContent='购买价（'+r.curName+' '+r.cur+'）';
+    $('resaleKmLabel').textContent='里程 '+r.unit;
+  }
+  function detectRegion(){
+    // 先按车辆定位找最近的市场城市（1000 km 内），找不到按手机语言地区，最后加拿大
+    var loc=window.__vehicleLoc||(window.__lastStatus&&window.__lastStatus.location)||{};
+    var lat=Number(loc.lat!=null?loc.lat:loc.latitude),lon=Number(loc.lon!=null?loc.lon:loc.longitude);
+    if(isFinite(lat)&&isFinite(lon)){
+      var best=null,bd=1e9;
+      Object.keys(REGIONS).forEach(function(rk){var cs=REGIONS[rk].cities;
+        Object.keys(cs).forEach(function(ck){var c=cs[ck];if(c[2]==null)return;
+          var dLat=(lat-c[2])*111,dLon=(lon-c[3])*111*Math.cos(lat*Math.PI/180),d=Math.sqrt(dLat*dLat+dLon*dLon);
+          if(d<bd){bd=d;best=[rk,ck]}})});
+      if(best&&bd<1000)return best;
+    }
+    var reg=(window.TU&&TU.region)||'CA';
+    if(REGIONS[reg])return [reg,Object.keys(REGIONS[reg].cities)[0]];
+    return ['CA','vancouver'];
+  }
+  function applyDetectedRegion(){
+    var d=detectRegion();$('resaleRegion').value=d[0];syncCityOptions(d[1]);
+  }
   function curModel(){return MODELS[$('resaleModel').value]||MODELS.modely}
   function syncTrimLabels(){
     var m=curModel(),sel=$('resaleTrim'),keep=sel.value;
@@ -7123,11 +7175,12 @@ document.getElementById('updateNotesModal').addEventListener('click',e=>{if(e.ta
   // 车主最懒：按已登录车辆自动填能读到的资料（VIN 推车型年份、里程、电池健康估算），
   // 车主改过的栏位不再覆盖；已存评估资料只补空栏，不动车主填过的值。
   var touched={};
-  ['resaleModel','resaleYear','resaleKm','resaleBattery'].forEach(function(id){
+  ['resaleModel','resaleYear','resaleKm','resaleBattery','resaleRegion','resaleCity'].forEach(function(id){
     $(id).addEventListener('change',function(){touched[id]=true});
     $(id).addEventListener('input',function(){touched[id]=true});
   });
   function autoFill(){
+    if(!localStorage.getItem('tehappy-resale-profile')&&!touched.resaleRegion&&!touched.resaleCity){var dd=detectRegion();if($('resaleRegion').value!==dd[0]||$('resaleCity').value!==dd[1])applyDetectedRegion()}
     var st=window.__lastStatus||{},veh=st.vehicle||{},batt=st.battery||{};
     var hasProfile=!!localStorage.getItem('tehappy-resale-profile'),filled=[];
     var mm=/^(\d{4})\s+(Model [S3XY]|Cybertruck|Roadster)$/.exec(String(veh.vin_model||''));
@@ -7140,8 +7193,8 @@ document.getElementById('updateNotesModal').addEventListener('click',e=>{if(e.ta
     }
     var odo=Number(veh.odometer_km);
     if(isFinite(odo)&&odo>=0&&veh.odometer_km!=null&&!touched.resaleKm&&(!hasProfile||!$('resaleKm').value)){
-      var kmTxt=String(Math.round(odo));
-      if($('resaleKm').value!==kmTxt){$('resaleKm').value=kmTxt;filled.push('里程 '+Math.round(odo).toLocaleString()+' km')}
+      var kmTxt=String(Math.round(curRegion().unit==='mi'?odo*0.621371:odo));
+      if($('resaleKm').value!==kmTxt){$('resaleKm').value=kmTxt;filled.push('里程 '+Number(kmTxt).toLocaleString()+' '+curRegion().unit)}
     }
     // 电池健康读不到真值：只有 Model Y 能按满电续航对比标定 542 km 估算（与保养页同一算法），
     // 电量太低推算不准就不填；其他车型标定未接入，不猜。
@@ -7154,9 +7207,12 @@ document.getElementById('updateNotesModal').addEventListener('click',e=>{if(e.ta
     return filled.length>0;
   }
 
-  function money(n){return TU.fmtMoney(Math.round(n/100)*100,null,true)}
+  function money(nCad){var r=curRegion(),v=nCad*r.fx*curCity()[1];var step=(r.cur==='JPY'||r.cur==='KRW')?10000:((r.cur==='TWD'||r.cur==='MXN'||r.cur==='SEK'||r.cur==='NOK'||r.cur==='HKD'||r.cur==='CNY')?1000:100);return TU.fmtMoney(Math.round(v/step)*step,r.cur,true)}
   function load(){
+    $('resaleRegion').innerHTML=Object.keys(REGIONS).map(function(k){return '<option value="'+k+'">'+REGIONS[k].label+'</option>'}).join('');
     try{var d=JSON.parse(localStorage.getItem('tehappy-resale-profile')||'{}');
+      if(d.resaleRegion&&REGIONS[d.resaleRegion]){$('resaleRegion').value=d.resaleRegion;syncCityOptions(d.resaleCity)}
+      else applyDetectedRegion();
       F.forEach(function(id){if(d[id]!=null&&$(id))$(id).value=d[id]});
       if(!$('buyPriceInput').value)$('buyPriceInput').value=localStorage.getItem('tehappy-buy-price')||'';
       photos=Array.isArray(d.photos)?d.photos:[];
@@ -7168,6 +7224,7 @@ document.getElementById('updateNotesModal').addEventListener('click',e=>{if(e.ta
   $('resaleBuyDate').addEventListener('change',syncBuyDateHint);
   $('resaleBuyDate').addEventListener('input',syncBuyDateHint);
   $('resaleModel').addEventListener('change',function(){syncTrimLabels()});
+  $('resaleRegion').addEventListener('change',function(){syncCityOptions()});
   function drawPhotos(){
     $('resalePhotoPreview').innerHTML=photos.map(function(src){return '<img src="'+src+'" alt="车辆照片" style="width:76px;height:76px;object-fit:cover;border-radius:12px">'}).join('');
   }
@@ -7185,14 +7242,14 @@ document.getElementById('updateNotesModal').addEventListener('click',e=>{if(e.ta
     });
   });
   function evaluate(){
-    var buy=Number($('buyPriceInput').value)||0,year=Number($('resaleYear').value)||0,km=Number($('resaleKm').value);
+    var rg=curRegion(),ct=curCity(),conv=rg.fx*ct[1];var buy=(Number($('buyPriceInput').value)||0)/conv,year=Number($('resaleYear').value)||0,km=Number($('resaleKm').value);if(rg.unit==='mi'&&isFinite(km))km=km/0.621371;
     if(!year||isNaN(km)||km<0){$('valueState').innerHTML='先填年份和里程，再评估。';return}
     var m=curModel();
     if(year<m.from||year>m.to){$('valueState').innerHTML=m.label+' 没有 '+year+' 年款，请选对年份（'+m.from+'–'+m.to+'）。';return}
-    var lines=[],now=new Date(),anchor=anchorFor(m,year);
+    var lines=['地区市场：'+rg.label+' · '+ct[0]+'（'+rg.cur+'，当地系数 ×'+ct[1].toFixed(2)+'，汇率约数）'],now=new Date(),anchor=anchorFor(m,year);
     var base=anchor[0];lines.push('市场基准（'+year+' '+m.label+' 同年挂牌推算，典型里程约 '+Math.round(anchor[1]/1000)+'k km）：'+money(base));
     var kmAdj=Math.max(-base*.35,Math.min(base*.25,(anchor[1]-km)*m.perKm));
-    if(Math.abs(kmAdj)>=100){base+=kmAdj;lines.push('里程 '+km.toLocaleString()+' km：'+(kmAdj>0?'+':'')+money(kmAdj))}
+    if(Math.abs(kmAdj)>=100){base+=kmAdj;lines.push('里程 '+Math.round(km).toLocaleString()+' km：'+(kmAdj>0?'+':'')+money(kmAdj))}
     var adj=function(label,pct){if(pct){var v=base*pct;base+=v;lines.push(label+'：'+(v>0?'+':'')+money(v))}};
     adj('版本 '+(m.trims[$('resaleTrim').value]||''),m.trimAdj[$('resaleTrim').value]||0);
     adj('划痕/外观',{none:0,light:-.01,moderate:-.03,heavy:-.07}[$('resaleScratch').value]);
@@ -7212,14 +7269,14 @@ document.getElementById('updateNotesModal').addEventListener('click',e=>{if(e.ta
     $('valueState').innerHTML=t;
     var d={photos:photos};F.forEach(function(id){d[id]=$(id).value});
     try{localStorage.setItem('tehappy-resale-profile',JSON.stringify(d))}catch(e){delete d.photos;localStorage.setItem('tehappy-resale-profile',JSON.stringify(d));$('valueState').innerHTML+='<br>照片太大没存下，评估已保存。'}
-    if(buy)localStorage.setItem('tehappy-buy-price',buy);
+    if(buy)localStorage.setItem('tehappy-buy-price',Number($('buyPriceInput').value)||0);
     localStorage.setItem('tehappy-resale-price',Math.round(mid));
     localStorage.setItem('tehappy-resale-date',now.toISOString().slice(0,10));
   }
   $('saveValuePrices').addEventListener('click',evaluate);
   $('clearValuePrices').addEventListener('click',function(){
     ['tehappy-resale-profile','tehappy-buy-price','tehappy-resale-price','tehappy-resale-date'].forEach(function(k){localStorage.removeItem(k)});
-    F.forEach(function(id){if($(id))$(id).value=$(id).tagName==='SELECT'&&![].some.call($(id).options,function(o){return o.value===''})?$(id).options[0].value:''});$('resaleModel').value='modely';touched={};syncTrimLabels();photos=[];drawPhotos();syncBuyDateHint();$('resaleAutoNote').textContent='';autoFill();
+    F.forEach(function(id){if($(id))$(id).value=$(id).tagName==='SELECT'&&![].some.call($(id).options,function(o){return o.value===''})?$(id).options[0].value:''});$('resaleModel').value='modely';touched={};applyDetectedRegion();syncTrimLabels();photos=[];drawPhotos();syncBuyDateHint();$('resaleAutoNote').textContent='';autoFill();
     $('valueState').innerHTML='填下面资料，点「开始评估」。';
   });
   load();
