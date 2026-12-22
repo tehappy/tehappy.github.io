@@ -1043,6 +1043,7 @@ DICT['清除停车记录']='Clear parking note';DICT['停车位置照片']='Park
   DICT['超级账号']='Super account';DICT['车主主号']='Car owner';
   DICT['已连接 Tesla']='Tesla connected';DICT['还没连接 Tesla']='Tesla not connected yet';
   DICT['取消旧车主授权码']='Cancel old owner code';
+  DICT['先连接 Tesla']='Connect Tesla first';
   DICT['0-100 加速']='0-100 sprint';DICT['G 力']='G-force';DICT['方向 · 海拔']='Heading · altitude';
   DICT['行程距离']='Trip distance';DICT['最高速']='Top speed';DICT['平均速']='Average speed';
   DICT['超速提醒']='Speed alert';DICT['⚠️ 超速了']='⚠️ Over the limit';
@@ -2402,7 +2403,7 @@ DICT['清除停车记录']='Clear parking note';DICT['停车位置照片']='Park
       <button class="btn" id="clearDataConfigBtn" type="button">清除本机设置</button>
     </div>
     <p class="hint">车主在 Tesla 官网页面登录，TeHappy 看不到你的 Tesla 密码。家人授权码一人一个，只保存在本机。</p>
-    <h3>云备份（自动）</h3>
+    <h3 id="cloudBackupHead">云备份（自动）</h3>
     <p class="hint">登录账号后，本机资料会自动加密备份到你的账号；删掉 App 重装后，登录同一账号会自动恢复，不用记密码。授权码和登录不备份。</p>
     <div class="actions">
       <button class="btn primary" id="cloudBackupBtn" type="button">立即备份</button>
@@ -2424,6 +2425,45 @@ DICT['清除停车记录']='Clear parking note';DICT['停车位置照片']='Park
     <div id="myFeedbackList"></div>
   </div>
 </section>
+<script>
+// v363 首次安装：还没连接（无本机配置）或已登录但还没拿到真实数据时，
+// 把「连接真实数据」登录块移到页头最上面，新车主一打开就看到；拿到真实
+// 数据后由 finishFirstConnect() 移回下面数据接入原位。已连接的老用户
+// （有配置且不在等待真实数据）不移动，页面和原来一样。
+(function(){
+  try{
+    var cfg=null;
+    try{cfg=JSON.parse(localStorage.getItem('tehappy-data-config-v1')||'null');}catch(e){}
+    var hasCfg=!!(cfg&&cfg.serverUrl&&cfg.accessCode);
+    var pending=false;
+    try{pending=localStorage.getItem('tehappy-first-connect-pending')==='1';}catch(e){}
+    if(hasCfg&&!pending)return;
+    var sec=document.getElementById('data-settings');
+    var cloud=document.getElementById('cloudBackupHead');
+    var wrap=document.querySelector('.wrap');
+    var notice=document.getElementById('dataNotice');
+    if(!sec||!cloud||!wrap||!notice)return;
+    var panel=sec.querySelector('.panel');
+    if(!panel)return;
+    var nodes=[],n=panel.firstElementChild;
+    while(n&&n!==cloud){nodes.push(n);n=n.nextElementSibling;}
+    if(!nodes.length)return;
+    var top=document.createElement('section');
+    top.id='firstConnectTop';top.className='data-settings';top.style.marginTop='0';
+    var head=document.createElement('div');head.className='sec-head';
+    var h2=document.createElement('h2');h2.textContent='数据接入';
+    var sp=document.createElement('span');sp.textContent='先连接 Tesla';
+    head.appendChild(h2);head.appendChild(sp);
+    var p=document.createElement('div');p.className='panel';
+    nodes.forEach(function(x){p.appendChild(x);});
+    top.appendChild(head);top.appendChild(p);
+    wrap.insertBefore(top,notice);
+    var bottomHead=sec.querySelector('.sec-head');
+    if(bottomHead)bottomHead.style.display='none';
+    window.__firstConnectTop=true;
+  }catch(e){}
+})();
+</script>
 <footer>© 2027 Fengyin He（加拿大人）· TeHappy App<br>Fengyin He · Tesla 个人开发者<br>版权所有，未经授权不得复制或商用<br>独立开发 · 车主授权连接 Tesla，可随时撤销</footer>
 </div>
 
@@ -2476,7 +2516,7 @@ async function copyCmdFallback(text){
 // v247：按钮点按直接执行；没填访问码只提示去填，不再复制口令。复制口令改长按按钮。
 function needAccessCode(){
   showToast('先连接 Tesla（车主）或填家人授权码，按钮才能直接执行');
-  const el=document.getElementById('data-settings');
+  const el=document.getElementById('firstConnectTop')||document.getElementById('data-settings');
   if(el)el.scrollIntoView({behavior:'smooth'});
 }
 // v344: 所有命令/接口请求带超时，网络挂住时不再无限等（SOS 通知/解锁
@@ -6574,8 +6614,27 @@ document.addEventListener('DOMContentLoaded',function(){
   });
   renderMaintenance(window.__lastStatus||{});
 })();
+// v363 拿到真实数据（实时或休眠时的最后一次真实数据）后，把页头登录块
+// 移回数据接入原位；只移 DOM 节点，不发命令、不改登录状态。
+function finishFirstConnect(){
+  try{localStorage.removeItem('tehappy-first-connect-pending');}catch(e){}
+  var top=document.getElementById('firstConnectTop');
+  if(!top)return;
+  var sec=document.getElementById('data-settings');
+  var panel=sec?sec.querySelector('.panel'):null;
+  var cloud=document.getElementById('cloudBackupHead');
+  var src=top.querySelector('.panel');
+  if(!panel||!src){top.remove();window.__firstConnectTop=false;return;}
+  var h=top.offsetHeight;
+  while(src.firstElementChild)panel.insertBefore(src.firstElementChild,cloud);
+  var bottomHead=sec.querySelector('.sec-head');
+  if(bottomHead)bottomHead.style.display='';
+  top.remove();window.__firstConnectTop=false;
+  if(window.scrollY>h)window.scrollBy(0,-h);
+}
 function applyLiveStatus(data,stale){
   hasLiveData=!stale;window.__statusStale=!!stale;window.__lastStatus=data;
+  finishFirstConnect();
   if(typeof dash01Update==='function')dash01Update(data);
   const battery=data.battery||{},charging=data.charging||{},climate=data.climate||{};
   const security=data.security||{},location=data.location||{},vehicle=data.vehicle||{};
@@ -6826,7 +6885,7 @@ async function fetchLiveStatus(showResultToast,mode){
   if(!config){
     dataEls.updatedAt.textContent='尚未连接真实数据';
     if(showResultToast){
-      document.getElementById('data-settings').scrollIntoView({behavior:'smooth'});
+      (document.getElementById('firstConnectTop')||document.getElementById('data-settings')).scrollIntoView({behavior:'smooth'});
       showToast('先连接 Tesla 或填家人授权码');
     }
     return;
@@ -6902,6 +6961,7 @@ dataEls.save.addEventListener('click',async()=>{
     const accessCode=dataEls.code.value.trim();
     if(!accessCode)throw new Error('请填家人授权码');
     localStorage.setItem(DATA_CONFIG_KEY,JSON.stringify({serverUrl,accessCode}));
+    try{localStorage.setItem('tehappy-first-connect-pending','1');}catch(e){}
     dataEls.server.value=serverUrl;
     showAuthorizedView();
     showToast('设置已保存，正在连接');
@@ -6917,6 +6977,7 @@ dataEls.clear.addEventListener('click',async()=>{
     try{await fetch(cfg.serverUrl+'/api/auth/logout',{method:'POST',headers:{'X-Access-Code':cfg.accessCode},cache:'no-store'});}catch(e){}
   }
   localStorage.removeItem(DATA_CONFIG_KEY);
+  try{localStorage.removeItem('tehappy-first-connect-pending');}catch(e){}
   showToast('本机登录已清除');
   setTimeout(()=>location.reload(),500);
 });
@@ -6973,6 +7034,7 @@ document.getElementById('connectTeslaBtn').addEventListener('click',async()=>{
     const data=await response.json().catch(()=>null);
     if(!response.ok||!data||!data.session_token)throw new Error((data&&data.message)||'登录没完成，请重新点连接我的 Tesla');
     localStorage.setItem(DATA_CONFIG_KEY,JSON.stringify({serverUrl,accessCode:data.session_token,authType:'tesla'}));
+    try{localStorage.setItem('tehappy-first-connect-pending','1');}catch(e){}
     dataEls.code.value='';
     showAuthorizedView();
     showToast('✅ Tesla 已连接');
