@@ -445,7 +445,7 @@ label.sched-row:has(>input[type=checkbox]){min-height:48px;margin:2px 0;cursor:p
 .controls-jump input[type=text]{width:100%;min-height:48px;padding:11px 8px}
 .controls-jump select{min-height:48px;padding:11px 8px}
 .controls-jump button{min-height:48px}
-/* 驾驶仪表盘 v337：01 赛道圆表，黑红圆表+右侧卡片，文字不叠表盘 */
+/* 驾驶仪表盘 v339：01 赛道圆表；横屏未启动也全屏左表右卡，不裁切、不露底栏（竖屏退出） */
 .dash-panel{background:radial-gradient(90% 70% at 18% 45%,rgba(200,30,30,.16) 0%,transparent 55%),linear-gradient(160deg,#14171c 0%,#07090b 60%,#040506 100%);color:#f5f7fa;border:1px solid rgba(255,255,255,.1);border-radius:28px;padding:18px 16px 16px;display:flex;flex-direction:column;align-items:center;gap:12px;overflow:hidden}
 .dash-panel>*{flex:0 0 auto;min-width:0;max-width:100%}
 .dash-gauge{position:relative;width:min(350px,90vw);margin:0 auto}
@@ -493,41 +493,41 @@ label.sched-row:has(>input[type=checkbox]){min-height:48px;margin:2px 0;cursor:p
 @media(max-width:380px){.dash-panel{padding:14px 12px 12px;gap:10px}.dash-stat b{font-size:17px}.engine-choice{font-size:13px}.dash-info{font-size:15px;padding:9px 12px}}
 @media(orientation:landscape) and (min-height:561px){.dash-stats{grid-template-columns:repeat(6,minmax(0,1fr))}}
 @media(orientation:landscape) and (max-height:560px){
-body.dash-full{overflow:hidden}
-body.dash-full header.hero,body.dash-full nav.tabbar{display:none!important}
-body.dash-full .dash-panel{position:fixed;inset:0;z-index:60;margin:0;border:0;border-radius:0;display:grid;grid-template-columns:minmax(260px,42%) minmax(0,1fr);grid-template-areas:"gauge info" "gauge warn" "gauge stats" "gauge engine" "gauge stop";align-content:center;align-items:center;column-gap:20px;row-gap:8px;padding:calc(env(safe-area-inset-top) + 6px) calc(env(safe-area-inset-right) + 20px) calc(env(safe-area-inset-bottom) + 8px) calc(env(safe-area-inset-left) + 20px);box-sizing:border-box}
-body.dash-full .dash-gauge{grid-area:gauge;width:min(100%,92vh);justify-self:center}
-body.dash-full .dash-source{display:none}
-body.dash-full .dash-speed{font-size:min(19vh,84px)}
-body.dash-full .dash-info{grid-area:info;justify-self:stretch;font-size:19px;white-space:nowrap}
-body.dash-full .dash-warn{grid-area:warn;font-size:16px;padding:6px 12px}
-body.dash-full .dash-stats{grid-area:stats;grid-template-columns:repeat(3,minmax(0,1fr))}
-body.dash-full .dash-stat{padding:8px 3px 7px;border-radius:14px}
-body.dash-full .dash-stat b{font-size:17px}
-body.dash-full .dash-over{display:none}
-body.dash-full .dash-engine{grid-area:engine}
-body.dash-full .dash-engine .dash-sub{display:none}
-body.dash-full .dash-engine-choices{margin-top:7px}
-body.dash-full .engine-choice{min-height:40px;font-size:14.5px}
-body.dash-full .dash-panel .btn{min-height:42px;padding:7px 18px}
-body.dash-full #dashBtn{grid-area:stop;width:100%!important}
+body{overflow:hidden}
+body header.hero,body nav.tabbar{display:none!important}
+body .dash-panel{position:fixed;inset:0;z-index:60;margin:0;border:0;border-radius:0;display:grid;grid-template-columns:minmax(260px,42%) minmax(0,1fr);grid-template-areas:"gauge info" "gauge warn" "gauge stats" "gauge engine" "gauge stop";align-content:center;align-items:center;column-gap:20px;row-gap:8px;padding:calc(env(safe-area-inset-top) + 6px) calc(env(safe-area-inset-right) + 20px) calc(env(safe-area-inset-bottom) + 8px) calc(env(safe-area-inset-left) + 20px);box-sizing:border-box}
+body .dash-gauge{grid-area:gauge;width:min(100%,92vh);justify-self:center}
+body .dash-source{display:none}
+body .dash-speed{font-size:min(19vh,84px)}
+body .dash-info{grid-area:info;justify-self:stretch;font-size:19px;white-space:nowrap}
+body .dash-warn{grid-area:warn;font-size:16px;padding:6px 12px}
+body .dash-stats{grid-area:stats;grid-template-columns:repeat(3,minmax(0,1fr))}
+body .dash-stat{padding:8px 3px 7px;border-radius:14px}
+body .dash-stat b{font-size:17px}
+body .dash-over{display:none}
+body .dash-engine{grid-area:engine}
+body .dash-engine .dash-sub{display:none}
+body .dash-engine-choices{margin-top:7px}
+body .engine-choice{min-height:40px;font-size:14.5px}
+body .dash-panel .btn{min-height:42px;padding:7px 18px}
+body #dashBtn{grid-area:stop;width:100%!important}
 }
 @media(orientation:landscape) and (max-height:420px){
-body.dash-full .dash-panel{column-gap:16px;row-gap:6px}
-body.dash-full .dash-gauge{width:min(100%,94vh)}
-body.dash-full .dash-speed{font-size:min(18vh,76px)}
-body.dash-full .dash-info{font-size:17px;padding:8px 14px}
-body.dash-full .dash-stat{padding:6px 2px 5px}
-body.dash-full .dash-stat b{font-size:15.5px}
-body.dash-full .dash-stat span{font-size:10.5px}
-body.dash-full .engine-choice{min-height:36px;font-size:13.5px}
-body.dash-full .dash-panel .btn{min-height:38px;padding:5px 16px}
-body.dash-full .dash-warn{font-size:15px;padding:5px 10px}
+body .dash-panel{column-gap:16px;row-gap:6px}
+body .dash-gauge{width:min(100%,94vh)}
+body .dash-speed{font-size:min(18vh,76px)}
+body .dash-info{font-size:17px;padding:8px 14px}
+body .dash-stat{padding:6px 2px 5px}
+body .dash-stat b{font-size:15.5px}
+body .dash-stat span{font-size:10.5px}
+body .engine-choice{min-height:36px;font-size:13.5px}
+body .dash-panel .btn{min-height:38px;padding:5px 16px}
+body .dash-warn{font-size:15px;padding:5px 10px}
 }
 @media(orientation:landscape) and (max-height:560px) and (max-width:760px){
-body.dash-full .dash-panel{grid-template-columns:minmax(230px,40%) minmax(0,1fr);column-gap:14px}
-body.dash-full .dash-info{font-size:16px}
-body.dash-full .engine-choice{font-size:13px}
+body .dash-panel{grid-template-columns:minmax(230px,40%) minmax(0,1fr);column-gap:14px}
+body .dash-info{font-size:16px}
+body .engine-choice{font-size:13px}
 }
 /* 锁车提示音：自定义中文文件按钮 */
 .chime-file-row{align-items:center}
