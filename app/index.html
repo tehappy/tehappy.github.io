@@ -754,6 +754,51 @@ body:not(.dash-exit) .dash01-bottom{padding-right:215px}
 #updateProgressBar{height:100%;width:0;background:#30d158;border-radius:6px;transition:width .5s}
 #updateProgress .up-prog-note{margin:0;font-size:12.5px;line-height:1.55;color:var(--muted)}
 #softwareUpdateInstallBtn:disabled,#softwareUpdateCancelBtn:disabled{opacity:.42;cursor:default;filter:grayscale(.6)}
+/* v408 软件更新排版：FSD 版本是主角（大字），Tesla 软件号小字辅助；
+   两版各一张卡，状态用药丸标签，正文 15px 不再满屏重复长版本号 */
+.up-wrap{display:grid;gap:12px}
+.up-eval{border:1px solid var(--line);background:var(--surface2);border-radius:18px;padding:16px;text-align:left}
+.up-eval.latest{border-color:rgba(255,159,10,.55);background:rgba(255,159,10,.08)}
+.up-eval.pushed{border-color:rgba(255,69,58,.45);background:rgba(255,69,58,.06)}
+.up-eyebrow{font-size:12.5px;font-weight:700;letter-spacing:.06em;color:var(--muted);margin:0 0 4px}
+.up-ver-row{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px}
+.up-fsd{font-size:27px;font-weight:800;line-height:1.15;letter-spacing:-.01em;color:var(--ink);white-space:nowrap}
+.up-sw{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.up-chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 2px}
+.up-chip{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:700;line-height:1.35;padding:4px 10px;border-radius:999px;background:var(--surface);border:1px solid var(--line);color:var(--ink);white-space:nowrap}
+.up-chip.amber{color:#ff9f0a;border-color:rgba(255,159,10,.55)}
+.up-chip.red{color:#ff453a;border-color:rgba(255,69,58,.55)}
+.up-chip.green{color:#30d158;border-color:rgba(48,209,88,.55)}
+.up-source{margin:10px 0 0;font-size:12px;letter-spacing:-.01em;line-height:1.55;color:var(--muted)}
+.up-sec{margin:14px 0 6px;font-size:13px;font-weight:700;color:var(--muted)}
+.up-eval .up-list{list-style:none;margin:0;padding:0;font-size:15px;line-height:1.65;color:var(--ink)}
+.up-eval .up-list li{position:relative;margin:6px 0;padding-left:18px;text-align:left;line-break:strict;overflow-wrap:break-word}
+.up-eval .up-list li::before{content:"";position:absolute;left:2px;top:.62em;width:6px;height:6px;border-radius:50%;background:#ff9f0a}
+.up-eval.pushed .up-list li::before{background:#ff453a}
+.up-fb-meta{display:block;font-size:12.5px;font-weight:700;color:var(--muted);line-height:1.5}
+.up-sample{margin:12px 0 0;font-size:13.5px;line-height:1.6;color:var(--muted)}
+.up-sample b{color:var(--ink)}
+.up-verdict{margin:14px 0 0;border-radius:14px;padding:12px 14px;background:rgba(255,159,10,.13);font-size:15px;line-height:1.65;color:var(--ink)}
+.up-verdict .up-verdict-head{display:block;font-size:16.5px;font-weight:800;margin-bottom:3px}
+.up-verdict.go{background:rgba(48,209,88,.14)}
+.up-eval .up-feedback{margin-top:14px}
+.up-eval .up-feedback .btn{width:100%;font-size:14.5px;min-height:46px}
+.up-eval .up-feedback-out{white-space:pre-line;font-size:13.5px;line-height:1.65;margin-top:10px;color:var(--muted)}
+.up-foot{margin:2px 2px 0;font-size:12.5px;line-height:1.6;color:var(--muted)}
+.up-pop-btn{width:100%;min-height:48px;font-size:15px}
+#updatePreview .up-card{border:0;background:transparent;padding:0;margin:10px 0}
+#softwareUpdateState .up-cur-fsd{font-size:19px;font-weight:800;color:var(--ink)}
+#softwareUpdateState .up-cur-sw{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+/* v408 弹窗：底部留出标签栏空间，内容区独立滚动，关闭键固定在底部 */
+#updatePreviewModal{align-items:flex-end!important;justify-content:center;padding:calc(env(safe-area-inset-top) + 14px) 12px calc(env(safe-area-inset-bottom) + 84px)!important;box-sizing:border-box}
+.up-modal-sheet{background:var(--panel,#1c1c22);color:var(--ink);border:1px solid var(--line);border-radius:22px;max-width:520px;width:100%;max-height:100%;display:flex;flex-direction:column;overflow:hidden;box-shadow:var(--shadow)}
+#updatePreviewModalBody{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:18px 16px 6px;overscroll-behavior:contain}
+.up-modal-title{margin:0 0 4px;font-size:20px;font-weight:800;line-height:1.3}
+.up-modal-sub{margin:0 0 6px;font-size:14px;line-height:1.6;color:var(--muted)}
+.up-modal-foot{padding:10px 16px calc(env(safe-area-inset-bottom) + 12px);border-top:1px solid var(--line);background:var(--panel,#1c1c22)}
+.up-modal-foot .btn{width:100%;min-height:50px;font-size:16px}
+@media(max-width:400px){.up-fsd{font-size:24px}.up-eval{padding:14px}}
+
 </style>
 <script>
 /* 单位按浏览器语言地区判断：CA CAD+km / US USD+mile+°F / MX MXN+km / GB GBP+mile / 欧洲 EUR+km+bar。
@@ -7987,23 +8032,22 @@ var UPDATE_PREVIEWS=[
    notes:['12月22日首次出现，目前主要是美国 Model Y L 早期小范围推送',
           'FSD 更新说明和 2026.44.25.8（FSD v15.1.3）相同，没有公布驾驶方面的改动',
           '外界猜测可能修 Model Y L 速度偏慢，Tesla 还没确认'],
-   reason:'已查 YouTube 和 X，还没有已核实的第一手驾驶测评，只有 Model Y L 推送/安装帖。先观望，等普通 Model Y 开始推送、实测多一点再评估。',
+   reason:'已查 YouTube 详细测评和 X 帖文，还没有已核实的第一手驾驶测评，只有 Model Y L 推送/安装帖。先观望，等普通 Model Y 开始推送、实测多一点再评估。',
    reasonPushed:'已查 YouTube 和 X，还没有已核实的第一手驾驶测评。已经推送到本车也先观望，等实测多一点再装。',feedback:[]},
   {version:'2026.44.25.8',fsd:'FSD v15.1.3',date:'2026-12-17',checked:'2026-12-22',installs:677,drives:793,sampleSource:'Teslascope',
    verdict:'wait',
    notes:['圣诞模式雪景：Reality View 画面变成雪地、雪橇和驯鹿',
           'FSD 说明和 2026.44.25.7（FSD v15.1.2）基本相同，没有公布驾驶方面的改动',
           '12月17日起小范围推送（美国、加拿大 AI4 车型），还没轮到所有车'],
-   reason:'已查 YouTube 和 X 第一手实测：有更果断、更细腻的正面评价，但停车误判、犹豫偏慢、行人接管和雪地偏快仍在。先观望。',
-   reasonPushed:'已查 YouTube 和 X 第一手实测：正面与问题并存，停车、犹豫偏慢和行人接管仍需留意。已经推送到本车也先观望。',
-   feedback:['YouTube · David Moss · Model 3 · 第一手实测（2026-12-17）：停车位置不对，还误入得来速停在窗口，认为比 v15.1.2 退步',
-             'YouTube · Ananto · 车型未注明 · 第一手实测（2026-12-18）：驾驶更细腻，曼哈顿行人会停让但有时停顿偏久',
-             'YouTube · Dirty Tesla · Cybertruck · 第一手实测（2026-12-19）：行人突然出现时没减速需接管，左转等待偏久',
-             'YouTube · QC Tesla Guy · Model 3 · 第一手实测（2026-12-21）：更犹豫、偏慢，离开车位又试图停回原位',
-             'YouTube · Chuck Cook · Model Y · 第一手实测（2026-12-21）：初步样本有限，未形成明确结论',
+   reason:'已查 YouTube 详细测评（字幕核实与视频说明）并查 X 第一手帖文：有更果断、更细腻的正面评价，但停车误判、犹豫偏慢、行人接管和雪地偏快仍在。先观望。',
+   reasonPushed:'已查 YouTube 详细测评（字幕核实与视频说明）并查 X 第一手帖文：正面与问题并存，停车、犹豫偏慢和行人接管仍需留意。已经推送到本车也先观望。',
+   feedback:['YouTube 字幕核实 · David Moss · Model 3 · 第一手实测（2026-12-17）：U-turn、低抓地路面和一次停车表现好；但关门闸口停在路中、停错取餐位又误入得来速，认为比 v15.1.2 退步',
+             'YouTube 字幕核实 · Ananto · 车型未注明 · 第一手实测（2026-12-18）：无保护左转和避障有进步；Mad Max 仍偏慢，学校区速度和停车标记有问题',
+             'YouTube 视频说明/章节 · Dirty Tesla · Cybertruck · 第一手实测（2026-12-19）：行人突然出现时没减速需接管，左转等待偏久',
+             'YouTube 视频说明/章节 · QC Tesla Guy · Model 3 · 第一手实测（2026-12-21）：更犹豫、偏慢，离开车位又试图停回原位',
+             'YouTube 视频说明/章节 · Chuck Cook · Model Y · 第一手实测（2026-12-21）：初步样本有限，未形成明确结论',
              'X · Whole Mars Catalog · 车型未注明 · 第一手实测（2026-12-18）：更果断、车流更顺，但雪地偏快；跨平台转发只算一条',
-             '车主反馈汇总 · Model Y L（2026-12-22）：速度偏慢，Tesla 已确认会修；只针对 Model Y L']}
-];
+             '车主反馈汇总 · Model Y L（2026-12-22）：速度偏慢，Tesla 已确认会修；只针对 Model Y L']}]
 // 车主一眼认 FSD 版本：凡显示 Tesla 软件版本，已知对应 FSD 就成对显示；
 // 未知对应关系不猜、不编。预告表新增版本会自动带上表里的 FSD。
 var SOFTWARE_FSD_MAP={'2026.44.25.11':'FSD v15.1.4','2026.44.25.8':'FSD v15.1.3','2026.44.25.7':'FSD v15.1.2','2026.44.25.6':'FSD v15.1.1'};
@@ -8014,6 +8058,19 @@ function softwareVersionLabel(version){
     if(UPDATE_PREVIEWS[i].version===version){fsd=UPDATE_PREVIEWS[i].fsd;break;}
   }
   return version+(fsd?'（'+fsd+'）':'');
+}
+// v408：FSD 版本单独取出来放大显示；正文里长版本号收短成 FSD 版本，
+// 卡片标题已成对写明软件+FSD，不再每句重复一长串。
+function fsdVersionLabel(version){
+  if(!version)return '';
+  var fsd=SOFTWARE_FSD_MAP[version];
+  if(!fsd)for(var i=0;i<UPDATE_PREVIEWS.length;i++){
+    if(UPDATE_PREVIEWS[i].version===version){fsd=UPDATE_PREVIEWS[i].fsd;break;}
+  }
+  return fsd||'';
+}
+function shortVersionText(text){
+  return String(text||'').replace(/\d{4}\.\d+\.\d+\.\d+（(FSD v[\d.]+)）/g,'$1');
 }
 function cmpVer(a,b){
   var pa=String(a||'').split('.').map(Number),pb=String(b||'').split('.').map(Number);
@@ -8053,20 +8110,25 @@ function updatePreviewNotify(key,title,bodyLines){
   var box=document.getElementById('updatePreviewModalBody');
   if(modal&&box){
     box.innerHTML='';
-    var h=document.createElement('h3');h.style.margin='0 0 10px';h.textContent=title;box.appendChild(h);
-    bodyLines.forEach(function(line){
-      var p=document.createElement('p');p.className='state';
-      if(line&&typeof line==='object'){p.textContent=line.text;if(line.color)p.style.color=line.color;if(line.bold)p.style.fontWeight='700';}
-      else p.textContent=line;
+    var h=document.createElement('h3');h.className='up-modal-title';h.textContent=title;box.appendChild(h);
+    if(bodyLines&&typeof bodyLines.render==='function'){
+      if(bodyLines.sub){var sub=document.createElement('p');sub.className='up-modal-sub';
+        sub.textContent=bodyLines.sub;box.appendChild(sub);}
+      box.appendChild(bodyLines.render());
+    }else (bodyLines||[]).forEach(function(line){
+      var p=document.createElement('p');p.className='up-modal-sub';
+      if(line&&typeof line==='object'){p.textContent=shortVersionText(line.text);if(line.color)p.style.color=line.color;if(line.bold)p.style.fontWeight='700';}
+      else p.textContent=shortVersionText(line);
       box.appendChild(p);
     });
+    box.scrollTop=0;
     modal.style.display='flex';
   }
   // 已开启通知权限时顺便发系统通知；不主动索要权限。
   try{
     if('Notification' in window&&Notification.permission==='granted'&&navigator.serviceWorker){
       navigator.serviceWorker.ready.then(function(reg){
-        reg.showNotification(title,{body:(bodyLines[0]&&bodyLines[0].text)||bodyLines[0]||'',tag:'tehappy-update-'+key});
+        reg.showNotification(title,{body:(bodyLines&&bodyLines.notifyText)||(bodyLines[0]&&bodyLines[0].text)||bodyLines[0]||'',tag:'tehappy-update-'+key});
       }).catch(function(){});
     }
   }catch(e){}
@@ -8198,7 +8260,7 @@ function updateFeedbackLastChecked(version){
   try{return localStorage.getItem('tehappy-update-feedback-checked-'+version)||'';}catch(e){return '';}
 }
 function appendUpdateFeedbackButton(card,version){
-  var label=softwareVersionLabel(version);
+  var label=fsdVersionLabel(version)||softwareVersionLabel(version);
   var wrap=document.createElement('div');wrap.className='up-feedback';
   var btn=document.createElement('button');btn.type='button';btn.className='btn secondary';
   btn.textContent='查找 '+label+' 最新车主反馈并重新评估';
@@ -8224,9 +8286,9 @@ function appendUpdateFeedbackButton(card,version){
       try{localStorage.setItem('tehappy-update-feedback-checked-'+version,checkedText);}catch(e){}
       var lines=[];
       if(data.status==='failed'){
-        lines.push(data.message||label+' 这次没查成功，不是没有新反馈。稍后再点一次。');
+        lines.push(shortVersionText(data.message)||label+' 这次没查成功，不是没有新反馈。稍后再点一次。');
       }else{
-        lines.push(data.message||'已重新查找 '+label+' 并评估。');
+        lines.push(shortVersionText(data.message)||'已重新查找 '+label+' 并评估。');
         if(data.sample&&(data.sample.installs||data.sample.drives)){
           lines.push(label+' 最新已收集数据量：'+(data.sample.installs||0)+'台已安装记录 · '+(data.sample.drives||0)+'次行车记录');
           lines.push(label+' '+(data.sample.source||'公开')+' 跟踪样本，不是 Tesla 全部车辆');
@@ -8234,10 +8296,10 @@ function appendUpdateFeedbackButton(card,version){
         if(data.feedback&&data.feedback.length){
           lines.push(label+' 车主反馈：');
           data.feedback.forEach(function(f){
-            lines.push('• '+f.text+'（'+f.source+'，'+f.date+'）');
+            lines.push('• '+shortVersionText(f.text)+'（'+f.source+'，'+f.date+'）');
           });
         }else lines.push(label+' 还没收集到已核实的车主使用反馈。');
-        if(data.verdict)lines.push(label+(data.verdict==='update'?' 重新评估建议：可以更新。':' 重新评估建议：观望。')+(data.reason||''));
+        if(data.verdict)lines.push(label+(data.verdict==='update'?' 重新评估建议：可以更新。':' 重新评估建议：观望。')+(shortVersionText(data.reason)||''));
       }
       lines.push(label+' 上次查找：'+checkedText);
       var text=lines.join('\n');
@@ -8255,52 +8317,140 @@ function appendUpdateFeedbackButton(card,version){
   wrap.appendChild(btn);wrap.appendChild(out);card.appendChild(wrap);
 }
 
-// v406：最新版出来、上一版已推送但还没装时，上一版评估不能被最新版盖住。
-// 弹窗和面板都分开显示「最新版评估」与「本车已推送未安装版评估」。
 function updatePreviewFor(version){
   for(var i=0;i<UPDATE_PREVIEWS.length;i++)
     if(UPDATE_PREVIEWS[i].version===version)return UPDATE_PREVIEWS[i];
   return null;
 }
-function updateEvaluationLines(heading,pv,isPushed){
-  var label=softwareVersionLabel(pv.version);
-  var lines=[{text:heading+' · '+label,bold:true}];
-  (pv.notes||[]).forEach(function(n){lines.push('• '+n);});
-  lines.push(label+((pv.installs||pv.drives)
-    ?' 已收集数据量：'+(pv.installs||0)+'台已安装记录 · '+(pv.drives||0)+'次行车记录（'+(pv.sampleSource||'公开')+' 跟踪样本，不是 Tesla 全部车辆）'
-    :' 已收集数据量：还没收集到足够样本。'));
+// v408：两版评估各一张卡。FSD 版本大字、Tesla 软件号小字，状态用药丸；
+// 正文只写 FSD 版本（卡片标题已成对写明），不再每段重复长版本号。
+function updateStatusChips(pv,upd,isPushedVersion){
+  var chips=[];
+  if(isPushedVersion&&upd){
+    var dl=updatePercent(upd.download_percent),st=upd.status;
+    chips.push({text:'已推送到本车',cls:'red'});
+    if(st==='downloading_wifi_wait'){
+      if(dl!==null)chips.push({text:'下载 '+dl+'%',cls:'red'});
+      chips.push({text:'等 Wi-Fi',cls:'amber'});
+      chips.push({text:'未安装',cls:''});
+    }else if(st==='downloading'){
+      chips.push({text:dl===null?'下载中':'下载中 '+dl+'%',cls:'amber'});
+      chips.push({text:'未安装',cls:''});
+    }else if(st==='available'||st==='scheduled'||upd.scheduled_time_ms){
+      chips.push({text:'已下载完',cls:'green'});
+      chips.push({text:'未安装',cls:''});
+    }else if(st==='installing'){
+      var ip=updatePercent(upd.install_percent);
+      chips.push({text:ip===null?'安装中':'安装中 '+ip+'%',cls:'green'});
+    }else chips.push({text:'未安装',cls:''});
+  }else if(isPushedVersion){
+    chips.push({text:'已推送到本车',cls:'red'},{text:'未安装',cls:''});
+  }else{
+    chips.push({text:'还没推送到本车',cls:'amber'});
+  }
+  return chips;
+}
+function buildUpdateEvalCard(opts){
+  // opts:{eyebrow,pv,upd,isPushed,unknownNotes,withFeedback}
+  var pv=opts.pv,fsd=fsdVersionLabel(pv.version);
+  var card=document.createElement('section');
+  card.className='up-eval '+(opts.isPushed?'pushed':'latest');
+  var eye=document.createElement('p');eye.className='up-eyebrow';
+  eye.textContent=opts.eyebrow;card.appendChild(eye);
+  var row=document.createElement('div');row.className='up-ver-row';
+  var big=document.createElement('span');big.className='up-fsd';
+  big.textContent=fsd||pv.version;row.appendChild(big);
+  if(fsd){var sw=document.createElement('span');sw.className='up-sw';
+    sw.textContent='Tesla 软件 '+pv.version;row.appendChild(sw);}
+  card.appendChild(row);
+  var chips=document.createElement('div');chips.className='up-chips';
+  updateStatusChips(pv,opts.upd,opts.isPushed).forEach(function(c){
+    var chip=document.createElement('span');chip.className='up-chip '+c.cls;
+    chip.textContent=c.text;chips.appendChild(chip);
+  });
+  card.appendChild(chips);
+  var src=document.createElement('p');src.className='up-source';
+  src.textContent='评估来源：YouTube 详细测评（字幕核实 / 视频说明）+ X 第一手帖文';
+  card.appendChild(src);
+  function secTitle(t){var h=document.createElement('p');h.className='up-sec';
+    h.textContent=t;card.appendChild(h);}
+  function bulletList(items,feedback){
+    var ul=document.createElement('ul');ul.className='up-list';
+    items.forEach(function(n){
+      var li=document.createElement('li');
+      var text=shortVersionText(n);
+      if(feedback){
+        var idx=text.indexOf('：');
+        if(idx>0&&idx<70){
+          var meta=document.createElement('span');meta.className='up-fb-meta';
+          meta.textContent=text.slice(0,idx);li.appendChild(meta);
+          li.appendChild(document.createTextNode(text.slice(idx+1)));
+        }else li.textContent=text;
+      }else li.textContent=text;
+      ul.appendChild(li);
+    });
+    card.appendChild(ul);
+  }
+  if(pv.notes&&pv.notes.length){secTitle('更新了什么');bulletList(pv.notes,false);}
+  else if(opts.unknownNotes){secTitle('更新了什么');
+    bulletList(['更新内容还没确认，先看车主反馈再决定。'],false);}
+  var sample=document.createElement('p');sample.className='up-sample';
+  var sampleName=fsd||pv.version;
+  if(pv.installs||pv.drives){
+    sample.innerHTML='';
+    var b=document.createElement('b');b.textContent=sampleName+' 样本：';
+    sample.appendChild(b);
+    sample.appendChild(document.createTextNode((pv.installs||0)+' 台已安装 · '+
+      (pv.drives||0)+' 次行车记录（'+(pv.sampleSource||'公开')+
+      ' 跟踪样本，不是 Tesla 全部车辆）'));
+  }else sample.textContent=sampleName+' 样本：还没收集到足够样本。';
+  card.appendChild(sample);
   if(pv.feedback&&pv.feedback.length){
-    lines.push(label+' 车主反馈：');
-    pv.feedback.forEach(function(f){lines.push('• '+f);});
-  }else lines.push(label+' 还没收集到已核实的车主使用反馈。');
-  lines.push({text:label+(pv.verdict==='update'?' 建议：可以更新。':' 建议：观望。')+
-    (isPushed?(pv.reasonPushed||pv.reason):pv.reason),bold:true});
-  return lines;
+    secTitle('测评要点（YouTube / X）');bulletList(pv.feedback,true);
+  }else{
+    var noFb=document.createElement('p');noFb.className='up-sample';
+    noFb.textContent='YouTube / X：还没收集到已核实的第一手驾驶测评。';
+    card.appendChild(noFb);
+  }
+  var verdict=document.createElement('div');
+  verdict.className='up-verdict'+(pv.verdict==='update'?' go':'');
+  var vh=document.createElement('span');vh.className='up-verdict-head';
+  vh.textContent='建议：'+(pv.verdict==='update'?'可以更新':'观望');
+  verdict.appendChild(vh);
+  verdict.appendChild(document.createTextNode(shortVersionText(
+    opts.isPushed?(pv.reasonPushed||pv.reason):pv.reason)));
+  card.appendChild(verdict);
+  if(opts.withFeedback)appendUpdateFeedbackButton(card,pv.version);
+  return card;
+}
+function buildTwoVersionEvaluation(latestPv,prevPv,upd,withFeedback){
+  var wrap=document.createElement('div');wrap.className='up-wrap';
+  if(prevPv&&latestPv&&prevPv.version!==latestPv.version){
+    wrap.appendChild(buildUpdateEvalCard({eyebrow:'最新版评估',pv:latestPv,
+      upd:null,isPushed:false,withFeedback:withFeedback}));
+    wrap.appendChild(buildUpdateEvalCard({eyebrow:'本车已推送 · 还没安装',
+      pv:prevPv,upd:upd,isPushed:true,withFeedback:withFeedback}));
+  }else if(latestPv){
+    wrap.appendChild(buildUpdateEvalCard({eyebrow:'最新版评估',pv:latestPv,
+      upd:upd,isPushed:!!(upd&&upd.version===latestPv.version),
+      withFeedback:withFeedback}));
+  }
+  return wrap;
 }
 function showUpdateEvaluationPopup(latestPv,prevPv,upd){
   var modal=document.getElementById('updatePreviewModal');
   var box=document.getElementById('updatePreviewModalBody');
   if(!modal||!box)return;
   box.innerHTML='';
-  var h=document.createElement('h3');h.style.margin='0 0 10px';
+  var h=document.createElement('h3');h.className='up-modal-title';
   h.textContent='软件更新评估';box.appendChild(h);
-  var lines=[];
-  if(prevPv&&latestPv&&prevPv.version!==latestPv.version){
-    lines.push(softwareVersionLabel(latestPv.version)+' 还没推送到本车；本车已推送 '+
-      softwareVersionLabel(prevPv.version)+'，还没安装。两版评估都在下面。');
-    lines.push({text:updateWifiNotice(upd),color:'#ff453a',bold:true});
-    lines=lines.concat(updateEvaluationLines('最新版评估',latestPv,false));
-    lines=lines.concat(updateEvaluationLines('本车已推送未安装版评估',prevPv,true));
-  }else if(latestPv){
-    lines=lines.concat(updateEvaluationLines('最新版评估',latestPv,
-      !!(upd&&upd.version===latestPv.version)));
-  }
-  lines.forEach(function(line){
-    var p=document.createElement('p');p.className='state';
-    if(line&&typeof line==='object'){p.textContent=line.text;if(line.color)p.style.color=line.color;if(line.bold)p.style.fontWeight='700';}
-    else p.textContent=line;
-    box.appendChild(p);
-  });
+  var sub=document.createElement('p');sub.className='up-modal-sub';
+  sub.textContent=(prevPv&&latestPv&&prevPv.version!==latestPv.version)
+    ?'最新版还没推送；上一版已推送到本车、还没安装。两版分开看：'
+    :'装不装由你决定，先看评估：';
+  box.appendChild(sub);
+  box.appendChild(buildTwoVersionEvaluation(latestPv,prevPv,upd,true));
+  box.scrollTop=0;
   modal.style.display='flex';
 }
 function renderUpdatePreview(currentVersion,upd,display){
@@ -8311,100 +8461,73 @@ function renderUpdatePreview(currentVersion,upd,display){
   var remembered=!!(display&&display.remembered);
   var confirmedText=(remembered&&display&&display.confirmed_at&&
     typeof fmtDataTime==='function')
-    ?'\n上次确认：'+fmtDataTime(display.confirmed_at):'';
+    ?'上次确认：'+fmtDataTime(display.confirmed_at):'';
   var pushedVersion=(upd&&(upd.version||upd.status))?upd.version:null;
   var pv=null;
   for(var i=0;i<UPDATE_PREVIEWS.length;i++){
     if(cmpVer(UPDATE_PREVIEWS[i].version,currentVersion)>0){pv=UPDATE_PREVIEWS[i];break;}
   }
-  var card=document.createElement('div');
-  card.className='up-card';
-  function line(text,cls,color){
-    var p=document.createElement('p');p.className=cls;
-    if(color)p.style.color=color;
-    p.textContent=text;card.appendChild(p);return p;
+  function foot(text){
+    var p=document.createElement('p');p.className='up-foot';p.textContent=text;return p;
   }
   if(pv){
     var pushed=state==='pushed'&&(!pushedVersion||cmpVer(pushedVersion,pv.version)>=0);
     var pushedOlder=state==='pushed'&&pushedVersion&&cmpVer(pushedVersion,pv.version)<0;
-    var tp=line('','up-title');tp.appendChild(document.createTextNode('🔔 新版本预告 · '));
-    var tv=document.createElement('span');tv.className='up-ver';tv.textContent=softwareVersionLabel(pv.version);tp.appendChild(tv);
-    var pvLabel=softwareVersionLabel(pv.version),pushedLabel=softwareVersionLabel(pushedVersion);
     var prevPv=pushedOlder?updatePreviewFor(pushedVersion):null;
-    line(pushed?(remembered?pvLabel+' 已推送到本车，可以决定装不装。\n车在休眠，这是上次确认的状态。'+confirmedText:pvLabel+' 已推送到本车，可以决定装不装。')
-      :pushedOlder?pvLabel+' 还没推送到本车。\n本车已推送 '+pushedLabel+'，还没安装。'+(remembered?'\n车在休眠，这是上次确认的状态。'+confirmedText:'')
-      :state==='unknown'?'车在休眠，暂时确认不到 '+pvLabel+' 是否已推送。\n唤醒或开车后会自动确认。'
-      :pvLabel+' 已发布，还没推送到本车。\n若 '+pvLabel+' 推送到本车，将会第一时间通知你。','up-status',pushed?'#30d158':'#ff9f0a');
-    line('更新了什么：','up-head');
-    var ul=document.createElement('ul');
-    ul.className='up-list';
-    pv.notes.forEach(function(n){var li=document.createElement('li');li.textContent=n;ul.appendChild(li);});
-    card.appendChild(ul);
-    var verdict=document.createElement('p');verdict.className='up-body';
-    var vb=document.createElement('b');
-    vb.textContent=pvLabel+(pv.verdict==='update'?' 建议：可以更新。':' 建议：观望。');
-    verdict.appendChild(vb);
-    var effectiveReason=pushed?(pv.reasonPushed||pv.reason):pv.reason;
-    verdict.appendChild(document.createTextNode(effectiveReason));
-    card.appendChild(verdict);
-    if(pv.installs||pv.drives)line(pvLabel+' 已收集数据量：\n'+(pv.installs||0)+'台已安装记录 · '+(pv.drives||0)+'次行车记录\n'+pvLabel+' '+(pv.sampleSource||'公开')+' 跟踪样本\n不是 Tesla 全部车辆','up-meta');
-    else line(pvLabel+' 已收集数据量：还没收集到足够样本。','up-meta');
-    if(pushed||pushedOlder){line(updateWifiNotice(upd),'up-wifi');line('不用车时再点下面「现在安装更新」，装不装由你决定。','up-meta');}
-    line('预告资料更新于 '+pv.checked+'\n是否推送到本车，以车上显示为准。','up-meta');
-    appendUpdateFeedbackButton(card,pv.version);
-    if(pushedOlder){
-      var popBtn=document.createElement('button');popBtn.type='button';popBtn.className='btn secondary';
-      popBtn.textContent='弹窗查看两版评估（最新版 + 已推送未安装版）';
-      popBtn.addEventListener('click',function(){showUpdateEvaluationPopup(pv,prevPv,upd);});
-      card.appendChild(popBtn);
-      if(prevPv){
-        line('本车已推送未安装版评估 · '+pushedLabel,'up-head');
-        var pul=document.createElement('ul');pul.className='up-list';
-        prevPv.notes.forEach(function(n){var li=document.createElement('li');li.textContent=n;pul.appendChild(li);});
-        card.appendChild(pul);
-        if(prevPv.installs||prevPv.drives)line(pushedLabel+' 已收集数据量：\n'+(prevPv.installs||0)+'台已安装记录 · '+(prevPv.drives||0)+'次行车记录\n'+pushedLabel+' '+(prevPv.sampleSource||'公开')+' 跟踪样本\n不是 Tesla 全部车辆','up-meta');
-        else line(pushedLabel+' 已收集数据量：还没收集到足够样本。','up-meta');
-        if(prevPv.feedback&&prevPv.feedback.length){
-          line(pushedLabel+' 车主反馈：','up-head');
-          var ful=document.createElement('ul');ful.className='up-list';
-          prevPv.feedback.forEach(function(f){var li2=document.createElement('li');li2.textContent=f;ful.appendChild(li2);});
-          card.appendChild(ful);
-        }else line(pushedLabel+' 还没收集到已核实的车主使用反馈。','up-meta');
-        line(pushedLabel+(prevPv.verdict==='update'?' 建议：可以更新。':' 建议：观望。')+(prevPv.reasonPushed||prevPv.reason),'up-body');
-        appendUpdateFeedbackButton(card,prevPv.version);
-      }else{
-        line('本车已推送未安装版评估 · '+pushedLabel,'up-head');
-        line(pushedLabel+' 的更新内容还没确认。建议：观望几天，看 '+pushedLabel+' 车主反馈没问题再装。','up-body');
-        line(pushedLabel+' 已收集数据量：还没收集到足够样本。','up-meta');
-        appendUpdateFeedbackButton(card,pushedVersion);
-      }
+    if(pushedOlder&&!prevPv){
+      prevPv={version:pushedVersion,notes:[],feedback:[],installs:0,drives:0,
+        verdict:'wait',unknown:true,
+        reason:'更新内容还没确认。建议观望几天，看车主反馈没问题再装。',
+        reasonPushed:'更新内容还没确认。建议观望几天，看车主反馈没问题再装。'};
     }
-    el.appendChild(card);
+    var wrap=document.createElement('div');wrap.className='up-wrap';
+    if(pushedOlder){
+      wrap.appendChild(buildTwoVersionEvaluation(pv,prevPv,upd,true));
+      var popBtn=document.createElement('button');popBtn.type='button';
+      popBtn.className='btn secondary up-pop-btn';
+      popBtn.textContent='弹窗查看两版评估';
+      popBtn.addEventListener('click',function(){showUpdateEvaluationPopup(pv,prevPv,upd);});
+      wrap.appendChild(popBtn);
+    }else{
+      wrap.appendChild(buildUpdateEvalCard({
+        eyebrow:pushed?'新版本已推送到本车':'新版本预告',
+        pv:pv,upd:pushed?upd:null,isPushed:pushed,withFeedback:true}));
+    }
+    if(state==='unknown')wrap.appendChild(foot('车在休眠，暂时确认不到是否已推送；唤醒或开车后会自动确认。'));
+    if(remembered)wrap.appendChild(foot('车在休眠，这是上次确认的状态。'+(confirmedText?' '+confirmedText:'')));
+    if(pushed||pushedOlder)wrap.appendChild(foot('不用车时再点下面「现在安装更新」，装不装由你决定。'));
+    wrap.appendChild(foot('预告资料更新于 '+pv.checked+' · 是否推送到本车，以车上显示为准。'));
+    el.appendChild(wrap);
     // 休眠确认不到时不通知、也不标记已通知，等实时确认后再按真实状态通知一次。
-    if(state!=='unknown')updatePreviewNotify(pv.version+(pushed?'-pushed':prevPv?'-preview-with-'+prevPv.version:'-preview'),
-      '新版本预告 · '+pvLabel,
-      [pushed?pvLabel+' 已推送到本车，可以决定装不装。':pushedOlder?pvLabel+' 还没推送到本车；本车已推送 '+pushedLabel+'，还没安装。':pvLabel+' 已发布，还没推送到本车。若 '+pvLabel+' 推送到本车，将会第一时间通知你。']
-       .concat((pushed||pushedOlder)?[{text:updateWifiNotice(upd),color:'#ff453a',bold:true}]:[])
-       .concat(prevPv?updateEvaluationLines('最新版评估',pv,false)
-          .concat(updateEvaluationLines('本车已推送未安装版评估',prevPv,true))
-          .concat(['详情在软件更新里看。'])
-        :[pvLabel+(pv.verdict==='update'?' 建议：可以更新。':' 建议：观望。')+effectiveReason,
-       '详情在软件更新里看。']));
+    if(state!=='unknown'){
+      var latestFsd=fsdVersionLabel(pv.version)||pv.version;
+      var body={notifyText:pushed?latestFsd+' 已推送到本车，可以决定装不装。'
+          :pushedOlder?latestFsd+' 还没推送到本车；上一版已推送、还没安装。'
+          :latestFsd+' 已发布，还没推送到本车。',
+        sub:pushedOlder?'最新版还没推送；上一版已推送到本车、还没安装。两版分开看：':'装不装由你决定，先看评估：',
+        render:function(){return buildTwoVersionEvaluation(pv,
+          pushedOlder?prevPv:null,upd,true);}};
+      updatePreviewNotify(pv.version+(pushed?'-pushed':prevPv&&pushedOlder?'-preview-with-'+prevPv.version:'-preview'),
+        '软件更新评估 · '+latestFsd,body);
+    }
     return;
   }
   // 预告表里没有、但车已经推送了更新的版本：自动通知，建议先观望。
   if(pushedVersion&&cmpVer(pushedVersion,currentVersion)>0){
-    var tp2=line('','up-title');tp2.appendChild(document.createTextNode('🔔 新版本已推送到本车 · '));
-    var tv2=document.createElement('span');tv2.className='up-ver';tv2.textContent=softwareVersionLabel(pushedVersion);tp2.appendChild(tv2);
-    line(updateWifiNotice(upd),'up-wifi');
-    if(remembered)line('车在休眠，这是上次确认的状态。'+confirmedText,'up-meta');
-    line(softwareVersionLabel(pushedVersion)+' 的更新内容还没确认。建议：观望几天，看 '+softwareVersionLabel(pushedVersion)+' 车主反馈没问题再装。','up-body');
-    line(softwareVersionLabel(pushedVersion)+' 已收集数据量：还没收集到足够样本。','up-meta');
-    appendUpdateFeedbackButton(card,pushedVersion);
-    el.appendChild(card);
-    updatePreviewNotify(pushedVersion+'-pushed','新版本已推送到本车 · '+softwareVersionLabel(pushedVersion),
-      [{text:updateWifiNotice(upd),color:'#ff453a',bold:true},
-       '更新内容还没确认，建议观望几天再装。','详情在软件更新里看。']);
+    var unknownPv={version:pushedVersion,notes:[],feedback:[],installs:0,drives:0,
+      verdict:'wait',unknown:true,
+      reason:'更新内容还没确认。建议观望几天，看车主反馈没问题再装。',
+      reasonPushed:'更新内容还没确认。建议观望几天，看车主反馈没问题再装。'};
+    var wrap2=document.createElement('div');wrap2.className='up-wrap';
+    wrap2.appendChild(buildUpdateEvalCard({eyebrow:'新版本已推送到本车',
+      pv:unknownPv,upd:upd,isPushed:true,unknownNotes:true,withFeedback:true}));
+    if(remembered)wrap2.appendChild(foot('车在休眠，这是上次确认的状态。'+(confirmedText?' '+confirmedText:'')));
+    el.appendChild(wrap2);
+    var pushedFsd=fsdVersionLabel(pushedVersion)||pushedVersion;
+    updatePreviewNotify(pushedVersion+'-pushed','软件更新评估 · '+pushedFsd,
+      {notifyText:pushedFsd+' 已推送到本车，更新内容还没确认，建议观望。',
+       sub:'装不装由你决定，先看评估：',
+       render:function(){return buildTwoVersionEvaluation(unknownPv,null,upd,true);}});
   }
 }
 function applyLiveStatus(data,stale){
@@ -8519,11 +8642,16 @@ function applyLiveStatus(data,stale){
   const updDisplay=resolveUpdateDisplay(vehicle.software_version,upd,stale,
     vehicle.vin_last6,vehicle.software_update_last_confirmed);
   const displayUpd=updDisplay.upd;
-  if(swState)swState.innerHTML='当前版本：'+(vehicle.software_version?softwareVersionLabel(vehicle.software_version):'未知')+
-    (displayUpd?'<br><span style="color:#ff453a;font-weight:700">有新版本 '+softwareVersionLabel(displayUpd.version)+'</span>'+'<br><span style="color:#ff453a;font-weight:700">'+updateWifiNotice(displayUpd)+'</span>'
-    :updDisplay.state==='unknown'?'<br>车在休眠，更新推送状态等唤醒确认。':'<br>暂无升级。')+
-    (displayUpd&&updDisplay.remembered&&updDisplay.confirmed_at
-      ?'<br>上次确认：'+fmtDataTime(updDisplay.confirmed_at):'');
+  if(swState){
+    var curFsd=fsdVersionLabel(vehicle.software_version);
+    swState.innerHTML='当前版本 '+(curFsd
+      ?'<span class="up-cur-fsd">'+curFsd+'</span> <span class="up-cur-sw">Tesla 软件 '+vehicle.software_version+'</span>'
+      :'<span class="up-cur-fsd">'+(vehicle.software_version||'未知')+'</span>')+
+      (displayUpd?'<br><span style="color:#ff453a;font-weight:700">有新版本 '+(fsdVersionLabel(displayUpd.version)||displayUpd.version)+' 已推送到本车</span>'
+      :updDisplay.state==='unknown'?'<br>车在休眠，更新推送状态等唤醒确认。':'<br>暂无升级。')+
+      (displayUpd&&updDisplay.remembered&&updDisplay.confirmed_at
+        ?'<br>上次确认：'+fmtDataTime(updDisplay.confirmed_at):'');
+  }
   renderUpdatePreview(vehicle.software_version,displayUpd,updDisplay);
   // v375 下载进度+百分比：等 Wi-Fi/下载中/下载完成/安装中都显示；
   // 百分比只用车辆回传的 download_percent/install_percent，没回传显示 --%，不编造。
@@ -8541,7 +8669,7 @@ function applyLiveStatus(data,stale){
   const inPct=displayUpd?clampPct(displayUpd.install_percent):null;
   const scheduled=!!(displayUpd&&(displayUpd.status==='scheduled'||displayUpd.scheduled_time_ms));
   const downloaded=!!(displayUpd&&(displayUpd.status==='available'||scheduled));
-  const updLabel=softwareVersionLabel(displayUpd&&displayUpd.version);
+  const updLabel=fsdVersionLabel(displayUpd&&displayUpd.version)||softwareVersionLabel(displayUpd&&displayUpd.version);
   let prog=null;
   if(displayUpd&&displayUpd.status==='installing')
     prog={label:updLabel+' 安装进度',pct:inPct,note:updLabel+' 正在安装，安装键灰色，不能重复安装。'};
@@ -9053,10 +9181,10 @@ if('serviceWorker' in navigator){
   </div>
 </div>
 
-<div id="updatePreviewModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:205;align-items:center;justify-content:center;padding:20px">
-  <div style="background:var(--panel,#1c1c22);color:inherit;border-radius:18px;max-width:520px;width:100%;max-height:85vh;overflow:auto;padding:20px">
+<div id="updatePreviewModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:205">
+  <div class="up-modal-sheet">
     <div id="updatePreviewModalBody"></div>
-    <button class="btn" style="width:100%;margin-top:10px" id="updatePreviewClose"><span class="row">知道了</span></button>
+    <div class="up-modal-foot"><button class="btn" id="updatePreviewClose"><span class="row">知道了</span></button></div>
   </div>
 </div>
 <script>
