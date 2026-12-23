@@ -7982,6 +7982,13 @@ function finishFirstConnect(){
 // 并再通知一次。没在预告表里的新版本推送到车，也会自动通知+建议观望。
 // 只显示和通知，不发任何车辆命令，装不装永远车主手动决定。
 var UPDATE_PREVIEWS=[
+  {version:'2026.44.25.11',fsd:'FSD v15.1.4',date:'2026-12-22',checked:'2026-12-22',installs:0,drives:0,sampleSource:'Teslascope',
+   verdict:'wait',
+   notes:['12月22日首次出现，目前主要是美国 Model Y L 早期小范围推送',
+          'FSD 更新说明和 v15.1.3 相同，没有公布驾驶方面的改动',
+          '外界猜测可能修 Model Y L 速度偏慢，Tesla 还没确认'],
+   reason:'刚出现、样本很少，又还没确认到底修了什么。先观望，等普通 Model Y 开始推送、车主反馈多一点再评估。',
+   reasonPushed:'刚出现、样本很少，又还没确认到底修了什么。已经推送到本车也先观望，等车主反馈多一点再装。'},
   {version:'2026.44.25.8',fsd:'FSD v15.1.3',date:'2026-12-17',checked:'2026-12-22',installs:677,drives:793,sampleSource:'Teslascope',
    verdict:'wait',
    notes:['圣诞模式雪景：Reality View 画面变成雪地、雪橇和驯鹿',
@@ -8228,9 +8235,11 @@ function renderUpdatePreview(currentVersion,upd,display){
   }
   if(pv){
     var pushed=state==='pushed'&&(!pushedVersion||cmpVer(pushedVersion,pv.version)>=0);
+    var pushedOlder=state==='pushed'&&pushedVersion&&cmpVer(pushedVersion,pv.version)<0;
     var tp=line('','up-title');tp.appendChild(document.createTextNode('🔔 新版本预告 · '));
     var tv=document.createElement('span');tv.className='up-ver';tv.textContent=pv.version+'（'+pv.fsd+'）';tp.appendChild(tv);
     line(pushed?(remembered?'已推送到本车，可以决定装不装。\n车在休眠，这是上次确认的状态。'+confirmedText:'已推送到本车，可以决定装不装。')
+      :pushedOlder?'最新版还没推送到本车。\n本车已推送 '+pushedVersion+'，还没下载安装。'+(remembered?'\n车在休眠，这是上次确认的状态。'+confirmedText:'')
       :state==='unknown'?'车在休眠，暂时确认不到是否已推送。\n唤醒或开车后会自动确认。'
       :'已发布，还没推送到本车。\n若推送到本车，将会第一时间通知你。','up-status',pushed?'#30d158':'#ff9f0a');
     line('更新了什么：','up-head');
@@ -8247,15 +8256,15 @@ function renderUpdatePreview(currentVersion,upd,display){
     card.appendChild(verdict);
     if(pv.installs||pv.drives)line('已收集数据量：\n'+(pv.installs||0)+'台已安装记录 · '+(pv.drives||0)+'次行车记录\n'+(pv.sampleSource||'公开')+' 跟踪样本\n不是 Tesla 全部车辆','up-meta');
     else line('已收集数据量：还没收集到足够样本。','up-meta');
-    if(pushed){line(updateWifiNotice(upd),'up-wifi');line('不用车时再点下面「现在安装更新」，装不装由你决定。','up-meta');}
+    if(pushed||pushedOlder){line(updateWifiNotice(upd),'up-wifi');line('不用车时再点下面「现在安装更新」，装不装由你决定。','up-meta');}
     line('预告资料更新于 '+pv.checked+'\n是否推送到本车，以车上显示为准。','up-meta');
     appendUpdateFeedbackButton(card,pv.version);
     el.appendChild(card);
     // 休眠确认不到时不通知、也不标记已通知，等实时确认后再按真实状态通知一次。
     if(state!=='unknown')updatePreviewNotify(pv.version+(pushed?'-pushed':'-preview'),
       '新版本预告 · '+pv.version+'（'+pv.fsd+'）',
-      [pushed?'已推送到本车，可以决定装不装。':'已发布，还没推送到本车。若推送到本车，将会第一时间通知你。']
-       .concat(pushed?[{text:updateWifiNotice(upd),color:'#ff453a',bold:true}]:[])
+      [pushed?'已推送到本车，可以决定装不装。':pushedOlder?'最新版还没推送到本车；本车已推送 '+pushedVersion+'，还没下载安装。':'已发布，还没推送到本车。若推送到本车，将会第一时间通知你。']
+       .concat((pushed||pushedOlder)?[{text:updateWifiNotice(upd),color:'#ff453a',bold:true}]:[])
        .concat([(pv.verdict==='update'?'建议：可以更新。':'建议：观望。')+effectiveReason,
        '详情在软件更新里看。']));
     return;
@@ -8379,7 +8388,7 @@ function applyLiveStatus(data,stale){
       '胎压评估：正常（热胎读数高不要放气）';}
   if(tn&&rec.front_bar)tn.textContent='官方推荐：前轮 '+TU.fmtTireBar(rec.front_bar)+' / 后轮 '+TU.fmtTireBar(rec.rear_bar)+'（按你的车型轮胎尺寸，车回传）';
   const swState=document.getElementById('softwareUpdateState');
-  const fsdMap={'2026.44.25.8':'FSD v15.1.3 · 圣诞雪景','2026.44.25.7':'FSD v15.1.2 · 圣诞大更新','2026.44.25.6':'FSD v15.1.1 · 圣诞大更新','2026.44.3.2':'提车版本'};
+  const fsdMap={'2026.44.25.11':'FSD v15.1.4','2026.44.25.8':'FSD v15.1.3 · 圣诞雪景','2026.44.25.7':'FSD v15.1.2 · 圣诞大更新','2026.44.25.6':'FSD v15.1.1 · 圣诞大更新','2026.44.3.2':'提车版本'};
   // v375：已装到该版本（或更新）就不再当新版本，防重复安装。
   const updNewer=!!(upd&&(upd.status||upd.version)&&
     (!upd.version||!vehicle.software_version||cmpVer(upd.version,vehicle.software_version)>0));
