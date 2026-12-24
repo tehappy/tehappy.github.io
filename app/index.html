@@ -239,7 +239,7 @@ nav.tabbar a.on{color:var(--red)}
 .charge-toggle{margin-top:14px}
 .charge-toggle .btn{width:100%}
 .charge-toggle .btn:disabled{opacity:.45;cursor:default}
-.charge-meta{text-align:center;color:var(--muted);font-size:13.5px;margin:10px 0 0}
+.charge-meta{color:var(--muted);font-size:14px;margin:14px 0 0;font-variant-numeric:tabular-nums}
 /* 急救 SOS v230；资料表单 v236 与全站面板统一 */
 .sos-form{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .sos-form label{display:flex;flex-direction:column;font-size:13px;line-height:1.45;color:var(--muted);gap:5px;min-width:0;max-width:100%}
@@ -1905,13 +1905,13 @@ DICT['清除停车记录']='Clear parking note';DICT['停车位置照片']='Park
       <input type="range" class="charge-slider" id="chargeLimitSlider" min="0" max="100" step="1" value="80" disabled aria-label="拖动设置充电上限">
       <div class="charge-ticks"><span class="tick-0">0%</span><span class="tick-50">50%</span><span class="tick-80">80%</span><span class="tick-100">100%</span></div>
     </div>
+    <p class="charge-meta" id="chargeMeta" style="display:none"></p>
     <div class="charge-live-line" id="chargeLiveLine">
       <span id="chargePower">-- kW</span><span class="dot">·</span><span id="chargeRate">--</span><span class="dot">·</span><span id="chargeAdded">--</span><span class="dot">·</span><span id="chargeRangeAdded">--</span><span class="dot">·</span><span id="chargeCost">费用 —</span>
     </div>
     <p class="charge-cost-basis" id="chargeCostBasis" style="display:none"></p>
     <div class="charge-tip" id="chargeTip80" style="display:none"><span class="tip-ic">i</span><div><div class="tip-t">充电提示</div><div class="tip-s">日常驾驶建议充到80%，长途再充满。</div></div></div>
     <div class="charge-toggle"><button class="btn" id="chargeToggleBtn" disabled><span class="row" id="chargeToggleLabel">等真实数据</span></button></div>
-    <p class="charge-meta" id="chargeMeta" style="display:none"></p>
     <p class="hint">去超充前，在车机导航里选超充站，车会自动预热电池，充电更快。</p>
   </div>
   <div class="panel">
