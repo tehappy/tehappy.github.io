@@ -798,7 +798,7 @@ body:not(.dash-exit) .dash01-bottom{padding-right:215px}
 .up-verdict .up-verdict-head{display:block;font-size:16.5px;font-weight:800;margin-bottom:3px}
 .up-verdict.go{background:rgba(48,209,88,.14)}
 .up-eval .up-feedback{margin-top:14px}
-.up-eval .up-feedback .btn{width:100%;font-size:14.5px;min-height:46px}
+.up-eval .up-feedback .btn{width:100%;font-size:14.5px;min-height:46px;line-height:1.45;padding:10px 14px}.up-feedback .btn .up-fb-title{display:block;font-size:16px;font-weight:700}.up-feedback .btn .up-fb-sub{display:block;font-size:13.5px;font-weight:500;opacity:.85;margin-top:2px}
 .up-eval .up-feedback-out{white-space:pre-line;font-size:13.5px;line-height:1.65;margin-top:10px;color:var(--muted)}
 .up-foot{margin:2px 2px 0;font-size:12.5px;line-height:1.6;color:var(--muted)}
 .up-pop-btn{width:100%;min-height:48px;font-size:15px}
@@ -8459,7 +8459,8 @@ function appendUpdateFeedbackButton(card,version){
   var label=fsdVersionLabel(version)||softwareVersionLabel(version);
   var wrap=document.createElement('div');wrap.className='up-feedback';
   var btn=document.createElement('button');btn.type='button';btn.className='btn secondary';
-  btn.textContent='查找 '+label+' 最新车主反馈并重新评估';
+  function setBtn(checking){btn.innerHTML='<span class="up-fb-title">'+label+' 最新版本</span><span class="up-fb-sub">'+(checking?'正在查找最新车主反馈…':'查找最新车主反馈并重新评估')+'</span>';}
+  setBtn(false);
   var out=document.createElement('div');out.className='up-feedback-out';
   var st=updateFeedbackState[version];
   function show(htmlText){out.textContent=htmlText;}
@@ -8469,11 +8470,11 @@ function appendUpdateFeedbackButton(card,version){
     if(last)show(label+' 上次查找：'+last);
   }
   btn.disabled=!!(st&&st.checking);
-  if(st&&st.checking)btn.textContent='正在查找 '+label+' 最新反馈…';
+  if(st&&st.checking)setBtn(true);
   btn.addEventListener('click',async function(){
     if(updateFeedbackState[version]&&updateFeedbackState[version].checking)return;
     updateFeedbackState[version]={checking:true,text:'正在查找 '+label+' 最新车主反馈…'};
-    btn.disabled=true;btn.textContent='正在查找 '+label+' 最新反馈…';show('正在查找 '+label+' 最新车主反馈…');
+    btn.disabled=true;setBtn(true);show('正在查找 '+label+' 最新车主反馈…');
     try{
       var data=await workerApi('/api/software-update/feedback',{method:'POST',
         body:JSON.stringify({version:version}),timeoutMs:20000});
@@ -8507,7 +8508,7 @@ function appendUpdateFeedbackButton(card,version){
       updateFeedbackState[version]={checking:false,text:text2};
       show(text2);
     }finally{
-      btn.disabled=false;btn.textContent='查找 '+label+' 最新车主反馈并重新评估';
+      btn.disabled=false;setBtn(false);
     }
   });
   wrap.appendChild(btn);wrap.appendChild(out);card.appendChild(wrap);
