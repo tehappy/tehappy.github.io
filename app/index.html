@@ -201,7 +201,7 @@ nav.tabbar a.on{color:var(--red)}
 .charge-top{display:flex;align-items:center;gap:10px;margin-top:6px}
 .charge-pct{font-size:34px;font-weight:760;font-variant-numeric:tabular-nums;color:var(--green);white-space:nowrap;line-height:1.1}
 .charge-pct small{font-size:15px;color:var(--muted);font-weight:550}
-.charge-avp{font-size:17px;font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}
+.charge-avp{color:var(--muted);font-size:14px;font-weight:550;font-variant-numeric:tabular-nums;white-space:nowrap;margin:2px 0 0}
 .charge-bolt{width:30px;height:30px;color:var(--muted);fill:currentColor;stroke:currentColor;stroke-width:1.4;stroke-linejoin:round;flex:0 0 auto}
 .charge-bolt.bolt-green{color:var(--green)}
 .charge-bolt.bolt-blue{color:var(--blue)}
@@ -1899,7 +1899,8 @@ DICT['清除停车记录']='Clear parking note';DICT['停车位置照片']='Park
   <div class="panel" id="chargeBigCard">
     <div class="panel-head"><span class="icon-tile big tone-blue"><svg class="ic"><use href="#i-zap"/></svg></span><h3>充电状态</h3></div>
     <p class="state" id="chargeBigState">等真实数据</p>
-    <div class="charge-top"><div class="charge-pct" id="chargePct">--</div><svg class="charge-bolt" id="chargeBolt" style="display:none" aria-hidden="true"><use href="#i-zap"/></svg><span class="charge-avp" id="chargeAvp" style="display:none"></span></div>
+    <div class="charge-top"><div class="charge-pct" id="chargePct">--</div><svg class="charge-bolt" id="chargeBolt" style="display:none" aria-hidden="true"><use href="#i-zap"/></svg></div>
+    <p class="charge-avp" id="chargeAvp" style="display:none"></p>
     <p class="charge-eta-line" id="chargeEtaLine" style="display:none"></p>
     <div class="charge-limit-row"><span>充电限制：<b id="chargeLimitVal">--</b></span><span class="sep">·</span><span id="chargeLimitState">等真实数据</span></div>
     <div class="charge-slider-wrap">
@@ -6978,7 +6979,7 @@ function renderChargeCard(data){
   }
   const meta=[];
   const chargeVolt=(charging.voltage>=50&&charging.voltage<=1000)?charging.voltage:null;
-  // 安培·电压·功率放在充电闪电标志后面同一行（Sam 2026-12-23 定案）
+  // 安培·电压·功率小字一行在电量大字下面（Sam 2026-12-23 定案）
   const avpEl=document.getElementById('chargeAvp');
   if(avpEl){
     const avp=plugged?[charging.amps!=null?charging.amps+'A':null,
