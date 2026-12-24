@@ -201,7 +201,7 @@ nav.tabbar a.on{color:var(--red)}
 .charge-top{display:flex;align-items:center;gap:10px;margin-top:6px}
 .charge-pct{font-size:34px;font-weight:760;font-variant-numeric:tabular-nums;color:var(--green);white-space:nowrap;line-height:1.1}
 .charge-pct small{font-size:15px;color:var(--muted);font-weight:550}
-.charge-bolt{width:26px;height:26px;color:var(--muted);fill:currentColor;stroke:currentColor;stroke-width:1.4;stroke-linejoin:round;flex:0 0 auto}
+.charge-bolt{width:30px;height:30px;color:var(--muted);fill:currentColor;stroke:currentColor;stroke-width:1.4;stroke-linejoin:round;flex:0 0 auto}
 .charge-bolt.bolt-green{color:var(--green)}
 .charge-bolt.bolt-blue{color:var(--blue)}
 .charge-bolt.bolt-red{color:var(--red)}
@@ -6897,6 +6897,8 @@ function renderChargeCard(data){
       ||(/error|fault|interrupt/i.test(String(charging.state||''))?'bolt-red':'');
     if(charging.state==='Disconnected')
       boltCls=charging.port_door_open===true?'bolt-lightblue':'bolt-grey';
+    if(!boltCls&&isCharging)boltCls='bolt-green bolt-blinking';
+    if(!boltCls&&plugged)boltCls='bolt-blue';
     bolt.setAttribute('class','charge-bolt'+(boltCls?' '+boltCls:''));
     bolt.style.display=boltCls?'':'none';
     if(charging.state==='Charging'){
