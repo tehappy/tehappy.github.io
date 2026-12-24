@@ -1340,6 +1340,13 @@ DICT['清除停车记录']='Clear parking note';DICT['停车位置照片']='Park
   DICT['主驾座椅加热 1 档']='Driver seat heat level 1';
   DICT['FSD 轻松模式']='FSD Chill profile';
   DICT['开省电驾驶模式']='Turn on eco driving';
+  DICT['单人省电模式']='Solo eco mode';DICT['双人省电模式']='Two-person eco mode';
+  DICT['一个人开最省电：空调低一点，座椅加热补暖']='Most efficient solo: lower climate, seat heat for warmth';
+  DICT['两个人坐也省电：两边空调低一点，座椅加热补暖']='Efficient for two: lower climate both sides, seat heat for warmth';
+  DICT['主驾空调']='Driver climate';DICT['主副驾空调']='Driver + passenger climate';
+  DICT['双座椅加热 1 档']='Both seat heaters level 1';
+  DICT['开单人省电模式']='Turn on solo eco mode';DICT['开双人省电模式']='Turn on two-person eco mode';
+  DICT['主驾']='Driver';DICT['主副驾']='Driver + passenger';DICT['+ 双座椅加热']='+ both seat heaters';
   DICT['🚗 车屏速度模式']='🚗 Car-screen speed profile';DICT['设置一次']='Set once';
   DICT['控制']='Controls';DICT['速度模式']='Speed Profile';DICT['「轻松」']='Chill';
   DICT['城市开']='Best for city driving: ';DICT['最省电']='most efficient';DICT['，高速']='. On the highway ';DICT['不用极速']='skip Mad Max';
@@ -2214,16 +2221,24 @@ DICT['清除停车记录']='Clear parking note';DICT['停车位置照片']='Park
 
   <div class="sec-head" id="modes" style="margin-top:26px"><h2>模式</h2><span>一键执行</span></div>
   <div class="panel mode-card" id="ecodrive">
-    <div class="panel-head"><span class="icon-tile big tone-cyan"><svg class="ic"><use href="#i-battery"/></svg></span><h3>省电驾驶模式</h3></div>
-    <p class="state">正常开车最省电：空调低一点，座椅加热补暖</p>
-    <div class="chips"><span class="chip">空调 <span data-temp-c="19"></span></span><span class="chip">主驾座椅加热 1 档</span><span class="chip">FSD 轻松模式</span></div>
+    <div class="panel-head"><span class="icon-tile big tone-cyan"><svg class="ic"><use href="#i-battery"/></svg></span><h3>单人省电模式</h3></div>
+    <p class="state">一个人开最省电：空调低一点，座椅加热补暖</p>
+    <div class="chips"><span class="chip">主驾空调 <span data-temp-c="19"></span></span><span class="chip">主驾座椅加热 1 档</span><span class="chip">FSD 轻松模式</span></div>
     <div class="btns">
-      <button class="btn wide" data-cmd="开省电驾驶模式" data-action='climate-on|set-temp:{"temp":19,"passenger_temp":19}|seat-heat:{"seat":0,"level":1}'><span class="row"><svg class="ic"><use href="#i-battery"/></svg>开省电驾驶模式</span><small class="mode-sub">空调 <span data-temp-c="19"></span> + 座椅加热</small></button>
+      <button class="btn wide" data-cmd="开单人省电模式" data-action='climate-on|set-temp:{"temp":19,"passenger_temp":19}|seat-heat:{"seat":0,"level":1}'><span class="row"><svg class="ic"><use href="#i-battery"/></svg>开单人省电模式</span><small class="mode-sub">主驾 <span data-temp-c="19"></span> + 座椅加热</small></button>
     </div>
     <div class="eco-tip">
       <div class="eco-tip-title"><span>🚗 车屏速度模式</span><span class="eco-once">设置一次</span></div>
       <div class="eco-path"><span>控制</span><span class="eco-arrow">→</span><span>Autopilot</span><span class="eco-arrow">→</span><span>速度模式</span><span class="eco-arrow">→</span><span class="eco-pick">「轻松」</span></div>
       <div class="eco-tip-note">城市开<b>最省电</b>，高速<b>不用极速</b><br>赶时间用<b>「标准」</b></div>
+    </div>
+  </div>
+  <div class="panel mode-card" id="ecodrive2">
+    <div class="panel-head"><span class="icon-tile big tone-cyan"><svg class="ic"><use href="#i-battery"/></svg></span><h3>双人省电模式</h3></div>
+    <p class="state">两个人坐也省电：两边空调低一点，座椅加热补暖</p>
+    <div class="chips"><span class="chip">主副驾空调 <span data-temp-c="19"></span></span><span class="chip">双座椅加热 1 档</span><span class="chip">FSD 轻松模式</span></div>
+    <div class="btns">
+      <button class="btn wide" data-cmd="开双人省电模式" data-action='climate-on|set-temp:{"temp":19,"passenger_temp":19}|seat-heat:{"seat":0,"level":1}|seat-heat:{"seat":1,"level":1}'><span class="row"><svg class="ic"><use href="#i-battery"/></svg>开双人省电模式</span><small class="mode-sub">主副驾 <span data-temp-c="19"></span> + 双座椅加热</small></button>
     </div>
   </div>
   <div class="panel mode-card" id="goddess">
