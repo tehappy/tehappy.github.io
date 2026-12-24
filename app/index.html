@@ -3503,6 +3503,13 @@ document.getElementById('chimeFile').addEventListener('change',async e=>{
 
 // 数据记录与自动化
 let automationHome=null,datalogEntries=[],automationLoaded=false,homeAddrLookupDone=false;
+// 车主刚设好、还没保存的家不能被后台刷新（refreshAutomationState/
+// loadChargeStats 定时读 datalog）覆盖成服务器旧值/空值，否则点保存
+// 会把 home:null 写回去，家就丢了（2026-12-24 公开版实测）。
+let automationHomeDirty=false,automationRulesDirty=false;
+function applyServerAutomationHome(home){
+  if(!automationHomeDirty)automationHome=home||null;
+}
 // 家地址随坐标一起存（automationHome.addr），重开 app 直接显示已设为家的
 // 地址，车主一眼能确认有没有设/有没有误设。旧设置只有坐标没地址时，
 // 先用本机导航「家」的地址，查不到再按坐标反查一次显示。
@@ -3548,14 +3555,19 @@ async function workerApi(path,options){
 async function refreshAutomationState(){
   try{
     const data=await workerApi('/api/datalog',{method:'GET'});
-    if(data&&data.automation){
-      automationHome=data.automation.home;
-      document.getElementById('ruleParkProtect').checked=!!data.automation.rules?.park_protect;
-      document.getElementById('parkProtectState').textContent=data.automation.rules?.park_protect?'🟢 开着：停车离开后自动内循环+关窗+锁车+哨兵':'⚪ 关着：停车离开不会自动执行';
-      document.getElementById('ruleHomeSentry').checked=!!data.automation.rules?.home_sentry_off;
-      document.getElementById('ruleAwaySentry').checked=!!data.automation.rules?.away_sentry_on;
-      document.getElementById('ruleAutoLock').checked=!!data.automation.rules?.auto_lock;
-      if(data.automation.alerts)applyAlertSettings(data.automation.alerts);
+    if(data){
+      if(data.automation){
+        applyServerAutomationHome(data.automation.home);
+        if(!automationRulesDirty){
+          document.getElementById('ruleParkProtect').checked=!!data.automation.rules?.park_protect;
+          document.getElementById('parkProtectState').textContent=data.automation.rules?.park_protect?'🟢 开着：停车离开后自动内循环+关窗+锁车+哨兵':'⚪ 关着：停车离开不会自动执行';
+          document.getElementById('ruleHomeSentry').checked=!!data.automation.rules?.home_sentry_off;
+          document.getElementById('ruleAwaySentry').checked=!!data.automation.rules?.away_sentry_on;
+          document.getElementById('ruleAutoLock').checked=!!data.automation.rules?.auto_lock;
+        }
+        if(data.automation.alerts)applyAlertSettings(data.automation.alerts);
+      }
+      // 服务器还没有自动化记录（第一次用）也算读到了，不然保存永远被挡。
       showAutomationHome();automationLoaded=true;
     }
   }catch(e){}
@@ -3573,7 +3585,7 @@ document.getElementById('datalogRefreshBtn').addEventListener('click',async()=>{
       ' · 电量 '+(e.battery??'-')+'% · 里程 '+TU.fmtDist(e.odometer_km)+
       (e.charging==='Charging'?' · 充电中 '+(e.power_kw??'-')+'kW':'')).join('<br>');
     if(data.automation){
-      automationHome=data.automation.home;
+      applyServerAutomationHome(data.automation.home);
       document.getElementById('ruleParkProtect').checked=!!data.automation.rules?.park_protect;
       document.getElementById('parkProtectState').textContent=data.automation.rules?.park_protect?'🟢 开着：停车离开后自动内循环+关窗+锁车+哨兵':'⚪ 关着：停车离开不会自动执行';
       document.getElementById('ruleHomeSentry').checked=!!data.automation.rules?.home_sentry_off;
@@ -3623,7 +3635,7 @@ document.getElementById('setHomeBtn').addEventListener('click',async()=>{
   const loc=window.__vehicleLoc;
   if(!loc||!isFinite(loc.lat)||!isFinite(loc.lon)){showToast('先刷新车辆状态拿到位置');return}
   const lat=Number(loc.lat),lon=Number(loc.lon);
-  automationHome={lat,lon};
+  automationHome={lat,lon};automationHomeDirty=true;
   const state=document.getElementById('automationState');
   const btn=document.getElementById('setHomeBtn');
   btn.disabled=true;
@@ -3647,6 +3659,10 @@ async function saveAutomationRules(){
   if(!automationLoaded){showToast('自动化设置还没读到，先点看记录刷新，免得覆盖原规则');return false}
   // 地址框里显示的地址（坐标对得上）随家一起存，重开 app 直接显示。
   try{const inp=document.getElementById('homeAddr');
+    if(!automationHome&&inp&&inp.dataset.lat&&inp.dataset.lon&&
+      isFinite(parseFloat(inp.dataset.lat))&&isFinite(parseFloat(inp.dataset.lon)))
+      automationHome={lat:parseFloat(inp.dataset.lat),lon:parseFloat(inp.dataset.lon),
+        ...(inp.value.trim()?{addr:inp.value.trim()}:{})};
     if(automationHome&&inp&&inp.value.trim()&&inp.dataset.lat&&inp.dataset.lon&&
       Math.abs(parseFloat(inp.dataset.lat)-automationHome.lat)<0.0001&&
       Math.abs(parseFloat(inp.dataset.lon)-automationHome.lon)<0.0001)
@@ -3661,7 +3677,8 @@ async function saveAutomationRules(){
         auto_lock:document.getElementById('ruleAutoLock').checked,
       }})});
     if(data){showToast('✅ '+data.message);
-      if(data.automation){automationHome=data.automation.home;
+      automationHomeDirty=false;automationRulesDirty=false;
+      if(data.automation){automationHome=data.automation.home||automationHome;
         showAutomationHome();
         const pp=!!data.automation.rules?.park_protect;
         document.getElementById('ruleParkProtect').checked=pp;
@@ -3671,6 +3688,8 @@ async function saveAutomationRules(){
   }catch(e){showToast('❌ '+e.message);return false}
 }
 document.getElementById('automationSaveBtn').addEventListener('click',saveAutomationRules);
+['ruleParkProtect','ruleHomeSentry','ruleAwaySentry','ruleAutoLock'].forEach(id=>
+  document.getElementById(id).addEventListener('change',()=>{automationRulesDirty=true}));
 // v344: 防鼠虫卡内直接开关，不用跑去自动化区改；保存失败恢复原状态。
 document.getElementById('parkProtectToggleBtn').addEventListener('click',async()=>{
   const box=document.getElementById('ruleParkProtect');
@@ -3993,7 +4012,7 @@ async function loadChargeStats(refreshBills){
       workerApi('/api/datalog',{method:'GET'}),
       workerApi('/api/charging-history'+(refreshBills?'?refresh=1':''),{method:'GET'}).catch(()=>null)]);
     if(!data)return;
-    if(data.automation)automationHome=data.automation.home;
+    if(data.automation)applyServerAutomationHome(data.automation.home);
     const entries=(data.entries||[]).filter(e=>e.battery!=null);
     const chargeEl=document.getElementById('chargingRecordState');
     const drainEl=document.getElementById('drainState');
@@ -6846,7 +6865,7 @@ setupSuggest(document.getElementById('homeAddr'),document.getElementById('homeSu
 document.getElementById('homeAddr').addEventListener('change',()=>{
   const inp=document.getElementById('homeAddr');
   if(inp.dataset.lat&&inp.dataset.lon){
-    automationHome={lat:parseFloat(inp.dataset.lat),lon:parseFloat(inp.dataset.lon),addr:inp.value.trim()};
+    automationHome={lat:parseFloat(inp.dataset.lat),lon:parseFloat(inp.dataset.lon),addr:inp.value.trim()};automationHomeDirty=true;
     // v389 手动选的家地址同样同步导航「家」，两处永远一致。
     if(inp.value.trim())syncNavigationHome(inp.value.trim(),automationHome.lat,automationHome.lon);
     document.getElementById('automationState').textContent='已设为家：'+inp.value.trim()+'。导航「家」已同步，记得按「保存规则」。';
