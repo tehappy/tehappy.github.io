@@ -706,6 +706,8 @@ html[lang="en"] .btn.quick{font-size:14px}
 .mode-card .btn{min-height:58px;padding:10px;justify-content:center}
 .mode-card .mode-sub{display:block;color:#ff8fb3;font-size:13.5px;line-height:1.35;margin-top:3px;text-align:center}
 .mode-card .hint{margin:12px 0 0}
+.eco-tip{margin-top:12px;padding:12px 14px;border:1.5px solid #2fbf71;border-radius:14px;background:rgba(47,191,113,.13);font-size:15.5px;font-weight:700;line-height:1.65}
+.eco-tip .eco-path{color:#2fbf71}
 [hidden]{display:none!important}
 #toast{z-index:500!important}
 .btns+.btns{margin-top:10px}
@@ -1332,7 +1334,8 @@ DICT['清除停车记录']='Clear parking note';DICT['停车位置照片']='Park
   DICT['主驾座椅加热 1 档']='Driver seat heat level 1';
   DICT['FSD 轻松模式']='FSD Chill profile';
   DICT['开省电驾驶模式']='Turn on eco driving';
-  DICT['FSD 轻松模式 app 改不了：在车屏「控制 → Autopilot → 速度模式」选「轻松」，最省电。']='The app cannot change the FSD profile: on the car screen, Controls → Autopilot → Speed Profile, choose Chill for best efficiency.';
+  DICT['🚗 车屏「控制 → Autopilot → 速度模式」选「轻松」']='🚗 On the car screen: Controls → Autopilot → Speed Profile → Chill';
+  DICT['城市开最省电。高速不用极速，轻松最省，赶时间用「标准」。']='Best for city driving. On the highway skip Mad Max — Chill saves most; use Standard when in a hurry.';
   DICT['建议']='Recommended';
   DICT['忘锁保护建议开；到家、离家哨兵成对开（先设家）；防虫鼠户外停车建议开，安全室内车库可关。勾选后点「保存规则」。']='Auto-lock is recommended. Use home/away Sentry as a pair (set home first). Turn pest protection on for outdoor parking; it can stay off in a secure indoor garage. Tap Save rules after choosing.';
   DICT['停车保护（防虫鼠）']='Parked protection (pests)';
@@ -2209,7 +2212,7 @@ DICT['清除停车记录']='Clear parking note';DICT['停车位置照片']='Park
     <div class="btns">
       <button class="btn wide" data-cmd="开省电驾驶模式" data-action='climate-on|set-temp:{"temp":19,"passenger_temp":19}|seat-heat:{"seat":0,"level":1}'><span class="row"><svg class="ic"><use href="#i-battery"/></svg>开省电驾驶模式</span><small class="mode-sub">空调 <span data-temp-c="19"></span> + 座椅加热</small></button>
     </div>
-    <p class="hint">FSD 轻松模式 app 改不了：在车屏「控制 → Autopilot → 速度模式」选「轻松」，最省电。</p>
+    <div class="eco-tip">🚗 车屏「控制 → Autopilot → 速度模式」选「轻松」<br>城市开最省电。高速不用极速，轻松最省，赶时间用「标准」。</div>
   </div>
   <div class="panel mode-card" id="goddess">
     <div class="panel-head"><span class="icon-tile big" style="background:#5c2740;color:#ff8fb3"><svg class="ic"><use href="#i-heart"/></svg></span><h3>女神温暖舒适模式</h3></div>
