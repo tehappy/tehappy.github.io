@@ -541,6 +541,11 @@ label.auto-rule:focus-within{outline:2px solid var(--blue);outline-offset:2px}
 .engine-choice{min-height:46px;padding:6px 2px;border-radius:13px;border:1px solid transparent;background:transparent;color:rgba(255,255,255,.78);font-size:14px;font-weight:650;cursor:pointer;overflow-wrap:anywhere}
 .engine-choice.sel{background:linear-gradient(180deg,#ff5148,#c81e1e);border-color:rgba(255,255,255,.18);color:#fff;box-shadow:0 6px 16px rgba(200,30,30,.35)}
 .dash-engine .dash-sub{margin-top:7px;text-align:center}
+.eng-panel{margin:8px 0 0;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:10px 12px;display:grid;gap:9px}
+.eng-shift{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.eng-row{display:grid;grid-template-columns:74px 1fr;align-items:center;gap:10px;color:rgba(255,255,255,.82);font-size:14px;font-weight:650}
+.eng-row input[type=range]{width:100%;min-height:32px;accent-color:#ff453a}
+.eng-backfire{width:100%}
 @keyframes enginePulse{0%,100%{box-shadow:0 0 0 0 rgba(255,69,58,.55)}50%{box-shadow:0 0 0 10px rgba(255,69,58,0)}}
 #engineBtn.engine-attention{animation:enginePulse 1s ease-in-out infinite;border-color:#ff453a}
 
@@ -614,6 +619,8 @@ body:not(.dash-exit) .dash-engine{position:absolute;right:calc(env(safe-area-ins
 body:not(.dash-exit) .dash-engine .btn{min-height:30px;padding:3px 12px;font-size:12.5px;border-radius:10px}
 body:not(.dash-exit) .dash-engine-choices{display:none;position:absolute;right:0;bottom:36px;width:300px;margin:0;background:rgba(12,14,17,.96)}
 body:not(.dash-exit) .dash-engine:focus-within .dash-engine-choices,body:not(.dash-exit) .dash-engine.engine-on .dash-engine-choices{display:grid}
+body:not(.dash-exit) .eng-panel{display:none;position:absolute;right:0;bottom:calc(36px + 46px);width:300px;margin:0;background:rgba(12,14,17,.96);max-height:62vh;overflow:auto}
+body:not(.dash-exit) .dash-engine:focus-within .eng-panel,body:not(.dash-exit) .dash-engine.engine-on .eng-panel{display:grid}
 body:not(.dash-exit) .dash-engine .dash-sub{display:none}
 body:not(.dash-exit) .engine-choice{min-height:38px;font-size:13.5px}
 body:not(.dash-exit) #dashBtn{position:absolute;right:calc(env(safe-area-inset-right) + 14px);bottom:calc(env(safe-area-inset-bottom) + 5px);width:86px!important;min-height:30px;padding:3px 6px;font-size:12.5px;border-radius:10px;z-index:6}
@@ -1281,9 +1288,12 @@ DICT['清除停车记录']='Clear parking note';DICT['停车位置照片']='Park
   DICT['行程距离']='Trip distance';DICT['最高速']='Top speed';DICT['平均速']='Average speed';
   DICT['超速提醒']='Speed alert';DICT['⚠️ 超速了']='⚠️ Over the limit';
   DICT['提示音：关']='Beep: Off';DICT['提示音：开']='Beep: On';
-  DICT['🏎️ 引擎声：关']='🏎️ Engine sound: Off';DICT['🏎️ 引擎声：开']='🏎️ Engine sound: On';
+  DICT['🏎️ 声浪模拟器：关']='🏎️ Sound simulator: Off';DICT['🏎️ 声浪模拟器：开']='🏎️ Sound simulator: On';DICT['🏎️ 声浪载入中…']='🏎️ Loading sound…';
+  DICT['舒适换挡']='Comfort shift';DICT['运动换挡']='Sport shift';DICT['赛道换挡']='Track shift';
+  DICT['音量']='Volume';DICT['激烈程度']='Intensity';DICT['音色']='Tone';
+  DICT['回火爆音：开']='Backfire pops: On';DICT['回火爆音：关']='Backfire pops: Off';
   DICT['V8 低沉']='V8 rumble';DICT['赛车高转']='Race high-rev';DICT['F1 尖叫']='F1 scream';DICT['电车未来声']='EV future';
-  DICT['引擎声跟车速走，停车怠速。声音从手机出，接车蓝牙从车喇叭出。']='Engine sound follows your speed and idles when stopped. It plays from the phone, or car speakers over Bluetooth.';
+  DICT['声浪跟 GPS 车速走，加速拉高转、换挡顿挫，停车怠速。声音从手机出，接车蓝牙从车喇叭出。']='The sound follows GPS speed, revs up as you accelerate, blips on shifts, and idles when stopped. It plays from the phone, or car speakers over Bluetooth.';
   DICT['把这台手机填的资料（保养、急救资料、常用地点、路线和历史记录、停车记录）导出成一个文件，再到新 App 导入。授权码和登录不会导出。充电和开车记录在账号里，登录后自动回来，不用搬。']='Export the data saved on this phone (maintenance, emergency info, saved places, routes and history, parking note) to a file, then import it in the new app. Codes and login are never exported. Charging and driving records stay with your account and return after login.';
   DICT['导入会覆盖这台手机现在的本机资料，历史记录会合并。确定导入吗？']='Import will overwrite the data on this phone; history lists will be merged. Continue?';
   DICT['✅ 本机资料已导出']='✅ Data exported';
@@ -1703,14 +1713,25 @@ DICT['清除停车记录']='Clear parking note';DICT['停车位置照片']='Park
       <button class="engine-choice" id="overBeep" type="button">提示音：关</button>
     </div>
     <div class="dash-engine">
-      <button class="btn" id="engineBtn" type="button"><span class="row">🏎️ 引擎声：关</span></button>
+      <button class="btn" id="engineBtn" type="button"><span class="row">🏎️ 声浪模拟器：关</span></button>
       <div class="dash-engine-choices">
         <button class="engine-choice" type="button" data-engine="v8">V8 低沉</button>
         <button class="engine-choice" type="button" data-engine="race">赛车高转</button>
         <button class="engine-choice" type="button" data-engine="f1">F1 尖叫</button>
         <button class="engine-choice" type="button" data-engine="ev">电车未来声</button>
       </div>
-      <div class="dash-sub">引擎声跟车速走，停车怠速。声音从手机出，接车蓝牙从车喇叭出。</div>
+      <div class="eng-panel" id="engPanel">
+        <div class="eng-shift">
+          <button class="engine-choice" type="button" data-shift="comfort">舒适换挡</button>
+          <button class="engine-choice" type="button" data-shift="sport">运动换挡</button>
+          <button class="engine-choice" type="button" data-shift="track">赛道换挡</button>
+        </div>
+        <label class="eng-row">音量<input id="engVol" type="range" min="0" max="100" step="1"></label>
+        <label class="eng-row">激烈程度<input id="engIntensity" type="range" min="0" max="100" step="1"></label>
+        <label class="eng-row">音色<input id="engTimbre" type="range" min="0" max="100" step="1"></label>
+        <button class="engine-choice eng-backfire" id="engBackfire" type="button">回火爆音：开</button>
+      </div>
+      <div class="dash-sub">声浪跟 GPS 车速走，加速拉高转、换挡顿挫，停车怠速。声音从手机出，接车蓝牙从车喇叭出。</div>
     </div>
     <button class="btn" id="dashBtn" style="width:100%"><span class="row">开始仪表盘</span></button>
     <button class="btn" id="dashExitBtn" type="button" style="display:none"><span class="row">退出横屏仪表盘</span></button>
@@ -2951,13 +2972,25 @@ const ENG_PROFILES={
   ev:{file:'audio/engine-ev.wav',rateIdle:.34,rateMax:1.9,idle:75,max:1250,wave:'sine',harm:.25,sub:.1,noise:0,filter:4000,vol:.45}
 };
 const engBuffers={};
-const ENG_GEARS=[0,28,52,82,118,160,999];
+// v414 声浪模拟器：换挡时机三档（舒适早换挡低转安静 / 运动 / 赛道一直高转），
+// 音量/激烈程度/音色滑杆 + 回火爆音，设置存本机并随账号同步。
+const ENG_SHIFTS={
+  comfort:{gears:[0,22,42,68,100,140,999],revCap:.78,blipMs:340,blipDrop:.5},
+  sport:{gears:[0,28,52,82,118,160,999],revCap:1,blipMs:260,blipDrop:.62},
+  track:{gears:[0,34,64,100,140,185,999],revCap:1.08,blipMs:180,blipDrop:.74}
+};
+const engSet=Object.assign({shift:'sport',vol:70,intensity:60,timbre:55,backfire:true},
+  (()=>{try{return JSON.parse(localStorage.getItem('tehappy-engine-settings')||'{}')}catch(e){return{}}})());
+if(!ENG_SHIFTS[engSet.shift])engSet.shift='sport';
+function engSaveSet(){try{localStorage.setItem('tehappy-engine-settings',JSON.stringify(engSet))}catch(e){}}
 const eng={ctx:null,nodes:null,on:false,loading:false,gen:0,duck:false,type:localStorage.getItem('tehappy-engine-type')||'v8',
-  targetKmh:0,kmh:0,gear:0,timer:null,blipUntil:0};
+  targetKmh:0,kmh:0,gear:0,timer:null,blipUntil:0,prevKmh:0,prevAt:0,accel:0,lastPopAt:0};
 if(!ENG_PROFILES[eng.type])eng.type='v8';
 function engMarkChoices(){
   document.querySelectorAll('.engine-choice').forEach(b=>b.classList.toggle('sel',b.dataset.engine===eng.type));
-  document.querySelector('#engineBtn .row').textContent=eng.loading?'🏎️ 引擎声载入中…':(eng.on?'🏎️ 引擎声：开':'🏎️ 引擎声：关');
+  document.querySelector('#engineBtn .row').textContent=eng.loading?'🏎️ 声浪载入中…':(eng.on?'🏎️ 声浪模拟器：开':'🏎️ 声浪模拟器：关');
+  document.querySelectorAll('[data-shift]').forEach(b=>b.classList.toggle('sel',b.dataset.shift===engSet.shift));
+  const bf=document.getElementById('engBackfire');if(bf){bf.textContent=engSet.backfire?'回火爆音：开':'回火爆音：关';bf.classList.toggle('sel',!!engSet.backfire)}
   var _de=document.querySelector('.dash-engine');if(_de)_de.classList.toggle('engine-on',!!eng.on);
 }
 function engBuild(){
@@ -2985,7 +3018,7 @@ function engBuild(){
   const lfoGain=ctx.createGain();lfoGain.gain.value=.12;
   lfo.connect(lfoGain);lfoGain.connect(main.gn.gain);lfo.start();
   eng.nodes={master,filter,main,harm,sub,noise,noiseFilter,lfo};
-  master.gain.setTargetAtTime(Math.min(.16,p.vol),ctx.currentTime,.25);
+  master.gain.setTargetAtTime(Math.min(.16,p.vol)*engVolMul(),ctx.currentTime,.25);
   return true;
 }
 async function engBuildSample(gen){
@@ -3002,9 +3035,11 @@ async function engBuildSample(gen){
   comp.threshold.value=-18;comp.ratio.value=12;comp.connect(ctx.destination);
   const master=ctx.createGain();master.gain.value=0;master.connect(comp);
   const src=ctx.createBufferSource();src.buffer=engBuffers[eng.type];src.loop=true;
-  src.playbackRate.value=p.rateIdle;src.connect(master);src.start();
-  eng.nodes={master,sample:src};
-  master.gain.setTargetAtTime(p.vol*.55,ctx.currentTime,.25);
+  src.playbackRate.value=p.rateIdle;
+  const filter=ctx.createBiquadFilter();filter.type='lowpass';filter.Q.value=1.1;
+  filter.frequency.value=engTimbreHz();src.connect(filter);filter.connect(master);src.start();
+  eng.nodes={master,sample:src,filter};
+  master.gain.setTargetAtTime(p.vol*.55*engVolMul(),ctx.currentTime,.25);
   return true;
 }
 function engTeardown(){
@@ -3012,34 +3047,67 @@ function engTeardown(){
   try{n.master.gain.setTargetAtTime(0,ctx.currentTime,.08)}catch(e){}
   setTimeout(()=>{try{if(n.sample)n.sample.stop();else{[n.main,n.harm,n.sub].forEach(x=>x.o.stop());if(n.noise)n.noise.stop();n.lfo.stop()}n.master.disconnect()}catch(e){}},350);
 }
+function engTimbreHz(){return 500*Math.pow(14,Math.min(100,Math.max(0,engSet.timbre))/100)} // 500Hz 闷 -> 7kHz 亮
+function engVolMul(){return Math.pow(Math.min(100,Math.max(0,engSet.vol))/100,1.4)*1.6}
+function engPopBurst(strength){
+  // 回火爆音：收油/降挡时短促爆裂声，2-4 下随机间隔，不堆叠成持续噪音
+  if(!eng.ctx||!eng.nodes||eng.duck)return;
+  const ctx=eng.ctx,t0=ctx.currentTime,n=2+Math.floor(Math.random()*3);
+  for(let i=0;i<n;i++){
+    const t=t0+i*(0.07+Math.random()*0.09);
+    const len=Math.floor(ctx.sampleRate*0.06),buf=ctx.createBuffer(1,len,ctx.sampleRate),d=buf.getChannelData(0);
+    for(let j=0;j<len;j++)d[j]=(Math.random()*2-1)*Math.pow(1-j/len,2.2);
+    const src=ctx.createBufferSource();src.buffer=buf;
+    const bp=ctx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=700+Math.random()*900;bp.Q.value=1.4;
+    const g=ctx.createGain();g.gain.setValueAtTime(0,t);
+    g.gain.linearRampToValueAtTime(Math.min(.5,.22*strength)*engVolMul(),t+0.006);
+    g.gain.exponentialRampToValueAtTime(.001,t+0.07);
+    src.connect(bp);bp.connect(g);g.connect(eng.nodes.master);src.start(t);
+  }
+}
 function engTick(){
   if(!eng.on||!eng.nodes)return;
   const ctx=eng.ctx,p=ENG_PROFILES[eng.type],now=performance.now();
   eng.kmh+=(eng.targetKmh-eng.kmh)*.18; // GPS 1Hz 平滑
   const kmh=Math.max(0,eng.kmh);
-  let gear=0;while(gear<ENG_GEARS.length-2&&kmh>=ENG_GEARS[gear+1])gear++;
-  if(gear!==eng.gear&&kmh>8){eng.blipUntil=now+260} // 换挡顿挫
+  // 加速度（km/h 每秒）：踩油门声浪先冲、收油回落，激烈程度放大这个油门感
+  if(eng.prevAt){const dt=Math.max(.05,(now-eng.prevAt)/1000);
+    const raw=(kmh-eng.prevKmh)/dt;eng.accel+=(raw-eng.accel)*.35}
+  eng.prevKmh=kmh;eng.prevAt=now;
+  const sh=ENG_SHIFTS[engSet.shift],gears=sh.gears;
+  let gear=0;while(gear<gears.length-2&&kmh>=gears[gear+1])gear++;
+  if(gear!==eng.gear&&kmh>8){
+    eng.blipUntil=now+sh.blipMs; // 换挡顿挫
+    if(gear<eng.gear&&engSet.backfire&&kmh>25&&now-eng.lastPopAt>900){eng.lastPopAt=now;engPopBurst(1)} // 降挡回火
+  }
   eng.gear=gear;
-  const lo=ENG_GEARS[gear],hi=Math.min(ENG_GEARS[gear+1],lo+45);
+  const lo=gears[gear],hi=Math.min(gears[gear+1],lo+45);
   const prog=kmh<2?0:Math.min(1,(kmh-lo)/Math.max(1,hi-lo));
-  const norm=kmh<2?.06:.42+.58*prog; // 怠速低转，档内爬升
+  const inten=engSet.intensity/100;
+  const throttle=Math.max(-.18,Math.min(.34,eng.accel*.028*(0.4+inten*1.3))); // 加速拉高转
+  let norm=kmh<2?.06:(.42+.58*prog)*sh.revCap+throttle; // 怠速低转，档内爬升
+  norm=Math.max(.05,Math.min(1.15,norm));
+  // 收油回火：高转时明显减速，爆几下（有冷却，不连环爆）
+  if(engSet.backfire&&kmh>30&&eng.accel<-7&&norm>.55&&now-eng.lastPopAt>1400){
+    eng.lastPopAt=now;engPopBurst(Math.min(1.6,-eng.accel/9))}
   let freq=p.idle+(p.max-p.idle)*Math.pow(norm,1.25);
   let vol=p.vol*(kmh<2?.55:.75+.45*norm);
-  if(now<eng.blipUntil){freq*=.62;vol*=.45}
+  if(now<eng.blipUntil){freq*=sh.blipDrop;vol*=.45}
   const t=ctx.currentTime,tc=now<eng.blipUntil?.03:.09;
   if(eng.nodes.sample){
     let rate=p.rateIdle+(p.rateMax-p.rateIdle)*Math.pow(norm,1.15);
-    if(now<eng.blipUntil)rate*=.68;
+    if(now<eng.blipUntil)rate*=sh.blipDrop+.06;
     eng.nodes.sample.playbackRate.setTargetAtTime(rate,t,tc);
-    eng.nodes.master.gain.setTargetAtTime(p.vol*(kmh<2?.55:.75+.45*norm)*(now<eng.blipUntil?.55:1)*(eng.duck?.1:1),t,.12);
+    if(eng.nodes.filter)eng.nodes.filter.frequency.setTargetAtTime(engTimbreHz()*(0.55+0.9*norm),t,.12);
+    eng.nodes.master.gain.setTargetAtTime(p.vol*engVolMul()*(kmh<2?.55:.75+.45*norm+.25*Math.max(0,throttle))*(now<eng.blipUntil?.55:1)*(eng.duck?.1:1),t,.12);
     return;
   }
   eng.nodes.main.o.frequency.setTargetAtTime(freq,t,tc);
   eng.nodes.harm.o.frequency.setTargetAtTime(freq*2.01,t,tc);
   eng.nodes.sub.o.frequency.setTargetAtTime(freq/2,t,tc);
-  eng.nodes.filter.frequency.setTargetAtTime(p.filter*(0.6+1.6*norm),t,.12);
+  eng.nodes.filter.frequency.setTargetAtTime(Math.min(engTimbreHz(),p.filter*3)*(0.6+1.6*norm),t,.12);
   if(eng.nodes.noiseFilter)eng.nodes.noiseFilter.frequency.setTargetAtTime(freq*3,t,.1);
-  eng.nodes.master.gain.setTargetAtTime(Math.min(.2,vol*.35)*(eng.duck?.1:1),t,.12);
+  eng.nodes.master.gain.setTargetAtTime(Math.min(.3,vol*.35*engVolMul())*(eng.duck?.1:1),t,.12);
 }
 async function engStart(){
   if(eng.on)return true;
@@ -3075,6 +3143,18 @@ document.querySelectorAll('.engine-choice[data-engine]').forEach(b=>b.addEventLi
   if(eng.on){engTeardown();eng.on=false;engStart()}
   engMarkChoices();
 }));
+document.querySelectorAll('[data-shift]').forEach(b=>b.addEventListener('click',()=>{
+  if(!ENG_SHIFTS[b.dataset.shift])return;
+  engSet.shift=b.dataset.shift;eng.gear=-1;engSaveSet();engMarkChoices();if(eng.on)engTick();
+}));
+[['engVol','vol'],['engIntensity','intensity'],['engTimbre','timbre']].forEach(([id,key])=>{
+  const el=document.getElementById(id);if(!el)return;el.value=engSet[key];
+  el.addEventListener('input',()=>{engSet[key]=Number(el.value);engSaveSet();if(eng.on)engTick()});
+});
+document.getElementById('engBackfire').addEventListener('click',()=>{
+  engSet.backfire=!engSet.backfire;engSaveSet();engMarkChoices();
+  if(engSet.backfire&&eng.on)engPopBurst(1); // 打开时试爆一下确认
+});
 document.addEventListener('visibilitychange',()=>{
   if(!eng.ctx||!eng.on)return;
   if(document.hidden)eng.ctx.suspend();else eng.ctx.resume();
@@ -12488,7 +12568,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
    每分钟拉最新。每项带 revision，冲突以服务器最新版为准。
    登录/授权码、推送订阅、Siri、通知权限、草稿和临时缓存不进同步。 */
 (function(){
-  var ACCOUNT_KEYS=['tehappy-lang','tehappy-engine-type','tehappy-0100-best',
+  var ACCOUNT_KEYS=['tehappy-lang','tehappy-engine-type','tehappy-engine-settings','tehappy-0100-best',
     'tehappy-over-limit','tehappy-over-beep','tehappy-roadtrip-history',
     'tehappy-nav-history','tehappy-maint-snooze','tehappy-maint-notified',
     'tehappy-basic-test-v1','tehappy-sos-record-seen',
