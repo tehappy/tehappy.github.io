@@ -8216,6 +8216,13 @@ function finishFirstConnect(){
 // 并再通知一次。没在预告表里的新版本推送到车，也会自动通知+建议观望。
 // 只显示和通知，不发任何车辆命令，装不装永远车主手动决定。
 var UPDATE_PREVIEWS=[
+  {version:'2026.44.25.12',fsd:'FSD v15.1.6',date:'2026-12-23',checked:'2026-12-24',installs:0,drives:29,sampleSource:'Teslascope',
+   verdict:'wait',
+   notes:['12月23日开始小范围推送，主要是 Model S / Model X 首次用上 FSD v15',
+          'FSD 更新说明和 2026.44.25.8（FSD v15.1.3）相同，没有公布驾驶方面的改动',
+          '还没大范围推送到 Model Y'],
+   reason:'刚开始小范围推送，样本还很少，还没有已核实的第一手驾驶测评。先观望，等推送到本车、实测多一点再评估。',
+   reasonPushed:'样本还很少，还没有已核实的第一手驾驶测评。已经推送到本车也先观望，等实测多一点再装。',feedback:[]},
   {version:'2026.44.25.11',fsd:'FSD v15.1.4',date:'2026-12-22',checked:'2026-12-22',installs:0,drives:0,sampleSource:'Teslascope',
    verdict:'wait',
    notes:['12月22日首次出现，目前主要是美国 Model Y L 早期小范围推送',
@@ -8239,7 +8246,7 @@ var UPDATE_PREVIEWS=[
              '车主反馈汇总 · Model Y L（2026-12-22）：速度偏慢，Tesla 已确认会修；只针对 Model Y L']}]
 // 车主一眼认 FSD 版本：凡显示 Tesla 软件版本，已知对应 FSD 就成对显示；
 // 未知对应关系不猜、不编。预告表新增版本会自动带上表里的 FSD。
-var SOFTWARE_FSD_MAP={'2026.44.25.11':'FSD v15.1.4','2026.44.25.8':'FSD v15.1.3','2026.44.25.7':'FSD v15.1.2','2026.44.25.6':'FSD v15.1.1'};
+var SOFTWARE_FSD_MAP={'2026.44.25.12':'FSD v15.1.6','2026.44.25.11':'FSD v15.1.4','2026.44.25.8':'FSD v15.1.3','2026.44.25.7':'FSD v15.1.2','2026.44.25.6':'FSD v15.1.1'};
 function softwareVersionLabel(version){
   if(!version)return '';
   var fsd=SOFTWARE_FSD_MAP[version];
@@ -8642,7 +8649,29 @@ function showUpdateEvaluationPopup(latestPv,prevPv,upd){
   box.scrollTop=0;
   modal.style.display='flex';
 }
+
+var latestUpdateCheckDone=false;
+function checkLatestSoftware(currentVersion){
+  if(latestUpdateCheckDone||!currentVersion)return;
+  latestUpdateCheckDone=true;
+  workerApi('/api/software-update/latest',{method:'GET',timeoutMs:20000}).then(function(data){
+    var rec=data&&data.latest; if(!rec||!rec.version)return;
+    if(cmpVer(rec.version,currentVersion)<=0)return;
+    if(updatePreviewFor(rec.version))return; // 已有评估卡，render 已弹窗
+    UPDATE_PREVIEWS.unshift({version:rec.version,fsd:rec.fsd||'',date:'',
+      checked:(rec.checked_at||'').slice(0,10),installs:(rec.sample&&rec.sample.installs)||0,
+      drives:(rec.sample&&rec.sample.drives)||0,sampleSource:'Teslascope',verdict:'wait',
+      notes:['app 自动查到这个新版本刚发布，更新内容还没确认'],
+      reason:'新版本刚出现，样本和车主反馈还很少。先观望，等实测多一点再评估。',
+      reasonPushed:'新版本刚出现，样本还很少。已经推送到本车也先观望。',feedback:[]});
+    if(rec.fsd)SOFTWARE_FSD_MAP[rec.version]=rec.fsd;
+    var st=window.__lastStatus;
+    if(st&&st.vehicle)renderUpdatePreview(st.vehicle.software_version,
+      st.vehicle.software_update,null);
+  }).catch(function(){latestUpdateCheckDone=false;});
+}
 function renderUpdatePreview(currentVersion,upd,display){
+  checkLatestSoftware(currentVersion);
   var el=document.getElementById('updatePreview'); if(!el)return;
   el.innerHTML='';
   if(!currentVersion)return;
