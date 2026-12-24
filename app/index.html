@@ -8966,8 +8966,10 @@ function applyLiveStatus(data,stale){
   const chgOn=sched.charging_mode==='StartAt'&&!!chgT;
   setState('scheduleState','出发预热：'+(depOn?('🟢 开（'+(sched.preconditioning_times==='weekdays'?'工作日':'每天')+' '+depT+'）'):'⚪ 关')+
     '　定时充电：'+(chgOn?('🟢 开（'+chgT+'开始充）'):'⚪ 关（插枪即充）'));
-  const depBtn=document.getElementById('departSetBtn'),chgBtn=document.getElementById('chargeSetBtn');
-  depBtn.classList.toggle('primary',depOn);
+  const depBtn=document.getElementById('departSetBtn'),depOffBtn=document.getElementById('departOffBtn'),chgBtn=document.getElementById('chargeSetBtn');
+  const depKnown=sched.preconditioning_enabled!==undefined&&sched.preconditioning_enabled!==null;
+  depBtn.classList.toggle('primary',depKnown&&depOn);
+  if(depOffBtn)depOffBtn.classList.toggle('primary',depKnown&&!depOn);
   chgBtn.classList.toggle('primary',chgOn);
   depBtn.querySelector('.row').textContent=depOn?('预热已开 '+depT):'设置预热';
   chgBtn.querySelector('.row').textContent=chgOn?('定时充电已开 '+chgT):'设置定时充电';
