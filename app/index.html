@@ -201,6 +201,7 @@ nav.tabbar a.on{color:var(--red)}
 .charge-top{display:flex;align-items:center;gap:10px;margin-top:6px}
 .charge-pct{font-size:34px;font-weight:760;font-variant-numeric:tabular-nums;color:var(--green);white-space:nowrap;line-height:1.1}
 .charge-pct small{font-size:15px;color:var(--muted);font-weight:550}
+.charge-avp{font-size:17px;font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}
 .charge-bolt{width:30px;height:30px;color:var(--muted);fill:currentColor;stroke:currentColor;stroke-width:1.4;stroke-linejoin:round;flex:0 0 auto}
 .charge-bolt.bolt-green{color:var(--green)}
 .charge-bolt.bolt-blue{color:var(--blue)}
@@ -1898,20 +1899,20 @@ DICT['清除停车记录']='Clear parking note';DICT['停车位置照片']='Park
   <div class="panel" id="chargeBigCard">
     <div class="panel-head"><span class="icon-tile big tone-blue"><svg class="ic"><use href="#i-zap"/></svg></span><h3>充电状态</h3></div>
     <p class="state" id="chargeBigState">等真实数据</p>
-    <div class="charge-top"><div class="charge-pct" id="chargePct">--</div><svg class="charge-bolt" id="chargeBolt" style="display:none" aria-hidden="true"><use href="#i-zap"/></svg></div>
+    <div class="charge-top"><div class="charge-pct" id="chargePct">--</div><svg class="charge-bolt" id="chargeBolt" style="display:none" aria-hidden="true"><use href="#i-zap"/></svg><span class="charge-avp" id="chargeAvp" style="display:none"></span></div>
     <p class="charge-eta-line" id="chargeEtaLine" style="display:none"></p>
     <div class="charge-limit-row"><span>充电限制：<b id="chargeLimitVal">--</b></span><span class="sep">·</span><span id="chargeLimitState">等真实数据</span></div>
     <div class="charge-slider-wrap">
       <input type="range" class="charge-slider" id="chargeLimitSlider" min="0" max="100" step="1" value="80" disabled aria-label="拖动设置充电上限">
       <div class="charge-ticks"><span class="tick-0">0%</span><span class="tick-50">50%</span><span class="tick-80">80%</span><span class="tick-100">100%</span></div>
     </div>
-    <p class="charge-meta" id="chargeMeta" style="display:none"></p>
     <div class="charge-live-line" id="chargeLiveLine">
-      <span id="chargePower">-- kW</span><span class="dot">·</span><span id="chargeRate">--</span><span class="dot">·</span><span id="chargeAdded">--</span><span class="dot">·</span><span id="chargeRangeAdded">--</span><span class="dot">·</span><span id="chargeCost">费用 —</span>
+      <span id="chargeRate">--</span><span class="dot">·</span><span id="chargeAdded">--</span><span class="dot">·</span><span id="chargeRangeAdded">--</span><span class="dot">·</span><span id="chargeCost">费用 —</span>
     </div>
     <p class="charge-cost-basis" id="chargeCostBasis" style="display:none"></p>
     <div class="charge-tip" id="chargeTip80" style="display:none"><span class="tip-ic">i</span><div><div class="tip-t">充电提示</div><div class="tip-s">日常驾驶建议充到80%，长途再充满。</div></div></div>
     <div class="charge-toggle"><button class="btn" id="chargeToggleBtn" disabled><span class="row" id="chargeToggleLabel">等真实数据</span></button></div>
+    <p class="charge-meta" id="chargeMeta" style="display:none"></p>
     <p class="hint">去超充前，在车机导航里选超充站，车会自动预热电池，充电更快。</p>
   </div>
   <div class="panel">
@@ -6929,7 +6930,6 @@ function renderChargeCard(data){
       'linear-gradient(90deg,var(--green) 0 '+fillPct+'%,rgba(128,128,128,.25) '+fillPct+'% 100%)');
   }
   // 实时行：kW · 速率 · 本次 +kWh · 费用
-  set('chargePower',charging.power_kw!=null?charging.power_kw+' kW':'-- kW');
   const rate=chargeRateKmh(data);
   set('chargeRate',rate?(TU.dist==='mi'?Math.round(rate.kmh*0.621371)+' mi/hr'
     :Math.round(rate.kmh)+' km/hr')+(rate.estimated?'（推算）':''):'--');
@@ -6978,8 +6978,14 @@ function renderChargeCard(data){
   }
   const meta=[];
   const chargeVolt=(charging.voltage>=50&&charging.voltage<=1000)?charging.voltage:null;
-  if(plugged&&(charging.amps!=null||chargeVolt))
-    meta.push([charging.amps!=null?charging.amps+'A':null,chargeVolt?chargeVolt+'V':null].filter(Boolean).join('·'));
+  // 安培·电压·功率放在充电闪电标志后面同一行（Sam 2026-12-23 定案）
+  const avpEl=document.getElementById('chargeAvp');
+  if(avpEl){
+    const avp=plugged?[charging.amps!=null?charging.amps+'A':null,
+      chargeVolt?chargeVolt+'V':null,
+      charging.power_kw!=null?charging.power_kw+'kW':null].filter(Boolean).join('·'):'';
+    avpEl.textContent=avp;avpEl.style.display=avp?'':'none';
+  }
   if(plugged&&typeof charging.fast_charger_present==='boolean')meta.push(charging.fast_charger_present?'超级充电':'交流充电');
   if(typeof charging.battery_heater_on==='boolean')meta.push('电池加热'+(charging.battery_heater_on?'开':'关'));
   if(typeof charging.is_preconditioning==='boolean')meta.push('预热中'+(charging.is_preconditioning?'是':'否'));
