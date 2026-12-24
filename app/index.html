@@ -1327,6 +1327,12 @@ DICT['清除停车记录']='Clear parking note';DICT['停车位置照片']='Park
   DICT['自动化设置']='Automation settings';DICT['自动化规则、提醒和盯守']='Automation rules, reminders and watches';
   DICT['每 15 分钟自动记录电量、里程和充电。']='Battery, mileage and charging are recorded every 15 minutes.';
   DICT['车休眠时跳过，不唤醒。']='Skipped while the car sleeps — it is not woken.';
+  DICT['省电驾驶模式']='Eco driving mode';
+  DICT['正常开车最省电：空调低一点，座椅加热补暖']='Most efficient for normal driving: lower climate, seat heat for warmth';
+  DICT['主驾座椅加热 1 档']='Driver seat heat level 1';
+  DICT['FSD 轻松模式']='FSD Chill profile';
+  DICT['开省电驾驶模式']='Turn on eco driving';
+  DICT['FSD 轻松模式 app 改不了：在车屏「控制 → Autopilot → 速度模式」选「轻松」，最省电。']='The app cannot change the FSD profile: on the car screen, Controls → Autopilot → Speed Profile, choose Chill for best efficiency.';
   DICT['建议']='Recommended';
   DICT['忘锁保护建议开；到家、离家哨兵成对开（先设家）；防虫鼠户外停车建议开，安全室内车库可关。勾选后点「保存规则」。']='Auto-lock is recommended. Use home/away Sentry as a pair (set home first). Turn pest protection on for outdoor parking; it can stay off in a secure indoor garage. Tap Save rules after choosing.';
   DICT['停车保护（防虫鼠）']='Parked protection (pests)';
@@ -2196,6 +2202,15 @@ DICT['清除停车记录']='Clear parking note';DICT['停车位置照片']='Park
   </div>
 
   <div class="sec-head" id="modes" style="margin-top:26px"><h2>模式</h2><span>一键执行</span></div>
+  <div class="panel mode-card" id="ecodrive">
+    <div class="panel-head"><span class="icon-tile big tone-cyan"><svg class="ic"><use href="#i-battery"/></svg></span><h3>省电驾驶模式</h3></div>
+    <p class="state">正常开车最省电：空调低一点，座椅加热补暖</p>
+    <div class="chips"><span class="chip">空调 <span data-temp-c="19"></span></span><span class="chip">主驾座椅加热 1 档</span><span class="chip">FSD 轻松模式</span></div>
+    <div class="btns">
+      <button class="btn wide" data-cmd="开省电驾驶模式" data-action='climate-on|set-temp:{"temp":19,"passenger_temp":19}|seat-heat:{"seat":0,"level":1}'><span class="row"><svg class="ic"><use href="#i-battery"/></svg>开省电驾驶模式</span><small class="mode-sub">空调 <span data-temp-c="19"></span> + 座椅加热</small></button>
+    </div>
+    <p class="hint">FSD 轻松模式 app 改不了：在车屏「控制 → Autopilot → 速度模式」选「轻松」，最省电。</p>
+  </div>
   <div class="panel mode-card" id="goddess">
     <div class="panel-head"><span class="icon-tile big" style="background:#5c2740;color:#ff8fb3"><svg class="ic"><use href="#i-heart"/></svg></span><h3>女神温暖舒适模式</h3></div>
     <p class="state">她坐哪边，哪边就暖</p>
