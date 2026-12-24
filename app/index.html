@@ -706,8 +706,14 @@ html[lang="en"] .btn.quick{font-size:14px}
 .mode-card .btn{min-height:58px;padding:10px;justify-content:center}
 .mode-card .mode-sub{display:block;color:#ff8fb3;font-size:13.5px;line-height:1.35;margin-top:3px;text-align:center}
 .mode-card .hint{margin:12px 0 0}
-.eco-tip{margin-top:12px;padding:12px 14px;border:1.5px solid #2fbf71;border-radius:14px;background:rgba(47,191,113,.13);font-size:15.5px;font-weight:700;line-height:1.65}
-.eco-tip .eco-path{color:#2fbf71}
+.eco-tip{margin-top:12px;padding:14px 16px;border:1.5px solid var(--green);border-radius:14px;background:var(--green-bg);font-size:14.5px;line-height:1.6;letter-spacing:.01em}
+.eco-tip-title{display:flex;align-items:center;gap:7px;font-size:15px;font-weight:750;line-height:1.4}
+.eco-tip-title .eco-once{margin-left:auto;font-size:12px;font-weight:600;color:var(--green);white-space:nowrap}
+.eco-path{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 5px;margin-top:10px;padding:9px 8px;border-radius:10px;background:var(--surface);font-size:13.5px;font-weight:650;line-height:1.45;text-align:center}
+.eco-path .eco-arrow{color:var(--muted);font-weight:400}
+.eco-path .eco-pick{color:var(--green);font-weight:800;white-space:nowrap}
+.eco-tip-note{margin-top:10px;color:var(--muted);line-height:1.65;text-align:center}
+.eco-tip-note b{color:var(--ink);font-weight:750;white-space:nowrap}
 [hidden]{display:none!important}
 #toast{z-index:500!important}
 .btns+.btns{margin-top:10px}
@@ -1334,8 +1340,10 @@ DICT['清除停车记录']='Clear parking note';DICT['停车位置照片']='Park
   DICT['主驾座椅加热 1 档']='Driver seat heat level 1';
   DICT['FSD 轻松模式']='FSD Chill profile';
   DICT['开省电驾驶模式']='Turn on eco driving';
-  DICT['🚗 车屏「控制 → Autopilot → 速度模式」选「轻松」']='🚗 On the car screen: Controls → Autopilot → Speed Profile → Chill';
-  DICT['城市开最省电。高速不用极速，轻松最省，赶时间用「标准」。']='Best for city driving. On the highway skip Mad Max — Chill saves most; use Standard when in a hurry.';
+  DICT['🚗 车屏速度模式']='🚗 Car-screen speed profile';DICT['设置一次']='Set once';
+  DICT['控制']='Controls';DICT['速度模式']='Speed Profile';DICT['「轻松」']='Chill';
+  DICT['城市开']='Best for city driving: ';DICT['最省电']='most efficient';DICT['，高速']='. On the highway ';DICT['不用极速']='skip Mad Max';
+  DICT['赶时间用']='In a hurry, use ';DICT['「标准」']='Standard';
   DICT['建议']='Recommended';
   DICT['忘锁保护建议开；到家、离家哨兵成对开（先设家）；防虫鼠户外停车建议开，安全室内车库可关。勾选后点「保存规则」。']='Auto-lock is recommended. Use home/away Sentry as a pair (set home first). Turn pest protection on for outdoor parking; it can stay off in a secure indoor garage. Tap Save rules after choosing.';
   DICT['停车保护（防虫鼠）']='Parked protection (pests)';
@@ -2212,7 +2220,11 @@ DICT['清除停车记录']='Clear parking note';DICT['停车位置照片']='Park
     <div class="btns">
       <button class="btn wide" data-cmd="开省电驾驶模式" data-action='climate-on|set-temp:{"temp":19,"passenger_temp":19}|seat-heat:{"seat":0,"level":1}'><span class="row"><svg class="ic"><use href="#i-battery"/></svg>开省电驾驶模式</span><small class="mode-sub">空调 <span data-temp-c="19"></span> + 座椅加热</small></button>
     </div>
-    <div class="eco-tip">🚗 车屏「控制 → Autopilot → 速度模式」选「轻松」<br>城市开最省电。高速不用极速，轻松最省，赶时间用「标准」。</div>
+    <div class="eco-tip">
+      <div class="eco-tip-title"><span>🚗 车屏速度模式</span><span class="eco-once">设置一次</span></div>
+      <div class="eco-path"><span>控制</span><span class="eco-arrow">→</span><span>Autopilot</span><span class="eco-arrow">→</span><span>速度模式</span><span class="eco-arrow">→</span><span class="eco-pick">「轻松」</span></div>
+      <div class="eco-tip-note">城市开<b>最省电</b>，高速<b>不用极速</b><br>赶时间用<b>「标准」</b></div>
+    </div>
   </div>
   <div class="panel mode-card" id="goddess">
     <div class="panel-head"><span class="icon-tile big" style="background:#5c2740;color:#ff8fb3"><svg class="ic"><use href="#i-heart"/></svg></span><h3>女神温暖舒适模式</h3></div>
