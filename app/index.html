@@ -1172,7 +1172,6 @@ DICT['快捷动作']='Shortcut action';
 DICT['在 iPhone「快捷指令」新建「打开 URL」，粘贴复制的链接，再用自定名称喊 Siri。链接只打开对应动作，不含授权码。']='In iPhone Shortcuts, create “Open URL”, paste the copied link, then call it by your chosen Siri name. The link only opens that action and contains no access code.';
 DICT['横屏放着看 · 网页版可全屏 · 原生app上锁屏']='Landscape view · web fullscreen · native screen lock';
 DICT['正在开启本机通知…']='Turning on alerts on this phone…';
-DICT['还没开启：这是原生 App，通知推送还没开通，所以这台手机现在收不到 SOS 推送。暂时请用添加到主屏幕的网页版开启通知；老婆的网页版不受影响。']='Not turned on: this is the native app and push alerts are not enabled yet, so this phone cannot receive SOS push alerts now. For now, use the home-screen web version to turn on alerts; your wife’s web version is unaffected.';
 DICT['还没开启：iPhone/iPad 网页版要先添加到主屏幕，再从主屏幕图标打开 TeHappy，点这个按钮开启通知。']='Not turned on: on iPhone/iPad, add the web version to the Home Screen first, open TeHappy from that icon, then tap this button.';
 DICT['还没开启：这个浏览器不支持手机通知。App 内弹窗提醒照常，但关掉 App 后收不到 SOS 推送。']='Not turned on: this browser does not support phone alerts. In-app popups still work, but SOS push alerts will not arrive when the app is closed.';
 DICT['还没开启：通知权限已被拒绝。请到手机设置里允许 TeHappy 通知，再回来点这个按钮。']='Not turned on: notification permission was denied. Allow TeHappy notifications in phone Settings, then tap this button again.';
@@ -1267,6 +1266,9 @@ DICT['清除停车记录']='Clear parking note';DICT['停车位置照片']='Park
   DICT['云备份（自动）']='Cloud backup (automatic)';
   DICT['登录账号后，本机资料会自动加密备份到你的账号；删掉 App 重装后，登录同一账号会自动恢复，不用记密码。授权码和登录不备份。']='Once signed in, your on-device data is automatically backed up encrypted to your account. After reinstalling, sign in to the same account and it restores automatically — no password to remember. Access codes and login are never backed up.';
   DICT['立即备份']='Back up now';DICT['从云端恢复']='Restore from cloud';DICT['删除云备份']='Delete cloud backup';
+  DICT['删除账号']='Delete account';
+  DICT['删除你的 TeHappy 账号和全部资料（云备份、同步资料、通知登记、车辆连接）。车主删除账号时，副驾驶人员账号也一并删除。删除后不能恢复；Tesla 账号本身不受影响。']='Delete your TeHappy account and all its data (cloud backup, synced data, notification registration, and vehicle connection). When the owner deletes the account, co-driver accounts are deleted too. This cannot be undone; your Tesla account itself is not affected.';
+  DICT['删除我的账号']='Delete my account';
   DICT['生成副驾驶人员授权码']='Create co-driver code';DICT['车主登录']='Owner login';DICT['车主在 Tesla 官网页面登录，副驾驶人员授权码由车主生成，一人一个，只储存在本机。']='The owner signs in on Tesla\'s official website. Co-driver codes are created by the owner, one per person, and stored only on this phone.';DICT['生成中…']='Creating…';
   DICT['复制授权码']='Copy code';DICT['我已保存，隐藏']='Saved — hide it';
   DICT['只有车主能添加或删除副驾驶人员。']='Only the car owner can add or remove co-drivers.';
@@ -2813,6 +2815,12 @@ DICT['清除停车记录']='Clear parking note';DICT['停车位置照片']='Park
       <button class="btn" id="cloudBackupDeleteBtn" type="button">删除云备份</button>
     </div>
     <p class="state" id="cloudBackupState"></p>
+    <h3>删除账号</h3>
+    <p class="hint">删除你的 TeHappy 账号和全部资料（云备份、同步资料、通知登记、车辆连接）。车主删除账号时，副驾驶人员账号也一并删除。删除后不能恢复；Tesla 账号本身不受影响。</p>
+    <div class="actions">
+      <button class="btn" id="deleteAccountBtn" type="button" style="color:#ff453a;border-color:#ff453a">删除我的账号</button>
+    </div>
+    <p class="state" id="deleteAccountState"></p>
     <div class="fields">
       <label>语言 Language<select id="langSelect" style="width:100%;max-width:100%;min-width:0;box-sizing:border-box;min-height:48px;font-size:16px"><option value="auto">跟随手机 Follow phone</option><option value="zh">简体中文 Simplified</option><option value="zh-Hant">繁體中文 Traditional</option><option value="en">English 英文</option></select></label>
     </div>
@@ -7867,10 +7875,70 @@ function maintNotifyErrorText(e){
   const msg=e&&e.message?String(e.message):String(e||'');
   return [name,msg].filter(Boolean).join(': ')||'unknown error';
 }
+function maintNativeBridge(type){
+  try{
+    var h=window.webkit&&window.webkit.messageHandlers&&
+      window.webkit.messageHandlers.tehappyPush;
+    if(h){h.postMessage({type:type});return true;}
+  }catch(e){}
+  return false;
+}
+async function maintRegisterApns(status){
+  if(!status||!status.device_token||!getDataConfigSafe())return null;
+  var d=await workerApi('/api/push/apns-register',{method:'POST',
+    body:JSON.stringify({device_token:status.device_token,
+      environment:status.environment||'production',
+      bundle_id:status.bundle_id||'',summary:maintSummary()})});
+  window.__tehappyPushDiag={ok:true,code:'apns-registered',
+    apns_configured:!!(d&&d.apns_configured),at:new Date().toISOString()};
+  return d;
+}
+// 原生层回推：status 带 token 时用网页已有登录登记；opened 打开通知页面。
+window.__tehappyNativePush=function(payload){
+  try{
+    if(!payload)return;
+    if(payload.type==='status'){
+      window.__tehappyNativePushStatus=payload;
+      var note=document.getElementById('maintNotifyNote');
+      if(payload.permission==='denied'){
+        var denied=maintNotifyResult(false,'native-denied',
+          '还没开启：通知权限已被拒绝。请到 iPhone 设置 → 通知 → TeHappy 打开，再回来点这个按钮。',
+          'Not turned on: notification permission was denied. Open iPhone Settings → Notifications → TeHappy, then tap this button again.');
+        if(note)note.textContent=denied.zh;
+        return;
+      }
+      if(payload.device_token){
+        maintRegisterApns(payload).then(function(d){
+          var ok=maintNotifyResult(true,'native-success',
+            (d&&d.apns_configured===false)
+              ?'✅ 本机通知已登记；通知发送还没开通，暂时还收不到推送。'
+              :'✅ 本机通知已开启，SOS 会推送到这台手机。',
+            (d&&d.apns_configured===false)
+              ?'✅ Alerts are registered on this phone; sending is not enabled yet, so push alerts cannot arrive for now.'
+              :'✅ Alerts are on; SOS will be pushed to this phone.');
+          if(note)note.textContent=ok.zh;
+        }).catch(function(e){
+          window.__tehappyPushDiag={ok:false,code:'apns-register-error',
+            detail:maintNotifyErrorText(e)};
+        });
+      }
+    }else if(payload.type==='opened'&&payload.url){
+      var u=new URL(payload.url,location.href);
+      if(u.origin===location.origin)location.href=u.href;
+    }
+  }catch(e){}
+};
 function maintNotifyNoteText(){
   if(window.__tehappyNotifyResult)return window.__tehappyNotifyResult.zh;
   if(!maintNotifySupported()){
-    if(maintIsNativeShell())return '还没开启：这是原生 App，通知推送还没开通，所以这台手机现在收不到 SOS 推送。暂时请用添加到主屏幕的网页版开启通知；老婆的网页版不受影响。';
+    if(maintIsNativeShell()){
+      var ns=window.__tehappyNativePushStatus;
+      if(ns&&ns.permission==='granted'&&ns.device_token)
+        return '✅ 本机通知已开启，SOS 会推送到这台手机。';
+      if(ns&&ns.permission==='denied')
+        return '还没开启：通知权限已被拒绝。请到 iPhone 设置 → 通知 → TeHappy 打开，再回来点这个按钮。';
+      return '还没开启：点按钮开启后，SOS 和保养提醒会推送到这台手机。';
+    }
     const ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
     return ios&&!maintIsStandalone()?'还没开启：iPhone/iPad 网页版要先添加到主屏幕，再从主屏幕图标打开 TeHappy，点这个按钮开启通知。':
       '还没开启：这个浏览器不支持手机通知。App 内弹窗提醒照常，但关掉 App 后收不到 SOS 推送。';
@@ -7919,10 +7987,37 @@ async function maintEnableNotify(){
   const note=document.getElementById('maintNotifyNote');
   const finish=function(result){if(note)note.textContent=result.zh;return result;};
   if(note)note.textContent='正在开启本机通知…';
+  if(maintIsNativeShell()){
+    if(!getDataConfigSafe())return finish(maintNotifyResult(false,'not-connected',
+      '还没开启：还没完成车辆连接，通知没登记到这台车。先完成车主登录或填副驾驶人员授权码，再点这个按钮。',
+      'Not turned on: this phone is not connected to the car yet, so alerts are not registered. Finish owner login or enter a co-driver code, then tap this button again.'));
+    var ns0=window.__tehappyNativePushStatus;
+    if(ns0&&ns0.permission==='granted'&&ns0.device_token){
+      try{
+        var d0=await maintRegisterApns(ns0);
+        return finish(maintNotifyResult(true,'native-success',
+          (d0&&d0.apns_configured===false)
+            ?'✅ 本机通知已登记；通知发送还没开通，暂时还收不到推送。'
+            :'✅ 本机通知已开启，SOS 会推送到这台手机。',
+          (d0&&d0.apns_configured===false)
+            ?'✅ Alerts are registered on this phone; sending is not enabled yet, so push alerts cannot arrive for now.'
+            :'✅ Alerts are on; SOS will be pushed to this phone.'));
+      }catch(e){
+        return finish(maintNotifyResult(false,'native-register-error',
+          '还没开启：通知登记失败（'+maintNotifyErrorText(e)+'）。稍后再点一次。',
+          'Not turned on: alert registration failed ('+maintNotifyErrorText(e)+'). Tap again later.'));
+      }
+    }
+    if(maintNativeBridge('request-permission')){
+      return finish(maintNotifyResult(false,'native-requesting',
+        '正在开启本机通知…请在手机弹窗里选允许。',
+        'Turning on alerts… choose Allow in the phone prompt.'));
+    }
+    return finish(maintNotifyResult(false,'native-unsupported',
+      '还没开启：这台手机的通知还没准备好。关掉 TeHappy 再打开，然后重试。',
+      'Not turned on: alerts are not ready on this phone. Close and reopen TeHappy, then try again.'));
+  }
   if(!maintNotifySupported()){
-    if(maintIsNativeShell())return finish(maintNotifyResult(false,'native-unsupported',
-      '还没开启：这是原生 App，通知推送还没开通，所以这台手机现在收不到 SOS 推送。暂时请用添加到主屏幕的网页版开启通知；老婆的网页版不受影响。',
-      'Not turned on: this is the native app and push alerts are not enabled yet, so this phone cannot receive SOS push alerts now. For now, use the home-screen web version to turn on alerts; your wife’s web version is unaffected.'));
     const ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
     if(ios&&!maintIsStandalone())return finish(maintNotifyResult(false,'ios-not-standalone',
       '还没开启：iPhone/iPad 网页版要先添加到主屏幕，再从主屏幕图标打开 TeHappy，点这个按钮开启通知。',
@@ -7982,6 +8077,14 @@ async function maintResyncPush(){
   // 自动换新登记。所有失败都留本机诊断，不再表面显示已开、
   // 实际收不到，也方便老婆网页版当场看卡在哪一步。
   try{
+    if(maintIsNativeShell()){
+      // 原生壳：问原生层要最新状态，status 回来自动补登记。
+      maintNativeBridge('get-status');
+      var ns1=window.__tehappyNativePushStatus;
+      if(ns1&&ns1.device_token&&getDataConfigSafe())
+        await maintRegisterApns(ns1).catch(function(){});
+      return;
+    }
     if(!maintNotifySupported()){
       window.__tehappyPushDiag={ok:false,code:'unsupported'};
       return;
@@ -10710,12 +10813,16 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
   async function refreshSosNotifyNote(resultText){
     var note=$('sosNotifyNote');if(!note)return;
     var last=window.__tehappyNotifyResult;
-    var mine=last?!!last.ok:(typeof maintNotifySupported==='function'&&maintNotifySupported()
-      &&window.Notification&&Notification.permission==='granted');
-    var unsupported=(typeof maintNotifySupported==='function'&&!maintNotifySupported());
-    var envText=unsupported&&typeof maintIsNativeShell==='function'&&maintIsNativeShell()
-      ?L('还没开启：这是原生 App，通知推送还没开通，所以这台手机现在收不到 SOS 推送。暂时请用添加到主屏幕的网页版开启通知；老婆的网页版不受影响。',
-        'Not turned on: this is the native app and push alerts are not enabled yet, so this phone cannot receive SOS push alerts now. For now, use the home-screen web version to turn on alerts; your wife’s web version is unaffected.')
+    var nativeOn=typeof maintIsNativeShell==='function'&&maintIsNativeShell()&&
+      window.__tehappyNativePushStatus&&
+      window.__tehappyNativePushStatus.permission==='granted'&&
+      !!window.__tehappyNativePushStatus.device_token;
+    var mine=last?!!last.ok:(nativeOn||(typeof maintNotifySupported==='function'&&maintNotifySupported()
+      &&window.Notification&&Notification.permission==='granted'));
+    var unsupported=(typeof maintNotifySupported==='function'&&!maintNotifySupported())&&
+      !(typeof maintIsNativeShell==='function'&&maintIsNativeShell());
+    var envText=false
+      ?L('','')
       :unsupported&&/iPhone|iPad|iPod/.test(navigator.userAgent)&&typeof maintIsStandalone==='function'&&!maintIsStandalone()
       ?L('还没开启：iPhone/iPad 网页版要先添加到主屏幕，再从主屏幕图标打开 TeHappy，点这个按钮开启通知。',
         'Not turned on: on iPhone/iPad, add the web version to the Home Screen first, open TeHappy from that icon, then tap this button.')
@@ -12712,6 +12819,33 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
       showToast('云备份已删除');
     }catch(e){cloudState('❌ '+(e.message||'删除没成功，请再试一次'));}
     finally{cloudBusyFlag=false;}
+  });
+  var deleteAccountBtn=$('deleteAccountBtn');
+  if(deleteAccountBtn)deleteAccountBtn.addEventListener('click',async function(){
+    var state=$('deleteAccountState');
+    if(!getDataConfigSafe()){
+      if(state)state.textContent='还没连接账号：先完成车主登录或填副驾驶人员授权码，再删除账号。';
+      return;
+    }
+    if(!confirm('删除你的 TeHappy 账号和全部资料？车主删除时副驾驶人员账号也一并删除。删除后不能恢复。'))return;
+    if(!confirm('最后确认：真的删除账号？删除后这台手机会退出登录，本机资料也会清除。'))return;
+    deleteAccountBtn.disabled=true;
+    if(state)state.textContent='正在删除账号…';
+    try{
+      await cloudApi('/api/account','DELETE',{confirm:'DELETE'});
+      try{
+        Object.keys(localStorage).forEach(function(k){
+          if(k.indexOf('tehappy')===0)localStorage.removeItem(k);
+        });
+        sessionStorage.clear();
+      }catch(e){}
+      if(state)state.textContent='✅ 账号和全部资料已删除。';
+      showToast('账号已删除');
+      setTimeout(function(){location.reload();},1200);
+    }catch(e){
+      deleteAccountBtn.disabled=false;
+      if(state)state.textContent='❌ '+(e.message||'删除没成功，请再试一次');
+    }
   });
 })();
 </script>
