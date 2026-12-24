@@ -1,4 +1,4 @@
-const CACHE = 'tehappy-v422-auto-update-check';
+const CACHE = 'tehappy-v423-fsd-branch-fix';
 const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()).catch(() => self.skipWaiting()));

@@ -8657,6 +8657,17 @@ function checkLatestSoftware(currentVersion){
   workerApi('/api/software-update/latest',{method:'GET',timeoutMs:20000}).then(function(data){
     var rec=data&&data.latest; if(!rec||!rec.version)return;
     if(cmpVer(rec.version,currentVersion)<=0)return;
+    // 低 FSD 分支（如 2026.44.26 / FSD v14）软件号大也不是新版：
+    // FSD 必须高于本车和已知预告表最高版，才当最新版弹窗。
+    var recFsd=String(rec.fsd||'').replace(/^FSD v/i,'');
+    if(recFsd){
+      var knownFsd='';
+      UPDATE_PREVIEWS.forEach(function(pv){var f=String(pv.fsd||'').replace(/^FSD v/i,'');
+        if(f&&(!knownFsd||cmpVer(f,knownFsd)>0))knownFsd=f;});
+      var curFsd=String(SOFTWARE_FSD_MAP[currentVersion]||'').replace(/^FSD v/i,'');
+      if(curFsd&&cmpVer(recFsd,curFsd)<=0)return;
+      if(knownFsd&&cmpVer(recFsd,knownFsd)<0)return;
+    }
     if(updatePreviewFor(rec.version))return; // 已有评估卡，render 已弹窗
     UPDATE_PREVIEWS.unshift({version:rec.version,fsd:rec.fsd||'',date:'',
       checked:(rec.checked_at||'').slice(0,10),installs:(rec.sample&&rec.sample.installs)||0,
