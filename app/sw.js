@@ -1,5 +1,5 @@
-const CACHE = 'tehappy-v428-delete-account-native-push';
-const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
+const CACHE = 'tehappy-internal-v505-home-original';
+const ASSETS = ['./', 'index.html', 'manifest.webmanifest','car-studio.jpg', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()).catch(() => self.skipWaiting()));
 });
@@ -12,7 +12,10 @@ self.addEventListener('fetch', e => {
   if (url.origin !== self.location.origin || url.pathname.endsWith('/api/status')) return;
   const isNav = e.request.mode === 'navigate';
   e.respondWith(
-    fetch(e.request).then(res => {
+    /* v451 页面/首页强制走网络最新版，不吃浏览器 HTTP 旧缓存，
+       否则语言修复上线了手机还显示旧混排；离线才用缓存。 */
+    fetch(e.request, (isNav || url.pathname.endsWith('/index.html') || url.pathname.endsWith('/'))
+      ? { cache: 'no-store' } : undefined).then(res => {
       if (res && res.ok) {
         const copy = res.clone();
         caches.open(CACHE).then(c => c.put(e.request, copy)).catch(() => {});
@@ -24,9 +27,14 @@ self.addEventListener('fetch', e => {
         || (isNav ? await caches.match('index.html') || await caches.match('./') : null);
       if (cached) return cached;
       if (isNav) {
-        const hant = /^zh[-_](hant|tw|hk|mo)([-_]|$)/.test(String((self.navigator && self.navigator.language) || '').toLowerCase());
+        const tag = String((self.navigator && self.navigator.language) || '').toLowerCase();
+        const hant = /^zh[-_](hant|tw|hk|mo)([-_]|$)/.test(tag);
         const t = hant ? ['TeHappy 開啟失敗','網路異常，請點下面重新開啟。','重新開啟']
-                       : ['TeHappy 打开失败','网络异常，请点下面重新打开。','重新打开'];
+          : tag.startsWith('ja') ? ['TeHappy を開けませんでした','ネットワーク異常です。下のボタンをタップして開き直してください。','開き直す']
+          : tag.startsWith('ko') ? ['TeHappy를 열지 못했습니다','네트워크 문제입니다. 아래 버튼을 눌러 다시 여세요.','다시 열기']
+          : tag.startsWith('hi') ? ['TeHappy नहीं खुला','नेटवर्क समस्या है। नीचे के बटन से फिर खोलें।','फिर खोलें']
+          : tag.startsWith('zh') ? ['TeHappy 打开失败','网络异常，请点下面重新打开。','重新打开']
+          : ['TeHappy failed to open','Network problem. Tap below to reopen.','Reopen'];
         return new Response('<!doctype html><meta charset="utf-8"><body style="background:#101214;color:#fff;font-family:system-ui;text-align:center;padding:40px"><h2>'+t[0]+'</h2><p>'+t[1]+'</p><button onclick="location.reload()" style="font-size:18px;padding:14px 26px;border-radius:14px;border:none;background:#cc1f26;color:#fff;font-weight:700">'+t[2]+'</button></body>', { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
       }
       return Response.error();
@@ -37,10 +45,17 @@ self.addEventListener('push', e => {
   const tag0 = String((self.navigator && self.navigator.language) || '').toLowerCase();
   const hant = /^zh[-_](hant|tw|hk|mo)([-_]|$)/.test(tag0);
   const zh = tag0.startsWith('zh');
-  let title = hant ? 'TeHappy 保養提醒' : (zh ? 'TeHappy 保养提醒' : 'TeHappy maintenance reminder');
+  let title = hant ? 'TeHappy 保養提醒' : zh ? 'TeHappy 保养提醒'
+    : tag0.startsWith('ja') ? 'TeHappy メンテナンスのお知らせ'
+    : tag0.startsWith('ko') ? 'TeHappy 정비 알림'
+    : tag0.startsWith('hi') ? 'TeHappy रखरखाव सूचना'
+    : 'TeHappy maintenance reminder';
   let body = hant ? '有保養項目快到期或已到期，開啟 TeHappy 看詳情並預約。'
-    : (zh ? '有保养项目快到期或已到期，打开 TeHappy 看详情并预约。'
-    : 'A maintenance item is due soon or overdue. Open TeHappy for details and book service.');
+    : zh ? '有保养项目快到期或已到期，打开 TeHappy 看详情并预约。'
+    : tag0.startsWith('ja') ? 'メンテナンス項目の期限が近いか過ぎています。TeHappy を開いて確認し、予約してください。'
+    : tag0.startsWith('ko') ? '정비 항목 기한이 임박했거나 지났습니다. TeHappy를 열어 확인하고 예약하세요.'
+    : tag0.startsWith('hi') ? 'रखरखाव की समय-सीमा नज़दीक है या बीत गई है। TeHappy खोलकर देखें और सेवा बुक करें।'
+    : 'A maintenance item is due soon or overdue. Open TeHappy for details and book service.';
   let tag = 'tehappy-maintenance', url = './#maintenance', urgent = false;
   try {
     if (e.data) {
