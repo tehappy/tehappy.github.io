@@ -6226,6 +6226,25 @@ body.internal #firstConnectTop .sec-head{display:none}
 #findCarArrow{margin-bottom:6px}
 #findCarStartBtn{background:linear-gradient(135deg,var(--glow),#1f9d63);color:#04140c;border:0;box-shadow:0 8px 22px var(--glow-bg),0 0 16px var(--glow-soft)}
 
+
+/* ---------- v517 地址联想下拉不透明（2026-12-30 Sam 真机截图：目的地联想列表透出底层「经过」输入框和红色出发按钮，文字重叠） ----------
+   根源：v511 科技感把 --panel/--surface2 改成半透明玻璃色，联想框 background:var(--panel) 继承后透字。
+   修法只改内部显示层：全部地址联想框（目的地/经过1-3/常用地点/家里）强制不透明深色底+高层级，
+   列表限高可滚；打开时所在 panel 临时 overflow:visible 防底部裁切。不碰联想查询/选址/导航命令逻辑。 */
+body.internal #addrSug,body.internal #placeSug,body.internal #viaSug1,body.internal #viaSug2,body.internal #viaSug3,body.internal #homeSug{
+ background:#12161d!important;border:1px solid rgba(130,200,255,.28)!important;border-radius:14px;
+ box-shadow:0 18px 44px rgba(0,0,0,.72),inset 0 1px 0 rgba(255,255,255,.06)!important;
+ z-index:220!important;max-height:min(52vh,430px);overflow-y:auto!important;overscroll-behavior:contain;
+ -webkit-overflow-scrolling:touch;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+body.internal #addrSug>button,body.internal #placeSug>button,body.internal #viaSug1>button,body.internal #viaSug2>button,body.internal #viaSug3>button,body.internal #homeSug>button{
+ background:#12161d!important;color:#f5f5f7!important;border-bottom:1px solid rgba(255,255,255,.09)!important;
+ box-shadow:none!important;opacity:1!important}
+body.internal #addrSug>button:last-child,body.internal #placeSug>button:last-child,body.internal #viaSug1>button:last-child,body.internal #viaSug2>button:last-child,body.internal #viaSug3>button:last-child,body.internal #homeSug>button:last-child{border-bottom:0!important}
+body.internal #addrSug>button:active,body.internal #placeSug>button:active,body.internal #viaSug1>button:active,body.internal #viaSug2>button:active,body.internal #viaSug3>button:active,body.internal #homeSug>button:active{background:#1d2733!important}
+body.internal .panel:has(#addrSug[style*="block"]),body.internal .panel:has(#placeSug[style*="block"]),
+body.internal .panel:has(#viaSug1[style*="block"]),body.internal .panel:has(#viaSug2[style*="block"]),
+body.internal .panel:has(#viaSug3[style*="block"]),body.internal .panel:has(#homeSug[style*="block"]){overflow:visible!important}
+body.internal .data-settings label:focus-within,body.internal .place-addr-wrap:focus-within{position:relative;z-index:210}
 </style>
 </head>
 <body>
@@ -18882,7 +18901,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
 })();
 </script>
 <script id="internal-ui-v507-js">
-/* 内部版 v516：哨兵按键状态同步（命令后确认读数）；接入英雄区+寻车雷达+行程卡片；3D 光影+充电 3D 展示；首页=Sam截图版式；真分页（首页滚不到控制页）；只搬 DOM/加显示层，不碰命令与确认逻辑 */
+/* 内部版 v517：地址联想下拉不透明；哨兵按键状态同步（命令后确认读数）；接入英雄区+寻车雷达+行程卡片；3D 光影+充电 3D 展示；首页=Sam截图版式；真分页（首页滚不到控制页）；只搬 DOM/加显示层，不碰命令与确认逻辑 */
 (function(){try{
  document.body.classList.add('internal');
  var hero=document.getElementById('home'),control=document.getElementById('control');
@@ -18976,7 +18995,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
  }
  /* 内部标记+提示条移第二页，首页干净 */
  var badge=document.createElement('div');badge.className='internal-badge';
- badge.textContent='内部版 v516 · 哨兵状态同步测试 · 不影响正式版';
+ badge.textContent='内部版 v517 · 地址下拉修复测试 · 不影响正式版';
  var sos=document.getElementById('sosBtn');
  var anchor=sos||control.firstChild;
  control.insertBefore(badge,anchor);
