@@ -5735,8 +5735,8 @@ DICT["David Moss @DavidMossAI（X · 2026-12-27）：两天市区驾驶逾 6 小
     setPref:setPref,translateText:translateText,toHant:toHant,phoneLang:phoneLang,dict:DICT};
 })();
 </script>
-<style id="internal-ui-v505">
-/* TeHappy 内部版 v505 新UI层（2026-12-30）
+<style id="internal-ui-v506">
+/* TeHappy 内部版 v506 新UI层（2026-12-30 自查修复）
    只改外观：首页定版方向（SOS 移到控制页顶部）+ 控制页原生分组列表 + 车轻微浮动。
    不改任何命令/确认/自动化逻辑。公开/App Store版不含此层。 */
 body.internal{--panel:#16181c;--bg:#050506;--surface:#16181c;--surface2:#1e2126;--ink:#f5f5f7;--muted:#9a9aa3;--line:rgba(255,255,255,.09);--shadow:0 18px 44px rgba(0,0,0,.5);background:radial-gradient(120% 40% at 50% 0%,#1a1d22 0%,#050506 55%);color:var(--ink)}
@@ -5952,6 +5952,16 @@ body.internal .btn.quick .row,body.internal .btn.quick .quick-state{line-height:
 .internal-row{line-height:1.25}
 .internal-fsd .t{line-height:1.3}
 @media(max-width:375px){body.internal .hero>img{margin-top:12px}}
+
+/* v506 自查修复：真分页隐藏、底栏不透红、页面底色防白闪、家人页 */
+html{background:#050506}
+body.internal .internal-page-off{display:none!important}
+body.internal nav.tabbar{background:rgba(24,24,28,.90)}
+body.internal #internalFamilyPage{margin-top:6px}
+body.internal #internalFamilyPage .panel{margin:0}
+body.internal .hero .pill .dot{display:none}
+body.internal nav.tabbar a.on{color:#8e8e96}
+body.internal nav.tabbar a.internal-on{color:#fff}
 
 </style>
 </head>
@@ -18608,8 +18618,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
   }catch(e){}
 })();
 </script>
-<script id="internal-ui-v505-js">
-/* 内部版 v505：首页=Sam截图版式；首页其他内容移第二页（控制）。只搬 DOM/加显示层，不碰命令与确认逻辑 */
+<script id="internal-ui-v506-js">
+/* 内部版 v506：首页=Sam截图版式；真分页（首页滚不到控制页）；只搬 DOM/加显示层，不碰命令与确认逻辑 */
 (function(){try{
  document.body.classList.add('internal');
  var hero=document.getElementById('home'),control=document.getElementById('control');
@@ -18621,7 +18631,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
  hero.insertBefore(brand,hero.firstChild);
  /* 内部标记+提示条移第二页，首页干净 */
  var badge=document.createElement('div');badge.className='internal-badge';
- badge.textContent='内部版 v505 · 新 UI 测试 · 不影响正式版';
+ badge.textContent='内部版 v506 · 新 UI 测试 · 不影响正式版';
  var sos=document.getElementById('sosBtn');
  var anchor=sos||control.firstChild;
  control.insertBefore(badge,anchor);
@@ -18660,18 +18670,132 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
  function setIcon(a,icon,label){if(!a)return;var use=a.querySelector('use');if(use)use.setAttribute('href','#'+icon);
   a.childNodes.forEach(function(c){if(c.nodeType===3)c.textContent=label;});}
  setIcon(tabs.control,'i-steer','控制');setIcon(tabs.charging,'i-zap','充电');
- if(tabs.safety&&tabs.more){var fam=tabs.safety.cloneNode(true);fam.style.display='';fam.setAttribute('href','#familyPanel');
-  fam.removeAttribute('data-tab');setIcon(fam,'i-heart','家人');tabs.more.parentNode.insertBefore(fam,tabs.more);}
+ var fam=null;
+ if(tabs.safety&&tabs.more){fam=tabs.safety.cloneNode(true);fam.style.display='';fam.setAttribute('href','#familyPanel');
+  fam.setAttribute('data-tab','family');setIcon(fam,'i-shield','家人');
+  var famSvg=fam.querySelector('svg');
+  if(famSvg){famSvg.setAttribute('viewBox','0 0 24 24');famSvg.innerHTML='<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19.5c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.2 14.6c2.3.2 3.9 1.8 4.3 4.4"/>';}
+  tabs.more.parentNode.insertBefore(fam,tabs.more);}
+
+ /* v506 真分页：底栏 5 页只显示当前页，首页往下滚不再直达常用控制/SOS。
+    只切换显示 class（不用 hidden/内联 display，免得副驾驶权限的 visible() 误判），
+    不改任何命令/确认/自动化。锚点与程序 scrollIntoView 会先切到目标所在页。 */
+ var wrap=hero.parentElement,currentPage='home';
+ var familyPanel=document.getElementById('familyPanel');
+ if(familyPanel&&wrap){
+   var familyPage=document.createElement('section');familyPage.id='internalFamilyPage';
+   familyPage.innerHTML='<div class="sec-head"><h2>家人</h2><span>副驾驶人员</span></div>';
+   var ds=document.getElementById('data-settings');
+   wrap.insertBefore(familyPage,ds||null);
+   familyPanel.style.margin='0';familyPage.appendChild(familyPanel);
+ }
+ /* v506 除雾面板原在充电区首位，归回控制页，充电页以「充电」开头 */
+ var defrostPanel=[].find.call(document.querySelectorAll('.panel'),function(el){
+   var h=el.querySelector('h3');return h&&h.textContent.trim()==='前挡风玻璃除雾';});
+ if(defrostPanel&&control)control.appendChild(defrostPanel);
+ var chargingHead=document.getElementById('charging');
+ var chargingSec=chargingHead?chargingHead.closest('section'):null;
+ var schedulePanel=chargingSec?chargingSec.nextElementSibling:null;
+ function pageForChild(el){
+   if(!el)return null;
+   if(el===hero||el.id==='firstConnectTop')return 'home';
+   if(el===control)return 'control';
+   if(el===chargingSec||el===schedulePanel)return 'charging';
+   if(el.id==='internalFamilyPage')return 'family';
+   if(el.tagName==='SCRIPT')return null;
+   return 'more';
+ }
+ function pageForElement(el){
+   var n=el;
+   while(n&&n.parentElement!==wrap)n=n.parentElement;
+   return n?pageForChild(n):null;
+ }
+ var tabEls={home:tabs.home,control:tabs.control,charging:tabs.charging,family:fam,more:tabs.more};
+ function showPage(page,toTop){
+   currentPage=page;
+   if(wrap)[].forEach.call(wrap.children,function(el){
+     var pg=pageForChild(el);
+     if(pg)el.classList.toggle('internal-page-off',pg!==page);
+   });
+   Object.keys(tabEls).forEach(function(k){
+     if(tabEls[k]){tabEls[k].classList.toggle('on',k===page);tabEls[k].classList.toggle('internal-on',k===page);}
+   });
+   if(toTop)window.scrollTo(0,0);
+ }
+ window.__tehappyInternalShowPage=showPage;Object.defineProperty(window,'__tehappyInternalPage',{get:function(){return currentPage;}});
+ ['home','control','charging','family'].forEach(function(k){
+   if(tabEls[k])tabEls[k].addEventListener('click',function(e){
+     e.preventDefault();showPage(k,true);
+   });
+ });
+ if(tabEls.more)tabEls.more.addEventListener('click',function(){showPage('more',true);});
+ document.addEventListener('click',function(e){
+   var a=e.target&&e.target.closest?e.target.closest('a[href^="#"]'):null;
+   if(!a||a.closest('nav.tabbar'))return;
+   var target=document.getElementById((a.getAttribute('href')||'').slice(1));
+   if(!target)return;
+   var pg=pageForElement(target);
+   if(pg&&pg!==currentPage){
+     e.preventDefault();showPage(pg,false);
+     requestAnimationFrame(function(){target.scrollIntoView({behavior:'smooth'});});
+   }
+ },true);
+ var origScrollIntoView=Element.prototype.scrollIntoView;
+ Element.prototype.scrollIntoView=function(opts){
+   var pg=pageForElement(this);
+   if(pg&&pg!==currentPage)showPage(pg,false);
+   return origScrollIntoView.call(this,opts);
+ };
+ (function(){
+   var target=location.hash?document.getElementById(location.hash.slice(1)):null;
+   var pg=target?pageForElement(target):null;
+   showPage(pg||'home',!pg);
+   if(target&&pg)setTimeout(function(){target.scrollIntoView();},60);
+ })();
+ window.addEventListener('hashchange',function(){
+   var target=location.hash?document.getElementById(location.hash.slice(1)):null;
+   var pg=target?pageForElement(target):null;
+   if(pg&&pg!==currentPage){showPage(pg,false);setTimeout(function(){target.scrollIntoView();},60);}
+ });
  /* 显示同步：只读现有真实数据字段，不发任何命令 */
  function txt(id){var e=document.getElementById(id);return e?e.textContent.trim():'';}
  function sync(){
+  Object.keys(tabEls).forEach(function(k){
+    if(tabEls[k]){tabEls[k].classList.toggle('on',k===currentPage);tabEls[k].classList.toggle('internal-on',k===currentPage);}
+  });
   var pill=document.getElementById('connectionPill');
-  if(pill)pill.classList.toggle('sleep',/休眠|睡眠/.test(pill.textContent));
+  var sleepState=txt('quickSleepState'),wakeState=txt('quickWakeState');
+  var asleep=/睡眠中/.test(wakeState)||/休眠|睡眠/.test(pill?pill.textContent:'');
+  if(pill){
+    pill.classList.toggle('sleep',asleep);
+    /* v506 区分「车睡着了」与「休眠省电模式开」：省电关时不写休眠/省电，免得和快捷键「休眠省电 关」打架 */
+    var nodes=[].filter.call(pill.childNodes,function(c){return c.nodeType===3;});
+    if(nodes.length&&asleep){
+      var want=sleepState==='开'?'车辆休眠中 · 省电开':'车辆睡眠中';
+      if(nodes[nodes.length-1].textContent!==want)nodes[nodes.length-1].textContent=want;
+    }
+  }
+  var noticeText=document.getElementById('dataNoticeText');
+  if(noticeText&&asleep&&sleepState==='关'){
+    var b=noticeText.querySelector('b'),sp=noticeText.querySelector('span');
+    if(b&&/（省电）/.test(b.textContent))b.textContent=b.textContent.replace('车辆休眠中（省电），已连接。','车辆睡眠中，已连接。');
+    if(sp&&sp.textContent.indexOf('休眠省电未开')<0)sp.textContent=sp.textContent+'休眠省电未开。';
+  }
   var lim=txt('chargeLimitVal');
   limit.textContent='充电上限 '+(lim&&lim!=='--'?lim:'--');
+  /* v506 最后数据时间口径：睡着时用提示条里的最后一次数据时间（如 15:49），
+     不用服务器检查时间（如 18:38，dataUpdatedAt 在 asleep 时是检查时刻）。 */
+  var noticeAll=txt('dataNoticeText');
+  var nm=noticeAll.match(/最后一次数据（[^）]*?(\d{1,2}:\d{2})(?::\d{2})?）/);
+  var sm2=txt('statusModeLabel').match(/最后一次数据[^0-9]*\d{1,2}\/\d{1,2}\s+(\d{1,2}:\d{2})/);
   var upd=txt('dataUpdatedAt'),tm=upd.match(/(\d{1,2}:\d{2})/);
-  if(tm){var ch=txt('quickChargeState');
-   last.textContent='最后数据 '+tm[1]+' · '+(ch&&ch.indexOf('状态')<0?ch:'--')+' · 点「唤醒」看实时';}
+  var ch=txt('quickChargeState'),chTxt=(ch&&ch.indexOf('状态')<0)?ch:'--';
+  if(asleep){
+    var lastTm=nm?nm[1]:(sm2?sm2[1]:null);
+    last.textContent=lastTm?('最后数据 '+lastTm+' · '+chTxt+' · 点「唤醒」看实时'):'最后数据 -- · 点「唤醒」看实时';
+  }else if(tm){
+    last.textContent='数据更新 '+tm[1]+' · '+chTxt;
+  }
   var temp=txt('cardClimate');if(temp&&temp.indexOf('--')<0)document.getElementById('internalTemp').textContent=temp.replace(/\s+/g,'');
   var tn=txt('cardClimateNote');if(tn)document.getElementById('internalTempSub').textContent=tn.split('\n')[0];
   var psiEl=document.querySelector('#tireFL .psi');
@@ -18679,15 +18803,23 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
   var te=txt('tireEval');
   document.getElementById('internalTireSub').textContent=/正常/.test(te)?'四轮正常':(/偏低|过低|略低/.test(te)?'偏低':'--');
   var sen=txt('quickSentryState');if(sen&&sen.indexOf('状态')<0)document.getElementById('internalSentry').textContent=sen;
-  var parts=[];if(/家里|在家/.test(txt('cardLocationNote')))parts.push('家里');
-  if(txt('quickSleepState')==='开')parts.push('休眠省电开');
-  document.getElementById('internalSentrySub').textContent=parts.join(' · ')||'--';
+  /* v506 哨兵副文：家里取车型副标题/位置卡（位置注文已是坐标，不含「家里」），
+     省电开/关都写明解释哨兵为何关；实在没信息就留空，不显示 -- */
+  var parts=[];
+  if(/家里|在家/.test(txt('vehicleSub'))||/家里|在家/.test(txt('cardLocation'))||/家里|在家/.test(txt('cardLocationNote')))parts.push('家里');
+  if(sleepState==='开')parts.push('休眠省电开');
+  else if(sleepState==='关')parts.push('休眠省电关');
+  document.getElementById('internalSentrySub').textContent=parts.join(' · ');
   var sw=txt('softwareUpdateState'),fm=sw.match(/FSD\s*v[\d.]+/),sm=sw.match(/软件\s*([\d.]+)/);
   if(fm)document.getElementById('internalFsdVer').textContent=fm[0];
   if(sm)document.getElementById('internalFsdSub').textContent='软件 '+sm[1]+' · '+(/有新版本/.test(sw)?'新版已推送到本车':'尚未推送新版');
   document.getElementById('internalFsdGo').textContent=/有新版本/.test(sw)?'新版已推送':'推送到就装';
+  /* 底栏高亮以当前页为准（原滚动侦测在分页下会误亮隐藏页） */
+  Object.keys(tabEls).forEach(function(k){
+    if(tabEls[k]){tabEls[k].classList.toggle('on',k===currentPage);tabEls[k].classList.toggle('internal-on',k===currentPage);}
+  });
  }
- sync();setInterval(sync,1000);
+ sync();setInterval(sync,500);
 }catch(e){}})();
 </script>
 </body>
