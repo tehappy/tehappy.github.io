@@ -6249,9 +6249,9 @@ body.internal .data-settings label:focus-within,body.internal .place-addr-wrap:f
    去掉波浪线和色块，改车窗内柔和暖光（低透明度径向渐变+细暖色车顶光边），
    再加清楚小标签「空调开/制热中/预热中 · 车内温度」读真实字段，一眼看懂不吓人。只改显示层。 */
 body.internal .hero[data-state="climate"] .internal-scan{background:linear-gradient(90deg,transparent,rgba(255,176,102,.85),transparent);box-shadow:0 0 14px rgba(255,160,80,.55)}
-.internal-climate-chip{position:absolute;right:14px;bottom:30px;z-index:4;display:none;align-items:center;gap:7px;
- padding:7px 12px;border-radius:999px;background:rgba(24,16,10,.72);border:1px solid rgba(255,176,102,.45);
- color:#ffd9bd;font-size:13px;font-weight:600;letter-spacing:.02em;backdrop-filter:blur(10px);
+.internal-climate-chip{position:absolute;right:22px;bottom:20px;z-index:4;display:none;align-items:center;gap:6px;
+ padding:6px 11px;border-radius:999px;background:rgba(24,16,10,.72);border:1px solid rgba(255,176,102,.45);
+ color:#ffd9bd;font-size:12.5px;font-weight:600;letter-spacing:.02em;backdrop-filter:blur(10px);
  box-shadow:0 8px 22px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08);pointer-events:none}
 .internal-climate-chip svg{width:15px;height:15px;fill:none;stroke:#ffb066;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 5px rgba(255,160,80,.7))}
 body.internal .hero[data-state="climate"] .internal-climate-chip{display:inline-flex}
@@ -18911,7 +18911,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
 })();
 </script>
 <script id="internal-ui-v507-js">
-/* 内部版 v519：空调标签移右下+暖光对齐车窗内；地址联想下拉不透明；哨兵按键状态同步（命令后确认读数）；接入英雄区+寻车雷达+行程卡片；3D 光影+充电 3D 展示；首页=Sam截图版式；真分页（首页滚不到控制页）；只搬 DOM/加显示层，不碰命令与确认逻辑 */
+/* 内部版 v524：暖光自查修正（低透明羽化按真实玻璃轮廓）；地址联想下拉不透明；哨兵按键状态同步（命令后确认读数）；接入英雄区+寻车雷达+行程卡片；3D 光影+充电 3D 展示；首页=Sam截图版式；真分页（首页滚不到控制页）；只搬 DOM/加显示层，不碰命令与确认逻辑 */
 (function(){try{
  document.body.classList.add('internal');
  var hero=document.getElementById('home'),control=document.getElementById('control');
@@ -18941,14 +18941,37 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
     +'<circle cx="340" cy="82" r="14" fill="none" stroke="rgba(46,230,107,.55)" stroke-dasharray="4 5"/>'
     +'<path d="M330 92 C262 132 152 144 76 138" fill="none" stroke="rgba(46,230,107,.75)" stroke-width="2.5" stroke-dasharray="2 7" stroke-linecap="round"/>'
     +'<rect x="112" y="156" width="178" height="4" rx="2" fill="rgba(46,230,107,.45)" style="filter:drop-shadow(0 0 6px rgba(46,230,107,.8))"/></svg>'
-    /* v518 加热/空调：去掉吓人的粗波浪线+错位色块，改车窗内柔和暖光+细车顶光边，清楚小标签在下方 chip */
+    /* v524 空调/加热自查修正：v523 暖光太实太均匀像贴黄板、前挡缺左尖/A柱角度错、
+       后视镜画成一团、座椅像墓碑。改低透明度+羽化+按真实玻璃轮廓描，
+       前挡最淡、侧窗稍暖、后窗再淡，保留原图暗部深度，绝不出轮廓 */
     +'<svg class="internal-ov ov-climate" viewBox="0 0 390 214" preserveAspectRatio="none" aria-hidden="true">'
-    +'<defs><radialGradient id="internalWarmGlow" cx="50%" cy="50%" r="50%">'
-    +'<stop offset="0%" stop-color="rgba(255,183,110,.42)"/><stop offset="55%" stop-color="rgba(255,150,70,.18)"/>'
-    +'<stop offset="100%" stop-color="rgba(255,140,60,0)"/></radialGradient></defs>'
-    +'<clipPath id="internalWarmClip"><path d="M196 90 L224 63 Q252 58 276 62 L303 84 L298 93 L208 93 Z"/></clipPath>'
-    +'<g clip-path="url(#internalWarmClip)"><ellipse cx="252" cy="77" rx="50" ry="15" fill="url(#internalWarmGlow)"/></g>'
-    +'<path d="M203 83 Q232 64 259 63 Q287 64 299 81" fill="none" stroke="rgba(255,190,125,.55)" stroke-width="2" stroke-linecap="round" style="filter:drop-shadow(0 0 5px rgba(255,165,90,.65))"/></svg>'
+    +'<defs><linearGradient id="internalWindshieldWarm" x1="0" y1="0" x2="0.7" y2="1">'
+    +'<stop offset="0%" stop-color="rgba(255,214,165,.32)"/><stop offset="55%" stop-color="rgba(255,183,120,.21)"/>'
+    +'<stop offset="100%" stop-color="rgba(255,150,85,.04)"/></linearGradient>'
+    +'<linearGradient id="internalSideWarm" x1="0" y1="0" x2="0" y2="1">'
+    +'<stop offset="0%" stop-color="rgba(255,220,175,.48)"/><stop offset="52%" stop-color="rgba(255,186,118,.32)"/>'
+    +'<stop offset="100%" stop-color="rgba(255,145,80,.07)"/></linearGradient>'
+    +'<linearGradient id="internalRearWarm" x1="0" y1="0" x2="0" y2="1">'
+    +'<stop offset="0%" stop-color="rgba(255,216,170,.38)"/><stop offset="100%" stop-color="rgba(255,150,85,.05)"/></linearGradient>'
+    +'<radialGradient id="internalCabinCore" cx="50%" cy="30%" r="65%">'
+    +'<stop offset="0%" stop-color="rgba(255,236,205,.26)"/><stop offset="60%" stop-color="rgba(255,195,130,.07)"/>'
+    +'<stop offset="100%" stop-color="rgba(255,170,95,0)"/></radialGradient>'
+    +'<filter id="internalWarmFeather" x="-8%" y="-30%" width="116%" height="160%"><feGaussianBlur stdDeviation="1.1"/></filter>'
+    +'<clipPath id="internalWarmGlass">'
+    +'<path d="M127 76 Q142 62 162 55 Q186 50 207 54 L197 75 Q150 78 104 77 Z"/>'
+    +'<path d="M214 75 Q220 60 234 55 Q248 53 254 58 L254 75 Z"/>'
+    +'<path d="M260 75 L260 58 Q276 58 288 65 Q296 70 298 74 L291 75 Z"/></clipPath></defs>'
+    +'<g clip-path="url(#internalWarmGlass)">'
+    +'<g filter="url(#internalWarmFeather)">'
+    +'<path d="M124 78 Q140 60 162 53 Q188 48 210 53 L199 77 Q148 80 100 79 Z" fill="url(#internalWindshieldWarm)"/>'
+    +'<path d="M212 77 Q219 58 235 53 Q250 51 256 57 L256 77 Z" fill="url(#internalSideWarm)"/>'
+    +'<path d="M258 77 L258 56 Q276 56 290 64 Q298 70 300 76 L290 77 Z" fill="url(#internalRearWarm)"/>'
+    +'<ellipse cx="228" cy="60" rx="76" ry="17" fill="url(#internalCabinCore)"/>'
+    +'<ellipse cx="238" cy="76" rx="34" ry="7" fill="rgba(30,18,10,.20)"/>'
+    +'<ellipse cx="158" cy="77" rx="46" ry="6" fill="rgba(30,18,10,.16)"/>'
+    +'</g></g>'
+    +'<path d="M217 75 Q219 67 229 65 Q243 64 247 69 Q248 74 241 75 L222 75 Q217 75 217 75 Z" fill="rgba(43,52,62,.96)"/>'
+    +'<path d="M221 68 Q232 65 243 68" fill="none" stroke="rgba(195,225,245,.42)" stroke-width="1"/></svg>'
     +'<svg class="internal-ov ov-sentry" viewBox="0 0 390 214" preserveAspectRatio="none" aria-hidden="true">'
     +'<g fill="none" stroke="rgba(0,225,255,.55)"><ellipse cx="195" cy="140" rx="168" ry="42" stroke-dasharray="5 7"/>'
     +'<ellipse cx="195" cy="140" rx="128" ry="31" stroke-dasharray="3 6" opacity=".7"/></g>'
@@ -19010,7 +19033,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
  }
  /* 内部标记+提示条移第二页，首页干净 */
  var badge=document.createElement('div');badge.className='internal-badge';
- badge.textContent='内部版 v519 · 空调标签右下暖光对齐测试 · 不影响正式版';
+ badge.textContent='内部版 v524 · 暖光自查修正测试 · 不影响正式版';
  var sos=document.getElementById('sosBtn');
  var anchor=sos||control.firstChild;
  control.insertBefore(badge,anchor);
