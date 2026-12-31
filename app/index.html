@@ -5735,9 +5735,9 @@ DICT["David Moss @DavidMossAI（X · 2026-12-27）：两天市区驾驶逾 6 小
     setPref:setPref,translateText:translateText,toHant:toHant,phoneLang:phoneLang,dict:DICT};
 })();
 </script>
-<style id="internal-ui-v509">
-/* TeHappy 内部版 v509 新UI层（2026-12-30 自查修复）
-   只改外观：首页定版方向（SOS 移到控制页顶部）+ 控制页原生分组列表 + 车轻微浮动。
+<style id="internal-ui-v510">
+/* TeHappy 内部版 v510 新UI层（2026-12-30 自查修复）
+   只改外观：首页定版方向（SOS 移到控制页顶部）+ 控制页原生分组列表 + 首页车静止（Sam 2026-12-30：不用自己动来动去）。
    不改任何命令/确认/自动化逻辑。公开/App Store版不含此层。 */
 body.internal{--panel:#16181c;--bg:#050506;--surface:#16181c;--surface2:#1e2126;--ink:#f5f5f7;--muted:#9a9aa3;--line:rgba(255,255,255,.09);--shadow:0 18px 44px rgba(0,0,0,.5);background:radial-gradient(120% 40% at 50% 0%,#1a1d22 0%,#050506 55%);color:var(--ink)}
 body.internal .wrap{padding-bottom:118px}
@@ -5749,9 +5749,7 @@ body.internal .hero-top .sub{color:var(--muted);font-size:13.5px;margin-top:6px}
 body.internal .hero .pill{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);color:#e8e8ec;border-radius:999px;backdrop-filter:blur(12px)}
 body.internal .sos-home{border-radius:18px}
 body.internal #control .sos-home{margin:0 0 18px}
-body.internal .hero>img{display:block;width:calc(100% - 12px);max-width:100%;margin:6px auto 0;height:auto;aspect-ratio:2048/683;object-fit:contain;object-position:50% 50%;border-radius:0;animation:internalCarFloat 6s ease-in-out infinite;will-change:transform}
-@keyframes internalCarFloat{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-5px) rotate(-.35deg)}}
-@media(prefers-reduced-motion:reduce){body.internal .hero>img{animation:none}}
+body.internal .hero>img{display:block;width:calc(100% - 12px);max-width:100%;margin:6px auto 0;height:auto;aspect-ratio:2048/683;object-fit:contain;object-position:50% 50%;border-radius:0}
 body.internal .battbar{height:4px;border-radius:99px;background:rgba(255,255,255,.16);overflow:hidden;margin-top:10px}
 body.internal .battbar i{background:#30d158;border-radius:99px}
 body.internal .hero-stats{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;margin-top:14px}
@@ -5900,7 +5898,6 @@ body.internal .hero-top .sub{font-size:13.5px;margin-top:7px;letter-spacing:.02e
 body.internal .hero .pill{padding:7px 11px;font-size:11.5px;font-weight:500;gap:6px}
 body.internal .hero .pill.sleep::before{width:6px;height:6px}
 body.internal .hero>img{width:calc(100% + 44px);max-width:none;height:176px;aspect-ratio:auto;margin:4px -22px 0;object-fit:contain;object-position:50% 58%;transform:scale(1.14)}
-@keyframes internalCarFloat{0%,100%{transform:scale(1.14) translateY(0)}50%{transform:scale(1.14) translateY(-4px)}}
 body.internal .hero-stats{margin-top:2px}
 body.internal .hero-stats .num{font-size:50px;font-weight:200;line-height:1}
 body.internal .hero-stats .num small{font-size:26px;font-weight:300}
@@ -18662,7 +18659,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
  hero.insertBefore(brand,hero.firstChild);
  /* 内部标记+提示条移第二页，首页干净 */
  var badge=document.createElement('div');badge.className='internal-badge';
- badge.textContent='内部版 v509 · 新 UI 测试 · 不影响正式版';
+ badge.textContent='内部版 v510 · 新 UI 测试 · 不影响正式版';
  var sos=document.getElementById('sosBtn');
  var anchor=sos||control.firstChild;
  control.insertBefore(badge,anchor);
