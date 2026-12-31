@@ -5278,6 +5278,11 @@ DICT['清除停车记录']='Clear parking note';DICT['停车位置照片']='Park
   DICT["近光灯"]="Lights";DICT_JA["近光灯"]="ライト";DICT_KO["近光灯"]="라이트";DICT_HI["近光灯"]="लाइट";DICT_FR["近光灯"]="Feux";
   DICT["安全带"]="Belt";DICT_JA["安全带"]="ベルト";DICT_KO["安全带"]="벨트";DICT_HI["安全带"]="बेल्ट";DICT_FR["安全带"]="Ceinture";
   DICT["胎压"]="Tires";DICT_JA["胎压"]="タイヤ";DICT_KO["胎压"]="타이어";DICT_HI["胎压"]="टायर";DICT_FR["胎压"]="Pneus";
+  DICT["车内温度"]="Cabin temperature";DICT_JA["车内温度"]="車内温度";DICT_KO["车内温度"]="실내 온도";DICT_HI["车内温度"]="केबिन तापमान";DICT_FR["车内温度"]="Température cabine";
+  DICT["车辆总行驶"]="Total driven";DICT_JA["车辆总行驶"]="総走行";DICT_KO["车辆总行驶"]="총 주행";DICT_HI["车辆总行驶"]="कुल चली दूरी";DICT_FR["车辆总行驶"]="Distance totale";
+  DICT["四轮正常"]="All normal";DICT_JA["四轮正常"]="4輪正常";DICT_KO["四轮正常"]="네 바퀴 정상";DICT_HI["四轮正常"]="चारों सामान्य";DICT_FR["四轮正常"]="Tout normal";
+  DICT["四轮差大"]="Uneven";DICT_JA["四轮差大"]="4輪差大";DICT_KO["四轮差大"]="차이 큼";DICT_HI["四轮差大"]="अंतर अधिक";DICT_FR["四轮差大"]="Écart important";
+  DICT["偏低"]="Low";DICT_JA["偏低"]="低め";DICT_KO["偏低"]="낮음";DICT_HI["偏低"]="कम";DICT_FR["偏低"]="Bas";
   DICT["💡 近光灯"]="💡 Lights";DICT_JA["💡 近光灯"]="💡 ライト";DICT_KO["💡 近光灯"]="💡 라이트";DICT_HI["💡 近光灯"]="💡 लाइट";DICT_FR["💡 近光灯"]="💡 Feux";
   DICT["🪢 安全带"]="🪢 Belt";DICT_JA["🪢 安全带"]="🪢 ベルト";DICT_KO["🪢 安全带"]="🪢 벨트";DICT_HI["🪢 安全带"]="🪢 बेल्ट";DICT_FR["🪢 安全带"]="🪢 Ceinture";
   DICT["ⓘ 胎压"]="ⓘ Tires";DICT_JA["ⓘ 胎压"]="ⓘ タイヤ";DICT_KO["ⓘ 胎压"]="ⓘ 타이어";DICT_HI["ⓘ 胎压"]="ⓘ टायर";DICT_FR["ⓘ 胎压"]="ⓘ Pneus";
@@ -6306,7 +6311,51 @@ body.internal .quick-row>.btn.quick{flex:1 1 0;min-width:0}
  body.internal .btn.quick .row{font-size:12.5px}
  body.internal .btn.quick .quick-state{font-size:11px}
 }
-
+/* ---------- v537 首页 A 版卡片（Sam 2026-12-30 23:38 选定 A 版） ----------
+   上面快捷键已有哨兵开/关，下面哨兵卡换总里程；胎压改整行四轮，
+   左右对应轮位、中间俯视车。只读现有真实字段，不发命令。 */
+body.internal .internal-rows{grid-template-columns:1.08fr .92fr}
+body.internal .internal-row:first-child{grid-row:auto}
+body.internal .internal-row:first-child .v{font-size:31px;margin-top:20px;padding-top:0}
+body.internal .internal-odo-card .v{font-size:29px;font-weight:350;margin-top:20px}
+body.internal .internal-tire-card{grid-column:1/-1}
+body.internal .internal-tire-head{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%}
+body.internal .internal-tire-head .k{font-size:12.5px;color:#9fabba}
+body.internal .internal-tire-badge{color:#25e59a;font-size:11.5px;line-height:1.2;border:1px solid rgba(37,229,154,.4);
+ background:rgba(37,229,154,.09);padding:3px 8px;border-radius:999px;white-space:nowrap}
+body.internal .internal-tire-badge.warn{color:#ffb340;border-color:rgba(255,179,64,.5);background:rgba(255,179,64,.10)}
+body.internal .internal-tire-grid{display:grid;grid-template-columns:1fr 58px 1fr;gap:8px;align-items:center;width:100%;margin-top:10px}
+body.internal .internal-tire-side{display:grid;gap:9px;min-width:0}
+body.internal .internal-wheel{display:flex;justify-content:space-between;align-items:baseline;gap:6px;min-width:0;
+ background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06);border-radius:13px;padding:8px 10px}
+body.internal .internal-wheel.warn{border-color:rgba(255,179,64,.55);background:rgba(255,179,64,.09)}
+body.internal .internal-wheel .pos{font-size:11.5px;color:#8b98a6;white-space:nowrap}
+body.internal .internal-wheel .psi{font-size:19px;font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}
+body.internal .internal-wheel.warn .psi{color:#ffb340}
+body.internal .internal-wheel .psi small{font-size:10.5px;color:#8b98a6;font-weight:400}
+body.internal .internal-carmini{height:92px;border:1.5px solid rgba(140,220,255,.35);border-radius:24px 24px 18px 18px;
+ position:relative;background:linear-gradient(180deg,rgba(90,200,255,.10),rgba(124,92,255,.08));
+ box-shadow:inset 0 0 22px rgba(80,180,255,.12)}
+body.internal .internal-carmini:before{content:"";position:absolute;left:9px;right:9px;top:22px;height:34px;
+ border:1px solid rgba(180,235,255,.35);border-radius:14px;background:rgba(160,220,255,.07)}
+body.internal .internal-carmini:after{content:"▲";position:absolute;top:3px;left:50%;transform:translateX(-50%);
+ color:#39d5ff;font-size:10px}
+body.internal .internal-carmini i{position:absolute;width:7px;height:20px;border-radius:4px;background:#9fdcff;
+ box-shadow:0 0 8px rgba(80,200,255,.65)}
+body.internal .internal-carmini i:nth-child(1){left:-5px;top:13px}
+body.internal .internal-carmini i:nth-child(2){right:-5px;top:13px}
+body.internal .internal-carmini i:nth-child(3){left:-5px;bottom:11px}
+body.internal .internal-carmini i:nth-child(4){right:-5px;bottom:11px}
+body.internal .internal-carmini i.warn{background:#ffb340;box-shadow:0 0 9px rgba(255,179,64,.8)}
+html:is([lang="en"],[lang="fr"],[lang="ja"],[lang="ko"],[lang="hi"]) body.internal .internal-wheel{flex-direction:column;align-items:flex-start;gap:2px}
+html:is([lang="en"],[lang="fr"],[lang="ja"],[lang="ko"],[lang="hi"]) body.internal .internal-wheel .psi{font-size:16px}
+@media(max-width:375px){
+ body.internal .internal-row:first-child .v{font-size:28px}
+ body.internal .internal-odo-card .v{font-size:26px}
+ body.internal .internal-tire-grid{grid-template-columns:1fr 52px 1fr;gap:7px}
+ body.internal .internal-wheel{padding:8px}
+ body.internal .internal-wheel .psi{font-size:17px}
+}
 
 </style>
 </head>
@@ -19012,7 +19061,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
 })();
 </script>
 <script id="internal-ui-v507-js">
-/* 内部版 v536：状态点亮繁体归一（已鎖車/開/關照常点亮）；v534：副驾驶黑屏修复（字典报错/整页误藏/启动自修复）；v533 预约深链改回主页（v532 网络正常再试 tesla://service 仍落主页，确认不能直达，改回 tesla://）；v528 快捷自适应（可见几个铺满几个，副驾驶 4 个不再空右边）；模式合并出行（舒适并入出行+出行内分车内舒适/旅途停放）；分类版自查修正（分类全摊开不切字+锚点不被分类条遮+保养标题归位）；分类导航（底栏恢复导航 6 页+每页分类条，只看一类不再长滚）；暖光自查修正（低透明羽化按真实玻璃轮廓）；地址联想下拉不透明；哨兵按键状态同步（命令后确认读数）；接入英雄区+寻车雷达+行程卡片；3D 光影+充电 3D 展示；首页=Sam截图版式；真分页（首页滚不到控制页）；只搬 DOM/加显示层，不碰命令与确认逻辑 */
+/* 内部版 v537：首页 A 版卡片（哨兵卡换总里程+整行四轮胎压）；v536：状态点亮繁体归一（已鎖車/開/關照常点亮）；v534：副驾驶黑屏修复（字典报错/整页误藏/启动自修复）；v533 预约深链改回主页（v532 网络正常再试 tesla://service 仍落主页，确认不能直达，改回 tesla://）；v528 快捷自适应（可见几个铺满几个，副驾驶 4 个不再空右边）；模式合并出行（舒适并入出行+出行内分车内舒适/旅途停放）；分类版自查修正（分类全摊开不切字+锚点不被分类条遮+保养标题归位）；分类导航（底栏恢复导航 6 页+每页分类条，只看一类不再长滚）；暖光自查修正（低透明羽化按真实玻璃轮廓）；地址联想下拉不透明；哨兵按键状态同步（命令后确认读数）；接入英雄区+寻车雷达+行程卡片；3D 光影+充电 3D 展示；首页=Sam截图版式；真分页（首页滚不到控制页）；只搬 DOM/加显示层，不碰命令与确认逻辑 */
 (function(){try{
  document.body.classList.add('internal');
  var hero=document.getElementById('home'),control=document.getElementById('control');
@@ -19134,7 +19183,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
  }
  /* 内部标记+提示条移第二页，首页干净 */
  var badge=document.createElement('div');badge.className='internal-badge';
- badge.textContent='内部版 v536 · 分类导航测试 · 不影响正式版';
+ badge.textContent='内部版 v537 · 分类导航测试 · 不影响正式版';
  var sos=document.getElementById('sosBtn');
  var anchor=sos||control.firstChild;
  control.insertBefore(badge,anchor);
@@ -19155,8 +19204,15 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
  var wakeRow=document.querySelector('#quickWakeBtn .row');if(wakeRow)wakeRow.textContent='唤醒';
  var rows=document.createElement('div');rows.className='internal-rows';
  rows.innerHTML='<div class="internal-row"><div class="k">车内温度<span id="internalTempSub">--</span></div><div class="v" id="internalTemp">--</div></div>'
-  +'<div class="internal-row"><div class="k">胎压<span id="internalTireSub">--</span></div><div class="v" id="internalTire">--</div></div>'
-  +'<div class="internal-row"><div class="k">哨兵模式<span id="internalSentrySub">--</span></div><div class="v" id="internalSentry">--</div></div>';
+  +'<div class="internal-row internal-odo-card"><div class="k">总里程<span>车辆总行驶</span></div><div class="v" id="internalOdo">--</div></div>'
+  +'<div class="internal-row internal-tire-card"><div class="internal-tire-head"><div class="k">胎压</div><div class="internal-tire-badge" id="internalTireSub">--</div></div>'
+  +'<div class="internal-tire-grid"><div class="internal-tire-side">'
+  +'<div class="internal-wheel" id="internalWheelFL"><span class="pos">左前</span><span class="psi" id="internalTireFL">--</span></div>'
+  +'<div class="internal-wheel" id="internalWheelRL"><span class="pos">左后</span><span class="psi" id="internalTireRL">--</span></div></div>'
+  +'<div class="internal-carmini" aria-hidden="true"><i id="internalCarWheelFL"></i><i id="internalCarWheelFR"></i><i id="internalCarWheelRL"></i><i id="internalCarWheelRR"></i></div>'
+  +'<div class="internal-tire-side">'
+  +'<div class="internal-wheel" id="internalWheelFR"><span class="pos">右前</span><span class="psi" id="internalTireFR">--</span></div>'
+  +'<div class="internal-wheel" id="internalWheelRR"><span class="pos">右后</span><span class="psi" id="internalTireRR">--</span></div></div></div></div>';
  hero.appendChild(rows);
  var fsd=document.createElement('div');fsd.className='internal-fsd';
  fsd.innerHTML='<div><div class="t" id="internalFsdVer">FSD --</div><div class="s" id="internalFsdSub">软件 --</div></div><div class="go" id="internalFsdGo">推送到就装</div>';
@@ -19623,19 +19679,24 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
   }
   var temp=txt('cardClimate');if(temp&&temp.indexOf('--')<0)document.getElementById('internalTemp').textContent=temp.replace(/\s+/g,'');
   var tn=txt('cardClimateNote');if(tn)document.getElementById('internalTempSub').textContent=tn.split('\n')[0];
-  var psiEl=document.querySelector('#tireFL .psi');
-  if(psiEl&&psiEl.textContent.indexOf('--')<0)document.getElementById('internalTire').textContent=psiEl.textContent.trim().replace(/\s+/g,' ');
-  var te=txt('tireEval');
-  document.getElementById('internalTireSub').textContent=/正常/.test(te)?'四轮正常':(/偏低|过低|略低/.test(te)?'偏低':'--');
-  var sen=sentryPending?(sentryPending.want==='开'?'开哨兵中…':'关哨兵中…'):txt('quickSentryState');
-  if(sen&&sen.indexOf('状态')<0)document.getElementById('internalSentry').textContent=sen;
-  /* v506 哨兵副文：家里取车型副标题/位置卡（位置注文已是坐标，不含「家里」），
-     省电开/关都写明解释哨兵为何关；实在没信息就留空，不显示 -- */
-  var parts=[];
-  if(/家里|在家/.test(txt('vehicleSub'))||/家里|在家/.test(txt('cardLocation'))||/家里|在家/.test(txt('cardLocationNote')))parts.push('家里');
-  if(sleepState==='开')parts.push('休眠省电开');
-  else if(sleepState==='关')parts.push('休眠省电关');
-  document.getElementById('internalSentrySub').textContent=parts.join(' · ');
+  var odo=txt('cardOdometer');
+  if(odo&&odo.indexOf('--')<0)document.getElementById('internalOdo').textContent=odo.replace(/\s+/g,' ').trim();
+  [['FL','tireFL'],['FR','tireFR'],['RL','tireRL'],['RR','tireRR']].forEach(function(p){
+    var src=document.getElementById(p[1]),dst=document.getElementById('internalTire'+p[0]);
+    var wheel=document.getElementById('internalWheel'+p[0]),carWheel=document.getElementById('internalCarWheel'+p[0]);
+    if(!src||!dst)return;
+    var psi=src.querySelector('.psi');
+    if(psi&&psi.textContent.indexOf('--')<0)dst.textContent=psi.textContent.trim().replace(/\s+/g,' ');
+    var warn=src.classList.contains('warn');
+    if(wheel)wheel.classList.toggle('warn',warn);
+    if(carWheel)carWheel.classList.toggle('warn',warn);
+  });
+  var te=normState(txt('tireEval')),tireBadge=document.getElementById('internalTireSub');
+  var tireState=/差太大|差大|big difference|difference between|差が大|차이.*큼|अंतर.*अधिक|écart.*important/i.test(te)?'四轮差大'
+    :(/偏低|过低|過低|略低|too low|slightly low|低め|낮음|कम|trop bas/i.test(te)?'偏低'
+    :(/正常|normal|정상|सामान्य/i.test(te)?'四轮正常':'--'));
+  tireBadge.textContent=tireState;
+  tireBadge.classList.toggle('warn',tireState==='四轮差大'||tireState==='偏低');
   var sw=txt('softwareUpdateState'),fm=sw.match(/FSD\s*v[\d.]+/),sm=sw.match(/软件\s*([\d.]+)/);
   if(fm)document.getElementById('internalFsdVer').textContent=fm[0];
   if(sm)document.getElementById('internalFsdSub').textContent='软件 '+sm[1]+' · '+(/有新版本/.test(sw)?'新版已推送到本车':'尚未推送新版');
