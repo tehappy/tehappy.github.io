@@ -1,11 +1,33 @@
-const CACHE = 'tehappy-internal-v533-service-home';
+const CACHE = 'tehappy-internal-v534-codriver-blackfix';
 const ASSETS = ['./', 'index.html', 'manifest.webmanifest','car-studio.jpg','car-3d-neon.webp', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
+/* v534 副驾驶黑屏防护：更新没装完整（网络断/单个素材失败）时，
+   不许删旧缓存、不许新版接管后无首页可开。逐个缓存，首页进缓存
+   才 skipWaiting；activate 时新缓存没有首页就保留旧缓存兜底。 */
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()).catch(() => self.skipWaiting()));
+  e.waitUntil((async () => {
+    const c = await caches.open(CACHE);
+    await Promise.allSettled(ASSETS.map(a => c.add(a)));
+    const home = await c.match('index.html') || await c.match('./');
+    if (home) await self.skipWaiting();
+  })().catch(() => {}));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil((async () => {
+    const c = await caches.open(CACHE);
+    const home = await c.match('index.html') || await c.match('./');
+    if (home) {
+      const keys = await caches.keys();
+      await Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)));
+    }
+    await self.clients.claim();
+  })().catch(() => {}));
 });
+function fetchWithTimeout(request, opts, ms) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), ms);
+  return fetch(request, Object.assign({}, opts, { signal: ctrl.signal }))
+    .finally(() => clearTimeout(timer));
+}
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   const url = new URL(e.request.url);
@@ -14,8 +36,9 @@ self.addEventListener('fetch', e => {
   e.respondWith(
     /* v451 页面/首页强制走网络最新版，不吃浏览器 HTTP 旧缓存，
        否则语言修复上线了手机还显示旧混排；离线才用缓存。 */
-    fetch(e.request, (isNav || url.pathname.endsWith('/index.html') || url.pathname.endsWith('/'))
-      ? { cache: 'no-store' } : undefined).then(res => {
+    /* v534 首页网络卡住超过 4.5 秒就用缓存打开，不黑屏等网络 */
+    fetchWithTimeout(e.request, (isNav || url.pathname.endsWith('/index.html') || url.pathname.endsWith('/'))
+      ? { cache: 'no-store' } : {}, isNav ? 4500 : 12000).then(res => {
       if (res && res.ok) {
         const copy = res.clone();
         caches.open(CACHE).then(c => c.put(e.request, copy)).catch(() => {});
