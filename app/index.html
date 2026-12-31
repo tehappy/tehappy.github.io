@@ -19061,7 +19061,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
 })();
 </script>
 <script id="internal-ui-v507-js">
-/* 内部版 v537：首页 A 版卡片（哨兵卡换总里程+整行四轮胎压）；v536：状态点亮繁体归一（已鎖車/開/關照常点亮）；v534：副驾驶黑屏修复（字典报错/整页误藏/启动自修复）；v533 预约深链改回主页（v532 网络正常再试 tesla://service 仍落主页，确认不能直达，改回 tesla://）；v528 快捷自适应（可见几个铺满几个，副驾驶 4 个不再空右边）；模式合并出行（舒适并入出行+出行内分车内舒适/旅途停放）；分类版自查修正（分类全摊开不切字+锚点不被分类条遮+保养标题归位）；分类导航（底栏恢复导航 6 页+每页分类条，只看一类不再长滚）；暖光自查修正（低透明羽化按真实玻璃轮廓）；地址联想下拉不透明；哨兵按键状态同步（命令后确认读数）；接入英雄区+寻车雷达+行程卡片；3D 光影+充电 3D 展示；首页=Sam截图版式；真分页（首页滚不到控制页）；只搬 DOM/加显示层，不碰命令与确认逻辑 */
+/* 内部版 v538：横幅重复叠加修复（繁体译文让简体检查失效）；v537：首页 A 版卡片（哨兵卡换总里程+整行四轮胎压）；v536：状态点亮繁体归一（已鎖車/開/關照常点亮）；v534：副驾驶黑屏修复（字典报错/整页误藏/启动自修复）；v533 预约深链改回主页（v532 网络正常再试 tesla://service 仍落主页，确认不能直达，改回 tesla://）；v528 快捷自适应（可见几个铺满几个，副驾驶 4 个不再空右边）；模式合并出行（舒适并入出行+出行内分车内舒适/旅途停放）；分类版自查修正（分类全摊开不切字+锚点不被分类条遮+保养标题归位）；分类导航（底栏恢复导航 6 页+每页分类条，只看一类不再长滚）；暖光自查修正（低透明羽化按真实玻璃轮廓）；地址联想下拉不透明；哨兵按键状态同步（命令后确认读数）；接入英雄区+寻车雷达+行程卡片；3D 光影+充电 3D 展示；首页=Sam截图版式；真分页（首页滚不到控制页）；只搬 DOM/加显示层，不碰命令与确认逻辑 */
 (function(){try{
  document.body.classList.add('internal');
  var hero=document.getElementById('home'),control=document.getElementById('control');
@@ -19183,7 +19183,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
  }
  /* 内部标记+提示条移第二页，首页干净 */
  var badge=document.createElement('div');badge.className='internal-badge';
- badge.textContent='内部版 v537 · 分类导航测试 · 不影响正式版';
+ badge.textContent='内部版 v538 · 分类导航测试 · 不影响正式版';
  var sos=document.getElementById('sosBtn');
  var anchor=sos||control.firstChild;
  control.insertBefore(badge,anchor);
@@ -19634,8 +19634,14 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
   var noticeText=document.getElementById('dataNoticeText');
   if(noticeText&&asleep&&sleepState==='关'){
     var b=noticeText.querySelector('b'),sp=noticeText.querySelector('span');
-    if(b&&/（省电）/.test(b.textContent))b.textContent=b.textContent.replace('车辆休眠中（省电），已连接。','车辆睡眠中，已连接。');
-    if(sp&&sp.textContent.indexOf('休眠省电未开')<0)sp.textContent=sp.textContent+'休眠省电未开。';
+    /* v538 防重复叠加：繁体界面会把已加的简体译成「休眠省電未開」，
+       只认简体的旧检查查不到，每 500ms 同步就再加一句、越叠越多
+       （Sam 23:45 截图）。简繁都数：已有 1 句不动，0 句补 1 句，
+       多句先清干净再补 1 句。标题同理简繁都改。 */
+    if(b)b.textContent=b.textContent.replace('车辆休眠中（省电），已连接。','车辆睡眠中，已连接。').replace('車輛休眠中（省電），已連接。','車輛睡眠中，已連接。');
+    if(sp){var dup=(sp.textContent.match(/休眠省[电電]未[开開]/g)||[]).length;
+      if(dup===0)sp.textContent=sp.textContent+'休眠省电未开。';
+      else if(dup>1)sp.textContent=sp.textContent.replace(/(休眠省[电電]未[开開]。?\s*)+/g,'')+'休眠省电未开。';}
   }
   var lim=txt('chargeLimitVal');
   limit.textContent='充电上限 '+(lim&&lim!=='--'?lim:'--');
