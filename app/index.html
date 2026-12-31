@@ -3687,6 +3687,18 @@ DICT['清除停车记录']='Clear parking note';DICT['停车位置照片']='Park
   DICT["前备箱关"]="Frunk closed";DICT_JA["前备箱关"]="フロントトランク閉";DICT_KO["前备箱关"]="프렁크 닫힘";DICT_HI["前备箱关"]="फ्रंक बंद";
   DICT["后备箱开"]="Trunk open";DICT_JA["后备箱开"]="トランク開";DICT_KO["后备箱开"]="트렁크 열림";DICT_HI["后备箱开"]="ट्रंक खुला";
   DICT["后备箱关"]="Trunk closed";DICT_JA["后备箱关"]="トランク閉";DICT_KO["后备箱关"]="트렁크 닫힘";DICT_HI["后备箱关"]="ट्रंक बंद";
+  /* v541 首页操作栏词典：标签/状态/确认 7 语言完整，法文不靠英文兜底 */
+  DICT["前备箱"]="Frunk";DICT_JA["前备箱"]="フロントトランク";DICT_KO["前备箱"]="프렁크";DICT_HI["前备箱"]="फ्रंक";DICT_FR["前备箱"]="Coffre avant";
+  DICT["后备箱"]="Trunk";DICT_JA["后备箱"]="トランク";DICT_KO["后备箱"]="트렁크";DICT_HI["后备箱"]="ट्रंक";DICT_FR["后备箱"]="Coffre arrière";
+  DICT["充电口"]="Charge port";DICT_JA["充电口"]="充電ポート";DICT_KO["充电口"]="충전 포트";DICT_HI["充电口"]="चार्ज पोर्ट";DICT_FR["充电口"]="Port de charge";
+  DICT["车门"]="Door";DICT_JA["车门"]="ドア";DICT_KO["车门"]="도어";DICT_HI["车门"]="दरवाज़ा";DICT_FR["车门"]="Porte";
+  DICT["待确认"]="To confirm";DICT_JA["待确认"]="要確認";DICT_KO["待确认"]="확인 필요";DICT_HI["待确认"]="पुष्टि बाकी";DICT_FR["待确认"]="À confirmer";
+  DICT_FR["开着"]="Ouvert";DICT_FR["关着"]="Fermé";
+  DICT["开前备箱"]="Open frunk";DICT_JA["开前备箱"]="フロントトランクを開く";DICT_KO["开前备箱"]="프렁크 열기";DICT_HI["开前备箱"]="फ्रंक खोलें";DICT_FR["开前备箱"]="Ouvrir le coffre avant";
+  DICT["开后备箱"]="Open trunk";DICT_JA["开后备箱"]="トランクを開く";DICT_KO["开后备箱"]="트렁크 열기";DICT_HI["开后备箱"]="ट्रंक खोलें";DICT_FR["开后备箱"]="Ouvrir le coffre arrière";
+  DICT["打开充电口"]="Open charge port";DICT_JA["打开充电口"]="充電ポートを開く";DICT_KO["打开充电口"]="충전 포트 열기";DICT_HI["打开充电口"]="चार्ज पोर्ट खोलें";DICT_FR["打开充电口"]="Ouvrir le port de charge";
+  DICT["关闭充电口"]="Close charge port";DICT_JA["关闭充电口"]="充電ポートを閉じる";DICT_KO["关闭充电口"]="충전 포트 닫기";DICT_HI["关闭充电口"]="चार्ज पोर्ट बंद करें";DICT_FR["关闭充电口"]="Fermer le port de charge";
+  DICT["弹开左前车门"]="Pop front-left door";DICT_JA["弹开左前车门"]="フロント左ドアを開く";DICT_KO["弹开左前车门"]="앞 왼쪽 문 열기";DICT_HI["弹开左前车门"]="आगे बायाँ दरवाज़ा खोलें";DICT_FR["弹开左前车门"]="Ouvrir la porte avant gauche";
   /* v540 首页警告短句词典：未锁/开盖/低电量短文字 7 语言完整，法文不靠英文兜底 */
   DICT["未锁车"]="Unlocked";DICT_JA["未锁车"]="未施錠";DICT_KO["未锁车"]="잠금 해제됨";DICT_HI["未锁车"]="अनलॉक है";DICT_FR["未锁车"]="Déverrouillé";
   DICT["左前门开"]="Front-left door open";DICT_JA["左前门开"]="フロント左ドア開";DICT_KO["左前门开"]="앞 왼쪽 문 열림";DICT_HI["左前门开"]="आगे बायाँ दरवाज़ा खुला";DICT_FR["左前门开"]="Porte avant gauche ouverte";
@@ -6511,6 +6523,39 @@ body.internal nav.tabbar a.update-glow .ic{animation-play-state:paused!important
  .ov-lock .th-lockbadge{opacity:1}
 }
 </style>
+<style id="internal-v541-css">
+/* v541 首页 C7 操作栏（Sam 2026-12-31 确认 C7 整页图）：磨砂玻璃 dock，
+   Model Y 轮廓图标（掀盖干净线无勾、无标志），短标签+真实状态点。
+   敏感操作每次确认；副驾驶按现有权限隐藏；长语言缩小换行等高。 */
+body:not(.internal) .internal-dock{display:none}
+body.internal .internal-dock{display:flex;margin-top:14px;border-radius:20px;overflow:hidden;
+ background:linear-gradient(180deg,rgba(46,92,88,.34),rgba(13,30,36,.55));
+ border:1px solid rgba(84,232,196,.38);box-shadow:0 0 18px rgba(63,224,192,.14),inset 0 1px 0 rgba(255,255,255,.08);
+ backdrop-filter:blur(10px)}
+body.internal .internal-dock .dock-btn{flex:1 1 0;min-width:0;height:104px;padding:10px 2px 8px;
+ display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;
+ background:transparent;border:none;color:#eef3f6;cursor:pointer;position:relative;
+ font-family:inherit;-webkit-tap-highlight-color:transparent}
+body.internal .internal-dock .dock-btn+.dock-btn{border-left:1px solid rgba(140,220,205,.16)}
+body.internal .internal-dock .dock-btn:active{background:rgba(95,242,214,.12)}
+body.internal .internal-dock .dock-btn:active svg{transform:scale(.965)}
+body.internal .internal-dock svg{width:68px;max-width:92%;height:auto;flex:none;transition:transform .12s}
+body.internal .internal-dock .dock-lab{font-size:14.5px;font-weight:700;letter-spacing:.14em;text-indent:.14em;
+ line-height:1.2;max-width:100%;overflow-wrap:anywhere;text-align:center}
+body.internal .internal-dock .dock-state{font-size:11.5px;color:#9db4bc;line-height:1.2;max-width:100%;
+ overflow-wrap:anywhere;text-align:center;display:flex;align-items:center;gap:5px;justify-content:center}
+body.internal .internal-dock .dock-dot{width:7px;height:7px;border-radius:50%;flex:none;background:#8a9aa2}
+body.internal .internal-dock .dock-btn[data-dock-state="closed"] .dock-dot{background:#34d399;box-shadow:0 0 6px rgba(52,211,153,.8)}
+body.internal .internal-dock .dock-btn[data-dock-state="open"] .dock-dot{background:#ffb020;box-shadow:0 0 6px rgba(255,176,32,.85)}
+body.internal .internal-dock .dock-btn[data-dock-state="open"] .dock-state{color:#ffd28a}
+html:is([lang="en"],[lang="fr"],[lang="ja"],[lang="ko"],[lang="hi"]) body.internal .internal-dock .dock-lab{letter-spacing:0;text-indent:0;font-size:12px}
+html[lang="fr"] body.internal .internal-dock .dock-lab{font-size:11px}
+html[lang="fr"] body.internal .internal-dock .dock-state{font-size:10px}
+html[lang="hi"] body.internal .internal-dock .dock-state{font-size:10.5px;line-height:1.3}
+@media(max-width:370px){body.internal .internal-dock .dock-btn{height:98px}
+ body.internal .internal-dock svg{width:60px}}
+@media (prefers-reduced-motion:reduce){body.internal .internal-dock svg{transition:none}}
+</style>
 </head>
 <body>
 <script>
@@ -6642,6 +6687,40 @@ body.internal nav.tabbar a.update-glow .ic{animation-play-state:paused!important
     <button class="btn quick wake-wide" id="quickWakeBtn" data-cmd="唤醒车辆" data-action='wake'><span class="row">唤醒车辆</span><span class="quick-state" id="quickWakeState">状态 --</span></button>
       <button class="btn quick wake-wide" id="quickSleepBtn" data-cmd="开休眠省电模式" data-action='sleep-mode'><span class="row">休眠省电</span><span class="quick-state" id="quickSleepState">状态 --</span></button>
   </div>
+  <!-- v541 首页 C7 操作栏：前备箱/后备箱/充电口开-关/弹开左前车门，敏感每次确认，状态读真实字段 -->
+  <div class="internal-dock" id="internalDock"><button class="dock-btn" id="dockFrunkBtn" data-cmd="开前备箱（敏感操作，请先确认）" data-action='frunk' data-dock-state="unknown"><svg width="68" height="38" viewBox="0 0 100 56" fill="none" stroke="#9fe8da" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" style="filter:drop-shadow(0 0 5px rgba(63,224,192,.35))"><defs><linearGradient id="audock0" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#7df0d4"/><stop offset=".55" stop-color="#3fe0c0"/>
+<stop offset="1" stop-color="#2fc4e8"/></linearGradient></defs>
+    <path d="M29 30 L12 16.8" stroke="url(#audock0)"/>
+    <path d="M29 30 L5.4 36.2 L12 16.8 Z" fill="#5ff2d6" fill-opacity=".10" stroke="none"/>
+    <path d="M29 30 Q37 19.5 45 14.2 Q49 11.9 53 11.8 Q59 12 65 14.2 Q79 19.8 87.5 24.3 Q91 26.2 91.5 29.5 L91.5 40.5 Q91.5 43.8 88 44.5"/><path d="M5 36.5 Q3.6 40.5 5 44.5"/><path d="M5 44.5 H10.5 M29.5 44.5 H68.5 M87.5 44.5 H88"/><path d="M10.5 44.5 a9.5 9.5 0 0 1 19 0 M68.5 44.5 a9.5 9.5 0 0 1 19 0"/><path d="M32.5 28.8 Q39 20.2 46 15.8 Q49 14.3 53 14.3 Q58.5 14.5 63 16.4 Q72 20.4 78.5 24.2 Q65 26.8 50 27.6 Q39 28.2 32.5 28.8 Z" fill="#37d5e8" fill-opacity=".14" stroke="none"/><path d="M32.5 28.8 Q39 20.2 46 15.8 Q49 14.3 53 14.3 Q58.5 14.5 63 16.4 Q72 20.4 78.5 24.2 Q65 26.8 50 27.6 Q39 28.2 32.5 28.8 Z"/><path d="M54.5 14.4 L55 27.4" stroke-width="1.3" stroke-opacity=".55"/><path d="M31 37.5 Q55 34.6 84 31.8" stroke-width="1.2" stroke-opacity=".4"/><path d="M45 30.4 h4.2 M62 29.6 h4.2" stroke-width="1.6"/><path d="M41 25.8 q-3.4-.6-4.6 1.2 q-.8 1.6 1 2.2 l3.8.4" stroke-width="1.5"/>
+    <circle cx="20" cy="44.5" r="7.4" fill="#0a1418" fill-opacity=".85"/><circle cx="20" cy="44.5" r="5.9" stroke-width="1.4"/><path d="M20 44.5 L20.0 38.9" stroke-width="1.3"/><path d="M20 44.5 L25.3 42.8" stroke-width="1.3"/><path d="M20 44.5 L23.3 49.0" stroke-width="1.3"/><path d="M20 44.5 L16.7 49.0" stroke-width="1.3"/><path d="M20 44.5 L14.7 42.8" stroke-width="1.3"/><circle cx="20" cy="44.5" r="1.4" fill="#5ff2d6" stroke="none"/><circle cx="78" cy="44.5" r="7.4" fill="#0a1418" fill-opacity=".85"/><circle cx="78" cy="44.5" r="5.9" stroke-width="1.4"/><path d="M78 44.5 L78.0 38.9" stroke-width="1.3"/><path d="M78 44.5 L83.3 42.8" stroke-width="1.3"/><path d="M78 44.5 L81.3 49.0" stroke-width="1.3"/><path d="M78 44.5 L74.7 49.0" stroke-width="1.3"/><path d="M78 44.5 L72.7 42.8" stroke-width="1.3"/><circle cx="78" cy="44.5" r="1.4" fill="#8fd8c8" stroke="none"/>
+    <path d="M5.2 35.4 l7.5-1.6" stroke="#dffcf2"/></svg><span class="dock-lab">前备箱</span><span class="dock-state"><i class="dock-dot"></i><span class="dock-state-txt">待确认</span></span></button><button class="dock-btn" id="dockTrunkBtn" data-cmd="开后备箱（敏感操作，请先确认）" data-action='trunk' data-dock-state="unknown"><svg width="68" height="38" viewBox="0 0 100 56" fill="none" stroke="#9fe8da" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" style="filter:drop-shadow(0 0 5px rgba(63,224,192,.35))"><defs><linearGradient id="audock1" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#7df0d4"/><stop offset=".55" stop-color="#3fe0c0"/>
+<stop offset="1" stop-color="#2fc4e8"/></linearGradient></defs>
+    <path d="M65 14.2 L90.5 6" stroke="url(#audock1)"/>
+    <path d="M65 14.2 L87.5 24.3 L90.5 6 Z" fill="#5ff2d6" fill-opacity=".10" stroke="none"/>
+    <path d="M4.5 37 Q16 33 29 30 Q37 19.5 45 14.2 Q49 11.9 53 11.8 Q59 12 65 14.2 M87.5 24.3 Q91 26.2 91.5 29.5 L91.5 40.5 Q91.5 43.8 88 44.5"/><path d="M5 36.5 Q3.6 40.5 5 44.5"/><path d="M5 44.5 H10.5 M29.5 44.5 H68.5 M87.5 44.5 H88"/><path d="M10.5 44.5 a9.5 9.5 0 0 1 19 0 M68.5 44.5 a9.5 9.5 0 0 1 19 0"/><path d="M32.5 28.8 Q39 20.2 46 15.8 Q49 14.3 53 14.3 Q58.5 14.5 63 16.4 Q72 20.4 78.5 24.2 Q65 26.8 50 27.6 Q39 28.2 32.5 28.8 Z" fill="#37d5e8" fill-opacity=".14" stroke="none"/><path d="M32.5 28.8 Q39 20.2 46 15.8 Q49 14.3 53 14.3 Q58.5 14.5 63 16.4 Q72 20.4 78.5 24.2 Q65 26.8 50 27.6 Q39 28.2 32.5 28.8 Z"/><path d="M54.5 14.4 L55 27.4" stroke-width="1.3" stroke-opacity=".55"/><path d="M31 37.5 Q55 34.6 84 31.8" stroke-width="1.2" stroke-opacity=".4"/><path d="M45 30.4 h4.2 M62 29.6 h4.2" stroke-width="1.6"/><path d="M41 25.8 q-3.4-.6-4.6 1.2 q-.8 1.6 1 2.2 l3.8.4" stroke-width="1.5"/>
+    <circle cx="20" cy="44.5" r="7.4" fill="#0a1418" fill-opacity=".85"/><circle cx="20" cy="44.5" r="5.9" stroke-width="1.4"/><path d="M20 44.5 L20.0 38.9" stroke-width="1.3"/><path d="M20 44.5 L25.3 42.8" stroke-width="1.3"/><path d="M20 44.5 L23.3 49.0" stroke-width="1.3"/><path d="M20 44.5 L16.7 49.0" stroke-width="1.3"/><path d="M20 44.5 L14.7 42.8" stroke-width="1.3"/><circle cx="20" cy="44.5" r="1.4" fill="#8fd8c8" stroke="none"/><circle cx="78" cy="44.5" r="7.4" fill="#0a1418" fill-opacity=".85"/><circle cx="78" cy="44.5" r="5.9" stroke-width="1.4"/><path d="M78 44.5 L78.0 38.9" stroke-width="1.3"/><path d="M78 44.5 L83.3 42.8" stroke-width="1.3"/><path d="M78 44.5 L81.3 49.0" stroke-width="1.3"/><path d="M78 44.5 L74.7 49.0" stroke-width="1.3"/><path d="M78 44.5 L72.7 42.8" stroke-width="1.3"/><circle cx="78" cy="44.5" r="1.4" fill="#5ff2d6" stroke="none"/>
+    <path d="M84.5 27.2 l6.4 1.4" stroke="#ff8a8a"/></svg><span class="dock-lab">后备箱</span><span class="dock-state"><i class="dock-dot"></i><span class="dock-state-txt">待确认</span></span></button><button class="dock-btn" id="dockChargeBtn" data-cmd="打开充电口（敏感操作，请先确认）" data-action='charge-port-open' data-dock-state="unknown"><svg width="68" height="38" viewBox="0 0 100 56" fill="none" stroke="#9fe8da" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" style="filter:drop-shadow(0 0 5px rgba(63,224,192,.35))"><defs><linearGradient id="audock2" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#7df0d4"/><stop offset=".55" stop-color="#3fe0c0"/>
+<stop offset="1" stop-color="#2fc4e8"/></linearGradient></defs>
+    <path d="M61 16.5 a14.5 14.5 0 1 0 3.4 9.4" stroke="url(#audock2)"/>
+    <path d="M58.5 12.8 a17.5 17.5 0 0 1 8.5 5.5" stroke="url(#audock2)"/>
+    <path d="M53 18.5 L42.8 30.5 h6.2 L46 39.5 L56.8 27 h-6.2 Z"
+          fill="url(#audock2)" stroke="none"/></svg><span class="dock-lab">充电口</span><span class="dock-state"><i class="dock-dot"></i><span class="dock-state-txt">待确认</span></span></button><button class="dock-btn" id="dockDoorBtn" data-cmd="弹开左前车门（敏感操作，请先确认）" data-action='door-open:{"door":1}' data-dock-state="unknown"><svg width="68" height="38" viewBox="0 0 100 56" fill="none" stroke="#9fe8da" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" style="filter:drop-shadow(0 0 5px rgba(63,224,192,.35))"><defs><linearGradient id="audock3" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#7df0d4"/><stop offset=".55" stop-color="#3fe0c0"/>
+<stop offset="1" stop-color="#2fc4e8"/></linearGradient></defs>
+    <path d="M4.5 37 Q16 33 29 30 Q37 19.5 45 14.2 Q49 11.9 53 11.8 Q59 12 65 14.2 Q79 19.8 87.5 24.3 Q91 26.2 91.5 29.5 L91.5 40.5 Q91.5 43.8 88 44.5" stroke-opacity=".45"/><path d="M5 36.5 Q3.6 40.5 5 44.5" stroke-opacity=".45"/><path d="M5 44.5 H10.5 M29.5 44.5 H68.5 M87.5 44.5 H88" stroke-opacity=".45"/><path d="M10.5 44.5 a9.5 9.5 0 0 1 19 0 M68.5 44.5 a9.5 9.5 0 0 1 19 0" stroke-opacity=".45"/><path d="M32.5 28.8 Q39 20.2 46 15.8 Q49 14.3 53 14.3 Q58.5 14.5 63 16.4 Q72 20.4 78.5 24.2 Q65 26.8 50 27.6 Q39 28.2 32.5 28.8 Z" fill="#37d5e8" fill-opacity=".14" stroke="none"/><path d="M32.5 28.8 Q39 20.2 46 15.8 Q49 14.3 53 14.3 Q58.5 14.5 63 16.4 Q72 20.4 78.5 24.2 Q65 26.8 50 27.6 Q39 28.2 32.5 28.8 Z" stroke-opacity=".45"/><path d="M54.5 14.4 L55 27.4" stroke-width="1.3" stroke-opacity=".55"/><path d="M31 37.5 Q55 34.6 84 31.8" stroke-width="1.2" stroke-opacity=".4"/><path d="M45 30.4 h4.2 M62 29.6 h4.2" stroke-width="1.6" stroke-opacity=".45"/><path d="M41 25.8 q-3.4-.6-4.6 1.2 q-.8 1.6 1 2.2 l3.8.4" stroke-width="1.5" stroke-opacity=".45"/>
+    <circle cx="20" cy="44.5" r="7.4" fill="#0a1418" fill-opacity=".85"/><circle cx="20" cy="44.5" r="5.9" stroke-width="1.4"/><path d="M20 44.5 L20.0 38.9" stroke-width="1.3"/><path d="M20 44.5 L25.3 42.8" stroke-width="1.3"/><path d="M20 44.5 L23.3 49.0" stroke-width="1.3"/><path d="M20 44.5 L16.7 49.0" stroke-width="1.3"/><path d="M20 44.5 L14.7 42.8" stroke-width="1.3"/><circle cx="20" cy="44.5" r="1.4" fill="#8fd8c8" stroke="none"/><circle cx="78" cy="44.5" r="7.4" fill="#0a1418" fill-opacity=".85"/><circle cx="78" cy="44.5" r="5.9" stroke-width="1.4"/><path d="M78 44.5 L78.0 38.9" stroke-width="1.3"/><path d="M78 44.5 L83.3 42.8" stroke-width="1.3"/><path d="M78 44.5 L81.3 49.0" stroke-width="1.3"/><path d="M78 44.5 L74.7 49.0" stroke-width="1.3"/><path d="M78 44.5 L72.7 42.8" stroke-width="1.3"/><circle cx="78" cy="44.5" r="1.4" fill="#8fd8c8" stroke="none"/>
+    <path d="M5.2 35.4 l7.5-1.6" stroke="#dffcf2" stroke-opacity=".7"/>
+    <path d="M56.5 16.5 L58.5 44.5 L62 44.5 L59.8 17.2 Z" fill="#5ff2d6" fill-opacity=".16" stroke="none"/>
+    <path d="M39.5 44.5 L41 17.5 Q41.3 15.4 43.6 15.1 L51.5 14.9 Q53.4 14.9 53.8 16.8 L55.6 44.5 Z"
+          fill="rgba(16,40,48,.96)" stroke="url(#audock3)"/>
+    <path d="M43.6 27.2 l.9-8 q.3-1.5 1.9-1.6 l4.6-.1 q1.5 0 1.8 1.5 l.8 7.9 Z"
+          fill="#37d5e8" fill-opacity=".32" stroke="url(#audock3)" stroke-width="1.5"/>
+    <path d="M49.5 30.8 h4.2" stroke="#a8f5e2"/>
+    <path d="M61 51.2 a18 18 0 0 0 11.5-6.4" stroke="#5ff2d6" stroke-width="1.7" stroke-dasharray="3 3.4"/></svg><span class="dock-lab">车门</span><span class="dock-state"><i class="dock-dot"></i><span class="dock-state-txt">待确认</span></span></button></div>
 </header>
 
 <section>
@@ -7966,7 +8045,7 @@ body.internal nav.tabbar a.update-glow .ic{animation-play-state:paused!important
 const toast=document.getElementById('toast');let toastTimer;
 function showToast(msg,raw){if(raw)toast.setAttribute('data-no-i18n','1');else toast.removeAttribute('data-no-i18n');toast.textContent=msg;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),2600)}
 // 按钮直接执行：有访问码时调服务器 /api/command；没填访问码或查询类按钮仍复制一句话。
-const SENSITIVE_ACTIONS=new Set(['unlock','frunk','trunk','valet-on','valet-off','pin-to-drive-on','pin-to-drive-off','valet-pin-reset','pin-to-drive-reset','remote-start','door-open','homelink','speed-limit-on','speed-limit-off','speed-limit-clear-pin','speed-limit-set','software-update-install','sentry-off','windows-vent','guest-mode-on','guest-mode-off','storage-mode','sleep-mode','heat-mode']);
+const SENSITIVE_ACTIONS=new Set(['unlock','frunk','trunk','valet-on','valet-off','pin-to-drive-on','pin-to-drive-off','valet-pin-reset','pin-to-drive-reset','remote-start','door-open','homelink','speed-limit-on','speed-limit-off','speed-limit-clear-pin','speed-limit-set','software-update-install','charge-port-open','charge-port-close','sentry-off','windows-vent','guest-mode-on','guest-mode-off','storage-mode','sleep-mode','heat-mode']);
 function getDataConfigSafe(){
   try{
     const parsed=JSON.parse(localStorage.getItem('tehappy-data-config-v1')||'null');
@@ -19214,7 +19293,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
 })();
 </script>
 <script id="internal-ui-v507-js">
-/* 内部版 v540：全状态动画（加热/制冷/充电/锁车/唤醒/睡眠/开盖/除雾/低电量/更新，警告短文字 7 语言）；v539：哨兵保护动画（地面保护圈+真实摄像头点位+覆盖扇区+开场扫描后慢呼吸，状态联动）；v538：横幅重复叠加修复（繁体译文让简体检查失效）；v537：首页 A 版卡片（哨兵卡换总里程+整行四轮胎压）；v536：状态点亮繁体归一（已鎖車/開/關照常点亮）；v534：副驾驶黑屏修复（字典报错/整页误藏/启动自修复）；v533 预约深链改回主页（v532 网络正常再试 tesla://service 仍落主页，确认不能直达，改回 tesla://）；v528 快捷自适应（可见几个铺满几个，副驾驶 4 个不再空右边）；模式合并出行（舒适并入出行+出行内分车内舒适/旅途停放）；分类版自查修正（分类全摊开不切字+锚点不被分类条遮+保养标题归位）；分类导航（底栏恢复导航 6 页+每页分类条，只看一类不再长滚）；暖光自查修正（低透明羽化按真实玻璃轮廓）；地址联想下拉不透明；哨兵按键状态同步（命令后确认读数）；接入英雄区+寻车雷达+行程卡片；3D 光影+充电 3D 展示；首页=Sam截图版式；真分页（首页滚不到控制页）；只搬 DOM/加显示层，不碰命令与确认逻辑 */
+/* 内部版 v541：首页 C7 操作栏（前备箱/后备箱/充电口开-关/车门，敏感逐次确认，真实状态点，副驾驶权限隐藏）；v540：全状态动画（加热/制冷/充电/锁车/唤醒/睡眠/开盖/除雾/低电量/更新，警告短文字 7 语言）；v539：哨兵保护动画（地面保护圈+真实摄像头点位+覆盖扇区+开场扫描后慢呼吸，状态联动）；v538：横幅重复叠加修复（繁体译文让简体检查失效）；v537：首页 A 版卡片（哨兵卡换总里程+整行四轮胎压）；v536：状态点亮繁体归一（已鎖車/開/關照常点亮）；v534：副驾驶黑屏修复（字典报错/整页误藏/启动自修复）；v533 预约深链改回主页（v532 网络正常再试 tesla://service 仍落主页，确认不能直达，改回 tesla://）；v528 快捷自适应（可见几个铺满几个，副驾驶 4 个不再空右边）；模式合并出行（舒适并入出行+出行内分车内舒适/旅途停放）；分类版自查修正（分类全摊开不切字+锚点不被分类条遮+保养标题归位）；分类导航（底栏恢复导航 6 页+每页分类条，只看一类不再长滚）；暖光自查修正（低透明羽化按真实玻璃轮廓）；地址联想下拉不透明；哨兵按键状态同步（命令后确认读数）；接入英雄区+寻车雷达+行程卡片；3D 光影+充电 3D 展示；首页=Sam截图版式；真分页（首页滚不到控制页）；只搬 DOM/加显示层，不碰命令与确认逻辑 */
 (function(){try{
  document.body.classList.add('internal');
  var hero=document.getElementById('home'),control=document.getElementById('control');
@@ -19403,7 +19482,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
  }
  /* 内部标记+提示条移第二页，首页干净 */
  var badge=document.createElement('div');badge.className='internal-badge';
- badge.textContent='内部版 v540 · 全状态动画测试 · 不影响正式版';
+ badge.textContent='内部版 v541 · 首页操作栏测试 · 不影响正式版';
  var sos=document.getElementById('sosBtn');
  var anchor=sos||control.firstChild;
  control.insertBefore(badge,anchor);
@@ -19903,6 +19982,37 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
    if(warnText){var warnStr=warnParts.join(' · ');
      if(warnText.getAttribute('data-zh')!==warnStr){
        warnText.setAttribute('data-zh',warnStr);warnText.textContent=warnStr;}}
+    /* v541 操作栏真实状态：只读 __lastStatus 现有字段；睡着/旧数据/未知
+       显示待确认不误报开/关；充电口按真实开/关切换开/关命令（一条）。 */
+    (function(){
+      function setDock(id,val){
+        var b=document.getElementById(id);if(!b)return;
+        var st=(staleData||typeof val!=='boolean')?'unknown':(val?'open':'closed');
+        if(b.getAttribute('data-dock-state')!==st)b.setAttribute('data-dock-state',st);
+        var t=b.querySelector('.dock-state-txt');
+        var want=st==='open'?'开着':st==='closed'?'关着':'待确认';
+        if(t&&t.getAttribute('data-zh')!==want){t.setAttribute('data-zh',want);t.textContent=want;}
+      }
+      setDock('dockFrunkBtn',ldoors.frunk);
+      setDock('dockTrunkBtn',ldoors.trunk);
+      var anyDoor=null;
+      ['front_left','front_right','rear_left','rear_right'].forEach(function(k){
+        if(ldoors[k]===true)anyDoor=true;
+        else if(ldoors[k]===false&&anyDoor!==true)anyDoor=false;});
+      setDock('dockDoorBtn',anyDoor);
+      setDock('dockChargeBtn',lchg.port_door_open);
+      var cb=document.getElementById('dockChargeBtn');
+      if(cb&&!staleData&&typeof lchg.port_door_open==='boolean'){
+        var wantAction=lchg.port_door_open?'charge-port-close':'charge-port-open';
+        if(cb.getAttribute('data-action')!==wantAction){
+          cb.setAttribute('data-action',wantAction);
+          cb.setAttribute('data-cmd',(lchg.port_door_open?'关闭充电口':'打开充电口')+'（敏感操作，请先确认）');
+          /* 副驾驶权限按新命令重新隐藏/显示，不新开权限 */
+          if(window.__myRole==='member'&&typeof applyCoDriverVisibility==='function')
+            applyCoDriverVisibility(window.__myRole,window.__coDriverPerms);
+        }
+      }
+    })();
    var heroAnimHeat=heatNow,heroAnimCool=coolNow,heroAnimDefog=defogNow;
    /* 软件更新温和发光：只读现有更新状态文字 */
    var updNow=/有新版本|新版已推送/.test(ntxt('softwareUpdateState')+' '+ntxt('internalFsdSub'));
