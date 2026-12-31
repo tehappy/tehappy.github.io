@@ -5735,8 +5735,8 @@ DICT["David Moss @DavidMossAI（X · 2026-12-27）：两天市区驾驶逾 6 小
     setPref:setPref,translateText:translateText,toHant:toHant,phoneLang:phoneLang,dict:DICT};
 })();
 </script>
-<style id="internal-ui-v508">
-/* TeHappy 内部版 v508 新UI层（2026-12-30 自查修复）
+<style id="internal-ui-v509">
+/* TeHappy 内部版 v509 新UI层（2026-12-30 自查修复）
    只改外观：首页定版方向（SOS 移到控制页顶部）+ 控制页原生分组列表 + 车轻微浮动。
    不改任何命令/确认/自动化逻辑。公开/App Store版不含此层。 */
 body.internal{--panel:#16181c;--bg:#050506;--surface:#16181c;--surface2:#1e2126;--ink:#f5f5f7;--muted:#9a9aa3;--line:rgba(255,255,255,.09);--shadow:0 18px 44px rgba(0,0,0,.5);background:radial-gradient(120% 40% at 50% 0%,#1a1d22 0%,#050506 55%);color:var(--ink)}
@@ -5979,6 +5979,21 @@ body.internal section>.panel:last-child,body.internal .wrap>.panel{margin-bottom
 html:has(body.internal){scroll-padding-bottom:calc(env(safe-area-inset-bottom) + 92px)}
 body.internal #moreMenu{bottom:calc(env(safe-area-inset-bottom) + 88px)!important;max-height:calc(100dvh - 132px - env(safe-area-inset-bottom))!important}
 body.internal #toast{bottom:calc(env(safe-area-inset-bottom) + 88px)}
+
+/* v509 底栏贴底（2026-12-30 Sam：下面这个导航栏可以贴着底下吗）：
+   悬浮胶囊（离底 18px+安全区、左右各留 16px）改原生贴底全宽底栏：
+   left/right/bottom 全 0、方角、只留顶边发丝线，安全区收进底栏内部
+   padding-bottom，图标文字不压 Home 条。底栏总高=58px+安全区，
+   页面底部留白随之从安全区+92px 减到安全区+74px（58 底栏+16 间隙），
+   滚到底最后一项与底栏顶仍留 16px，不遮挡也不多留空。
+   更多菜单/提示条 bottom 安全区+70px（底栏顶+12px）。只改内部显示层。 */
+body.internal nav.tabbar{left:0;right:0;bottom:0;border:0;border-top:1px solid rgba(255,255,255,.13);border-radius:0;background:rgba(24,24,28,.90);box-shadow:0 -12px 32px rgba(0,0,0,.45);padding-bottom:env(safe-area-inset-bottom)}
+body.internal nav.tabbar .inner{max-width:none}
+body.internal .wrap{padding-bottom:calc(env(safe-area-inset-bottom) + 74px)}
+@media(max-width:375px){body.internal .wrap{padding-bottom:calc(env(safe-area-inset-bottom) + 74px)}}
+html:has(body.internal){scroll-padding-bottom:calc(env(safe-area-inset-bottom) + 74px)}
+body.internal #moreMenu{bottom:calc(env(safe-area-inset-bottom) + 70px)!important;max-height:calc(100dvh - 114px - env(safe-area-inset-bottom))!important}
+body.internal #toast{bottom:calc(env(safe-area-inset-bottom) + 70px)}
 </style>
 </head>
 <body>
@@ -18647,7 +18662,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
  hero.insertBefore(brand,hero.firstChild);
  /* 内部标记+提示条移第二页，首页干净 */
  var badge=document.createElement('div');badge.className='internal-badge';
- badge.textContent='内部版 v507 · 新 UI 测试 · 不影响正式版';
+ badge.textContent='内部版 v509 · 新 UI 测试 · 不影响正式版';
  var sos=document.getElementById('sosBtn');
  var anchor=sos||control.firstChild;
  control.insertBefore(badge,anchor);
