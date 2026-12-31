@@ -5735,8 +5735,8 @@ DICT["David Moss @DavidMossAI（X · 2026-12-27）：两天市区驾驶逾 6 小
     setPref:setPref,translateText:translateText,toHant:toHant,phoneLang:phoneLang,dict:DICT};
 })();
 </script>
-<style id="internal-ui-v506">
-/* TeHappy 内部版 v506 新UI层（2026-12-30 自查修复）
+<style id="internal-ui-v508">
+/* TeHappy 内部版 v508 新UI层（2026-12-30 自查修复）
    只改外观：首页定版方向（SOS 移到控制页顶部）+ 控制页原生分组列表 + 车轻微浮动。
    不改任何命令/确认/自动化逻辑。公开/App Store版不含此层。 */
 body.internal{--panel:#16181c;--bg:#050506;--surface:#16181c;--surface2:#1e2126;--ink:#f5f5f7;--muted:#9a9aa3;--line:rgba(255,255,255,.09);--shadow:0 18px 44px rgba(0,0,0,.5);background:radial-gradient(120% 40% at 50% 0%,#1a1d22 0%,#050506 55%);color:var(--ink)}
@@ -5963,6 +5963,22 @@ body.internal .hero .pill .dot{display:none}
 body.internal nav.tabbar a.on{color:#8e8e96}
 body.internal nav.tabbar a.internal-on{color:#fff}
 
+/* v508 底部空间/底栏遮挡修复（2026-12-30 Sam：所有页面底部有空间）：
+   根源是 v505 把 wrap 底部留白写死 96px（360px 102px），丢了原版的
+   env(safe-area-inset-bottom)；悬浮底栏高 58px、离底 18px+安全区，
+   iPhone 安全区 34px 时底栏顶距屏底 110px，滚到底最后一截被压住
+   约 14px（首页 FSD 卡、更多页页脚实测），控制/充电只剩 3-4px。
+   留白改回含安全区：18(离底)+58(底栏高)+16(间隙)=92px+安全区，
+   所有页滚到底最后一项与底栏之间统一留 16px，不再遮挡、也不多留空。
+   各 section 最后一块面板的下边距归零（原 18px 会叠加成 34px 空档），
+   板块之间仍靠 section 上边距分隔。更多菜单/提示条抬到
+   安全区+88px，完整避开底栏顶（安全区+76px）。只改内部显示层。 */
+body.internal .wrap{padding-bottom:calc(env(safe-area-inset-bottom) + 92px)}
+@media(max-width:375px){body.internal .wrap{padding-bottom:calc(env(safe-area-inset-bottom) + 92px)}}
+body.internal section>.panel:last-child,body.internal .wrap>.panel{margin-bottom:0}
+html:has(body.internal){scroll-padding-bottom:calc(env(safe-area-inset-bottom) + 92px)}
+body.internal #moreMenu{bottom:calc(env(safe-area-inset-bottom) + 88px)!important;max-height:calc(100dvh - 132px - env(safe-area-inset-bottom))!important}
+body.internal #toast{bottom:calc(env(safe-area-inset-bottom) + 88px)}
 </style>
 </head>
 <body>
@@ -18618,8 +18634,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
   }catch(e){}
 })();
 </script>
-<script id="internal-ui-v506-js">
-/* 内部版 v506：首页=Sam截图版式；真分页（首页滚不到控制页）；只搬 DOM/加显示层，不碰命令与确认逻辑 */
+<script id="internal-ui-v507-js">
+/* 内部版 v507：首页=Sam截图版式；真分页（首页滚不到控制页）；只搬 DOM/加显示层，不碰命令与确认逻辑 */
 (function(){try{
  document.body.classList.add('internal');
  var hero=document.getElementById('home'),control=document.getElementById('control');
@@ -18631,7 +18647,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
  hero.insertBefore(brand,hero.firstChild);
  /* 内部标记+提示条移第二页，首页干净 */
  var badge=document.createElement('div');badge.className='internal-badge';
- badge.textContent='内部版 v506 · 新 UI 测试 · 不影响正式版';
+ badge.textContent='内部版 v507 · 新 UI 测试 · 不影响正式版';
  var sos=document.getElementById('sosBtn');
  var anchor=sos||control.firstChild;
  control.insertBefore(badge,anchor);
@@ -18774,6 +18790,29 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
       var want=sleepState==='开'?'车辆休眠中 · 省电开':'车辆睡眠中';
       if(nodes[nodes.length-1].textContent!==want)nodes[nodes.length-1].textContent=want;
     }
+  }
+  /* v507 锁车防误报（Sam 2026-12-30：睡着时 app 写没锁车吓坏人，
+     官方却显示已锁）：睡着/最后一次数据时锁状态是睡前最后记录，车可能
+     在记录之后自动落锁才睡（离车自动落锁），旧记录「未锁」不能当现状
+     断言。改中性「待确认」+说明可能已自动落锁，点唤醒确认；醒着实时
+     数据未锁照常显示「未锁车」，不掩盖真实未锁。 */
+  var staleLock=asleep||/最后一次数据/.test(pill?pill.textContent:'')
+    ||/最后一次数据/.test(txt('statusModeLabel'));
+  if(staleLock){
+    ['quickLockState','heroLock'].forEach(function(id){
+      var e=document.getElementById(id);
+      if(e&&e.textContent.trim()==='未锁车')e.textContent='待确认';});
+    var lb=document.getElementById('lockBodyState');
+    if(lb&&lb.textContent.indexOf('未锁车')>=0)
+      lb.textContent=lb.textContent.replace('未锁车','最后记录未锁（睡着后可能已自动落锁，点「唤醒」确认）');
+    ['climateChargeState','cardLocationNote'].forEach(function(id){
+      var e=document.getElementById(id);if(!e)return;
+      (function walk(n){[].forEach.call(n.childNodes,function(c){
+        if(c.nodeType===3&&c.textContent.indexOf('未锁车')>=0)
+          c.textContent=c.textContent.replace(/未锁车/g,'锁车待确认');
+        else if(c.nodeType===1)walk(c);});})(e);});
+    document.querySelectorAll('[data-action="unlock"]').forEach(function(b){
+      b.classList.remove('primary');});
   }
   var noticeText=document.getElementById('dataNoticeText');
   if(noticeText&&asleep&&sleepState==='关'){

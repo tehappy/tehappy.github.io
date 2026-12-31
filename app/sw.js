@@ -1,4 +1,4 @@
-const CACHE = 'tehappy-internal-v506-paged-home';
+const CACHE = 'tehappy-internal-v508-bottom-clearance';
 const ASSETS = ['./', 'index.html', 'manifest.webmanifest','car-studio.jpg', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()).catch(() => self.skipWaiting()));
