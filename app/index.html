@@ -6255,6 +6255,29 @@ body.internal .hero[data-state="climate"] .internal-scan{background:linear-gradi
  box-shadow:0 8px 22px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08);pointer-events:none}
 .internal-climate-chip svg{width:15px;height:15px;fill:none;stroke:#ffb066;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 5px rgba(255,160,80,.7))}
 body.internal .hero[data-state="climate"] .internal-climate-chip{display:inline-flex}
+
+/* ---------- v526 分类版自查修正（Sam 2026-12-30 21:51：再自己查一查分类问题） ----------
+   自查 v525 问题：分类条横滑时右侧标签被切一半、More 11 类大半藏起来像项目又没了；
+   标题与底栏/内容标题重复、分类条高达 98px；锚点跳转标题被粘性分类条遮住。
+   改分类全部摊开成网格（一眼看全、不切字），去掉重复标题；More 三行分类不粘性，
+   免得长滚时占屏。只改显示层，不碰命令/确认/自动化。 */
+body.internal .internal-cat-off{display:none!important}
+body.internal .internal-catbar{position:sticky;top:6px;z-index:60;margin:2px 0 14px;padding:8px;
+ border-radius:16px;background:rgba(13,18,26,.90);border:1px solid rgba(130,200,255,.20);
+ box-shadow:0 14px 34px rgba(0,0,0,.50),inset 0 1px 0 rgba(255,255,255,.07);
+ backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4)}
+body.internal .internal-catbar[data-page="more"]{position:relative;top:auto}
+body.internal .internal-chips{display:grid;gap:6px}
+body.internal .internal-catbar[data-page="depart"] .internal-chips{grid-template-columns:repeat(4,1fr)}
+body.internal .internal-catbar[data-page="control"] .internal-chips{grid-template-columns:repeat(3,1fr)}
+body.internal .internal-catbar[data-page="charging"] .internal-chips{grid-template-columns:repeat(5,1fr)}
+body.internal .internal-catbar[data-page="more"] .internal-chips{grid-template-columns:repeat(4,1fr)}
+body.internal .internal-chip{min-width:0;min-height:36px;padding:7px 3px;border-radius:11px;cursor:pointer;
+ background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.13);
+ color:#aeb9c6;font-size:13.5px;font-weight:650;line-height:1.15;white-space:nowrap;text-align:center}
+body.internal .internal-chip.on{color:#06121a;background:var(--glow,#35e0ff);border-color:transparent;
+ box-shadow:0 0 16px color-mix(in srgb,var(--glow,#35e0ff) 55%,transparent)}
+body.internal nav.tabbar a{font-size:11px}
 </style>
 </head>
 <body>
@@ -18911,7 +18934,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
 })();
 </script>
 <script id="internal-ui-v507-js">
-/* 内部版 v524：暖光自查修正（低透明羽化按真实玻璃轮廓）；地址联想下拉不透明；哨兵按键状态同步（命令后确认读数）；接入英雄区+寻车雷达+行程卡片；3D 光影+充电 3D 展示；首页=Sam截图版式；真分页（首页滚不到控制页）；只搬 DOM/加显示层，不碰命令与确认逻辑 */
+/* 内部版 v526：分类版自查修正（分类全摊开不切字+锚点不被分类条遮+保养标题归位）；分类导航（底栏恢复导航 6 页+每页分类条，只看一类不再长滚）；暖光自查修正（低透明羽化按真实玻璃轮廓）；地址联想下拉不透明；哨兵按键状态同步（命令后确认读数）；接入英雄区+寻车雷达+行程卡片；3D 光影+充电 3D 展示；首页=Sam截图版式；真分页（首页滚不到控制页）；只搬 DOM/加显示层，不碰命令与确认逻辑 */
 (function(){try{
  document.body.classList.add('internal');
  var hero=document.getElementById('home'),control=document.getElementById('control');
@@ -19033,7 +19056,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
  }
  /* 内部标记+提示条移第二页，首页干净 */
  var badge=document.createElement('div');badge.className='internal-badge';
- badge.textContent='内部版 v524 · 暖光自查修正测试 · 不影响正式版';
+ badge.textContent='内部版 v526 · 分类导航测试 · 不影响正式版';
  var sos=document.getElementById('sosBtn');
  var anchor=sos||control.firstChild;
  control.insertBefore(badge,anchor);
@@ -19066,9 +19089,9 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
   var sp=document.createElement('span');sp.className='qic';
   sp.innerHTML=p[1]?'<svg><use href="#'+p[1]+'"/></svg>':'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.5V12l3 2"/></svg>';
   b.insertBefore(sp,b.firstChild);});
- /* 底栏 5 个：首页/控制/充电/家人/更多（其余入口内容仍在页面内滚动可达） */
+ /* 底栏 6 个：首页/导航/控制/充电/家人/更多（v525 恢复导航，Sam 2026-12-30 21:46 指出导航行不见了） */
  var tabs={};document.querySelectorAll('nav.tabbar a[data-tab]').forEach(function(a){tabs[a.getAttribute('data-tab')]=a;});
- ['depart','sentry','safety','modes'].forEach(function(k){if(tabs[k])tabs[k].style.display='none';});
+ ['sentry','safety','modes'].forEach(function(k){if(tabs[k])tabs[k].style.display='none';});
  function setIcon(a,icon,label){if(!a)return;var use=a.querySelector('use');if(use)use.setAttribute('href','#'+icon);
   a.childNodes.forEach(function(c){if(c.nodeType===3)c.textContent=label;});}
  setIcon(tabs.control,'i-steer','控制');setIcon(tabs.charging,'i-zap','充电');
@@ -19100,6 +19123,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
  var schedulePanel=chargingSec?chargingSec.nextElementSibling:null;
  function pageForChild(el){
    if(!el)return null;
+   if(el.dataset&&el.dataset.internalPage)return el.dataset.internalPage;
+   if(el.id==='internalNavPage')return 'depart';
    if(el===hero||el.id==='firstConnectTop')return 'home';
    if(el===control)return 'control';
    if(el===chargingSec||el===schedulePanel)return 'charging';
@@ -19112,7 +19137,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
    while(n&&n.parentElement!==wrap)n=n.parentElement;
    return n?pageForChild(n):null;
  }
- var tabEls={home:tabs.home,control:tabs.control,charging:tabs.charging,family:fam,more:tabs.more};
+ var tabEls={home:tabs.home,depart:tabs.depart,control:tabs.control,charging:tabs.charging,family:fam,more:tabs.more};
  function showPage(page,toTop){
    currentPage=page;
    if(wrap)[].forEach.call(wrap.children,function(el){
@@ -19125,7 +19150,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
    if(toTop)window.scrollTo(0,0);
  }
  window.__tehappyInternalShowPage=showPage;Object.defineProperty(window,'__tehappyInternalPage',{get:function(){return currentPage;}});
- ['home','control','charging','family'].forEach(function(k){
+ ['home','depart','control','charging','family'].forEach(function(k){
    if(tabEls[k])tabEls[k].addEventListener('click',function(e){
      e.preventDefault();showPage(k,true);
    });
@@ -19148,6 +19173,136 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
    if(pg&&pg!==currentPage)showPage(pg,false);
    return origScrollIntoView.call(this,opts);
  };
+
+ /* v525 分类导航（Sam 2026-12-30 21:46：首页好，其他页太长，做多几个分类，
+    不要长主页拖落去的感觉；导航那行好像没了，检查之前项目有没有被取消分类）。
+    检查结论：项目一个没删——原 8 底栏（首页/导航/控制/充电/哨兵/安全/模式/更多）
+    在内部版被合并成 5 页，导航「出发」埋进控制页、哨兵/安全/模式埋进更多页，
+    所以控制页约 11 屏、更多页约 25 屏。修法只改显示层：底栏恢复导航成 6 页，
+    每页顶部加分类条，一次只显示一类；锚点/程序跳转自动切到目标分类。
+    不删不改任何命令/确认/自动化，SOS 仍在控制页顶部常显。 */
+ var catGroups={},catState={};
+ function catGroup(page,cat,els){(els||[]).forEach(function(el){if(!el)return;
+   el.dataset.internalCat=cat;el.dataset.internalCatPage=page;
+   catGroups[page]=catGroups[page]||{};(catGroups[page][cat]=catGroups[page][cat]||[]).push(el);});}
+ function setCat(page,cat){catState[page]=cat;var g=catGroups[page]||{};
+   Object.keys(g).forEach(function(k){g[k].forEach(function(el){
+     el.classList.toggle('internal-cat-off',k!==cat);});});
+   document.querySelectorAll('.internal-catbar[data-page="'+page+'"] .internal-chip')
+     .forEach(function(ch){ch.classList.toggle('on',ch.dataset.cat===cat);});
+   /* v526 锚点标题不被粘性分类条遮住：按页给滚动留白（More 分类条不粘性） */
+   var pad={depart:72,control:112,charging:72,more:18}[page];
+   if(pad)document.documentElement.style.scrollPaddingTop=pad+'px';}
+ function makeCatBar(page,title,cats){
+   var bar=document.createElement('div');bar.className='internal-catbar';
+   bar.dataset.page=page;bar.dataset.internalPage=page;
+   bar.setAttribute('aria-label',title+'分类');
+   bar.innerHTML='<div class="internal-chips">'
+     +cats.map(function(c){var full=Array.isArray(c)?c[0]:c,short=Array.isArray(c)?c[1]:c;
+       return '<button type="button" class="internal-chip" data-cat="'+full+'" aria-label="'+full+'" title="'+full+'">'+short+'</button>';}).join('')
+     +'</div>';
+   bar.querySelectorAll('.internal-chip').forEach(function(ch){
+     ch.addEventListener('click',function(){setCat(page,ch.dataset.cat);window.scrollTo(0,0);});});
+   return bar;}
+ function headChild(container,tag,text){if(!container)return null;
+   return [].find.call(container.children,function(c){
+     var h=c.querySelector?c.querySelector(tag):null;
+     return h&&h.textContent.trim()===text;})||null;}
+ function byId(id){return document.getElementById(id);}
+ var recordsSec=byId('records');
+ /* 导航页：出发（原控制页内）+ 寻车 + 附近充电 + 自驾游（原更多页内）搬过来 */
+ var navPage=document.createElement('section');navPage.id='internalNavPage';
+ if(wrap&&control)wrap.insertBefore(navPage,control);
+ var departSec=byId('depart');
+ var findHead=byId('findcar'),findPanel=byId('findCarPanel');
+ var nearPanel=byId('nearbyScPanel');
+ var nearHead=nearPanel?nearPanel.previousElementSibling:null;
+ var roadHead=byId('roadtrip'),roadPanel=byId('roadtripPanel');
+ [departSec,findHead,findPanel,nearHead,nearPanel,roadHead,roadPanel]
+   .forEach(function(el){if(el)navPage.appendChild(el);});
+ navPage.insertBefore(makeCatBar('depart','导航',[['出发导航','出发'],'寻车','附近充电','自驾游']),navPage.firstChild);
+ catGroup('depart','出发导航',[departSec]);
+ catGroup('depart','寻车',[findHead,findPanel]);
+ catGroup('depart','附近充电',[nearHead,nearPanel]);
+ catGroup('depart','自驾游',[roadHead,roadPanel]);
+ /* 控制页分类（SOS/标记/提示条常显，不分组） */
+ var dashSec=headChild(control,'h2','驾驶仪表盘'),statusSec=headChild(control,'h2','车辆状态');
+ var climatePanel=headChild(control,'h3','空调与充电'),lockPanel=headChild(control,'h3','锁车与车身');
+ var morePanel=headChild(control,'h3','更多控制'),settingsPanel=headChild(control,'h3','车辆设置');
+ var seatHead=headChild(control,'h2','座椅与小控制');
+ var miniGrid=control?control.querySelector('.mini-grid'):null;
+ var defrost=headChild(control,'h3','前挡风玻璃除雾');
+ var controlHead=control?control.querySelector('.sec-head'):null;
+ if(control)control.insertBefore(makeCatBar('control','控制',
+   ['常用','空调座椅','更多控制','车辆设置','仪表盘','车辆状态']),control.firstChild);
+ catGroup('control','常用',[controlHead,climatePanel,lockPanel]);
+ catGroup('control','空调座椅',[seatHead,miniGrid,defrost]);
+ catGroup('control','更多控制',[morePanel]);
+ catGroup('control','车辆设置',[settingsPanel]);
+ catGroup('control','仪表盘',[dashSec]);
+ catGroup('control','车辆状态',[statusSec]);
+ /* 充电页分类 */
+ if(chargingSec){
+   var chHead=byId('charging'),chargeCardEl=byId('chargeBigCard');
+   var recPanel=headChild(chargingSec,'h3','充电记录与费用');
+   var drainPanel=headChild(chargingSec,'h3','停放掉电');
+   var maintHead=byId('maintenance');
+   var battPanel=headChild(chargingSec,'h3','电池健康');
+   var maintPanel=headChild(chargingSec,'h3','保养');
+   chargingSec.insertBefore(makeCatBar('charging','充电',
+     ['充电',['排班预热','排班'],['记录费用','记录'],['电池健康','电池'],'保养']),chargingSec.firstChild);
+   catGroup('charging','充电',[chHead,chargeCardEl]);
+   catGroup('charging','排班预热',[schedulePanel]);
+   catGroup('charging','记录费用',[recPanel,drainPanel]);
+   /* v526 自查：「保养」大标题原归电池健康类，点电池健康先看到保养字样易混；
+      大标题归保养类，电池健康只显示电池健康面板 */
+   catGroup('charging','电池健康',[battPanel]);
+   catGroup('charging','保养',[maintHead,maintPanel]);
+ }
+ /* 更多页分类：哨兵/安全/模式三组/行车媒体/生活服务/账号数据 */
+ var sentrySec=byId('sentry');
+ if(wrap&&sentrySec)wrap.insertBefore(makeCatBar('more','更多',
+   ['哨兵','安全',['急救资料','急救'],['舒适模式','舒适'],['天气模式','天气'],['出行模式','出行'],['行车媒体','行车'],['二手保险','二手'],['星链音效','星链'],'自动化',['账号订阅','账号']]),sentrySec);
+ catGroup('more','哨兵',[sentrySec,byId('more'),
+   byId('more')?byId('more').nextElementSibling:null]);
+ catGroup('more','安全',['safety','alertSettingsPanel','ownerAdminPanel'].map(byId).concat([
+   headChild(recordsSec,'h3','对外借车与 PIN 驾驶')]));
+ catGroup('more','急救资料',['emergencyProfilePanel','sosRecordsPanel'].map(byId));
+ catGroup('more','舒适模式',['modes','ecodrive','ecodrive2','goddess','rearwarm','freshair'].map(byId));
+ catGroup('more','天气模式',['parkprotect','snow','rain','fog','heat'].map(byId));
+ catGroup('more','出行模式',['trip','camp','pickup','sleepmode','storage'].map(byId));
+ var audioHead=byId('audio'),mediaPanel=audioHead?audioHead.nextElementSibling:null;
+ catGroup('more','行车媒体',['driving'].map(byId).concat([
+   headChild(recordsSec,'h3','行车统计'),audioHead,mediaPanel,byId('mediaState'),
+   headChild(recordsSec,'h3','音响效果预设')]));
+ var starSec=null;
+ if(wrap)[].forEach.call(wrap.children,function(el){
+   if(el.querySelector&&el.querySelector('h3')&&
+      /星链/.test(el.querySelector('h3').textContent))starSec=el;});
+ catGroup('more','二手保险',['resale','vehicleValue','insurance','insurancePanel'].map(byId));
+ catGroup('more','星链音效',[starSec]);
+ catGroup('more','自动化',[byId('data-auto')]);
+ catGroup('more','账号订阅',['basic-test','basicTestPanel','fsd-nav-test','fsdNavTestPanel',
+   'trial-subscription','data-settings'].map(byId).concat([
+   /* v526 页脚原在 More 每类底部重复出现并拉长页面，归账号订阅类底部 */
+   document.querySelector('footer')]));
+ /* 默认分类 + 锚点目标分类 */
+ setCat('depart','出发导航');setCat('control','常用');
+ setCat('charging','充电');setCat('more','哨兵');
+ function activateCatFor(el){if(!el||!el.closest)return;
+   var g=el.closest('[data-internal-cat]');
+   if(g)setCat(g.dataset.internalCatPage,g.dataset.internalCat);}
+ document.addEventListener('click',function(e){
+   var a=e.target&&e.target.closest?e.target.closest('a[href^="#"]'):null;
+   if(!a)return;
+   activateCatFor(document.getElementById((a.getAttribute('href')||'').slice(1)));
+ },true);
+ var origScroll2=Element.prototype.scrollIntoView;
+ Element.prototype.scrollIntoView=function(opts){
+   activateCatFor(this);return origScroll2.call(this,opts);};
+ (function(){var t=location.hash?document.getElementById(location.hash.slice(1)):null;
+   if(t)activateCatFor(t);})();
+ window.__tehappyInternalSetCat=setCat;
  (function(){
    var target=location.hash?document.getElementById(location.hash.slice(1)):null;
    var pg=target?pageForElement(target):null;
