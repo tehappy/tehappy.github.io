@@ -18882,7 +18882,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
 })();
 </script>
 <script id="internal-ui-v507-js">
-/* 内部版 v515：接入英雄区+寻车雷达+行程卡片；3D 光影+充电 3D 展示；首页=Sam截图版式；真分页（首页滚不到控制页）；只搬 DOM/加显示层，不碰命令与确认逻辑 */
+/* 内部版 v516：哨兵按键状态同步（命令后确认读数）；接入英雄区+寻车雷达+行程卡片；3D 光影+充电 3D 展示；首页=Sam截图版式；真分页（首页滚不到控制页）；只搬 DOM/加显示层，不碰命令与确认逻辑 */
 (function(){try{
  document.body.classList.add('internal');
  var hero=document.getElementById('home'),control=document.getElementById('control');
@@ -18976,7 +18976,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
  }
  /* 内部标记+提示条移第二页，首页干净 */
  var badge=document.createElement('div');badge.className='internal-badge';
- badge.textContent='内部版 v515 · 接入/寻车/行程测试 · 不影响正式版';
+ badge.textContent='内部版 v516 · 哨兵状态同步测试 · 不影响正式版';
  var sos=document.getElementById('sosBtn');
  var anchor=sos||control.firstChild;
  control.insertBefore(badge,anchor);
@@ -19104,6 +19104,47 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
  });
  /* 显示同步：只读现有真实数据字段，不发任何命令 */
  function txt(id){var e=document.getElementById(id);return e?e.textContent.trim():'';}
+ /* v516 哨兵按键状态同步（Sam 2026-12-30 21:04：点开哨兵提示已执行，
+    按键却没变化）：核心逻辑命令后只在 2 秒读一次状态，车还没翻过来
+    就停了，要等下一次自动刷新才变，看起来像没执行。修法只在内部层：
+    听到「开/关哨兵已执行」后按键显示「开哨兵中…/关哨兵中…」琥珀色，
+    再分段读真实状态确认（4/8/13 秒，只读不重发命令）；读到目标状态
+    才变开/关并提示已确认；超时仍没变就恢复真实状态并如实提示
+    （可能到家自动关哨兵规则又关掉，或车还没确认），不假装已开。 */
+ var sentryPending=null,sentryPollTimers=[];
+ function clearSentryPending(){sentryPending=null;sentryPollTimers.forEach(clearTimeout);sentryPollTimers=[];}
+ function startSentryPending(want){
+   clearSentryPending();
+   sentryPending={want:want,until:Date.now()+16000};
+   var st=document.getElementById('quickSentryState');
+   if(st)st.textContent=(want==='开'?'开哨兵中…':'关哨兵中…');
+   [4000,8000,13000].forEach(function(ms){
+     sentryPollTimers.push(setTimeout(function(){
+       if(!sentryPending)return;
+       if(typeof fetchLiveStatus==='function'){
+         try{fetchLiveStatus(false);}catch(e){}
+       }
+     },ms));
+   });
+   sentryPollTimers.push(setTimeout(function(){
+     if(!sentryPending)return;
+     var real=txt('quickSentryState');
+     clearSentryPending();
+     if(real!==want&&typeof showToast==='function')
+       showToast('哨兵状态还没变（现在'+(real||'未知')+'）：可能到家自动关哨兵又关掉了，或车还没确认，下拉刷新再看');
+     sync();
+   },16500));
+   sync();
+ }
+ (function(){
+   var toastEl=document.getElementById('toast');
+   if(!toastEl||!window.MutationObserver)return;
+   new MutationObserver(function(){
+     var t=toastEl.textContent||'';
+     if(/开哨兵已执行/.test(t))startSentryPending('开');
+     else if(/关哨兵已执行/.test(t))startSentryPending('关');
+   }).observe(toastEl,{childList:true,characterData:true,subtree:true});
+ })();
  function sync(){
   Object.keys(tabEls).forEach(function(k){
     if(tabEls[k]){tabEls[k].classList.toggle('on',k===currentPage);tabEls[k].classList.toggle('internal-on',k===currentPage);}
@@ -19151,7 +19192,12 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
   var bodyTxt=txt('lockBodyState');
   var openNow=/前备箱开|后备箱开|门开着|车窗开/.test(bodyTxt);
   var climateNow=/^(开|制热|预热|除雾)/.test(txt('quickClimateState'))||/空调开|制热中|预热中/.test(txt('cardClimateNote'));
-  var sentryNow=txt('quickSentryState')==='开';
+  var sentryReal=txt('quickSentryState');
+  if(sentryPending&&sentryReal===sentryPending.want){
+    var confirmedWant=sentryPending.want;clearSentryPending();
+    if(typeof showToast==='function')showToast('✅ 哨兵已'+confirmedWant+'（状态已确认）');
+  }
+  var sentryNow=sentryReal==='开';
   var carState='normal';
   if(chargingNow)carState='charging';
   else if(asleep||staleLock)carState='sleep';
@@ -19171,7 +19217,12 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
   var lockTxt=txt('quickLockState');
   setQ('quickClimateBtn',climateNow?(/制热|预热/.test(txt('quickClimateState')+' '+txt('cardClimateNote'))?'heat':'on'):'');
   setQ('quickLockBtn',lockTxt==='已锁车'?'on':(lockTxt==='未锁车'||lockTxt==='待确认')?'warn':'');
-  setQ('quickSentryBtn',sentryNow?'on':'');
+  setQ('quickSentryBtn',sentryPending?'warn':sentryNow?'on':'');
+  if(sentryPending){
+    var qs=document.getElementById('quickSentryState');
+    var pendingTxt=sentryPending.want==='开'?'开哨兵中…':'关哨兵中…';
+    if(qs&&qs.textContent!==pendingTxt)qs.textContent=pendingTxt;
+  }
   setQ('quickChargeBtn',(chargingNow||txt('quickChargeState')==='已充满')?'on':/已插枪|准备充电|等待充电/.test(txt('quickChargeState'))?'warn':'');
   setQ('quickWakeBtn',wakeState==='已唤醒'?'on':/睡眠中/.test(wakeState)?'sleep':'');
   setQ('quickSleepBtn',sleepState==='开'?'on':'');
@@ -19227,7 +19278,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
   if(psiEl&&psiEl.textContent.indexOf('--')<0)document.getElementById('internalTire').textContent=psiEl.textContent.trim().replace(/\s+/g,' ');
   var te=txt('tireEval');
   document.getElementById('internalTireSub').textContent=/正常/.test(te)?'四轮正常':(/偏低|过低|略低/.test(te)?'偏低':'--');
-  var sen=txt('quickSentryState');if(sen&&sen.indexOf('状态')<0)document.getElementById('internalSentry').textContent=sen;
+  var sen=sentryPending?(sentryPending.want==='开'?'开哨兵中…':'关哨兵中…'):txt('quickSentryState');
+  if(sen&&sen.indexOf('状态')<0)document.getElementById('internalSentry').textContent=sen;
   /* v506 哨兵副文：家里取车型副标题/位置卡（位置注文已是坐标，不含「家里」），
      省电开/关都写明解释哨兵为何关；实在没信息就留空，不显示 -- */
   var parts=[];
