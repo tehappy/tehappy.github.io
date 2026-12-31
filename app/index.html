@@ -159,7 +159,7 @@ ul.events .when{color:var(--muted);font-size:12.5px;white-space:nowrap}
 .tire-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
 .tire-panel{grid-column:1/-1}
 .tire{background:var(--surface2);border-radius:12px;padding:10px 4px;text-align:center}
-.tire.warn{background:var(--amber-bg)}
+.tire.warn{background:var(--amber-bg)} .tire.severe{background:rgba(255,60,60,.14)} .tire.severe .psi{color:#ff5252}
 .tire .pos{font-size:12.5px;color:var(--muted)}
 .tire .psi{font-size:20px;font-weight:680;font-variant-numeric:tabular-nums;margin:3px 0}
 .tire .psi small{font-size:13px;color:var(--muted);font-weight:400}
@@ -5307,6 +5307,8 @@ DICT['清除停车记录']='Clear parking note';DICT['停车位置照片']='Park
   DICT["四轮正常"]="All normal";DICT_JA["四轮正常"]="4輪正常";DICT_KO["四轮正常"]="네 바퀴 정상";DICT_HI["四轮正常"]="चारों सामान्य";DICT_FR["四轮正常"]="Tout normal";
   DICT["四轮差大"]="Uneven";DICT_JA["四轮差大"]="4輪差大";DICT_KO["四轮差大"]="차이 큼";DICT_HI["四轮差大"]="अंतर अधिक";DICT_FR["四轮差大"]="Écart important";
   DICT["偏低"]="Low";DICT_JA["偏低"]="低め";DICT_KO["偏低"]="낮음";DICT_HI["偏低"]="कम";DICT_FR["偏低"]="Bas";
+  DICT["请检查胎压"]="Check tire pressure";DICT_JA["请检查胎压"]="タイヤ確認";DICT_KO["请检查胎压"]="타이어 점검";DICT_HI["请检查胎压"]="टायर जाँचें";DICT_FR["请检查胎压"]="Vérifier les pneus";
+  DICT["胎压偏低"]="Low tire pressure";DICT_JA["胎压偏低"]="空気圧低め";DICT_KO["胎压偏低"]="타이어 압력 낮음";DICT_HI["胎压偏低"]="टायर दबाव कम";DICT_FR["胎压偏低"]="Pression basse";
   DICT["💡 近光灯"]="💡 Lights";DICT_JA["💡 近光灯"]="💡 ライト";DICT_KO["💡 近光灯"]="💡 라이트";DICT_HI["💡 近光灯"]="💡 लाइट";DICT_FR["💡 近光灯"]="💡 Feux";
   DICT["🪢 安全带"]="🪢 Belt";DICT_JA["🪢 安全带"]="🪢 ベルト";DICT_KO["🪢 安全带"]="🪢 벨트";DICT_HI["🪢 安全带"]="🪢 बेल्ट";DICT_FR["🪢 安全带"]="🪢 Ceinture";
   DICT["ⓘ 胎压"]="ⓘ Tires";DICT_JA["ⓘ 胎压"]="ⓘ タイヤ";DICT_KO["ⓘ 胎压"]="ⓘ 타이어";DICT_HI["ⓘ 胎压"]="ⓘ टायर";DICT_FR["ⓘ 胎压"]="ⓘ Pneus";
@@ -6348,6 +6350,7 @@ body.internal .internal-tire-head .k{font-size:12.5px;color:#9fabba}
 body.internal .internal-tire-badge{color:#25e59a;font-size:11.5px;line-height:1.2;border:1px solid rgba(37,229,154,.4);
  background:rgba(37,229,154,.09);padding:3px 8px;border-radius:999px;white-space:nowrap}
 body.internal .internal-tire-badge.warn{color:#ffb340;border-color:rgba(255,179,64,.5);background:rgba(255,179,64,.10)}
+body.internal .internal-tire-badge.severe{color:#ff6b6b;border-color:rgba(255,80,80,.65);background:rgba(255,60,60,.12)}
 body.internal .internal-tire-grid{display:grid;grid-template-columns:1fr 58px 1fr;gap:8px;align-items:center;width:100%;margin-top:10px}
 body.internal .internal-tire-side{display:grid;gap:9px;min-width:0}
 body.internal .internal-wheel{display:flex;justify-content:space-between;align-items:baseline;gap:6px;min-width:0;
@@ -6356,6 +6359,8 @@ body.internal .internal-wheel.warn{border-color:rgba(255,179,64,.55);background:
 body.internal .internal-wheel .pos{font-size:11.5px;color:#8b98a6;white-space:nowrap}
 body.internal .internal-wheel .psi{font-size:19px;font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}
 body.internal .internal-wheel.warn .psi{color:#ffb340}
+body.internal .internal-wheel.severe{border-color:rgba(255,80,80,.7);background:rgba(255,60,60,.10)}
+body.internal .internal-wheel.severe .psi{color:#ff6b6b}
 body.internal .internal-wheel .psi small{font-size:10.5px;color:#8b98a6;font-weight:400}
 body.internal .internal-carmini{height:92px;border:1.5px solid rgba(140,220,255,.35);border-radius:24px 24px 18px 18px;
  position:relative;background:linear-gradient(180deg,rgba(90,200,255,.10),rgba(124,92,255,.08));
@@ -6371,6 +6376,7 @@ body.internal .internal-carmini i:nth-child(2){right:-5px;top:13px}
 body.internal .internal-carmini i:nth-child(3){left:-5px;bottom:11px}
 body.internal .internal-carmini i:nth-child(4){right:-5px;bottom:11px}
 body.internal .internal-carmini i.warn{background:#ffb340;box-shadow:0 0 9px rgba(255,179,64,.8)}
+body.internal .internal-carmini i.severe{background:#ff5252;box-shadow:0 0 10px rgba(255,60,60,.9)}
 html:is([lang="en"],[lang="fr"],[lang="ja"],[lang="ko"],[lang="hi"]) body.internal .internal-wheel{flex-direction:column;align-items:flex-start;gap:2px}
 html:is([lang="en"],[lang="fr"],[lang="ja"],[lang="ko"],[lang="hi"]) body.internal .internal-wheel .psi{font-size:16px}
 @media(max-width:375px){
@@ -13280,8 +13286,9 @@ function tirePressureInfo(data){
   const max=known.length?Math.max.apply(null,known):null;
   const spread=(min!=null&&max!=null)?max-min:null;
   const level=min==null?null:(min<recPsi-4?'low':(spread>3?'spread':(min<recPsi-2?'mild':'ok')));
+  const severe=min!=null&&min<recPsi-8; // v543 严重：低于推荐8psi（42→<34）红色请检查胎压
   const fmt=v=>v==null?'--':(TU.tire==='bar'?(v*0.0689476).toFixed(2)+' bar':Math.round(v)+' psi');
-  return {vals,recPsi,min,max,spread,level,fmt,recText:fmt(recPsi),
+  return {vals,recPsi,min,max,spread,level,severe,fmt,recText:fmt(recPsi),
     valsText:vals.map(v=>v==null?'--':fmt(v).replace(/ (psi|bar)$/,'')).join('/')+' '+(TU.tire==='bar'?'bar':'psi')};
 }
 function renderBrakePadItem(prof,odo,setItem,todayUtc,hasProfile){
@@ -14865,8 +14872,10 @@ function applyLiveStatus(data,stale){
     const t=tires[key]||{};
     const recPsiHome=(data.tire_recommended&&data.tire_recommended.front_bar)?Math.round(Number(data.tire_recommended.front_bar)*14.5037738):42;
     const low=t.psi!==null&&t.psi!==undefined&&t.psi<recPsiHome-4;
-    el.classList.toggle('warn',!!low);
-    el.querySelector('.pos').textContent=label+(low?' · 偏低':'');
+    const severe=t.psi!==null&&t.psi!==undefined&&t.psi<recPsiHome-8;
+    el.classList.toggle('warn',!!low&&!severe);
+    el.classList.toggle('severe',!!severe);
+    el.querySelector('.pos').textContent=label+(severe?' · 请检查胎压':(low?' · 偏低':''));
     const tf=TU.fmtTire(t.psi,t.kpa);
     el.querySelector('.psi').innerHTML=tf[0];
     el.querySelector('.kpa').textContent=tf[1];
@@ -14875,6 +14884,7 @@ function applyLiveStatus(data,stale){
   const te=document.getElementById('tireEval');
   if(te){const info=tirePressureInfo(data);
     te.textContent=info.min==null?'胎压评估：等数据（开动后传感器才更新，停着是上次读数）':
+      info.severe?'胎压评估：请检查胎压，冷胎补到 '+info.recText+'；补完很快又低查扎钉漏气':
       info.level==='low'?'胎压评估：过低，冷胎补到 '+info.recText+'；补完很快又低查扎钉漏气':
       info.level==='spread'?'胎压评估：四轮差太大，可能扎钉漏气，请检查最低的那轮':
       info.level==='mild'?'胎压评估：略低，冷胎补到 '+info.recText+' 更省电（冬天早上多半温度影响，换季检查）':
@@ -19300,7 +19310,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
 })();
 </script>
 <script id="internal-ui-v507-js">
-/* 内部版 v542：操作栏打开状态琥珀边框光晕（Sam 确认原版样子，只改 CSS）；v541：首页 C7 操作栏（前备箱/后备箱/充电口开-关/车门，敏感逐次确认，真实状态点，副驾驶权限隐藏）；v540：全状态动画（加热/制冷/充电/锁车/唤醒/睡眠/开盖/除雾/低电量/更新，警告短文字 7 语言）；v539：哨兵保护动画（地面保护圈+真实摄像头点位+覆盖扇区+开场扫描后慢呼吸，状态联动）；v538：横幅重复叠加修复（繁体译文让简体检查失效）；v537：首页 A 版卡片（哨兵卡换总里程+整行四轮胎压）；v536：状态点亮繁体归一（已鎖車/開/關照常点亮）；v534：副驾驶黑屏修复（字典报错/整页误藏/启动自修复）；v533 预约深链改回主页（v532 网络正常再试 tesla://service 仍落主页，确认不能直达，改回 tesla://）；v528 快捷自适应（可见几个铺满几个，副驾驶 4 个不再空右边）；模式合并出行（舒适并入出行+出行内分车内舒适/旅途停放）；分类版自查修正（分类全摊开不切字+锚点不被分类条遮+保养标题归位）；分类导航（底栏恢复导航 6 页+每页分类条，只看一类不再长滚）；暖光自查修正（低透明羽化按真实玻璃轮廓）；地址联想下拉不透明；哨兵按键状态同步（命令后确认读数）；接入英雄区+寻车雷达+行程卡片；3D 光影+充电 3D 展示；首页=Sam截图版式；真分页（首页滚不到控制页）；只搬 DOM/加显示层，不碰命令与确认逻辑 */
+/* 内部版 v543：红色严重胎压提醒（<推荐-8psi 请检查胎压，7语言）；v542：操作栏打开状态琥珀边框光晕（Sam 确认原版样子，只改 CSS）；v541：首页 C7 操作栏（前备箱/后备箱/充电口开-关/车门，敏感逐次确认，真实状态点，副驾驶权限隐藏）；v540：全状态动画（加热/制冷/充电/锁车/唤醒/睡眠/开盖/除雾/低电量/更新，警告短文字 7 语言）；v539：哨兵保护动画（地面保护圈+真实摄像头点位+覆盖扇区+开场扫描后慢呼吸，状态联动）；v538：横幅重复叠加修复（繁体译文让简体检查失效）；v537：首页 A 版卡片（哨兵卡换总里程+整行四轮胎压）；v536：状态点亮繁体归一（已鎖車/開/關照常点亮）；v534：副驾驶黑屏修复（字典报错/整页误藏/启动自修复）；v533 预约深链改回主页（v532 网络正常再试 tesla://service 仍落主页，确认不能直达，改回 tesla://）；v528 快捷自适应（可见几个铺满几个，副驾驶 4 个不再空右边）；模式合并出行（舒适并入出行+出行内分车内舒适/旅途停放）；分类版自查修正（分类全摊开不切字+锚点不被分类条遮+保养标题归位）；分类导航（底栏恢复导航 6 页+每页分类条，只看一类不再长滚）；暖光自查修正（低透明羽化按真实玻璃轮廓）；地址联想下拉不透明；哨兵按键状态同步（命令后确认读数）；接入英雄区+寻车雷达+行程卡片；3D 光影+充电 3D 展示；首页=Sam截图版式；真分页（首页滚不到控制页）；只搬 DOM/加显示层，不碰命令与确认逻辑 */
 (function(){try{
  document.body.classList.add('internal');
  var hero=document.getElementById('home'),control=document.getElementById('control');
@@ -19489,7 +19499,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
  }
  /* 内部标记+提示条移第二页，首页干净 */
  var badge=document.createElement('div');badge.className='internal-badge';
- badge.textContent='内部版 v542 · 首页操作栏打开状态测试 · 不影响正式版';
+ badge.textContent='内部版 v543 · 红色严重胎压提醒测试 · 不影响正式版';
  var sos=document.getElementById('sosBtn');
  var anchor=sos||control.firstChild;
  control.insertBefore(badge,anchor);
@@ -20111,22 +20121,26 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
   var tn=txt('cardClimateNote');if(tn)document.getElementById('internalTempSub').textContent=tn.split('\n')[0];
   var odo=txt('cardOdometer');
   if(odo&&odo.indexOf('--')<0)document.getElementById('internalOdo').textContent=odo.replace(/\s+/g,' ').trim();
+  window.__tireSevere=false;
   [['FL','tireFL'],['FR','tireFR'],['RL','tireRL'],['RR','tireRR']].forEach(function(p){
     var src=document.getElementById(p[1]),dst=document.getElementById('internalTire'+p[0]);
     var wheel=document.getElementById('internalWheel'+p[0]),carWheel=document.getElementById('internalCarWheel'+p[0]);
     if(!src||!dst)return;
     var psi=src.querySelector('.psi');
     if(psi&&psi.textContent.indexOf('--')<0)dst.textContent=psi.textContent.trim().replace(/\s+/g,' ');
-    var warn=src.classList.contains('warn');
-    if(wheel)wheel.classList.toggle('warn',warn);
-    if(carWheel)carWheel.classList.toggle('warn',warn);
+    var warn=src.classList.contains('warn'),severe=src.classList.contains('severe');
+    if(severe)window.__tireSevere=true;
+    if(wheel){wheel.classList.toggle('warn',warn);wheel.classList.toggle('severe',severe);}
+    if(carWheel){carWheel.classList.toggle('warn',warn);carWheel.classList.toggle('severe',severe);}
   });
   var te=normState(txt('tireEval')),tireBadge=document.getElementById('internalTireSub');
-  var tireState=/差太大|差大|big difference|difference between|差が大|차이.*큼|अंतर.*अधिक|écart.*important/i.test(te)?'四轮差大'
-    :(/偏低|过低|過低|略低|too low|slightly low|低め|낮음|कम|trop bas/i.test(te)?'偏低'
-    :(/正常|normal|정상|सामान्य/i.test(te)?'四轮正常':'--'));
+  var tireState=window.__tireSevere?'请检查胎压'
+    :(/差太大|差大|big difference|difference between|差が大|차이.*큼|अंतर.*अधिक|écart.*important/i.test(te)?'四轮差大'
+    :(/偏低|过低|過低|略低|too low|slightly low|低め|낮음|कम|trop bas/i.test(te)?'胎压偏低'
+    :(/正常|normal|정상|सामान्य/i.test(te)?'四轮正常':'--')));
   tireBadge.textContent=tireState;
-  tireBadge.classList.toggle('warn',tireState==='四轮差大'||tireState==='偏低');
+  tireBadge.classList.toggle('warn',tireState==='四轮差大'||tireState==='胎压偏低');
+  tireBadge.classList.toggle('severe',tireState==='请检查胎压');
   var sw=txt('softwareUpdateState'),fm=sw.match(/FSD\s*v[\d.]+/),sm=sw.match(/软件\s*([\d.]+)/);
   if(fm)document.getElementById('internalFsdVer').textContent=fm[0];
   if(sm)document.getElementById('internalFsdSub').textContent='软件 '+sm[1]+' · '+(/有新版本/.test(sw)?'新版已推送到本车':'尚未推送新版');
