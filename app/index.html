@@ -5735,7 +5735,7 @@ DICT["David Moss @DavidMossAI（X · 2026-12-27）：两天市区驾驶逾 6 小
     setPref:setPref,translateText:translateText,toHant:toHant,phoneLang:phoneLang,dict:DICT};
 })();
 </script>
-<style id="internal-ui-v512">
+<style id="internal-ui-v513">
 /* TeHappy 内部版 v512 新UI层（2026-12-30 自查修复）
    只改外观：首页定版方向（SOS 移到控制页顶部）+ 控制页原生分组列表 + 车轻微浮动。
    不改任何命令/确认/自动化逻辑。公开/App Store版不含此层。 */
@@ -6142,6 +6142,27 @@ body.internal #chargeBigCard .charge-top{display:none}
  .internal-theme-switch{gap:6px;padding:6px 8px}.internal-theme-dot{width:14px;height:14px}
 }
 
+/* v513 快捷图标状态颜色（Sam 2026-12-30：类似锁车图案，有状态时有颜色）：
+   开/已锁/已唤醒/充电中各有专属色+发光，关保持灰白；未锁/待确认琥珀提醒，
+   睡眠中靛蓝。只读现有状态文字切换 class，不发命令。 */
+body.internal #quickClimateBtn{--qc:#38bdf8}
+body.internal #quickClimateBtn.q-heat{--qc:#fb923c}
+body.internal #quickLockBtn{--qc:#30d158}
+body.internal #quickSentryBtn{--qc:#ff453a}
+body.internal #quickChargeBtn{--qc:#30d158}
+body.internal #quickWakeBtn{--qc:#22d3ee}
+body.internal #quickSleepBtn{--qc:#a78bfa}
+body.internal .btn.quick.q-on .qic{color:var(--qc);border-color:var(--qc);background:rgba(255,255,255,.06);box-shadow:0 0 16px var(--qc),inset 0 0 12px rgba(255,255,255,.06)}
+body.internal .btn.quick.q-on .qic svg{filter:drop-shadow(0 0 6px var(--qc))}
+body.internal .btn.quick.q-on .quick-state{color:var(--qc);font-weight:600}
+body.internal .btn.quick.q-warn{--qc:#ffb340}
+body.internal .btn.quick.q-warn .qic{color:var(--qc);border-color:rgba(255,179,64,.7);background:rgba(255,179,64,.10);box-shadow:0 0 14px rgba(255,179,64,.35)}
+body.internal .btn.quick.q-warn .qic svg{filter:drop-shadow(0 0 6px rgba(255,179,64,.8))}
+body.internal .btn.quick.q-warn .quick-state{color:#ffb340;font-weight:600}
+body.internal .btn.quick.q-sleep{--qc:#818cf8}
+body.internal .btn.quick.q-sleep .qic{color:var(--qc);border-color:rgba(129,140,248,.55);background:rgba(129,140,248,.10);box-shadow:0 0 14px rgba(129,140,248,.30)}
+body.internal .btn.quick.q-sleep .qic svg{filter:drop-shadow(0 0 6px rgba(129,140,248,.8))}
+body.internal .btn.quick.q-sleep .quick-state{color:#a5b4fc;font-weight:600}
 </style>
 </head>
 <body>
@@ -18892,7 +18913,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
  }
  /* 内部标记+提示条移第二页，首页干净 */
  var badge=document.createElement('div');badge.className='internal-badge';
- badge.textContent='内部版 v512 · 3D 光影测试 · 不影响正式版';
+ badge.textContent='内部版 v513 · 图标状态色测试 · 不影响正式版';
  var sos=document.getElementById('sosBtn');
  var anchor=sos||control.firstChild;
  control.insertBefore(badge,anchor);
@@ -19075,6 +19096,22 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
   else if(climateNow)carState='climate';
   else if(sentryNow)carState='sentry';
   if(hero.getAttribute('data-state')!==carState)hero.setAttribute('data-state',carState);
+  /* v513 快捷图标状态颜色：只读现有状态文字，有状态上色、关保持灰白。
+     锁车已锁=绿、未锁/待确认=琥珀提醒（不掩盖真实未锁，v507 口径不变）；
+     空调开=蓝（制热/预热=橙）、哨兵开=红、充电中/已充满=绿、已插枪未充=琥珀、
+     已唤醒=青、睡眠中=靛蓝、休眠省电开=紫。 */
+  function setQ(id,cls){var b=document.getElementById(id);if(!b)return;
+    b.classList.toggle('q-on',cls==='on'||cls==='heat');
+    b.classList.toggle('q-heat',cls==='heat');
+    b.classList.toggle('q-warn',cls==='warn');
+    b.classList.toggle('q-sleep',cls==='sleep');}
+  var lockTxt=txt('quickLockState');
+  setQ('quickClimateBtn',climateNow?(/制热|预热/.test(txt('quickClimateState')+' '+txt('cardClimateNote'))?'heat':'on'):'');
+  setQ('quickLockBtn',lockTxt==='已锁车'?'on':(lockTxt==='未锁车'||lockTxt==='待确认')?'warn':'');
+  setQ('quickSentryBtn',sentryNow?'on':'');
+  setQ('quickChargeBtn',(chargingNow||txt('quickChargeState')==='已充满')?'on':/已插枪|准备充电|等待充电/.test(txt('quickChargeState'))?'warn':'');
+  setQ('quickWakeBtn',wakeState==='已唤醒'?'on':/睡眠中/.test(wakeState)?'sleep':'');
+  setQ('quickSleepBtn',sleepState==='开'?'on':'');
   var noticeText=document.getElementById('dataNoticeText');
   if(noticeText&&asleep&&sleepState==='关'){
     var b=noticeText.querySelector('b'),sp=noticeText.querySelector('span');
