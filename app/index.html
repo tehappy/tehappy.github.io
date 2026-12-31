@@ -19012,7 +19012,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
 })();
 </script>
 <script id="internal-ui-v507-js">
-/* 内部版 v535：状态点亮繁体归一（已鎖車/開/關照常点亮）；v534：副驾驶黑屏修复（字典报错/整页误藏/启动自修复）；v533 预约深链改回主页（v532 网络正常再试 tesla://service 仍落主页，确认不能直达，改回 tesla://）；v528 快捷自适应（可见几个铺满几个，副驾驶 4 个不再空右边）；模式合并出行（舒适并入出行+出行内分车内舒适/旅途停放）；分类版自查修正（分类全摊开不切字+锚点不被分类条遮+保养标题归位）；分类导航（底栏恢复导航 6 页+每页分类条，只看一类不再长滚）；暖光自查修正（低透明羽化按真实玻璃轮廓）；地址联想下拉不透明；哨兵按键状态同步（命令后确认读数）；接入英雄区+寻车雷达+行程卡片；3D 光影+充电 3D 展示；首页=Sam截图版式；真分页（首页滚不到控制页）；只搬 DOM/加显示层，不碰命令与确认逻辑 */
+/* 内部版 v536：状态点亮繁体归一（已鎖車/開/關照常点亮）；v534：副驾驶黑屏修复（字典报错/整页误藏/启动自修复）；v533 预约深链改回主页（v532 网络正常再试 tesla://service 仍落主页，确认不能直达，改回 tesla://）；v528 快捷自适应（可见几个铺满几个，副驾驶 4 个不再空右边）；模式合并出行（舒适并入出行+出行内分车内舒适/旅途停放）；分类版自查修正（分类全摊开不切字+锚点不被分类条遮+保养标题归位）；分类导航（底栏恢复导航 6 页+每页分类条，只看一类不再长滚）；暖光自查修正（低透明羽化按真实玻璃轮廓）；地址联想下拉不透明；哨兵按键状态同步（命令后确认读数）；接入英雄区+寻车雷达+行程卡片；3D 光影+充电 3D 展示；首页=Sam截图版式；真分页（首页滚不到控制页）；只搬 DOM/加显示层，不碰命令与确认逻辑 */
 (function(){try{
  document.body.classList.add('internal');
  var hero=document.getElementById('home'),control=document.getElementById('control');
@@ -19134,7 +19134,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
  }
  /* 内部标记+提示条移第二页，首页干净 */
  var badge=document.createElement('div');badge.className='internal-badge';
- badge.textContent='内部版 v535 · 分类导航测试 · 不影响正式版';
+ badge.textContent='内部版 v536 · 分类导航测试 · 不影响正式版';
  var sos=document.getElementById('sosBtn');
  var anchor=sos||control.firstChild;
  control.insertBefore(badge,anchor);
@@ -19438,8 +19438,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
  /* v535 状态点亮跨语言归一：v534 语言系统修好后，繁体手机状态文字变成
     已鎖車/開/關/充電中，旧判断只认简体，锁车等点亮全灭。判断前把
     繁体状态字归一成简体再匹配，显示文字不动。 */
- function normState(t){return String(t||'').replace(/[鎖車開關喚預熱霧電槍滿備門後裡實時點調資狀態軟]/g,function(c){
-   return {'鎖':'锁','車':'车','開':'开','關':'关','喚':'唤','預':'预','熱':'热','霧':'雾','電':'电','槍':'枪','滿':'满','備':'备','門':'门','後':'后','裡':'里','實':'实','時':'时','點':'点','調':'调','資':'资','狀':'状','態':'态','軟':'软'}[c]||c;});}
+ function normState(t){return String(t||'').replace(/[鎖車開關喚預熱霧電槍滿備門後裡實時點調資狀態軟確認]/g,function(c){
+   return {'鎖':'锁','車':'车','開':'开','關':'关','喚':'唤','預':'预','熱':'热','霧':'雾','電':'电','槍':'枪','滿':'满','備':'备','門':'门','後':'后','裡':'里','實':'实','時':'时','點':'点','調':'调','資':'资','狀':'状','態':'态','軟':'软','確':'确','認':'认'}[c]||c;});}
  function ntxt(id){return normState(txt(id));}
  /* v516 哨兵按键状态同步（Sam 2026-12-30 21:04：点开哨兵提示已执行，
     按键却没变化）：核心逻辑命令后只在 2 秒读一次状态，车还没翻过来
