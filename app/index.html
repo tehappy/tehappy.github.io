@@ -15,6 +15,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22thLogoBg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2312303e%22%2F%3E%3Cstop%20offset%3D%22.55%22%20stop-color%3D%22%23071522%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230a2230%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22thLogoAur%22%20x1%3D%220%22%20y1%3D%221%22%20x2%3D%221%22%20y2%3D%220%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%232dffbe%22%2F%3E%3Cstop%20offset%3D%22.55%22%20stop-color%3D%22%231ebeff%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23965aff%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22thLogoGold%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23ffe196%22%2F%3E%3Cstop%20offset%3D%22.55%22%20stop-color%3D%22%23ffaa3c%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23c86e1e%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20x%3D%223%22%20y%3D%223%22%20width%3D%2294%22%20height%3D%2294%22%20rx%3D%2224%22%20fill%3D%22url%28%23thLogoBg%29%22%20stroke%3D%22rgba%2890%2C230%2C210%2C.55%29%22%20stroke-width%3D%222%22%2F%3E%3Cellipse%20cx%3D%2250%22%20cy%3D%2250%22%20rx%3D%2236%22%20ry%3D%2215%22%20transform%3D%22rotate%28-24%2050%2050%29%22%20fill%3D%22none%22%20stroke%3D%22url%28%23thLogoAur%29%22%20stroke-width%3D%225.5%22%2F%3E%3Cpolygon%20points%3D%2256%2C20%2034%2C54%2048%2C54%2042%2C82%2068%2C44%2053%2C44%22%20fill%3D%22url%28%23thLogoGold%29%22%2F%3E%3Ccircle%20cx%3D%2281%22%20cy%3D%2227%22%20r%3D%223.2%22%20fill%3D%22%23a0ffeb%22%2F%3E%3C%2Fsvg%3E">
 <style>
 :root{--panel:#fff;--bg:#eef0f2;--surface:#fff;--surface2:#f5f6f7;--ink:#171a1d;--muted:#68707a;--line:#dde1e5;--red:#cc1f26;--red-bg:#fdecec;--green:#14804a;--green-bg:#e6f4ec;--amber:#9a6200;--amber-bg:#fff3d6;--amber-line:#ecd28a;--blue:#1769c2;--blue-bg:#e7f0fb;--cyan:#0e7490;--cyan-bg:#e0f2f7;--graphite:#23272c;--shadow:0 10px 30px rgba(23,26,29,.08);--radius:20px}
 @media(prefers-color-scheme:dark){:root{--panel:#1a1d20;--bg:#101214;--surface:#1a1d20;--surface2:#22262a;--ink:#f2f4f6;--muted:#9aa3ad;--line:#2e3339;--red:#ff5a5f;--red-bg:#3a1e20;--green:#4cc38a;--green-bg:#173528;--amber:#f5c04e;--amber-bg:#33290f;--amber-line:#6b5518;--blue:#6db3f2;--blue-bg:#182c42;--cyan:#67d7f0;--cyan-bg:#12313d;--graphite:#0b0d0f;--shadow:0 10px 30px rgba(0,0,0,.35)}}
@@ -6598,6 +6599,14 @@ body.internal button[data-action='windows-vent'] .ic,body.internal button[data-a
 body.internal button[data-action^='door-open'] .ic{color:#7ef0d4}
 @media(max-width:370px){body.internal #control .btns>.btn .ic,body.internal .internal-modes-panel .btns>.btn .ic,body.internal #control .btn .ic{width:35px;height:35px;padding:8px}}
 @media (prefers-reduced-motion:reduce){body.internal #control .btn .ic{transition:none}}
+
+/* v545 轨道闪电标志（Sam 2026-12-31 选定左轨道闪电，HAPPY 红字）：
+   页眉自有标志 inline SVG + TE 白/HAPPY 红，只改显示；无中文入标志，
+   不改任何命令/确认/自动化/权限。 */
+body.internal .internal-brand .logo{display:flex;align-items:center;gap:9px}
+body.internal .internal-brand .logo .th-logo{width:34px;height:34px;flex:none;filter:drop-shadow(0 0 7px rgba(80,230,210,.35))}
+body.internal .internal-brand .logo b{color:#ff3131;text-shadow:0 0 12px rgba(255,49,49,.35)}
+@media(max-width:370px){body.internal .internal-brand .logo{gap:8px}body.internal .internal-brand .logo .th-logo{width:31px;height:31px}}
 </style>
 </head>
 <body>
@@ -19349,7 +19358,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
 })();
 </script>
 <script id="internal-ui-v507-js">
-/* 内部版 v544：高级控制图标（玻璃渐变圆底+金属极光线条，17图标映射，只改显示）；v543：红色严重胎压提醒（<推荐-8psi 请检查胎压，7语言）；v542：操作栏打开状态琥珀边框光晕（Sam 确认原版样子，只改 CSS）；v541：首页 C7 操作栏（前备箱/后备箱/充电口开-关/车门，敏感逐次确认，真实状态点，副驾驶权限隐藏）；v540：全状态动画（加热/制冷/充电/锁车/唤醒/睡眠/开盖/除雾/低电量/更新，警告短文字 7 语言）；v539：哨兵保护动画（地面保护圈+真实摄像头点位+覆盖扇区+开场扫描后慢呼吸，状态联动）；v538：横幅重复叠加修复（繁体译文让简体检查失效）；v537：首页 A 版卡片（哨兵卡换总里程+整行四轮胎压）；v536：状态点亮繁体归一（已鎖車/開/關照常点亮）；v534：副驾驶黑屏修复（字典报错/整页误藏/启动自修复）；v533 预约深链改回主页（v532 网络正常再试 tesla://service 仍落主页，确认不能直达，改回 tesla://）；v528 快捷自适应（可见几个铺满几个，副驾驶 4 个不再空右边）；模式合并出行（舒适并入出行+出行内分车内舒适/旅途停放）；分类版自查修正（分类全摊开不切字+锚点不被分类条遮+保养标题归位）；分类导航（底栏恢复导航 6 页+每页分类条，只看一类不再长滚）；暖光自查修正（低透明羽化按真实玻璃轮廓）；地址联想下拉不透明；哨兵按键状态同步（命令后确认读数）；接入英雄区+寻车雷达+行程卡片；3D 光影+充电 3D 展示；首页=Sam截图版式；真分页（首页滚不到控制页）；只搬 DOM/加显示层，不碰命令与确认逻辑 */
+/* 内部版 v545：轨道闪电标志+HAPPY红字（Sam 选定，只改页眉显示）；v544：高级控制图标（玻璃渐变圆底+金属极光线条，17图标映射，只改显示）；v543：红色严重胎压提醒（<推荐-8psi 请检查胎压，7语言）；v542：操作栏打开状态琥珀边框光晕（Sam 确认原版样子，只改 CSS）；v541：首页 C7 操作栏（前备箱/后备箱/充电口开-关/车门，敏感逐次确认，真实状态点，副驾驶权限隐藏）；v540：全状态动画（加热/制冷/充电/锁车/唤醒/睡眠/开盖/除雾/低电量/更新，警告短文字 7 语言）；v539：哨兵保护动画（地面保护圈+真实摄像头点位+覆盖扇区+开场扫描后慢呼吸，状态联动）；v538：横幅重复叠加修复（繁体译文让简体检查失效）；v537：首页 A 版卡片（哨兵卡换总里程+整行四轮胎压）；v536：状态点亮繁体归一（已鎖車/開/關照常点亮）；v534：副驾驶黑屏修复（字典报错/整页误藏/启动自修复）；v533 预约深链改回主页（v532 网络正常再试 tesla://service 仍落主页，确认不能直达，改回 tesla://）；v528 快捷自适应（可见几个铺满几个，副驾驶 4 个不再空右边）；模式合并出行（舒适并入出行+出行内分车内舒适/旅途停放）；分类版自查修正（分类全摊开不切字+锚点不被分类条遮+保养标题归位）；分类导航（底栏恢复导航 6 页+每页分类条，只看一类不再长滚）；暖光自查修正（低透明羽化按真实玻璃轮廓）；地址联想下拉不透明；哨兵按键状态同步（命令后确认读数）；接入英雄区+寻车雷达+行程卡片；3D 光影+充电 3D 展示；首页=Sam截图版式；真分页（首页滚不到控制页）；只搬 DOM/加显示层，不碰命令与确认逻辑 */
 (function(){try{
  document.body.classList.add('internal');
  var hero=document.getElementById('home'),control=document.getElementById('control');
@@ -19496,7 +19505,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
  }
  /* 品牌行 */
  var brand=document.createElement('div');brand.className='internal-brand';
- brand.innerHTML='<div class="logo">TE<b>HAPPY</b></div><div class="internal-brand-right">'
+ brand.innerHTML='<div class="logo"><svg class="th-logo" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="thLogoBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#12303e"/><stop offset=".55" stop-color="#071522"/><stop offset="1" stop-color="#0a2230"/></linearGradient><linearGradient id="thLogoAur" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#2dffbe"/><stop offset=".55" stop-color="#1ebeff"/><stop offset="1" stop-color="#965aff"/></linearGradient><linearGradient id="thLogoGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe196"/><stop offset=".55" stop-color="#ffaa3c"/><stop offset="1" stop-color="#c86e1e"/></linearGradient></defs><rect x="3" y="3" width="94" height="94" rx="24" fill="url(#thLogoBg)" stroke="rgba(90,230,210,.55)" stroke-width="2"/><ellipse cx="50" cy="50" rx="36" ry="15" transform="rotate(-24 50 50)" fill="none" stroke="url(#thLogoAur)" stroke-width="5.5"/><polygon points="56,20 34,54 48,54 42,82 68,44 53,44" fill="url(#thLogoGold)"/><circle cx="81" cy="27" r="3.2" fill="#a0ffeb"/></svg><span>TE<b>HAPPY</b></span></div><div class="internal-brand-right">'
   +'<div class="internal-theme-switch" aria-label="光影主题">'
   +'<span class="internal-theme-dot" data-theme="neon" title="霓虹夜 · 青蓝" aria-label="霓虹夜，青蓝主题"></span>'
   +'<span class="internal-theme-dot" data-theme="sunset" title="落日熔金 · 橙红" aria-label="落日熔金，橙红主题"></span>'
@@ -19538,7 +19547,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
  }
  /* 内部标记+提示条移第二页，首页干净 */
  var badge=document.createElement('div');badge.className='internal-badge';
- badge.textContent='内部版 v544 · 高级控制图标测试 · 不影响正式版';
+ badge.textContent='内部版 v545 · 轨道闪电标志测试 · 不影响正式版';
  var sos=document.getElementById('sosBtn');
  var anchor=sos||control.firstChild;
  control.insertBefore(badge,anchor);
