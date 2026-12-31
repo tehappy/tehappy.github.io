@@ -6612,10 +6612,38 @@ body.internal .internal-brand .logo b{color:#ff3131;text-shadow:0 0 12px rgba(25
    主题不再色偏这张图，睡眠仍变暗。不改命令/确认/自动化/权限。 */
 body.internal .internal-stage>img.car-main{object-position:center 50%;filter:none;
  -webkit-mask-image:linear-gradient(180deg,#000 92%,transparent 100%);mask-image:linear-gradient(180deg,#000 92%,transparent 100%)}
-body.internal[data-light-theme="sunset"] .internal-stage>img.car-main,
-body.internal[data-light-theme="aurora"] .internal-stage>img.car-main{filter:none}
+/* v547 Sam 修正：原图光影不覆盖原来的紫色（极光）主题。极光主题恢复
+   紫绿染色+紫色光晕叠加，与原图紫蓝光影协调；落日恢复暖色轻染；
+   睡眠仍变暗。只改显示，不改命令/确认/自动化/权限。 */
+body.internal[data-light-theme="aurora"] .internal-stage>img.car-main{filter:hue-rotate(24deg) saturate(1.22) brightness(1.04)}
+body.internal[data-light-theme="aurora"] .internal-stage:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;
+ background:radial-gradient(ellipse 72% 58% at 78% 42%,rgba(168,85,247,.34),transparent 68%),radial-gradient(ellipse 55% 45% at 16% 30%,rgba(52,211,153,.20),transparent 70%),linear-gradient(115deg,rgba(124,58,237,.16),transparent 48%,rgba(45,212,191,.12));
+ mix-blend-mode:screen}
+body.internal[data-light-theme="sunset"] .internal-stage>img.car-main{filter:hue-rotate(128deg) saturate(1.16) brightness(1.02)}
 body.internal .hero[data-state="sleep"] .internal-stage>img.car-main,
 body.internal .hero[data-anim~="asleep"] .internal-stage>img.car-main{filter:brightness(.78) saturate(.92)}
+body.internal[data-light-theme="aurora"] .hero[data-state="sleep"] .internal-stage>img.car-main,
+body.internal[data-light-theme="aurora"] .hero[data-anim~="asleep"] .internal-stage>img.car-main{filter:hue-rotate(24deg) brightness(.78) saturate(1.05)}
+
+/* v548 Sam 确认：光影是多一个选项，不覆盖原主题。原霓虹/落日/极光紫
+   三主题恢复原车图与原染色；新增第 4 个「光影极光」选项，选中才显示
+   原图极光波纹+地面网格。只改显示，不改命令/确认/自动化/权限。 */
+body.internal .internal-stage>img.car-main{object-position:center 58%;
+ -webkit-mask-image:linear-gradient(180deg,#000 78%,transparent 100%);mask-image:linear-gradient(180deg,#000 78%,transparent 100%)}
+body.internal[data-light-theme="aurora"] .internal-stage>img.car-main{filter:hue-rotate(55deg) saturate(1.14)}
+body.internal[data-light-theme="aurora"] .internal-stage:after{content:none;background:none}
+body.internal[data-light-theme="sunset"] .internal-stage>img.car-main{filter:hue-rotate(155deg) saturate(1.22) brightness(1.02)}
+body.internal[data-light-theme="aurora"] .hero[data-state="sleep"] .internal-stage>img.car-main,
+body.internal[data-light-theme="aurora"] .hero[data-anim~="asleep"] .internal-stage>img.car-main{filter:hue-rotate(55deg) saturate(1.02) brightness(.8)}
+body.internal[data-light-theme="sunset"] .hero[data-state="sleep"] .internal-stage>img.car-main,
+body.internal[data-light-theme="sunset"] .hero[data-anim~="asleep"] .internal-stage>img.car-main{filter:hue-rotate(155deg) saturate(1.05) brightness(.8)}
+body.internal[data-light-theme="light"]{--glow:#b388ff;--glow-soft:rgba(168,120,255,.58);--glow-bg:rgba(140,90,255,.13);
+ background:radial-gradient(560px 380px at 16% -6%,rgba(168,85,247,.20),transparent 60%),radial-gradient(440px 320px at 96% 20%,rgba(34,211,238,.16),transparent 65%),linear-gradient(rgba(180,150,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(180,150,255,.035) 1px,transparent 1px),linear-gradient(180deg,#0d0a18,#080812 46%,#05050c);background-size:auto,auto,34px 34px,34px 34px,auto;background-attachment:fixed}
+.internal-theme-dot[data-theme="light"]{color:#c084fc;background:radial-gradient(circle at 30% 26%,rgba(255,255,255,.96) 0 7%,transparent 24%),linear-gradient(135deg,#7c3aed 0 34%,#d946ef 52%,#22d3ee 100%)}
+body.internal[data-light-theme="light"] .internal-stage>img.car-main{object-position:center 50%;filter:none;
+ -webkit-mask-image:linear-gradient(180deg,#000 92%,transparent 100%);mask-image:linear-gradient(180deg,#000 92%,transparent 100%)}
+body.internal[data-light-theme="light"] .hero[data-state="sleep"] .internal-stage>img.car-main,
+body.internal[data-light-theme="light"] .hero[data-anim~="asleep"] .internal-stage>img.car-main{filter:brightness(.78) saturate(.92)}
 </style>
 </head>
 <body>
@@ -19367,7 +19395,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
 })();
 </script>
 <script id="internal-ui-v507-js">
-/* 内部版 v546：Sam 原图光影首页车台（个人专用）；v545：轨道闪电标志+HAPPY红字（Sam 选定，只改页眉显示）；v544：高级控制图标（玻璃渐变圆底+金属极光线条，17图标映射，只改显示）；v543：红色严重胎压提醒（<推荐-8psi 请检查胎压，7语言）；v542：操作栏打开状态琥珀边框光晕（Sam 确认原版样子，只改 CSS）；v541：首页 C7 操作栏（前备箱/后备箱/充电口开-关/车门，敏感逐次确认，真实状态点，副驾驶权限隐藏）；v540：全状态动画（加热/制冷/充电/锁车/唤醒/睡眠/开盖/除雾/低电量/更新，警告短文字 7 语言）；v539：哨兵保护动画（地面保护圈+真实摄像头点位+覆盖扇区+开场扫描后慢呼吸，状态联动）；v538：横幅重复叠加修复（繁体译文让简体检查失效）；v537：首页 A 版卡片（哨兵卡换总里程+整行四轮胎压）；v536：状态点亮繁体归一（已鎖車/開/關照常点亮）；v534：副驾驶黑屏修复（字典报错/整页误藏/启动自修复）；v533 预约深链改回主页（v532 网络正常再试 tesla://service 仍落主页，确认不能直达，改回 tesla://）；v528 快捷自适应（可见几个铺满几个，副驾驶 4 个不再空右边）；模式合并出行（舒适并入出行+出行内分车内舒适/旅途停放）；分类版自查修正（分类全摊开不切字+锚点不被分类条遮+保养标题归位）；分类导航（底栏恢复导航 6 页+每页分类条，只看一类不再长滚）；暖光自查修正（低透明羽化按真实玻璃轮廓）；地址联想下拉不透明；哨兵按键状态同步（命令后确认读数）；接入英雄区+寻车雷达+行程卡片；3D 光影+充电 3D 展示；首页=Sam截图版式；真分页（首页滚不到控制页）；只搬 DOM/加显示层，不碰命令与确认逻辑 */
+/* 内部版 v548：光影极光为新增第4主题选项，原三主题不变；v547：原图光影保留紫色极光主题；v546：Sam 原图光影首页车台（个人专用）；v545：轨道闪电标志+HAPPY红字（Sam 选定，只改页眉显示）；v544：高级控制图标（玻璃渐变圆底+金属极光线条，17图标映射，只改显示）；v543：红色严重胎压提醒（<推荐-8psi 请检查胎压，7语言）；v542：操作栏打开状态琥珀边框光晕（Sam 确认原版样子，只改 CSS）；v541：首页 C7 操作栏（前备箱/后备箱/充电口开-关/车门，敏感逐次确认，真实状态点，副驾驶权限隐藏）；v540：全状态动画（加热/制冷/充电/锁车/唤醒/睡眠/开盖/除雾/低电量/更新，警告短文字 7 语言）；v539：哨兵保护动画（地面保护圈+真实摄像头点位+覆盖扇区+开场扫描后慢呼吸，状态联动）；v538：横幅重复叠加修复（繁体译文让简体检查失效）；v537：首页 A 版卡片（哨兵卡换总里程+整行四轮胎压）；v536：状态点亮繁体归一（已鎖車/開/關照常点亮）；v534：副驾驶黑屏修复（字典报错/整页误藏/启动自修复）；v533 预约深链改回主页（v532 网络正常再试 tesla://service 仍落主页，确认不能直达，改回 tesla://）；v528 快捷自适应（可见几个铺满几个，副驾驶 4 个不再空右边）；模式合并出行（舒适并入出行+出行内分车内舒适/旅途停放）；分类版自查修正（分类全摊开不切字+锚点不被分类条遮+保养标题归位）；分类导航（底栏恢复导航 6 页+每页分类条，只看一类不再长滚）；暖光自查修正（低透明羽化按真实玻璃轮廓）；地址联想下拉不透明；哨兵按键状态同步（命令后确认读数）；接入英雄区+寻车雷达+行程卡片；3D 光影+充电 3D 展示；首页=Sam截图版式；真分页（首页滚不到控制页）；只搬 DOM/加显示层，不碰命令与确认逻辑 */
 (function(){try{
  document.body.classList.add('internal');
  var hero=document.getElementById('home'),control=document.getElementById('control');
@@ -19518,13 +19546,18 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
   +'<div class="internal-theme-switch" aria-label="光影主题">'
   +'<span class="internal-theme-dot" data-theme="neon" title="霓虹夜 · 青蓝" aria-label="霓虹夜，青蓝主题"></span>'
   +'<span class="internal-theme-dot" data-theme="sunset" title="落日熔金 · 橙红" aria-label="落日熔金，橙红主题"></span>'
-  +'<span class="internal-theme-dot" data-theme="aurora" title="极光 · 绿紫" aria-label="极光，绿紫主题"></span></div>'
+  +'<span class="internal-theme-dot" data-theme="aurora" title="极光 · 绿紫" aria-label="极光，绿紫主题"></span>'
+  +'<span class="internal-theme-dot" data-theme="light" title="光影极光 · 紫蓝" aria-label="光影极光，紫蓝主题"></span></div>'
   +'<div class="avatar">H</div></div>';
  hero.insertBefore(brand,hero.firstChild);
  /* v512 光影主题：点选切换，只改显示并保存在本机，不发车辆命令。 */
+ var lightImgSrc=(img&&img.src)?img.src:'';
  function setLightTheme(theme){
-   if(['neon','sunset','aurora'].indexOf(theme)<0)theme='neon';
+   if(['neon','sunset','aurora','light'].indexOf(theme)<0)theme='neon';
    document.body.setAttribute('data-light-theme',theme);
+   if(img){var want=(theme==='light'&&lightImgSrc)?lightImgSrc:'car-3d-neon.webp';
+     if(img.getAttribute('src')!==want)img.src=want;
+     img.alt=(theme==='light')?'Model Y 极光光影':'Model Y 深灰 3D';}
    document.querySelectorAll('.internal-theme-dot').forEach(function(d){
      d.classList.toggle('on',d.getAttribute('data-theme')===theme);});
    try{localStorage.setItem('tehappy-internal-light-theme',theme);}catch(e){}
@@ -19556,7 +19589,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
  }
  /* 内部标记+提示条移第二页，首页干净 */
  var badge=document.createElement('div');badge.className='internal-badge';
- badge.textContent='内部版 v546 · 原图光影测试 · 不影响正式版';
+ badge.textContent='内部版 v548 · 光影极光多一个选项 · 不影响正式版';
  var sos=document.getElementById('sosBtn');
  var anchor=sos||control.firstChild;
  control.insertBefore(badge,anchor);
