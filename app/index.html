@@ -3706,6 +3706,8 @@ DICT_FR["前备箱"]="Coffre avant";
   DICT["待确认"]="To confirm";DICT_JA["待确认"]="要確認";DICT_KO["待确认"]="확인 필요";DICT_HI["待确认"]="पुष्टि बाकी";DICT_FR["待确认"]="À confirmer";
   DICT_FR["开着"]="Ouvert";DICT_FR["关着"]="Fermé";
   DICT["开前备箱"]="Open frunk";DICT_JA["开前备箱"]="フロントトランクを開く";DICT_KO["开前备箱"]="프렁크 열기";DICT_HI["开前备箱"]="फ्रंक खोलें";DICT_FR["开前备箱"]="Ouvrir le coffre avant";
+  DICT["后备箱关闭中"]="Closing trunk…";DICT_JA["后备箱关闭中"]="トランクを閉じています…";DICT_KO["后备箱关闭中"]="트렁크 닫는 중…";DICT_HI["后备箱关闭中"]="ट्रंक बंद हो रहा है…";DICT_FR["后备箱关闭中"]="Fermeture du coffre arrière…";
+  DICT["关后备箱"]="Close trunk";DICT_JA["关后备箱"]="トランクを閉じる";DICT_KO["关后备箱"]="트렁크 닫기";DICT_HI["关后备箱"]="ट्रंक बंद करें";DICT_FR["关后备箱"]="Fermer le coffre arrière";
   DICT["开后备箱"]="Open trunk";DICT_JA["开后备箱"]="トランクを開く";DICT_KO["开后备箱"]="트렁크 열기";DICT_HI["开后备箱"]="ट्रंक खोलें";DICT_FR["开后备箱"]="Ouvrir le coffre arrière";
   DICT["打开充电口"]="Open charge port";DICT_JA["打开充电口"]="充電ポートを開く";DICT_KO["打开充电口"]="충전 포트 열기";DICT_HI["打开充电口"]="चार्ज पोर्ट खोलें";DICT_FR["打开充电口"]="Ouvrir le port de charge";
   DICT["关闭充电口"]="Close charge port";DICT_JA["关闭充电口"]="充電ポートを閉じる";DICT_KO["关闭充电口"]="충전 포트 닫기";DICT_HI["关闭充电口"]="चार्ज पोर्ट बंद करें";DICT_FR["关闭充电口"]="Fermer le port de charge";
@@ -8272,7 +8274,7 @@ body.internal .hero.protect-paused .ov-tap *{animation-play-state:paused!importa
 const toast=document.getElementById('toast');let toastTimer;
 function showToast(msg,raw){if(raw)toast.setAttribute('data-no-i18n','1');else toast.removeAttribute('data-no-i18n');toast.textContent=msg;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),2600)}
 // 按钮直接执行：有访问码时调服务器 /api/command；没填访问码或查询类按钮仍复制一句话。
-const SENSITIVE_ACTIONS=new Set(['unlock','frunk','trunk','valet-on','valet-off','pin-to-drive-on','pin-to-drive-off','valet-pin-reset','pin-to-drive-reset','remote-start','door-open','homelink','speed-limit-on','speed-limit-off','speed-limit-clear-pin','speed-limit-set','software-update-install','charge-port-open','charge-port-close','sentry-off','windows-vent','guest-mode-on','guest-mode-off','storage-mode','sleep-mode','heat-mode']);
+const SENSITIVE_ACTIONS=new Set(['unlock','frunk','trunk','trunk-close','valet-on','valet-off','pin-to-drive-on','pin-to-drive-off','valet-pin-reset','pin-to-drive-reset','remote-start','door-open','homelink','speed-limit-on','speed-limit-off','speed-limit-clear-pin','speed-limit-set','software-update-install','charge-port-open','charge-port-close','sentry-off','windows-vent','guest-mode-on','guest-mode-off','storage-mode','sleep-mode','heat-mode']);
 function getDataConfigSafe(){
   try{
     const parsed=JSON.parse(localStorage.getItem('tehappy-data-config-v1')||'null');
@@ -9824,7 +9826,7 @@ const CO_ACTION_PERMS={
   'keeper-on':['security'],'keeper-off':['security'],
   'dog-mode':['security'],'camp-keeper':['security'],
   'cop-temp':['basic','security'],
-  unlock:['sensitive'],frunk:['sensitive'],trunk:['sensitive'],
+  unlock:['sensitive'],frunk:['sensitive'],trunk:['sensitive'],'trunk-close':['sensitive'],
   'remote-start':['sensitive'],'door-open':['sensitive'],
   homelink:['sensitive'],'valet-on':['sensitive'],'valet-off':['sensitive'],
   'pin-to-drive-on':['sensitive'],'pin-to-drive-off':['sensitive'],
@@ -12256,7 +12258,7 @@ document.querySelectorAll('[data-cmd]').forEach(b=>{
   b.addEventListener('click',async()=>{
   if(b.disabled)return;
   if(longPressed){longPressed=false;return;}
-  const text=b.dataset.cmd;
+  let text=b.dataset.cmd;
   const actionSpec=b.dataset.action;
   if(b.dataset.query){await runQueryButton(b.dataset.query);return;}
   if(!actionSpec){showToast('这个按钮还没有可执行功能');return;}
@@ -12268,6 +12270,38 @@ document.querySelectorAll('[data-cmd]').forEach(b=>{
     if(window.__statusStale||on===null||on===undefined){await fetchLiveStatus(false);on=(window.__lastStatus&&window.__lastStatus.climate)?(window.__lastStatus.climate.is_climate_on??window.__lastStatus.climate.is_on):null;}
     if(window.__statusStale||on===null||on===undefined){showToast('车在休眠，空调状态是最后一次数据；先唤醒再点空调');return;}
     spec=on?'climate-off':'climate-on';
+  }
+  /* v551 开盖真实状态门（Sam 2026-12-31：后备箱手动开着，点 app 实际关了，
+     app 却显示开着）：后备箱旧命令是 MOVE 切换式却标「开」，且命令后只在
+     2 秒刷新一次、尾门还在动就读到旧值。修：点前先 fresh 读真实状态，
+     开着发专用 trunk-close（CLOSE=4）确认文案写「关」，关着才发开；
+     状态未知/休眠不盲发。前备箱已开不发（Tesla 不能远程关），车门已开
+     不重复弹，充电口按真实开/关选命令。执行中 dock 显示待确认，
+     命令后 2/5/9/14 秒多次回读，只显示真实状态。 */
+  let closureExpect=null;
+  if(['trunk','trunk-close','frunk','charge-port-open','charge-port-close'].includes(spec)||spec.startsWith('door-open')){
+    await fetchLiveStatus(false);
+    const ls=window.__lastStatus||{},dr=(ls.security||{}).doors_open||{};
+    const known=v=>!window.__statusStale&&typeof v==='boolean';
+    if(spec==='trunk'||spec==='trunk-close'){
+      if(!known(dr.trunk)){showToast('后备箱状态待确认，先唤醒/刷新确认后再点，不盲发');return;}
+      if(dr.trunk){spec='trunk-close';text='关后备箱（敏感操作，请先确认）';closureExpect={id:'dockTrunkBtn',want:false};}
+      else{spec='trunk';text='开后备箱（敏感操作，请先确认）';closureExpect={id:'dockTrunkBtn',want:true};}
+    }else if(spec==='frunk'){
+      if(!known(dr.frunk)){showToast('前备箱状态待确认，先唤醒/刷新确认后再点，不盲发');return;}
+      if(dr.frunk){showToast('前备箱已开着，Tesla 不能远程关，请手动关好');return;}
+      closureExpect={id:'dockFrunkBtn',want:true};
+    }else if(spec.startsWith('door-open')){
+      if(!known(dr.front_left)){showToast('车门状态待确认，先唤醒/刷新确认后再点，不盲发');return;}
+      if(dr.front_left){showToast('左前车门已开着，不用再弹');return;}
+      closureExpect={id:'dockDoorBtn',want:true};
+    }else{
+      const port=(ls.charging||{}).port_door_open;
+      if(!known(port)){showToast('充电口状态待确认，先唤醒/刷新确认后再点，不盲发');return;}
+      spec=port?'charge-port-close':'charge-port-open';
+      text=(port?'关闭充电口':'打开充电口')+'（敏感操作，请先确认）';
+      closureExpect={id:'dockChargeBtn',want:!port};
+    }
   }
   const steps=spec.split('|').map(part=>{
     const idx=part.indexOf(':');
@@ -12298,6 +12332,7 @@ document.querySelectorAll('[data-cmd]').forEach(b=>{
     }
   }
   showToast('执行中…');
+  if(closureExpect)window.__dockPending={id:closureExpect.id,want:closureExpect.want,until:Date.now()+25000};
   try{
     let last=null;
     for(const step of steps){
@@ -12324,8 +12359,12 @@ document.querySelectorAll('[data-cmd]').forEach(b=>{
     const comfortCfg=Object.keys(COMFORT_RETURN).find(k=>text.includes(k));
     if(last&&last.ok&&comfortCfg){scheduleComfortReturn(COMFORT_RETURN[comfortCfg]);showToast(COMFORT_RETURN[comfortCfg].startMsg);}
     if(last&&last.ok&&steps.some(step=>step.action==='snow-mode'))showSlipperyReminder();
-    if(last&&last.ok)setTimeout(()=>fetchLiveStatus(false),2000);
+    if(last&&last.ok){
+      if(closureExpect){[2000,5000,9000,14000].forEach(ms=>setTimeout(()=>fetchLiveStatus(false),ms));}
+      else setTimeout(()=>fetchLiveStatus(false),2000);
+    }else if(closureExpect)window.__dockPending=null;
   }catch(e){
+    if(closureExpect)window.__dockPending=null;
     showToast('❌ '+(e.message==='no_access_code'?'先在数据接入连接 Tesla 或填副驾驶人员授权码':e.message));
   }finally{b.disabled=b.dataset.stateLocked==='1'}
   });
@@ -19524,7 +19563,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
 })();
 </script>
 <script id="internal-ui-v507-js">
-/* 内部版 v550：首页点击反馈动画（车灯闪/盖门动态/蓝光圈，两套车图几何校准，确认后播，失败停，真实回读）；v549：光影极光状态动画对齐加强+极光流动；v548：光影极光为新增第4主题选项，原三主题不变；v547：原图光影保留紫色极光主题；v546：Sam 原图光影首页车台（个人专用）；v545：轨道闪电标志+HAPPY红字（Sam 选定，只改页眉显示）；v544：高级控制图标（玻璃渐变圆底+金属极光线条，17图标映射，只改显示）；v543：红色严重胎压提醒（<推荐-8psi 请检查胎压，7语言）；v542：操作栏打开状态琥珀边框光晕（Sam 确认原版样子，只改 CSS）；v541：首页 C7 操作栏（前备箱/后备箱/充电口开-关/车门，敏感逐次确认，真实状态点，副驾驶权限隐藏）；v540：全状态动画（加热/制冷/充电/锁车/唤醒/睡眠/开盖/除雾/低电量/更新，警告短文字 7 语言）；v539：哨兵保护动画（地面保护圈+真实摄像头点位+覆盖扇区+开场扫描后慢呼吸，状态联动）；v538：横幅重复叠加修复（繁体译文让简体检查失效）；v537：首页 A 版卡片（哨兵卡换总里程+整行四轮胎压）；v536：状态点亮繁体归一（已鎖車/開/關照常点亮）；v534：副驾驶黑屏修复（字典报错/整页误藏/启动自修复）；v533 预约深链改回主页（v532 网络正常再试 tesla://service 仍落主页，确认不能直达，改回 tesla://）；v528 快捷自适应（可见几个铺满几个，副驾驶 4 个不再空右边）；模式合并出行（舒适并入出行+出行内分车内舒适/旅途停放）；分类版自查修正（分类全摊开不切字+锚点不被分类条遮+保养标题归位）；分类导航（底栏恢复导航 6 页+每页分类条，只看一类不再长滚）；暖光自查修正（低透明羽化按真实玻璃轮廓）；地址联想下拉不透明；哨兵按键状态同步（命令后确认读数）；接入英雄区+寻车雷达+行程卡片；3D 光影+充电 3D 展示；首页=Sam截图版式；真分页（首页滚不到控制页）；只搬 DOM/加显示层，不碰命令与确认逻辑 */
+/* 内部版 v551：后备箱真实状态（开着发专用关、执行中待确认、多次回读）；v550：首页点击反馈动画（车灯闪/盖门动态/蓝光圈，两套车图几何校准，确认后播，失败停，真实回读）；v549：光影极光状态动画对齐加强+极光流动；v548：光影极光为新增第4主题选项，原三主题不变；v547：原图光影保留紫色极光主题；v546：Sam 原图光影首页车台（个人专用）；v545：轨道闪电标志+HAPPY红字（Sam 选定，只改页眉显示）；v544：高级控制图标（玻璃渐变圆底+金属极光线条，17图标映射，只改显示）；v543：红色严重胎压提醒（<推荐-8psi 请检查胎压，7语言）；v542：操作栏打开状态琥珀边框光晕（Sam 确认原版样子，只改 CSS）；v541：首页 C7 操作栏（前备箱/后备箱/充电口开-关/车门，敏感逐次确认，真实状态点，副驾驶权限隐藏）；v540：全状态动画（加热/制冷/充电/锁车/唤醒/睡眠/开盖/除雾/低电量/更新，警告短文字 7 语言）；v539：哨兵保护动画（地面保护圈+真实摄像头点位+覆盖扇区+开场扫描后慢呼吸，状态联动）；v538：横幅重复叠加修复（繁体译文让简体检查失效）；v537：首页 A 版卡片（哨兵卡换总里程+整行四轮胎压）；v536：状态点亮繁体归一（已鎖車/開/關照常点亮）；v534：副驾驶黑屏修复（字典报错/整页误藏/启动自修复）；v533 预约深链改回主页（v532 网络正常再试 tesla://service 仍落主页，确认不能直达，改回 tesla://）；v528 快捷自适应（可见几个铺满几个，副驾驶 4 个不再空右边）；模式合并出行（舒适并入出行+出行内分车内舒适/旅途停放）；分类版自查修正（分类全摊开不切字+锚点不被分类条遮+保养标题归位）；分类导航（底栏恢复导航 6 页+每页分类条，只看一类不再长滚）；暖光自查修正（低透明羽化按真实玻璃轮廓）；地址联想下拉不透明；哨兵按键状态同步（命令后确认读数）；接入英雄区+寻车雷达+行程卡片；3D 光影+充电 3D 展示；首页=Sam截图版式；真分页（首页滚不到控制页）；只搬 DOM/加显示层，不碰命令与确认逻辑 */
 (function(){try{
  document.body.classList.add('internal');
  var hero=document.getElementById('home'),control=document.getElementById('control');
@@ -19718,7 +19757,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
  }
  /* 内部标记+提示条移第二页，首页干净 */
  var badge=document.createElement('div');badge.className='internal-badge';
- badge.textContent='内部版 v550 · 点击反馈动画 · 不影响正式版';
+ badge.textContent='内部版 v551 · 后备箱真实状态 · 不影响正式版';
  var sos=document.getElementById('sosBtn');
  var anchor=sos||control.firstChild;
  control.insertBefore(badge,anchor);
@@ -20151,7 +20190,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
   while(tapSvg.firstChild)stage.appendChild(tapSvg.firstChild);
   var tapChip=document.createElement('div');tapChip.className='internal-tap-chip';
   tapChip.innerHTML='<i></i><span id="internalTapChipText"></span>';stage.appendChild(tapChip);
-  var tapLabels={frunk:'前备箱开启中',trunk:'后备箱开启中',door:'车门弹开中',
+  var tapLabels={frunk:'前备箱开启中',trunk:'后备箱开启中','trunk-close':'后备箱关闭中',door:'车门弹开中',
    'charge-open':'充电口开启中','charge-close':'充电口关闭中',lock:'锁车中',
    'climate-on':'空调开启中','climate-off':'空调关闭中'};
   var tapPending=null,tapTimer=null,tapBtn=null;
@@ -20162,7 +20201,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
   }
   function tapPlay(kind,dir,btn){
     tapStop();
-    var label=tapLabels[kind==='charge'?'charge-'+dir:kind==='climate'?'climate-'+dir:kind]||'';
+    var label=tapLabels[kind==='charge'?'charge-'+dir:kind==='climate'?'climate-'+dir:kind==='trunk'&&dir==='close'?'trunk-close':kind]||'';
     var t=document.getElementById('internalTapChipText');
     if(t)t.textContent=(window.TL&&TL.lang!=='zh'&&TL.lang!=='zh-Hant'&&TL.translateText)?TL.translateText(label):label;
     void hero.offsetWidth;
@@ -20180,6 +20219,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
     b.addEventListener('click',function(){
       var kind=tapMap[id],dir='';
       if(kind==='charge')dir=(b.getAttribute('data-action')==='charge-port-close')?'close':'open';
+      if(kind==='trunk')dir=(b.getAttribute('data-dock-state')==='open')?'close':'open';
       if(kind==='climate'){
         var ls=window.__lastStatus||{},cl=ls.climate||{};
         var on=(cl.is_climate_on!=null?cl.is_climate_on:cl.is_on);
@@ -20351,6 +20391,12 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
     (function(){
       function setDock(id,val){
         var b=document.getElementById(id);if(!b)return;
+        var pend=window.__dockPending;
+        if(pend&&pend.id===id){
+          if(!staleData&&typeof val==='boolean'&&val===pend.want)window.__dockPending=null;
+          else if(Date.now()<pend.until)val=null; /* 执行中只显示待确认，不猜开/关 */
+          else window.__dockPending=null;
+        }
         var st=(staleData||typeof val!=='boolean')?'unknown':(val?'open':'closed');
         if(b.getAttribute('data-dock-state')!==st)b.setAttribute('data-dock-state',st);
         var t=b.querySelector('.dock-state-txt');
@@ -20365,6 +20411,16 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
         else if(ldoors[k]===false&&anyDoor!==true)anyDoor=false;});
       setDock('dockDoorBtn',anyDoor);
       setDock('dockChargeBtn',lchg.port_door_open);
+      var tb=document.getElementById('dockTrunkBtn');
+      if(tb&&!staleData&&typeof ldoors.trunk==='boolean'){
+        var wantTrunk=ldoors.trunk?'trunk-close':'trunk';
+        if(tb.getAttribute('data-action')!==wantTrunk){
+          tb.setAttribute('data-action',wantTrunk);
+          tb.setAttribute('data-cmd',(ldoors.trunk?'关后备箱':'开后备箱')+'（敏感操作，请先确认）');
+          if(window.__myRole==='member'&&typeof applyCoDriverVisibility==='function')
+            applyCoDriverVisibility(window.__myRole,window.__coDriverPerms);
+        }
+      }
       var cb=document.getElementById('dockChargeBtn');
       if(cb&&!staleData&&typeof lchg.port_door_open==='boolean'){
         var wantAction=lchg.port_door_open?'charge-port-close':'charge-port-open';
