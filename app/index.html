@@ -6548,6 +6548,13 @@ body.internal .internal-dock .dock-dot{width:7px;height:7px;border-radius:50%;fl
 body.internal .internal-dock .dock-btn[data-dock-state="closed"] .dock-dot{background:#34d399;box-shadow:0 0 6px rgba(52,211,153,.8)}
 body.internal .internal-dock .dock-btn[data-dock-state="open"] .dock-dot{background:#ffb020;box-shadow:0 0 6px rgba(255,176,32,.85)}
 body.internal .internal-dock .dock-btn[data-dock-state="open"] .dock-state{color:#ffd28a}
+/* v542 打开状态（Sam 2026-12-31 确认原版样子）：琥珀边框+光晕+琥珀标签，
+   关着不变、待确认灰点不变；只改显示，不碰命令/确认/权限/状态逻辑。 */
+body.internal .internal-dock .dock-btn[data-dock-state="open"]{
+ background:linear-gradient(180deg,rgba(255,176,32,.16),rgba(255,140,0,.07));
+ box-shadow:inset 0 0 0 1.5px rgba(255,176,32,.95),inset 0 0 20px rgba(255,176,32,.30)}
+body.internal .internal-dock .dock-btn[data-dock-state="open"] .dock-lab{color:#ffd28a}
+body.internal .internal-dock .dock-btn[data-dock-state="open"] svg{filter:drop-shadow(0 0 7px rgba(255,176,32,.75))!important}
 html:is([lang="en"],[lang="fr"],[lang="ja"],[lang="ko"],[lang="hi"]) body.internal .internal-dock .dock-lab{letter-spacing:0;text-indent:0;font-size:12px}
 html[lang="fr"] body.internal .internal-dock .dock-lab{font-size:11px}
 html[lang="fr"] body.internal .internal-dock .dock-state{font-size:10px}
@@ -19293,7 +19300,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
 })();
 </script>
 <script id="internal-ui-v507-js">
-/* 内部版 v541：首页 C7 操作栏（前备箱/后备箱/充电口开-关/车门，敏感逐次确认，真实状态点，副驾驶权限隐藏）；v540：全状态动画（加热/制冷/充电/锁车/唤醒/睡眠/开盖/除雾/低电量/更新，警告短文字 7 语言）；v539：哨兵保护动画（地面保护圈+真实摄像头点位+覆盖扇区+开场扫描后慢呼吸，状态联动）；v538：横幅重复叠加修复（繁体译文让简体检查失效）；v537：首页 A 版卡片（哨兵卡换总里程+整行四轮胎压）；v536：状态点亮繁体归一（已鎖車/開/關照常点亮）；v534：副驾驶黑屏修复（字典报错/整页误藏/启动自修复）；v533 预约深链改回主页（v532 网络正常再试 tesla://service 仍落主页，确认不能直达，改回 tesla://）；v528 快捷自适应（可见几个铺满几个，副驾驶 4 个不再空右边）；模式合并出行（舒适并入出行+出行内分车内舒适/旅途停放）；分类版自查修正（分类全摊开不切字+锚点不被分类条遮+保养标题归位）；分类导航（底栏恢复导航 6 页+每页分类条，只看一类不再长滚）；暖光自查修正（低透明羽化按真实玻璃轮廓）；地址联想下拉不透明；哨兵按键状态同步（命令后确认读数）；接入英雄区+寻车雷达+行程卡片；3D 光影+充电 3D 展示；首页=Sam截图版式；真分页（首页滚不到控制页）；只搬 DOM/加显示层，不碰命令与确认逻辑 */
+/* 内部版 v542：操作栏打开状态琥珀边框光晕（Sam 确认原版样子，只改 CSS）；v541：首页 C7 操作栏（前备箱/后备箱/充电口开-关/车门，敏感逐次确认，真实状态点，副驾驶权限隐藏）；v540：全状态动画（加热/制冷/充电/锁车/唤醒/睡眠/开盖/除雾/低电量/更新，警告短文字 7 语言）；v539：哨兵保护动画（地面保护圈+真实摄像头点位+覆盖扇区+开场扫描后慢呼吸，状态联动）；v538：横幅重复叠加修复（繁体译文让简体检查失效）；v537：首页 A 版卡片（哨兵卡换总里程+整行四轮胎压）；v536：状态点亮繁体归一（已鎖車/開/關照常点亮）；v534：副驾驶黑屏修复（字典报错/整页误藏/启动自修复）；v533 预约深链改回主页（v532 网络正常再试 tesla://service 仍落主页，确认不能直达，改回 tesla://）；v528 快捷自适应（可见几个铺满几个，副驾驶 4 个不再空右边）；模式合并出行（舒适并入出行+出行内分车内舒适/旅途停放）；分类版自查修正（分类全摊开不切字+锚点不被分类条遮+保养标题归位）；分类导航（底栏恢复导航 6 页+每页分类条，只看一类不再长滚）；暖光自查修正（低透明羽化按真实玻璃轮廓）；地址联想下拉不透明；哨兵按键状态同步（命令后确认读数）；接入英雄区+寻车雷达+行程卡片；3D 光影+充电 3D 展示；首页=Sam截图版式；真分页（首页滚不到控制页）；只搬 DOM/加显示层，不碰命令与确认逻辑 */
 (function(){try{
  document.body.classList.add('internal');
  var hero=document.getElementById('home'),control=document.getElementById('control');
@@ -19482,7 +19489,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
  }
  /* 内部标记+提示条移第二页，首页干净 */
  var badge=document.createElement('div');badge.className='internal-badge';
- badge.textContent='内部版 v541 · 首页操作栏测试 · 不影响正式版';
+ badge.textContent='内部版 v542 · 首页操作栏打开状态测试 · 不影响正式版';
  var sos=document.getElementById('sosBtn');
  var anchor=sos||control.firstChild;
  control.insertBefore(badge,anchor);
