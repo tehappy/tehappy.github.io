@@ -5735,7 +5735,7 @@ DICT["David Moss @DavidMossAI（X · 2026-12-27）：两天市区驾驶逾 6 小
     setPref:setPref,translateText:translateText,toHant:toHant,phoneLang:phoneLang,dict:DICT};
 })();
 </script>
-<style id="internal-ui-v514">
+<style id="internal-ui-v515">
 /* TeHappy 内部版 v512 新UI层（2026-12-30 自查修复）
    只改外观：首页定版方向（SOS 移到控制页顶部）+ 控制页原生分组列表 + 车轻微浮动。
    不改任何命令/确认/自动化逻辑。公开/App Store版不含此层。 */
@@ -6172,6 +6172,60 @@ body.internal .btn.quick.q-sleep .quick-state{color:#a5b4fc;font-weight:600}
 .internal-theme-dot[data-theme="sunset"]{color:#ff7a18;background:radial-gradient(circle at 32% 28%,#fff8d6 0 8%,#ffd166 25%,#ff8a00 48%,#ff3d00 74%,#c2185b 100%)}
 .internal-theme-dot[data-theme="aurora"]{color:#2cf2a0;background:radial-gradient(circle at 30% 26%,rgba(255,255,255,.96) 0 7%,transparent 24%),linear-gradient(135deg,#00ff9d 0 38%,#00c2ff 56%,#7c3aed 82%,#b5179e 100%)}
 .internal-theme-dot.on{opacity:1;outline:2px solid currentColor;outline-offset:2px;box-shadow:inset 0 1px 2px rgba(255,255,255,.82),inset 0 -3px 6px rgba(0,0,0,.34),0 0 0 2px rgba(0,0,0,.62),0 0 17px currentColor}
+
+/* v515 接入页/寻车/行程改进（Sam 2026-12-30：新车主数据接入很关键，
+   要让车主心理上主动想接入；随后批准寻车、行程一并改进）：
+   接入=3D 车英雄区+好处+信任话术+大按钮；寻车=雷达圈+大距离+越近越绿；
+   行程=三卡彩色+平均每趟。只改内部显示层，不发命令、不改确认/自动化。 */
+/* --- 接入英雄区 --- */
+.internal-connect-hero{margin:-4px -4px 14px;border-radius:20px;overflow:hidden;position:relative;
+ background:radial-gradient(120% 90% at 50% 0%,var(--glow-bg),transparent 60%),linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.01));
+ border:1px solid var(--glow-soft);box-shadow:0 0 26px var(--glow-bg),inset 0 1px 0 rgba(255,255,255,.08)}
+.internal-connect-hero img{width:100%;display:block;aspect-ratio:16/8.2;object-fit:cover;object-position:center 62%}
+.internal-connect-hero .ch-body{padding:4px 16px 16px;text-align:center}
+.internal-connect-hero h3{font-size:26px;line-height:1.2;margin:2px 0 6px;letter-spacing:.02em}
+.internal-connect-hero h3 b{color:var(--glow);text-shadow:0 0 14px var(--glow-soft)}
+.internal-connect-hero p{margin:0 auto 12px;color:rgba(235,242,248,.78);font-size:14px;line-height:1.55;max-width:320px}
+.internal-connect-points{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 4px}
+.internal-connect-points span{font-size:12px;line-height:1.45;padding:9px 4px;border-radius:13px;
+ background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09);color:rgba(235,242,248,.92)}
+.internal-connect-points b{display:block;font-size:13px;color:var(--glow);margin-bottom:2px}
+#data-settings .internal-connect-hero{display:none}
+body.internal #connectTeslaBtn{width:100%;min-height:58px;font-size:17px;font-weight:700;border-radius:17px;
+ background:linear-gradient(135deg,var(--glow),#1f9d63);color:#04140c;border:0;
+ box-shadow:0 10px 26px var(--glow-bg),0 0 20px var(--glow-soft)}
+body.internal #firstConnectTop .sec-head{display:none}
+/* --- 寻车雷达 --- */
+#findCarPanel .internal-find-stage{position:relative;text-align:center;padding:26px 0 8px;overflow:hidden;border-radius:18px;
+ background:radial-gradient(90% 100% at 50% 42%,var(--glow-bg),transparent 65%)}
+.internal-radar{position:absolute;left:50%;top:44%;width:230px;height:230px;transform:translate(-50%,-50%);pointer-events:none}
+.internal-radar i{position:absolute;inset:0;border-radius:50%;border:1px dashed var(--glow-soft);opacity:.55}
+.internal-radar i:nth-child(2){inset:34px;opacity:.42}
+.internal-radar i:nth-child(3){inset:68px;opacity:.3}
+.internal-radar i:nth-child(4){inset:96px;border-style:solid;background:var(--glow-bg);opacity:.8}
+#findCarArrow{position:relative;font-size:52px!important;color:var(--glow);text-shadow:0 0 18px var(--glow-soft)}
+#findCarDist{position:relative;font-size:54px!important;font-weight:800;letter-spacing:.01em}
+#findCarDir{position:relative;font-size:15px}
+#findCarPanel[data-near="close"] #findCarDist,#findCarPanel[data-near="close"] #findCarArrow{color:#2ee66b;text-shadow:0 0 20px rgba(46,230,107,.65)}
+#findCarPanel[data-near="close"] .internal-radar i{border-color:rgba(46,230,107,.6)}
+#findCarPanel[data-near="mid"] #findCarDist{color:#7ee7fc}
+#findCarStartBtn{min-height:54px;font-size:16px;font-weight:700}
+#findCarFlashBtn,#findCarHonkBtn,#findCarBothBtn,#findCarWalkBtn{min-height:50px}
+/* --- 行程卡片 --- */
+.internal-trip-panel .stat-tile{border-radius:17px;position:relative;overflow:hidden}
+.internal-trip-panel .stat-tile:before{content:"";position:absolute;top:0;left:14%;right:14%;height:2px;
+ background:linear-gradient(90deg,transparent,var(--tc,var(--glow)),transparent)}
+.internal-trip-panel .stat-tile:nth-child(1){--tc:#35e0ff}
+.internal-trip-panel .stat-tile:nth-child(2){--tc:#a78bfa}
+.internal-trip-panel .stat-tile:nth-child(3){--tc:#ffb340}
+.internal-trip-panel .stat-tile .num{font-size:27px;font-weight:800;color:var(--tc);text-shadow:0 0 14px var(--tc)}
+.internal-trip-avg{margin-top:10px;padding:11px 13px;border-radius:14px;text-align:center;font-size:14px;
+ background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09)}
+.internal-trip-avg b{color:var(--glow)}
+
+#findCarArrow{margin-bottom:6px}
+#findCarStartBtn{background:linear-gradient(135deg,var(--glow),#1f9d63);color:#04140c;border:0;box-shadow:0 8px 22px var(--glow-bg),0 0 16px var(--glow-soft)}
+
 </style>
 </head>
 <body>
@@ -18828,7 +18882,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
 })();
 </script>
 <script id="internal-ui-v507-js">
-/* 内部版 v512：3D 光影+充电 3D 展示；首页=Sam截图版式；真分页（首页滚不到控制页）；只搬 DOM/加显示层，不碰命令与确认逻辑 */
+/* 内部版 v515：接入英雄区+寻车雷达+行程卡片；3D 光影+充电 3D 展示；首页=Sam截图版式；真分页（首页滚不到控制页）；只搬 DOM/加显示层，不碰命令与确认逻辑 */
 (function(){try{
  document.body.classList.add('internal');
  var hero=document.getElementById('home'),control=document.getElementById('control');
@@ -18922,7 +18976,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
  }
  /* 内部标记+提示条移第二页，首页干净 */
  var badge=document.createElement('div');badge.className='internal-badge';
- badge.textContent='内部版 v514 · 主题按钮对应色测试 · 不影响正式版';
+ badge.textContent='内部版 v515 · 接入/寻车/行程测试 · 不影响正式版';
  var sos=document.getElementById('sosBtn');
  var anchor=sos||control.firstChild;
  control.insertBefore(badge,anchor);
@@ -19190,6 +19244,64 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
     if(tabEls[k]){tabEls[k].classList.toggle('on',k===currentPage);tabEls[k].classList.toggle('internal-on',k===currentPage);}
   });
  }
+
+ /* v515 接入页：3D 车英雄区+好处+信任话术，让新车主主动想接入。
+    只加显示层，连接按钮/登录逻辑零改动；连接后英雄区在数据接入页自动隐藏。 */
+ var connectBtn=document.getElementById('connectTeslaBtn');
+ if(connectBtn){
+   var cPanel=connectBtn.closest('.panel');
+   if(cPanel&&!cPanel.querySelector('.internal-connect-hero')){
+     var chero=document.createElement('div');chero.className='internal-connect-hero';
+     chero.innerHTML='<img src="car-3d-neon.webp" alt="Model Y 3D">'
+      +'<div class="ch-body"><h3>连接你的 <b>Tesla</b></h3>'
+      +'<p>一分钟接入，电量、锁车、哨兵、充电全在手机上一眼看清，还能远程控制。</p>'
+      +'<div class="internal-connect-points">'
+      +'<span><b>官方授权</b>密码只进 Tesla 官网</span>'
+      +'<span><b>真实数据</b>不编造数据</span>'
+      +'<span><b>随时撤销</b>不经手你的密码</span></div></div>';
+     cPanel.insertBefore(chero,cPanel.firstChild);
+   }
+ }
+ /* v515 寻车雷达：同心圈+大距离，越近越绿。只读现有距离文字。 */
+ var findPanel=document.getElementById('findCarPanel');
+ if(findPanel){
+   var fArrow=document.getElementById('findCarArrow');
+   var fStage=fArrow?fArrow.parentElement:null;
+   if(fStage&&!fStage.querySelector('.internal-radar')){
+     fStage.classList.add('internal-find-stage');
+     var radar=document.createElement('div');radar.className='internal-radar';radar.setAttribute('aria-hidden','true');
+     radar.innerHTML='<i></i><i></i><i></i><i></i>';
+     fStage.insertBefore(radar,fStage.firstChild);
+   }
+ }
+ /* v515 行程：三卡彩色+平均每趟（只读现有真实统计相除，不编造）。 */
+ var driveKmEl=document.getElementById('driveKm');
+ var tripPanel=driveKmEl?driveKmEl.closest('.panel'):null;
+ var tripAvg=null;
+ if(tripPanel){
+   tripPanel.classList.add('internal-trip-panel');
+   tripAvg=document.createElement('div');tripAvg.className='internal-trip-avg';tripAvg.id='internalTripAvg';
+   tripAvg.textContent='接入车辆后，这里自动统计你的每一趟行程。';
+   tripPanel.appendChild(tripAvg);
+ }
+ function sync515(){
+   if(findPanel){
+     var d=txt('findCarDist'),dm=d.match(/([\d.]+)\s*(km|公里|m|米)/);
+     var meters=dm?parseFloat(dm[1])*((dm[2]==='km'||dm[2]==='公里')?1000:1):null;
+     findPanel.setAttribute('data-near',meters==null?'':meters<=30?'close':meters<=150?'mid':'far');
+     var dir=document.getElementById('findCarDir');
+     if(dir&&meters!=null&&meters<=30&&dir.textContent.indexOf('就在附近')<0)
+       dir.textContent='就在附近 · '+dir.textContent;
+   }
+   if(tripAvg){
+     var km=parseFloat(txt('driveKm')),tr=parseFloat(txt('driveTrips')),hr=parseFloat(txt('driveHours'));
+     if(isFinite(km)&&isFinite(tr)&&tr>0){
+       tripAvg.innerHTML='平均每趟 <b>'+(km/tr).toFixed(1)+' km</b>'
+        +(isFinite(hr)&&hr>0?' · 平均时速 <b>'+Math.round(km/hr)+' km/h</b>':'');
+     }
+   }
+ }
+ sync515();setInterval(sync515,700);
  sync();setInterval(sync,500);
 }catch(e){}})();
 </script>
