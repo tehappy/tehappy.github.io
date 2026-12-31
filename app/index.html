@@ -6568,6 +6568,36 @@ html[lang="hi"] body.internal .internal-dock .dock-state{font-size:10.5px;line-h
 @media(max-width:370px){body.internal .internal-dock .dock-btn{height:98px}
  body.internal .internal-dock svg{width:60px}}
 @media (prefers-reduced-motion:reduce){body.internal .internal-dock svg{transition:none}}
+
+/* v544 高级控制图标（Sam 2026-12-31 确认控制页效果图）：玻璃渐变圆底+
+   金属极光线条+柔光，只改图标显示；不删/不简化任何控制项、分类、SOS、
+   搜索、权限，命令/确认/状态逻辑全部不变。 */
+body.internal #control .btns>.btn .ic,body.internal .internal-modes-panel .btns>.btn .ic,
+body.internal #control .btn .ic,body.internal .internal-modes-panel .btn .ic,
+body.internal #control .mini-btn .ic{
+ width:38px;height:38px;flex:none;padding:9px;border-radius:50%;
+ background:radial-gradient(120% 120% at 30% 22%,rgba(255,255,255,.16),rgba(255,255,255,.03) 55%),
+  linear-gradient(160deg,rgba(38,80,78,.55),rgba(10,24,28,.72));
+ box-shadow:inset 0 0 0 1px rgba(150,235,215,.34),inset 0 1px 0 rgba(255,255,255,.18),
+  inset 0 -8px 14px rgba(0,0,0,.35),0 4px 12px rgba(0,0,0,.35);
+ color:#9fe8da;stroke-width:1.7;filter:drop-shadow(0 0 5px rgba(95,242,214,.28))}
+body.internal #control .mini-btn .ic{width:40px;height:40px}
+body.internal #control .btn:active .ic,body.internal .internal-modes-panel .btn:active .ic{transform:scale(.94)}
+/* 17 图标配色（按现有 data-action 映射，不改命令） */
+body.internal button[data-action='lock'] .ic{color:#5ee8b0}
+body.internal button[data-action='unlock'] .ic{color:#ffd28a}
+body.internal button[data-action='dog-mode'] .ic{color:#f2a7c3}
+body.internal button[data-action='camp-mode'] .ic,body.internal button[data-action='camp-keeper'] .ic{color:#5ee8b0}
+body.internal button[data-action='windshield-defrost'] .ic,body.internal button[data-action='windshield-defrost-off'] .ic{color:#8fd8ff}
+body.internal button[data-action='charge-port-open'] .ic{color:#f5c04e}
+body.internal button[data-action='frunk'] .ic,body.internal button[data-action='trunk'] .ic{color:#7ef0d4}
+body.internal button[data-action='flash'] .ic{color:#f5c04e}
+body.internal button[data-action='honk'] .ic,body.internal button[data-action='pickup-mode'] .ic{color:#8fd8ff}
+body.internal button[data-action='sentry-on'] .ic,body.internal button[data-action='sentry-off'] .ic{color:#ff8a8a}
+body.internal button[data-action='windows-vent'] .ic,body.internal button[data-action='windows-close'] .ic{color:#8fd8ff}
+body.internal button[data-action^='door-open'] .ic{color:#7ef0d4}
+@media(max-width:370px){body.internal #control .btns>.btn .ic,body.internal .internal-modes-panel .btns>.btn .ic,body.internal #control .btn .ic{width:35px;height:35px;padding:8px}}
+@media (prefers-reduced-motion:reduce){body.internal #control .btn .ic{transition:none}}
 </style>
 </head>
 <body>
@@ -6643,6 +6673,15 @@ html[lang="hi"] body.internal .internal-dock .dock-state{font-size:10.5px;line-h
 <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
 <symbol id="i-unlock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.8-1.3"/></symbol>
 <symbol id="i-car" viewBox="0 0 24 24"><path d="M3 16.5c.8-3.2 2.4-4.6 5-5.4C9.8 8.6 11.6 7 14.6 7c2.2 0 3.6 1 4.9 3.2 1 .4 1.8 1.2 2 2.6l.2 3.7"/><path d="M3 16.5h18"/><circle cx="7.2" cy="17.8" r="1.9"/><circle cx="16.8" cy="17.8" r="1.9"/><path d="M9.1 17.8h5.8M3 17.8h2.3M18.7 17.8H21"/></symbol>
+<symbol id="i-paw" viewBox="0 0 24 24"><circle cx="6" cy="9" r="1.8"/><circle cx="10" cy="5.8" r="1.9"/><circle cx="14.5" cy="5.8" r="1.9"/><circle cx="18.2" cy="9.2" r="1.8"/><path d="M12 11.2c3 0 5.6 2.4 5.6 5 0 1.9-1.5 3-3.4 3-1 0-1.4-.3-2.2-.3s-1.2.3-2.2.3c-1.9 0-3.4-1.1-3.4-3 0-2.6 2.6-5 5.6-5z"/></symbol>
+<symbol id="i-tent" viewBox="0 0 24 24"><path d="M12 4 3 20h18z"/><path d="M12 12.5 8.8 20h6.4z"/></symbol>
+<symbol id="i-frunk" viewBox="0 0 24 24"><path d="M3 17.5c.6-2.8 2-4.2 4.4-5C9.2 9.4 11 7.8 13.8 7.8c2 0 3.4.9 4.6 2.9.9.4 1.6 1.1 1.8 2.4l.2 4.4"/><path d="M3 17.5h17.4"/><circle cx="7" cy="18.6" r="1.7"/><circle cx="16.6" cy="18.6" r="1.7"/><path d="M8.7 18.6h6.2M3 18.6h2.3M18.3 18.6h2.1"/><path d="M6.8 12.2 3.4 7.6"/></symbol>
+<symbol id="i-trunk" viewBox="0 0 24 24"><path d="M3 17.5c.6-2.8 2-4.2 4.4-5C9.2 9.4 11 7.8 13.8 7.8c2 0 3.4.9 4.6 2.9.9.4 1.6 1.1 1.8 2.4l.2 4.4"/><path d="M3 17.5h17.4"/><circle cx="7" cy="18.6" r="1.7"/><circle cx="16.6" cy="18.6" r="1.7"/><path d="M8.7 18.6h6.2M3 18.6h2.3M18.3 18.6h2.1"/><path d="M17.2 10.4l3.6-3.2"/></symbol>
+<symbol id="i-door-lf" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="18" rx="3"/><path d="M9 8.5 4.8 5.6"/></symbol>
+<symbol id="i-door-rf" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="18" rx="3"/><path d="M15 8.5l4.2-2.9"/></symbol>
+<symbol id="i-door-lr" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="18" rx="3"/><path d="M9 15.5l-4.2 2.9"/></symbol>
+<symbol id="i-door-rr" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="18" rx="3"/><path d="M15 15.5l4.2 2.9"/></symbol>
+
 <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></symbol>
 <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4 15a8.5 8.5 0 1 1 16 0"/><path d="M12 15l4.2-4.6"/><circle cx="12" cy="15" r="1.2"/><path d="M3 19.5h18"/></symbol>
 <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
@@ -6968,8 +7007,8 @@ html[lang="hi"] body.internal .internal-dock .dock-state{font-size:10.5px;line-h
     <p class="state" id="lockBodyState">当前状态：等真实数据</p>
     <div class="btns">
       <button class="btn" data-cmd="解锁（敏感操作，请先确认）" data-action='unlock'><span class="row"><svg class="ic"><use href="#i-unlock"/></svg>解锁</span><span class="warn">需逐次确认</span></button>
-      <button class="btn" data-cmd="开前备箱（敏感操作，请先确认）" data-action='frunk'><span class="row"><svg class="ic"><use href="#i-car"/></svg>开前备箱</span><span class="warn">需逐次确认</span></button>
-      <button class="btn" data-cmd="开后备箱（敏感操作，请先确认）" data-action='trunk'><span class="row"><svg class="ic"><use href="#i-car"/></svg>开后备箱</span><span class="warn">需逐次确认</span></button>
+      <button class="btn" data-cmd="开前备箱（敏感操作，请先确认）" data-action='frunk'><span class="row"><svg class="ic"><use href="#i-frunk"/></svg>开前备箱</span><span class="warn">需逐次确认</span></button>
+      <button class="btn" data-cmd="开后备箱（敏感操作，请先确认）" data-action='trunk'><span class="row"><svg class="ic"><use href="#i-trunk"/></svg>开后备箱</span><span class="warn">需逐次确认</span></button>
       <button class="btn" data-cmd="闪灯鸣笛找车" data-action='pickup-mode'><span class="row"><svg class="ic"><use href="#i-horn"/></svg>闪灯鸣笛</span></button>
       <button class="btn" data-cmd="把车窗打开通风" data-action='windows-vent'><span class="row"><svg class="ic"><use href="#i-window-open"/></svg>车窗通风</span></button>
       <button class="btn" data-cmd="关闭所有车窗" data-action='windows-close'><span class="row"><svg class="ic"><use href="#i-window"/></svg>关闭车窗</span></button>
@@ -6982,17 +7021,17 @@ html[lang="hi"] body.internal .internal-dock .dock-state{font-size:10.5px;line-h
     <p class="state" id="moreControlState">当前状态：等真实数据</p>
     <div class="btns">
       <button class="btn" data-cmd="保持空调" data-action='keeper-on'><span class="row"><svg class="ic"><use href="#i-wind"/></svg>保持空调</span></button>
-      <button class="btn" data-cmd="开狗狗模式" data-action='dog-mode'><span class="row"><svg class="ic"><use href="#i-heart"/></svg>狗狗模式</span></button>
-      <button class="btn" data-cmd="开露营保持" data-action='camp-keeper'><span class="row"><svg class="ic"><use href="#i-moon"/></svg>露营保持</span></button>
+      <button class="btn" data-cmd="开狗狗模式" data-action='dog-mode'><span class="row"><svg class="ic"><use href="#i-paw"/></svg>狗狗模式</span></button>
+      <button class="btn" data-cmd="开露营保持" data-action='camp-keeper'><span class="row"><svg class="ic"><use href="#i-tent"/></svg>露营保持</span></button>
       <button class="btn" data-cmd="关保持空调" data-action='keeper-off'><span class="row"><svg class="ic"><use href="#i-wind"/></svg>关保持</span></button>
       <button class="btn" data-cmd="开生化武器防御" data-action='bioweapon-on'><span class="row"><svg class="ic"><use href="#i-shield"/></svg>生化防御开</span></button>
       <button class="btn" data-cmd="关生化武器防御" data-action='bioweapon-off'><span class="row"><svg class="ic"><use href="#i-shield"/></svg>生化防御关</span></button>
       <button class="btn" data-cmd="远程启动（敏感操作，请先确认）" data-action='remote-start'><span class="row"><svg class="ic"><use href="#i-key"/></svg>远程启动</span><span class="warn">需逐次确认</span></button>
       <button class="btn" data-cmd="HomeLink车库门（敏感操作，请先确认）" data-action='homelink'><span class="row"><svg class="ic"><use href="#i-home"/></svg>HomeLink</span><span class="warn">需逐次确认</span></button>
-      <button class="btn" data-cmd="弹开左前车门（敏感操作，请先确认）" data-action='door-open:{"door":1}'><span class="row"><svg class="ic"><use href="#i-car"/></svg>左前车门</span><span class="warn">需逐次确认</span></button>
-      <button class="btn" data-cmd="弹开右前车门（敏感操作，请先确认）" data-action='door-open:{"door":2}'><span class="row"><svg class="ic"><use href="#i-car"/></svg>右前车门</span><span class="warn">需逐次确认</span></button>
-      <button class="btn" data-cmd="弹开左后车门（敏感操作，请先确认）" data-action='door-open:{"door":3}'><span class="row"><svg class="ic"><use href="#i-car"/></svg>左后车门</span><span class="warn">需逐次确认</span></button>
-      <button class="btn" data-cmd="弹开右后车门（敏感操作，请先确认）" data-action='door-open:{"door":4}'><span class="row"><svg class="ic"><use href="#i-car"/></svg>右后车门</span><span class="warn">需逐次确认</span></button>
+      <button class="btn" data-cmd="弹开左前车门（敏感操作，请先确认）" data-action='door-open:{"door":1}'><span class="row"><svg class="ic"><use href="#i-door-lf"/></svg>左前车门</span><span class="warn">需逐次确认</span></button>
+      <button class="btn" data-cmd="弹开右前车门（敏感操作，请先确认）" data-action='door-open:{"door":2}'><span class="row"><svg class="ic"><use href="#i-door-rf"/></svg>右前车门</span><span class="warn">需逐次确认</span></button>
+      <button class="btn" data-cmd="弹开左后车门（敏感操作，请先确认）" data-action='door-open:{"door":3}'><span class="row"><svg class="ic"><use href="#i-door-lr"/></svg>左后车门</span><span class="warn">需逐次确认</span></button>
+      <button class="btn" data-cmd="弹开右后车门（敏感操作，请先确认）" data-action='door-open:{"door":4}'><span class="row"><svg class="ic"><use href="#i-door-rr"/></svg>右后车门</span><span class="warn">需逐次确认</span></button>
     </div>
     <p class="hint">狗狗/露营保持会持续耗电；HomeLink 需要车已配对车库门；车门弹开后要手动关好。</p>
   </div>
@@ -7459,7 +7498,7 @@ html[lang="hi"] body.internal .internal-dock .dock-state{font-size:10.5px;line-h
     <p class="state">一键全部搞定，不用点车屏幕：保持空调 <span data-temp-c="21"></span> 过夜 + 关窗 + 锁车门 + 开哨兵</p>
     <div class="chips"><span class="chip">保持空调 <span data-temp-c="21"></span></span><span class="chip">关车窗</span><span class="chip">锁车</span><span class="chip">哨兵开</span></div>
     <div class="btns">
-      <button class="btn wide" data-cmd="开露营模式" data-action='camp-mode'><span class="row"><svg class="ic"><use href="#i-moon"/></svg>开露营模式</span></button>
+      <button class="btn wide" data-cmd="开露营模式" data-action='camp-mode'><span class="row"><svg class="ic"><use href="#i-tent"/></svg>开露营模式</span></button>
       <button class="btn" data-cmd="保持空调" data-action='keeper-on'><span class="row"><svg class="ic"><use href="#i-moon"/></svg>保持空调</span></button>
     </div>
     <p class="hint">睡前请关掉手机蓝牙：手机钥匙在车里会被感应，外面拉把手可能解锁。关蓝牙后外面开不了门，哨兵和空调照常；早上开回蓝牙即可。</p>
@@ -19310,7 +19349,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
 })();
 </script>
 <script id="internal-ui-v507-js">
-/* 内部版 v543：红色严重胎压提醒（<推荐-8psi 请检查胎压，7语言）；v542：操作栏打开状态琥珀边框光晕（Sam 确认原版样子，只改 CSS）；v541：首页 C7 操作栏（前备箱/后备箱/充电口开-关/车门，敏感逐次确认，真实状态点，副驾驶权限隐藏）；v540：全状态动画（加热/制冷/充电/锁车/唤醒/睡眠/开盖/除雾/低电量/更新，警告短文字 7 语言）；v539：哨兵保护动画（地面保护圈+真实摄像头点位+覆盖扇区+开场扫描后慢呼吸，状态联动）；v538：横幅重复叠加修复（繁体译文让简体检查失效）；v537：首页 A 版卡片（哨兵卡换总里程+整行四轮胎压）；v536：状态点亮繁体归一（已鎖車/開/關照常点亮）；v534：副驾驶黑屏修复（字典报错/整页误藏/启动自修复）；v533 预约深链改回主页（v532 网络正常再试 tesla://service 仍落主页，确认不能直达，改回 tesla://）；v528 快捷自适应（可见几个铺满几个，副驾驶 4 个不再空右边）；模式合并出行（舒适并入出行+出行内分车内舒适/旅途停放）；分类版自查修正（分类全摊开不切字+锚点不被分类条遮+保养标题归位）；分类导航（底栏恢复导航 6 页+每页分类条，只看一类不再长滚）；暖光自查修正（低透明羽化按真实玻璃轮廓）；地址联想下拉不透明；哨兵按键状态同步（命令后确认读数）；接入英雄区+寻车雷达+行程卡片；3D 光影+充电 3D 展示；首页=Sam截图版式；真分页（首页滚不到控制页）；只搬 DOM/加显示层，不碰命令与确认逻辑 */
+/* 内部版 v544：高级控制图标（玻璃渐变圆底+金属极光线条，17图标映射，只改显示）；v543：红色严重胎压提醒（<推荐-8psi 请检查胎压，7语言）；v542：操作栏打开状态琥珀边框光晕（Sam 确认原版样子，只改 CSS）；v541：首页 C7 操作栏（前备箱/后备箱/充电口开-关/车门，敏感逐次确认，真实状态点，副驾驶权限隐藏）；v540：全状态动画（加热/制冷/充电/锁车/唤醒/睡眠/开盖/除雾/低电量/更新，警告短文字 7 语言）；v539：哨兵保护动画（地面保护圈+真实摄像头点位+覆盖扇区+开场扫描后慢呼吸，状态联动）；v538：横幅重复叠加修复（繁体译文让简体检查失效）；v537：首页 A 版卡片（哨兵卡换总里程+整行四轮胎压）；v536：状态点亮繁体归一（已鎖車/開/關照常点亮）；v534：副驾驶黑屏修复（字典报错/整页误藏/启动自修复）；v533 预约深链改回主页（v532 网络正常再试 tesla://service 仍落主页，确认不能直达，改回 tesla://）；v528 快捷自适应（可见几个铺满几个，副驾驶 4 个不再空右边）；模式合并出行（舒适并入出行+出行内分车内舒适/旅途停放）；分类版自查修正（分类全摊开不切字+锚点不被分类条遮+保养标题归位）；分类导航（底栏恢复导航 6 页+每页分类条，只看一类不再长滚）；暖光自查修正（低透明羽化按真实玻璃轮廓）；地址联想下拉不透明；哨兵按键状态同步（命令后确认读数）；接入英雄区+寻车雷达+行程卡片；3D 光影+充电 3D 展示；首页=Sam截图版式；真分页（首页滚不到控制页）；只搬 DOM/加显示层，不碰命令与确认逻辑 */
 (function(){try{
  document.body.classList.add('internal');
  var hero=document.getElementById('home'),control=document.getElementById('control');
@@ -19499,7 +19538,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
  }
  /* 内部标记+提示条移第二页，首页干净 */
  var badge=document.createElement('div');badge.className='internal-badge';
- badge.textContent='内部版 v543 · 红色严重胎压提醒测试 · 不影响正式版';
+ badge.textContent='内部版 v544 · 高级控制图标测试 · 不影响正式版';
  var sos=document.getElementById('sosBtn');
  var anchor=sos||control.firstChild;
  control.insertBefore(badge,anchor);
