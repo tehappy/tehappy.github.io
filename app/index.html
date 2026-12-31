@@ -6278,6 +6278,23 @@ body.internal .internal-chip{min-width:0;min-height:36px;padding:7px 3px;border-
 body.internal .internal-chip.on{color:#06121a;background:var(--glow,#35e0ff);border-color:transparent;
  box-shadow:0 0 16px color-mix(in srgb,var(--glow,#35e0ff) 55%,transparent)}
 body.internal nav.tabbar a{font-size:11px}
+/* ---------- v527 模式合并出行（Sam 2026-12-30 22:17：舒适是不是自动化/出行模式，定出行模式） ----------
+   「舒适」顶层分类取消，单人/双人省电、女神、后排、除异味并入「出行模式」；
+   合并后内容多，出行内再分「车内舒适 / 旅途停放」两组一次只看一组，
+   免得又变回长页拖落去。更多页剩 10 类，分类网格改 5 列×2 行摊开。只改显示层。 */
+body.internal .internal-catbar[data-page="more"] .internal-chips{grid-template-columns:repeat(5,1fr)}
+body.internal .internal-sub-off{display:none!important}
+body.internal .internal-subbar{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 14px;padding:6px;
+ border-radius:14px;background:rgba(13,18,26,.72);border:1px solid rgba(130,200,255,.16)}
+body.internal .internal-subchip{min-width:0;min-height:38px;padding:8px 4px;border-radius:10px;cursor:pointer;
+ background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.11);
+ color:#aeb9c6;font-size:14px;font-weight:650;line-height:1.15;white-space:nowrap;text-align:center}
+body.internal .internal-subchip.on{color:#06121a;background:var(--glow,#35e0ff);border-color:transparent;
+ box-shadow:0 0 16px color-mix(in srgb,var(--glow,#35e0ff) 55%,transparent)}
+body.internal .internal-fsd{cursor:pointer}
+body.internal .internal-fsd:active{transform:scale(.995)}
+
+
 </style>
 </head>
 <body>
@@ -18934,7 +18951,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
 })();
 </script>
 <script id="internal-ui-v507-js">
-/* 内部版 v526：分类版自查修正（分类全摊开不切字+锚点不被分类条遮+保养标题归位）；分类导航（底栏恢复导航 6 页+每页分类条，只看一类不再长滚）；暖光自查修正（低透明羽化按真实玻璃轮廓）；地址联想下拉不透明；哨兵按键状态同步（命令后确认读数）；接入英雄区+寻车雷达+行程卡片；3D 光影+充电 3D 展示；首页=Sam截图版式；真分页（首页滚不到控制页）；只搬 DOM/加显示层，不碰命令与确认逻辑 */
+/* 内部版 v527：模式合并出行（舒适并入出行+出行内分车内舒适/旅途停放）；分类版自查修正（分类全摊开不切字+锚点不被分类条遮+保养标题归位）；分类导航（底栏恢复导航 6 页+每页分类条，只看一类不再长滚）；暖光自查修正（低透明羽化按真实玻璃轮廓）；地址联想下拉不透明；哨兵按键状态同步（命令后确认读数）；接入英雄区+寻车雷达+行程卡片；3D 光影+充电 3D 展示；首页=Sam截图版式；真分页（首页滚不到控制页）；只搬 DOM/加显示层，不碰命令与确认逻辑 */
 (function(){try{
  document.body.classList.add('internal');
  var hero=document.getElementById('home'),control=document.getElementById('control');
@@ -19056,7 +19073,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
  }
  /* 内部标记+提示条移第二页，首页干净 */
  var badge=document.createElement('div');badge.className='internal-badge';
- badge.textContent='内部版 v526 · 分类导航测试 · 不影响正式版';
+ badge.textContent='内部版 v527 · 分类导航测试 · 不影响正式版';
  var sos=document.getElementById('sosBtn');
  var anchor=sos||control.firstChild;
  control.insertBefore(badge,anchor);
@@ -19234,13 +19251,30 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
  var defrost=headChild(control,'h3','前挡风玻璃除雾');
  var controlHead=control?control.querySelector('.sec-head'):null;
  if(control)control.insertBefore(makeCatBar('control','控制',
-   ['常用','空调座椅','更多控制','车辆设置','仪表盘','车辆状态']),control.firstChild);
+   ['常用','空调座椅','更多控制','车辆设置','仪表盘',['车辆状态','状态升级']]),control.firstChild);
  catGroup('control','常用',[controlHead,climatePanel,lockPanel]);
  catGroup('control','空调座椅',[seatHead,miniGrid,defrost]);
  catGroup('control','更多控制',[morePanel]);
  catGroup('control','车辆设置',[settingsPanel]);
  catGroup('control','仪表盘',[dashSec]);
  catGroup('control','车辆状态',[statusSec]);
+ /* v527 升级找不到（Sam 2026-12-30 22:15 问版本升级放哪里）：软件更新面板
+    原埋在车辆状态最底（电量/续航/胎压之后），分类名又没「升级」二字，
+    首页 FSD 卡也点不了。修法只改显示层：控制分类改名「状态升级」，
+    软件更新面板提到状态页顶部，首页 FSD 卡点按直达该面板。 */
+ var softwarePanel=byId('softwareUpdateState')?byId('softwareUpdateState').closest('.panel'):null;
+ if(statusSec&&softwarePanel){
+   var statusToolbar=statusSec.querySelector('.data-toolbar');
+   statusSec.insertBefore(softwarePanel,statusToolbar?statusToolbar.nextSibling:statusSec.firstChild);
+ }
+ var fsdCard=document.querySelector('.internal-fsd');
+ if(fsdCard){fsdCard.setAttribute('role','button');fsdCard.setAttribute('aria-label','查看软件升级');
+   fsdCard.title='查看软件升级';
+   fsdCard.addEventListener('click',function(){
+     showPage('control',false);setCat('control','车辆状态');
+     requestAnimationFrame(function(){
+       if(softwarePanel)softwarePanel.scrollIntoView({behavior:'smooth',block:'start'});
+       else window.scrollTo(0,0);});});}
  /* 充电页分类 */
  if(chargingSec){
    var chHead=byId('charging'),chargeCardEl=byId('chargeBigCard');
@@ -19262,15 +19296,37 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
  /* 更多页分类：哨兵/安全/模式三组/行车媒体/生活服务/账号数据 */
  var sentrySec=byId('sentry');
  if(wrap&&sentrySec)wrap.insertBefore(makeCatBar('more','更多',
-   ['哨兵','安全',['急救资料','急救'],['舒适模式','舒适'],['天气模式','天气'],['出行模式','出行'],['行车媒体','行车'],['二手保险','二手'],['星链音效','星链'],'自动化',['账号订阅','账号']]),sentrySec);
+   ['哨兵','安全',['急救资料','急救'],['天气模式','天气'],['出行模式','出行'],['行车媒体','行车'],['二手保险','二手'],['星链音效','星链'],'自动化',['账号订阅','账号']]),sentrySec);
  catGroup('more','哨兵',[sentrySec,byId('more'),
    byId('more')?byId('more').nextElementSibling:null]);
  catGroup('more','安全',['safety','alertSettingsPanel','ownerAdminPanel'].map(byId).concat([
    headChild(recordsSec,'h3','对外借车与 PIN 驾驶')]));
  catGroup('more','急救资料',['emergencyProfilePanel','sosRecordsPanel'].map(byId));
- catGroup('more','舒适模式',['modes','ecodrive','ecodrive2','goddess','rearwarm','freshair'].map(byId));
+ /* v527 模式合并出行（Sam 2026-12-30 22:17）：「舒适」不再单独分类，
+    单人/双人省电、女神、后排、除异味并入「出行模式」；合并后卡片多，
+    出行内分「车内舒适 / 旅途停放」两组一次只看一组，免得又变长页。
+    锚点跳到任一卡片会自动切到它所在组。只改显示层。 */
+ var comfortEls=['ecodrive','ecodrive2','goddess','rearwarm','freshair'].map(byId);
+ var travelEls=['trip','camp','pickup','sleepmode','storage'].map(byId);
+ var modesHead=byId('modes');
+ if(modesHead){var mh=modesHead.querySelector('h2');if(mh)mh.textContent='出行模式';}
+ var travelSubBar=document.createElement('div');
+ travelSubBar.className='internal-subbar';travelSubBar.setAttribute('aria-label','出行模式分组');
+ travelSubBar.innerHTML='<button type="button" class="internal-subchip" data-sub="comfort">车内舒适</button>'
+   +'<button type="button" class="internal-subchip" data-sub="travel">旅途停放</button>';
+ if(modesHead&&modesHead.parentNode)modesHead.parentNode.insertBefore(travelSubBar,modesHead.nextSibling);
+ var travelSub='comfort';
+ function setTravelSub(sub){travelSub=sub;
+   comfortEls.forEach(function(el){if(el)el.classList.toggle('internal-sub-off',sub!=='comfort');});
+   travelEls.forEach(function(el){if(el)el.classList.toggle('internal-sub-off',sub!=='travel');});
+   travelSubBar.querySelectorAll('.internal-subchip').forEach(function(ch){
+     ch.classList.toggle('on',ch.dataset.sub===sub);});}
+ travelSubBar.querySelectorAll('.internal-subchip').forEach(function(ch){
+   ch.addEventListener('click',function(){setTravelSub(ch.dataset.sub);window.scrollTo(0,0);});});
+ setTravelSub('comfort');
+ window.__tehappyInternalSetTravelSub=setTravelSub;
  catGroup('more','天气模式',['parkprotect','snow','rain','fog','heat'].map(byId));
- catGroup('more','出行模式',['trip','camp','pickup','sleepmode','storage'].map(byId));
+ catGroup('more','出行模式',[modesHead,travelSubBar].concat(comfortEls,travelEls));
  var audioHead=byId('audio'),mediaPanel=audioHead?audioHead.nextElementSibling:null;
  catGroup('more','行车媒体',['driving'].map(byId).concat([
    headChild(recordsSec,'h3','行车统计'),audioHead,mediaPanel,byId('mediaState'),
@@ -19291,7 +19347,9 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
  setCat('charging','充电');setCat('more','哨兵');
  function activateCatFor(el){if(!el||!el.closest)return;
    var g=el.closest('[data-internal-cat]');
-   if(g)setCat(g.dataset.internalCatPage,g.dataset.internalCat);}
+   if(g)setCat(g.dataset.internalCatPage,g.dataset.internalCat);
+   if(comfortEls.indexOf(el)>=0||(el.closest&&comfortEls.some(function(c){return c&&c.contains(el);})))setTravelSub('comfort');
+   else if(travelEls.indexOf(el)>=0||(el.closest&&travelEls.some(function(c){return c&&c.contains(el);})))setTravelSub('travel');}
  document.addEventListener('click',function(e){
    var a=e.target&&e.target.closest?e.target.closest('a[href^="#"]'):null;
    if(!a)return;
@@ -19510,7 +19568,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
   var sw=txt('softwareUpdateState'),fm=sw.match(/FSD\s*v[\d.]+/),sm=sw.match(/软件\s*([\d.]+)/);
   if(fm)document.getElementById('internalFsdVer').textContent=fm[0];
   if(sm)document.getElementById('internalFsdSub').textContent='软件 '+sm[1]+' · '+(/有新版本/.test(sw)?'新版已推送到本车':'尚未推送新版');
-  document.getElementById('internalFsdGo').textContent=/有新版本/.test(sw)?'新版已推送':'推送到就装';
+  document.getElementById('internalFsdGo').textContent=(/有新版本/.test(sw)?'新版已推送':'推送到就装')+' ›';
   /* 底栏高亮以当前页为准（原滚动侦测在分页下会误亮隐藏页） */
   Object.keys(tabEls).forEach(function(k){
     if(tabEls[k]){tabEls[k].classList.toggle('on',k===currentPage);tabEls[k].classList.toggle('internal-on',k===currentPage);}
