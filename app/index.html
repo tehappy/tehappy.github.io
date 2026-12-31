@@ -6294,6 +6294,18 @@ body.internal .internal-subchip.on{color:#06121a;background:var(--glow,#35e0ff);
 body.internal .internal-fsd{cursor:pointer}
 body.internal .internal-fsd:active{transform:scale(.995)}
 
+/* ---------- v528 快捷自适应（2026-12-30 22:30 Sam iPhone 16 Pro Max 照片：只剩 4 个快捷，右边空两格） ----------
+   根源：唤醒/休眠被副驾驶权限隐藏（display:none），但快捷栏写死 repeat(6,1fr)，
+   剩下 4 个只占左边 4/6。改 flex 均分：可见几个就铺满整行几个，
+   6 个（车主）/4 个（副驾驶）/其他数量都自动对齐，不留空位。只改显示层。 */
+body.internal .quick-row{display:flex;gap:2px}
+body.internal .quick-row>.btn.quick{flex:1 1 0;min-width:0}
+@media(min-width:421px){
+ body.internal .btn.quick .qic{width:50px;height:50px}
+ body.internal .btn.quick .row{font-size:12.5px}
+ body.internal .btn.quick .quick-state{font-size:11px}
+}
+
 
 </style>
 </head>
@@ -9838,7 +9850,13 @@ async function loadFamily(){
     familyMembersComplete=data.members_complete!==undefined
       ?!!data.members_complete:!data.list_degraded;
     let members=returned;
-    if(data.list_degraded&&familyKnownMembers.length){
+    // v529：服务器回「完整名单却只有车主」、本机已确认名单里却有
+    // 副驾驶人员时，按读不完整处理：保留她那一栏可改权限，不让
+    // 一次错误名单覆盖缓存（真机 2026-12-30 老婆整栏消失）。
+    const familyListSuspect=!!data.can_manage&&
+      !returned.some(m=>m.role==='member')&&
+      familyKnownMembers.some(m=>m.role==='member');
+    if((data.list_degraded||familyListSuspect)&&familyKnownMembers.length){
       // 降级只回本人/部分名单时，用本机缓存补齐已有副驾驶人员；
       // 新回来的本人资料（改名后）覆盖缓存，副驾驶栏不消失、仍可编辑。
       const merged=familyKnownMembers.map(m=>({...m}));
@@ -9865,7 +9883,7 @@ async function loadFamily(){
       missing.length?('⚠️ '+missing.map(m=>m.name||'副驾驶人员').join('、')+
         '还没开通知，SOS 时收不到。让他们在自己手机打开 TeHappy，点「开启本机 SOS 通知」。'):'',
     ].filter(Boolean).join(' ');
-    state.textContent=data.list_degraded
+    state.textContent=(data.list_degraded||familyListSuspect)
       ?(familyKnownMembers.some(m=>m.role==='member')
         ?'副驾驶人员列表暂时读不完整，下面是已确认的名单，可继续改名或改权限，不要重复生成授权码。'+
           (notifyWarnings?' '+notifyWarnings:'')
@@ -18951,7 +18969,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
 })();
 </script>
 <script id="internal-ui-v507-js">
-/* 内部版 v527：模式合并出行（舒适并入出行+出行内分车内舒适/旅途停放）；分类版自查修正（分类全摊开不切字+锚点不被分类条遮+保养标题归位）；分类导航（底栏恢复导航 6 页+每页分类条，只看一类不再长滚）；暖光自查修正（低透明羽化按真实玻璃轮廓）；地址联想下拉不透明；哨兵按键状态同步（命令后确认读数）；接入英雄区+寻车雷达+行程卡片；3D 光影+充电 3D 展示；首页=Sam截图版式；真分页（首页滚不到控制页）；只搬 DOM/加显示层，不碰命令与确认逻辑 */
+/* 内部版 v528：快捷自适应（可见几个铺满几个，副驾驶 4 个不再空右边）；模式合并出行（舒适并入出行+出行内分车内舒适/旅途停放）；分类版自查修正（分类全摊开不切字+锚点不被分类条遮+保养标题归位）；分类导航（底栏恢复导航 6 页+每页分类条，只看一类不再长滚）；暖光自查修正（低透明羽化按真实玻璃轮廓）；地址联想下拉不透明；哨兵按键状态同步（命令后确认读数）；接入英雄区+寻车雷达+行程卡片；3D 光影+充电 3D 展示；首页=Sam截图版式；真分页（首页滚不到控制页）；只搬 DOM/加显示层，不碰命令与确认逻辑 */
 (function(){try{
  document.body.classList.add('internal');
  var hero=document.getElementById('home'),control=document.getElementById('control');
@@ -19073,7 +19091,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
  }
  /* 内部标记+提示条移第二页，首页干净 */
  var badge=document.createElement('div');badge.className='internal-badge';
- badge.textContent='内部版 v527 · 分类导航测试 · 不影响正式版';
+ badge.textContent='内部版 v529 · 分类导航测试 · 不影响正式版';
  var sos=document.getElementById('sosBtn');
  var anchor=sos||control.firstChild;
  control.insertBefore(badge,anchor);
