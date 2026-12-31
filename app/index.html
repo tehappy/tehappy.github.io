@@ -3689,7 +3689,17 @@ DICT['清除停车记录']='Clear parking note';DICT['停车位置照片']='Park
   DICT["后备箱开"]="Trunk open";DICT_JA["后备箱开"]="トランク開";DICT_KO["后备箱开"]="트렁크 열림";DICT_HI["后备箱开"]="ट्रंक खुला";
   DICT["后备箱关"]="Trunk closed";DICT_JA["后备箱关"]="トランク閉";DICT_KO["后备箱关"]="트렁크 닫힘";DICT_HI["后备箱关"]="ट्रंक बंद";
   /* v541 首页操作栏词典：标签/状态/确认 7 语言完整，法文不靠英文兜底 */
-  DICT["前备箱"]="Frunk";DICT_JA["前备箱"]="フロントトランク";DICT_KO["前备箱"]="프렁크";DICT_HI["前备箱"]="फ्रंक";DICT_FR["前备箱"]="Coffre avant";
+  DICT["前备箱"]="Frunk";DICT_JA["前备箱"]="フロントトランク";DICT_KO["前备箱"]="프렁크";DICT_HI["前备箱"]="फ्रंक";
+  /* v550 首页点击反馈执行中标签（7 语言） */
+  DICT["前备箱开启中"]="Opening frunk…";DICT_JA["前备箱开启中"]="フロントトランクを開いています…";DICT_KO["前备箱开启中"]="프렁크 여는 중…";DICT_HI["前备箱开启中"]="फ्रंक खुल रहा है…";DICT_FR["前备箱开启中"]="Ouverture du coffre avant…";
+  DICT["后备箱开启中"]="Opening trunk…";DICT_JA["后备箱开启中"]="トランクを開いています…";DICT_KO["后备箱开启中"]="트렁크 여는 중…";DICT_HI["后备箱开启中"]="ट्रंक खुल रहा है…";DICT_FR["后备箱开启中"]="Ouverture du coffre arrière…";
+  DICT["车门弹开中"]="Popping door…";DICT_JA["车门弹开中"]="ドアを開いています…";DICT_KO["车门弹开中"]="도어 여는 중…";DICT_HI["车门弹开中"]="दरवाज़ा खुल रहा है…";DICT_FR["车门弹开中"]="Ouverture de la porte…";
+  DICT["充电口开启中"]="Opening charge port…";DICT_JA["充电口开启中"]="充電ポートを開いています…";DICT_KO["充电口开启中"]="충전 포트 여는 중…";DICT_HI["充电口开启中"]="चार्ज पोर्ट खुल रहा है…";DICT_FR["充电口开启中"]="Ouverture du port de recharge…";
+  DICT["充电口关闭中"]="Closing charge port…";DICT_JA["充电口关闭中"]="充電ポートを閉じています…";DICT_KO["充电口关闭中"]="충전 포트 닫는 중…";DICT_HI["充电口关闭中"]="चार्ज पोर्ट बंद हो रहा है…";DICT_FR["充电口关闭中"]="Fermeture du port de recharge…";
+  DICT["锁车中"]="Locking…";DICT_JA["锁车中"]="ロック中…";DICT_KO["锁车中"]="잠그는 중…";DICT_HI["锁车中"]="लॉक हो रहा है…";DICT_FR["锁车中"]="Verrouillage…";
+  DICT["空调开启中"]="Turning climate on…";DICT_JA["空调开启中"]="エアコンをオンにしています…";DICT_KO["空调开启中"]="공조 켜는 중…";DICT_HI["空调开启中"]="क्लाइमेट चालू हो रहा है…";DICT_FR["空调开启中"]="Activation de la climatisation…";
+  DICT["空调关闭中"]="Turning climate off…";DICT_JA["空调关闭中"]="エアコンをオフにしています…";DICT_KO["空调关闭中"]="공조 끄는 중…";DICT_HI["空调关闭中"]="क्लाइमेट बंद हो रहा है…";DICT_FR["空调关闭中"]="Arrêt de la climatisation…";
+DICT_FR["前备箱"]="Coffre avant";
   DICT["后备箱"]="Trunk";DICT_JA["后备箱"]="トランク";DICT_KO["后备箱"]="트렁크";DICT_HI["后备箱"]="ट्रंक";DICT_FR["后备箱"]="Coffre arrière";
   DICT["充电口"]="Charge port";DICT_JA["充电口"]="充電ポート";DICT_KO["充电口"]="충전 포트";DICT_HI["充电口"]="चार्ज पोर्ट";DICT_FR["充电口"]="Port de charge";
   DICT["车门"]="Door";DICT_JA["车门"]="ドア";DICT_KO["车门"]="도어";DICT_HI["车门"]="दरवाज़ा";DICT_FR["车门"]="Porte";
@@ -6677,6 +6687,91 @@ body.internal[data-light-theme="light"] .hero.protect-paused .internal-stage:aft
 body.internal[data-light-theme="light"] .hero[data-anim~="asleep"] .internal-stage:after{opacity:.28;animation:none}
 @media (prefers-reduced-motion:reduce){
  body.internal[data-light-theme="light"] .internal-stage:after{animation:none}
+}
+
+/* v550 首页点击反馈（Sam 2026-12-31：车灯闪烁+车门动态开启+蓝色光圈，
+   对应位置动画要到位不能偏移）：两套车图几何分别校准——原三主题
+   (neon/sunset/aurora 同一车图)与光影极光(原图车位略右下)各一套
+   铰链/灯/充电口/车门坐标，viewBox 390x218 与舞台等比缩放，
+   390/360 都贴合。敏感操作先确认，核心提示「执行中」才播动画；
+   只发原来一条命令，失败立刻停，最终以真实回读为准。 */
+.ov-tap{display:none;z-index:4}
+body.internal[data-light-theme="light"] .internal-stage .ov-tap{transform:none}
+body.internal .hero[data-tap] .ov-tap{display:block}
+.ov-tap .tap-geo-light{display:none}
+body.internal[data-light-theme="light"] .ov-tap .tap-geo-light{display:block}
+body.internal[data-light-theme="light"] .ov-tap .tap-geo-neon{display:none}
+.ov-tap .tap-part,.ov-tap .tap-lights,.ov-tap .tap-ring{opacity:0}
+body.internal .hero[data-tap="frunk"] .tap-frunk,
+body.internal .hero[data-tap="trunk"] .tap-trunk,
+body.internal .hero[data-tap="door"] .tap-door,
+body.internal .hero[data-tap="charge"] .tap-charge,
+body.internal .hero[data-tap="lock"] .tap-lock,
+body.internal .hero[data-tap="climate"] .tap-climate{opacity:1}
+.ov-tap .tap-lights{animation:thTapFlash 2.3s ease-in-out 1 forwards}
+.ov-tap .tap-ring{transform-box:view-box;transform-origin:195px 158px;animation:thTapRing 2.3s ease-out 1 forwards}
+@keyframes thTapFlash{0%,12%{opacity:0}24%{opacity:1}38%{opacity:.08}54%{opacity:1}72%{opacity:.15}86%,100%{opacity:0}}
+@keyframes thTapRing{0%,10%{transform:scale(.9);opacity:0}30%{opacity:.85}100%{transform:scale(1.06);opacity:0}}
+/* 前备箱：绕挡风玻璃下铰链抬起，铰链点不动 */
+.tap-frunk .tap-lid{transform-box:view-box;animation:thTapFrunk 2.3s cubic-bezier(.22,.8,.3,1) 1 forwards}
+.tap-geo-neon .tap-frunk .tap-lid{transform-origin:140px 77px}
+.tap-geo-light .tap-frunk .tap-lid{transform-origin:143px 81px}
+@keyframes thTapFrunk{0%,18%{transform:rotate(0deg);opacity:0}30%{opacity:1}62%,88%{transform:rotate(12deg);opacity:1}100%{transform:rotate(12deg);opacity:0}}
+.tap-frunk .tap-gap{animation:thTapGap 2.3s ease-in-out 1 forwards}
+@keyframes thTapGap{0%,22%{opacity:0}55%,88%{opacity:1}100%{opacity:0}}
+/* 后备箱：绕车顶后铰链抬起 */
+.tap-trunk .tap-lid{transform-box:view-box;animation:thTapTrunk 2.3s cubic-bezier(.22,.8,.3,1) 1 forwards}
+.tap-geo-neon .tap-trunk .tap-lid{transform-origin:262px 52px}
+.tap-geo-light .tap-trunk .tap-lid{transform-origin:265px 54px}
+@keyframes thTapTrunk{0%,18%{transform:rotate(0deg);opacity:0}30%{opacity:1}62%,88%{transform:rotate(-11deg) scaleX(.94);opacity:1}100%{transform:rotate(-11deg) scaleX(.94);opacity:0}}
+.tap-trunk .tap-gap{animation:thTapGap 2.3s ease-in-out 1 forwards}
+/* 车门：绕前铰链向外摆，后缘亮边跟门板一起动，不漂移 */
+.tap-door .tap-panel{transform-box:view-box;animation:thTapDoor 2.3s cubic-bezier(.22,.8,.3,1) 1 forwards}
+.tap-geo-neon .tap-door .tap-panel{transform-origin:202px 114px}
+.tap-geo-light .tap-door .tap-panel{transform-origin:205px 116px}
+@keyframes thTapDoor{0%,18%{transform:scaleX(1);opacity:0}30%{opacity:1}62%,88%{transform:scaleX(.72) skewY(1.6deg);opacity:1}100%{transform:scaleX(.72) skewY(1.6deg);opacity:0}}
+.tap-door .tap-gap{animation:thTapGap 2.3s ease-in-out 1 forwards}
+/* 充电口：盖绕左上铰链翻开/合上，绿环在口位扩散 */
+.tap-charge .tap-flap{transform-box:view-box;animation:thTapFlap 2.3s cubic-bezier(.22,.8,.3,1) 1 forwards}
+.tap-geo-neon .tap-charge .tap-flap{transform-origin:306px 88px}
+.tap-geo-light .tap-charge .tap-flap{transform-origin:309px 92px}
+@keyframes thTapFlap{0%,18%{transform:rotate(0deg);opacity:0}30%{opacity:1}62%,88%{transform:rotate(-24deg);opacity:1}100%{transform:rotate(-24deg);opacity:0}}
+body.internal .hero[data-tap-dir="close"] .tap-charge .tap-flap{animation-name:thTapFlapClose}
+@keyframes thTapFlapClose{0%,18%{transform:rotate(-24deg);opacity:0}30%{opacity:1}62%,88%{transform:rotate(0deg);opacity:1}100%{transform:rotate(0deg);opacity:0}}
+.tap-charge .tap-portring{transform-box:fill-box;transform-origin:center;animation:thTapPort 2.3s ease-out 1 forwards}
+@keyframes thTapPort{0%,22%{transform:scale(.5);opacity:0}55%{opacity:.95}100%{transform:scale(2.1);opacity:0}}
+/* 锁车：蓝色光环扫车身+车顶对勾（执行中，不冒充已锁） */
+.tap-lock .tap-sweep{transform-box:view-box;transform-origin:195px 105px;animation:thTapSweep 2.3s ease-out 1 forwards}
+@keyframes thTapSweep{0%,14%{transform:scale(.88);opacity:0}45%{opacity:.9}100%{transform:scale(1.05);opacity:0}}
+.tap-lock .tap-check{transform-box:fill-box;transform-origin:center;animation:thTapCheck 2.3s ease-out 1 forwards}
+@keyframes thTapCheck{0%,38%{transform:scale(.6);opacity:0}58%{transform:scale(1.08);opacity:1}72%{transform:scale(1)}88%{opacity:1}100%{opacity:0}}
+/* 空调：暖光只在玻璃轮廓内，气流不冲出车顶 */
+.tap-climate .tap-glow{animation:thTapGlow 2.3s ease-in-out 1 forwards}
+@keyframes thTapGlow{0%,16%{opacity:0}48%,86%{opacity:1}100%{opacity:0}}
+body.internal .hero[data-tap-dir="off"] .tap-climate .tap-glow{animation-name:thTapGlowOff}
+@keyframes thTapGlowOff{0%,10%{opacity:1}62%,100%{opacity:0}}
+.tap-climate .tap-wisp{opacity:0;animation:thTapWisp 2.3s ease-in-out 1 forwards}
+.tap-climate .tap-wisp.w2{animation-delay:.18s}.tap-climate .tap-wisp.w3{animation-delay:.36s}
+@keyframes thTapWisp{0%,24%{transform:translateY(5px);opacity:0}55%{opacity:.95}88%,100%{transform:translateY(-5px);opacity:0}}
+/* 执行中标签：舞台右上，长语言缩小不溢出 */
+.internal-tap-chip{position:absolute;right:12px;top:8px;z-index:6;display:none;align-items:center;gap:6px;
+ max-width:72%;padding:5px 11px;border-radius:999px;font-size:12.5px;font-weight:700;line-height:1.25;
+ color:#eaf6ff;background:rgba(8,16,28,.78);border:1px solid rgba(56,189,248,.65);
+ backdrop-filter:blur(8px);overflow-wrap:break-word}
+.internal-tap-chip i{width:7px;height:7px;border-radius:50%;flex:none;background:#38bdf8;box-shadow:0 0 8px rgba(56,189,248,.95)}
+body.internal .hero[data-tap] .internal-tap-chip{display:inline-flex}
+html:is([lang="en"],[lang="fr"],[lang="ja"],[lang="ko"],[lang="hi"]) .internal-tap-chip{font-size:11.5px;max-width:82%}
+html[lang="fr"] .internal-tap-chip{font-size:11px}
+/* 被点按钮蓝色光圈反馈 */
+body.internal .tap-feedback-btn{position:relative;box-shadow:inset 0 0 0 1.5px rgba(56,189,248,.95),inset 0 0 18px rgba(56,189,248,.28)!important}
+body.internal .tap-feedback-btn:after{content:"";position:absolute;inset:4px;border-radius:inherit;pointer-events:none;
+ border:2px solid rgba(56,189,248,.9);animation:thTapBtnRing 1.15s ease-out 2 forwards}
+@keyframes thTapBtnRing{0%{transform:scale(.96);opacity:.95}100%{transform:scale(1.05);opacity:0}}
+body.internal .hero.protect-paused .ov-tap *{animation-play-state:paused!important}
+@media (prefers-reduced-motion:reduce){
+ .ov-tap *{animation:none!important}
+ .ov-tap .tap-lights,.ov-tap .tap-ring{display:none}
+ body.internal .tap-feedback-btn:after{animation:none;opacity:0}
 }
 </style>
 </head>
@@ -19429,7 +19524,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
 })();
 </script>
 <script id="internal-ui-v507-js">
-/* 内部版 v549：光影极光状态动画对齐加强+极光流动；v548：光影极光为新增第4主题选项，原三主题不变；v547：原图光影保留紫色极光主题；v546：Sam 原图光影首页车台（个人专用）；v545：轨道闪电标志+HAPPY红字（Sam 选定，只改页眉显示）；v544：高级控制图标（玻璃渐变圆底+金属极光线条，17图标映射，只改显示）；v543：红色严重胎压提醒（<推荐-8psi 请检查胎压，7语言）；v542：操作栏打开状态琥珀边框光晕（Sam 确认原版样子，只改 CSS）；v541：首页 C7 操作栏（前备箱/后备箱/充电口开-关/车门，敏感逐次确认，真实状态点，副驾驶权限隐藏）；v540：全状态动画（加热/制冷/充电/锁车/唤醒/睡眠/开盖/除雾/低电量/更新，警告短文字 7 语言）；v539：哨兵保护动画（地面保护圈+真实摄像头点位+覆盖扇区+开场扫描后慢呼吸，状态联动）；v538：横幅重复叠加修复（繁体译文让简体检查失效）；v537：首页 A 版卡片（哨兵卡换总里程+整行四轮胎压）；v536：状态点亮繁体归一（已鎖車/開/關照常点亮）；v534：副驾驶黑屏修复（字典报错/整页误藏/启动自修复）；v533 预约深链改回主页（v532 网络正常再试 tesla://service 仍落主页，确认不能直达，改回 tesla://）；v528 快捷自适应（可见几个铺满几个，副驾驶 4 个不再空右边）；模式合并出行（舒适并入出行+出行内分车内舒适/旅途停放）；分类版自查修正（分类全摊开不切字+锚点不被分类条遮+保养标题归位）；分类导航（底栏恢复导航 6 页+每页分类条，只看一类不再长滚）；暖光自查修正（低透明羽化按真实玻璃轮廓）；地址联想下拉不透明；哨兵按键状态同步（命令后确认读数）；接入英雄区+寻车雷达+行程卡片；3D 光影+充电 3D 展示；首页=Sam截图版式；真分页（首页滚不到控制页）；只搬 DOM/加显示层，不碰命令与确认逻辑 */
+/* 内部版 v550：首页点击反馈动画（车灯闪/盖门动态/蓝光圈，两套车图几何校准，确认后播，失败停，真实回读）；v549：光影极光状态动画对齐加强+极光流动；v548：光影极光为新增第4主题选项，原三主题不变；v547：原图光影保留紫色极光主题；v546：Sam 原图光影首页车台（个人专用）；v545：轨道闪电标志+HAPPY红字（Sam 选定，只改页眉显示）；v544：高级控制图标（玻璃渐变圆底+金属极光线条，17图标映射，只改显示）；v543：红色严重胎压提醒（<推荐-8psi 请检查胎压，7语言）；v542：操作栏打开状态琥珀边框光晕（Sam 确认原版样子，只改 CSS）；v541：首页 C7 操作栏（前备箱/后备箱/充电口开-关/车门，敏感逐次确认，真实状态点，副驾驶权限隐藏）；v540：全状态动画（加热/制冷/充电/锁车/唤醒/睡眠/开盖/除雾/低电量/更新，警告短文字 7 语言）；v539：哨兵保护动画（地面保护圈+真实摄像头点位+覆盖扇区+开场扫描后慢呼吸，状态联动）；v538：横幅重复叠加修复（繁体译文让简体检查失效）；v537：首页 A 版卡片（哨兵卡换总里程+整行四轮胎压）；v536：状态点亮繁体归一（已鎖車/開/關照常点亮）；v534：副驾驶黑屏修复（字典报错/整页误藏/启动自修复）；v533 预约深链改回主页（v532 网络正常再试 tesla://service 仍落主页，确认不能直达，改回 tesla://）；v528 快捷自适应（可见几个铺满几个，副驾驶 4 个不再空右边）；模式合并出行（舒适并入出行+出行内分车内舒适/旅途停放）；分类版自查修正（分类全摊开不切字+锚点不被分类条遮+保养标题归位）；分类导航（底栏恢复导航 6 页+每页分类条，只看一类不再长滚）；暖光自查修正（低透明羽化按真实玻璃轮廓）；地址联想下拉不透明；哨兵按键状态同步（命令后确认读数）；接入英雄区+寻车雷达+行程卡片；3D 光影+充电 3D 展示；首页=Sam截图版式；真分页（首页滚不到控制页）；只搬 DOM/加显示层，不碰命令与确认逻辑 */
 (function(){try{
  document.body.classList.add('internal');
  var hero=document.getElementById('home'),control=document.getElementById('control');
@@ -19623,7 +19718,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
  }
  /* 内部标记+提示条移第二页，首页干净 */
  var badge=document.createElement('div');badge.className='internal-badge';
- badge.textContent='内部版 v549 · 光影极光动画 · 不影响正式版';
+ badge.textContent='内部版 v550 · 点击反馈动画 · 不影响正式版';
  var sos=document.getElementById('sosBtn');
  var anchor=sos||control.firstChild;
  control.insertBefore(badge,anchor);
@@ -19977,6 +20072,134 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
      if(/开哨兵已执行/.test(t))startSentryPending('开');
      else if(/关哨兵已执行/.test(t))startSentryPending('关');
    }).observe(toastEl,{childList:true,characterData:true,subtree:true});
+ })();
+
+ /* v550 首页点击反馈：只听核心提示「执行中」才播（敏感操作已确认后），
+    不发命令、不重发；失败立刻停恢复原样，最终状态走真实回读 sync。
+    只认首页 dock/空调/锁车按钮，控制页点击不播首页动画。 */
+ (function(){
+  if(!stage)return;
+  var tapSvg=document.createElement('div');
+  tapSvg.innerHTML='<svg class="internal-ov ov-tap" viewBox="0 0 390 218" preserveAspectRatio="none" aria-hidden="true">'
+     +'<g class="tap-geo-neon">'
+     +'<g class="tap-lights"><polygon points="58,104 30,112 28,128 62,112" fill="rgba(56,189,248,.16)"/>'
+     +'<path d="M58 104 L118 103 L158 97" fill="none" stroke="#eafcff" stroke-width="3.2" stroke-linecap="round" style="filter:drop-shadow(0 0 6px rgba(56,189,248,.95))"/>'
+     +'<path d="M318 95 L339 93" fill="none" stroke="#ff5a5a" stroke-width="3" stroke-linecap="round" style="filter:drop-shadow(0 0 6px rgba(255,80,80,.9))"/></g>'
+     +'<ellipse class="tap-ring" cx="195" cy="158" rx="172" ry="20" fill="none" stroke="rgba(56,189,248,.85)" stroke-width="2.2"/>'
+     +'<g class="tap-part tap-frunk"><polygon class="tap-gap" points="54,104 96,88 140,77 140,88 96,99 58,110" fill="rgba(4,10,18,.55)"/>'
+     +'<path class="tap-gap" d="M62 105 L104 92 L136 84" fill="none" stroke="rgba(95,242,214,.8)" stroke-width="2"/>'
+     +'<g class="tap-lid"><polygon points="54,104 96,88 140,77 140,86 96,97 58,110" fill="rgba(150,200,230,.20)" stroke="#eafcff" stroke-width="2.2" stroke-linejoin="round"/>'
+     +'<path d="M54 104 Q96 88 140 77" fill="none" stroke="#38bdf8" stroke-width="3.2" stroke-linecap="round"/></g></g>'
+     +'<g class="tap-part tap-trunk"><polygon class="tap-gap" points="268,60 306,68 338,93 330,102 296,82 266,68" fill="rgba(4,10,18,.5)"/>'
+     +'<path class="tap-gap" d="M282 76 L312 86 L332 96" fill="none" stroke="rgba(255,176,32,.75)" stroke-width="2"/>'
+     +'<g class="tap-lid"><polygon points="262,52 306,68 338,93 330,102 300,80 266,62" fill="rgba(170,190,235,.18)" stroke="#eafcff" stroke-width="2.2" stroke-linejoin="round"/>'
+     +'<path d="M262 52 Q306 68 338 93" fill="none" stroke="#38bdf8" stroke-width="3.2" stroke-linecap="round"/></g></g>'
+     +'<g class="tap-part tap-door"><polygon class="tap-gap" points="255,80 255,148 238,148 238,80" fill="rgba(4,10,18,.55)"/>'
+     +'<path class="tap-gap" d="M255 80 L255 148" fill="none" stroke="rgba(255,176,32,.8)" stroke-width="2"/>'
+     +'<g class="tap-panel"><polygon points="218,56 255,58 255,148 198,148 205,84" fill="rgba(120,210,245,.16)" stroke="#eafcff" stroke-width="2.2" stroke-linejoin="round"/>'
+     +'<polygon points="218,58 253,60 253,104 208,104 214,72" fill="rgba(95,242,214,.20)" stroke="rgba(95,242,214,.85)" stroke-width="1.6"/>'
+     +'<path d="M255 80 L255 148" fill="none" stroke="#38bdf8" stroke-width="3.6" stroke-linecap="round"/></g></g>'
+     +'<g class="tap-part tap-charge"><circle class="tap-portring" cx="314" cy="96" r="9" fill="none" stroke="rgba(52,211,153,.9)" stroke-width="2.2"/>'
+     +'<g class="tap-flap"><polygon points="306,88 322,90 324,103 308,104" fill="rgba(150,230,200,.28)" stroke="#eafcff" stroke-width="2" stroke-linejoin="round"/></g>'
+     +'<circle cx="314" cy="96" r="5" fill="#34d399" style="filter:drop-shadow(0 0 6px rgba(52,211,153,.95))"/>'
+     +'<circle cx="314" cy="96" r="2.2" fill="#ffffff"/></g>'
+     +'<g class="tap-part tap-lock"><ellipse class="tap-sweep" cx="195" cy="105" rx="168" ry="62" fill="none" stroke="rgba(56,189,248,.75)" stroke-width="2.4"/>'
+     +'<g class="tap-check"><circle cx="195" cy="30" r="12" fill="rgba(8,24,16,.85)" stroke="rgba(52,211,153,.95)" stroke-width="2.2"/>'
+     +'<path d="M188 30 l5 5 l9 -10" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g></g>'
+     +'<defs><clipPath id="tapGlassNeon"><polygon points="140,78 185,50 255,52 300,78 255,84 205,84"/></clipPath></defs>'
+     +'<g class="tap-part tap-climate"><g clip-path="url(#tapGlassNeon)">'
+     +'<polygon class="tap-glow" points="140,78 185,50 255,52 300,78 255,84 205,84" fill="rgba(255,150,60,.20)"/>'
+     +'<g fill="none" stroke="rgba(255,190,120,.95)" stroke-width="2.2" stroke-linecap="round">'
+     +'<path class="tap-wisp w1" d="M175 78 q4-6 0-11 q-4-5 0-10"/>'
+     +'<path class="tap-wisp w2" d="M225 78 q4-6 0-11 q-4-5 0-10"/>'
+     +'<path class="tap-wisp w3" d="M272 78 q4-6 0-11 q-4-5 0-10"/></g></g></g>'
+     +'</g>'
+     +'<g class="tap-geo-light">'
+     +'<g class="tap-lights"><polygon points="61,108 33,116 31,132 65,116" fill="rgba(56,189,248,.16)"/>'
+     +'<path d="M61 108 L121 107 L161 101" fill="none" stroke="#eafcff" stroke-width="3.2" stroke-linecap="round" style="filter:drop-shadow(0 0 6px rgba(56,189,248,.95))"/>'
+     +'<path d="M321 99 L342 97" fill="none" stroke="#ff5a5a" stroke-width="3" stroke-linecap="round" style="filter:drop-shadow(0 0 6px rgba(255,80,80,.9))"/></g>'
+     +'<ellipse class="tap-ring" cx="195" cy="158" rx="172" ry="20" fill="none" stroke="rgba(56,189,248,.85)" stroke-width="2.2"/>'
+     +'<g class="tap-part tap-frunk"><polygon class="tap-gap" points="57,108 99,92 143,81 143,92 99,103 61,114" fill="rgba(4,10,18,.55)"/>'
+     +'<path class="tap-gap" d="M65 109 L107 96 L139 88" fill="none" stroke="rgba(95,242,214,.8)" stroke-width="2"/>'
+     +'<g class="tap-lid"><polygon points="57,108 99,92 143,81 143,90 99,101 61,114" fill="rgba(150,200,230,.20)" stroke="#eafcff" stroke-width="2.2" stroke-linejoin="round"/>'
+     +'<path d="M57 108 Q99 92 143 81" fill="none" stroke="#38bdf8" stroke-width="3.2" stroke-linecap="round"/></g></g>'
+     +'<g class="tap-part tap-trunk"><polygon class="tap-gap" points="271,62 309,70 341,97 333,106 299,84 269,70" fill="rgba(4,10,18,.5)"/>'
+     +'<path class="tap-gap" d="M285 78 L315 88 L335 100" fill="none" stroke="rgba(255,176,32,.75)" stroke-width="2"/>'
+     +'<g class="tap-lid"><polygon points="265,54 309,70 341,97 333,106 303,82 269,64" fill="rgba(170,190,235,.18)" stroke="#eafcff" stroke-width="2.2" stroke-linejoin="round"/>'
+     +'<path d="M265 54 Q309 70 341 97" fill="none" stroke="#38bdf8" stroke-width="3.2" stroke-linecap="round"/></g></g>'
+     +'<g class="tap-part tap-door"><polygon class="tap-gap" points="258,82 258,150 241,150 241,82" fill="rgba(4,10,18,.55)"/>'
+     +'<path class="tap-gap" d="M258 82 L258 150" fill="none" stroke="rgba(255,176,32,.8)" stroke-width="2"/>'
+     +'<g class="tap-panel"><polygon points="221,58 258,60 258,150 201,150 208,86" fill="rgba(120,210,245,.16)" stroke="#eafcff" stroke-width="2.2" stroke-linejoin="round"/>'
+     +'<polygon points="221,60 256,62 256,106 211,106 217,74" fill="rgba(95,242,214,.20)" stroke="rgba(95,242,214,.85)" stroke-width="1.6"/>'
+     +'<path d="M258 82 L258 150" fill="none" stroke="#38bdf8" stroke-width="3.6" stroke-linecap="round"/></g></g>'
+     +'<g class="tap-part tap-charge"><circle class="tap-portring" cx="317" cy="100" r="9" fill="none" stroke="rgba(52,211,153,.9)" stroke-width="2.2"/>'
+     +'<g class="tap-flap"><polygon points="309,92 325,94 327,107 311,108" fill="rgba(150,230,200,.28)" stroke="#eafcff" stroke-width="2" stroke-linejoin="round"/></g>'
+     +'<circle cx="317" cy="100" r="5" fill="#34d399" style="filter:drop-shadow(0 0 6px rgba(52,211,153,.95))"/>'
+     +'<circle cx="317" cy="100" r="2.2" fill="#ffffff"/></g>'
+     +'<g class="tap-part tap-lock"><ellipse class="tap-sweep" cx="195" cy="105" rx="168" ry="62" fill="none" stroke="rgba(56,189,248,.75)" stroke-width="2.4"/>'
+     +'<g class="tap-check"><circle cx="195" cy="30" r="12" fill="rgba(8,24,16,.85)" stroke="rgba(52,211,153,.95)" stroke-width="2.2"/>'
+     +'<path d="M188 30 l5 5 l9 -10" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g></g>'
+     +'<defs><clipPath id="tapGlassLight"><polygon points="143,82 188,52 258,54 303,80 258,86 208,86"/></clipPath></defs>'
+     +'<g class="tap-part tap-climate"><g clip-path="url(#tapGlassLight)">'
+     +'<polygon class="tap-glow" points="143,82 188,52 258,54 303,80 258,86 208,86" fill="rgba(255,150,60,.20)"/>'
+     +'<g fill="none" stroke="rgba(255,190,120,.95)" stroke-width="2.2" stroke-linecap="round">'
+     +'<path class="tap-wisp w1" d="M178 80 q4-6 0-11 q-4-5 0-10"/>'
+     +'<path class="tap-wisp w2" d="M228 80 q4-6 0-11 q-4-5 0-10"/>'
+     +'<path class="tap-wisp w3" d="M275 80 q4-6 0-11 q-4-5 0-10"/></g></g></g>'
+     +'</g>'
+     +'</svg>';
+  while(tapSvg.firstChild)stage.appendChild(tapSvg.firstChild);
+  var tapChip=document.createElement('div');tapChip.className='internal-tap-chip';
+  tapChip.innerHTML='<i></i><span id="internalTapChipText"></span>';stage.appendChild(tapChip);
+  var tapLabels={frunk:'前备箱开启中',trunk:'后备箱开启中',door:'车门弹开中',
+   'charge-open':'充电口开启中','charge-close':'充电口关闭中',lock:'锁车中',
+   'climate-on':'空调开启中','climate-off':'空调关闭中'};
+  var tapPending=null,tapTimer=null,tapBtn=null;
+  function tapStop(){
+    hero.removeAttribute('data-tap');hero.removeAttribute('data-tap-dir');
+    if(tapBtn)tapBtn.classList.remove('tap-feedback-btn');
+    tapBtn=null;if(tapTimer){clearTimeout(tapTimer);tapTimer=null;}
+  }
+  function tapPlay(kind,dir,btn){
+    tapStop();
+    var label=tapLabels[kind==='charge'?'charge-'+dir:kind==='climate'?'climate-'+dir:kind]||'';
+    var t=document.getElementById('internalTapChipText');
+    if(t)t.textContent=(window.TL&&TL.lang!=='zh'&&TL.lang!=='zh-Hant'&&TL.translateText)?TL.translateText(label):label;
+    void hero.offsetWidth;
+    hero.setAttribute('data-tap',kind);
+    if(dir)hero.setAttribute('data-tap-dir',dir);
+    tapBtn=btn||null;
+    if(tapBtn)tapBtn.classList.add('tap-feedback-btn');
+    tapTimer=setTimeout(tapStop,2350);
+  }
+  window.__thTapPreview=function(kind,dir){tapPlay(kind,dir||'',null);};
+  var tapMap={dockFrunkBtn:'frunk',dockTrunkBtn:'trunk',dockDoorBtn:'door',
+   dockChargeBtn:'charge',quickLockBtn:'lock',quickClimateBtn:'climate'};
+  Object.keys(tapMap).forEach(function(id){
+    var b=document.getElementById(id);if(!b)return;
+    b.addEventListener('click',function(){
+      var kind=tapMap[id],dir='';
+      if(kind==='charge')dir=(b.getAttribute('data-action')==='charge-port-close')?'close':'open';
+      if(kind==='climate'){
+        var ls=window.__lastStatus||{},cl=ls.climate||{};
+        var on=(cl.is_climate_on!=null?cl.is_climate_on:cl.is_on);
+        if(typeof on!=='boolean')on=/^(开|制热|预热|除雾)/.test(ntxt('quickClimateState'));
+        dir=on?'off':'on';
+      }
+      tapPending={kind:kind,dir:dir,btn:b,at:Date.now()};
+    });
+  });
+  var tapToast=document.getElementById('toast');
+  if(tapToast&&window.MutationObserver){
+    new MutationObserver(function(){
+      var t=normState(tapToast.textContent||'');
+      if(/执行中/.test(t)&&tapPending&&Date.now()-tapPending.at<30000){
+        var p=tapPending;tapPending=null;tapPlay(p.kind,p.dir,p.btn);
+      }else if(/❌/.test(t)){
+        tapPending=null;tapStop();
+      }
+    }).observe(tapToast,{childList:true,characterData:true,subtree:true});
+  }
  })();
  function sync(){
   Object.keys(tabEls).forEach(function(k){
