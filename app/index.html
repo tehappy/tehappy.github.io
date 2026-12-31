@@ -3687,6 +3687,18 @@ DICT['清除停车记录']='Clear parking note';DICT['停车位置照片']='Park
   DICT["前备箱关"]="Frunk closed";DICT_JA["前备箱关"]="フロントトランク閉";DICT_KO["前备箱关"]="프렁크 닫힘";DICT_HI["前备箱关"]="फ्रंक बंद";
   DICT["后备箱开"]="Trunk open";DICT_JA["后备箱开"]="トランク開";DICT_KO["后备箱开"]="트렁크 열림";DICT_HI["后备箱开"]="ट्रंक खुला";
   DICT["后备箱关"]="Trunk closed";DICT_JA["后备箱关"]="トランク閉";DICT_KO["后备箱关"]="트렁크 닫힘";DICT_HI["后备箱关"]="ट्रंक बंद";
+  /* v540 首页警告短句词典：未锁/开盖/低电量短文字 7 语言完整，法文不靠英文兜底 */
+  DICT["未锁车"]="Unlocked";DICT_JA["未锁车"]="未施錠";DICT_KO["未锁车"]="잠금 해제됨";DICT_HI["未锁车"]="अनलॉक है";DICT_FR["未锁车"]="Déverrouillé";
+  DICT["左前门开"]="Front-left door open";DICT_JA["左前门开"]="フロント左ドア開";DICT_KO["左前门开"]="앞 왼쪽 문 열림";DICT_HI["左前门开"]="आगे बायाँ दरवाज़ा खुला";DICT_FR["左前门开"]="Porte avant gauche ouverte";
+  DICT["右前门开"]="Front-right door open";DICT_JA["右前门开"]="フロント右ドア開";DICT_KO["右前门开"]="앞 오른쪽 문 열림";DICT_HI["右前门开"]="आगे दायाँ दरवाज़ा खुला";DICT_FR["右前门开"]="Porte avant droite ouverte";
+  DICT["左后门开"]="Rear-left door open";DICT_JA["左后门开"]="リア左ドア開";DICT_KO["左后门开"]="뒤 왼쪽 문 열림";DICT_HI["左后门开"]="पीछे बायाँ दरवाज़ा खुला";DICT_FR["左后门开"]="Porte arrière gauche ouverte";
+  DICT["右后门开"]="Rear-right door open";DICT_JA["右后门开"]="リア右ドア開";DICT_KO["右后门开"]="뒤 오른쪽 문 열림";DICT_HI["右后门开"]="पीछे दायाँ दरवाज़ा खुला";DICT_FR["右后门开"]="Porte arrière droite ouverte";
+  DICT_FR["前备箱开"]="Coffre avant ouvert";DICT_FR["后备箱开"]="Coffre arrière ouvert";
+  DICT["电量低，请充电"]="Battery low — please charge";DICT_JA["电量低，请充电"]="電池残量低下 — 充電してください";DICT_KO["电量低，请充电"]="배터리 부족 — 충전하세요";DICT_HI["电量低，请充电"]="बैटरी कम है — चार्ज करें";DICT_FR["电量低，请充电"]="Batterie faible — rechargez";
+  DICT["车内"]="inside";DICT_JA["车内"]="車内";DICT_KO["车内"]="실내";DICT_HI["车内"]="अंदर";DICT_FR["车内"]="intérieur";
+  DICT["制冷中"]="Cooling";DICT_JA["制冷中"]="冷房中";DICT_KO["制冷中"]="냉방 중";DICT_HI["制冷中"]="कूलिंग चालू";DICT_FR["制冷中"]="Refroidissement";
+  DICT["制热中"]="Heating";DICT_JA["制热中"]="暖房中";DICT_KO["制热中"]="난방 중";DICT_HI["制热中"]="हीटिंग चालू";DICT_FR["制热中"]="Chauffage";
+  DICT["除雾中"]="Defogging";DICT_JA["除雾中"]="曇り取り中";DICT_KO["除雾中"]="김서림 제거 중";DICT_HI["除雾中"]="डिफॉग चालू";DICT_FR["除雾中"]="Désembuage";
   DICT["对外借车"]="Valet";DICT_JA["对外借车"]="バレー";DICT_KO["对外借车"]="발렛";DICT_HI["对外借车"]="वैलेट";
   DICT["对外借车开"]="Valet on";DICT_JA["对外借车开"]="バレー オン";DICT_KO["对外借车开"]="발렛 켜짐";DICT_HI["对外借车开"]="वैलेट चालू";
   DICT["对外借车关"]="Valet off";DICT_JA["对外借车关"]="バレー オフ";DICT_KO["对外借车关"]="발렛 꺼짐";DICT_HI["对外借车关"]="वैलेट बंद";
@@ -6393,6 +6405,110 @@ body.internal .hero.protect-paused .ov-sentry *{animation-play-state:paused!impo
 @media (prefers-reduced-motion:reduce){
  .ov-sentry *{animation:none!important}
  .ov-sentry .th-sweep{display:none}
+}
+</style>
+
+<style id="internal-v540-css">
+/* v540 全状态动画（Sam 2026-12-31 确认 14 状态预览）：无预览标题；
+   普通状态靠动画+现有按钮文字，警告（未锁/开盖/低电量）保留短文字。
+   优先级 警告>充电>空调>哨兵；睡着变暗暂停；页面隐藏暂停；
+   减少动态效果静止。动画只用 transform/opacity，车静止。 */
+body.internal .hero[data-anim] .internal-ov{display:none}
+body.internal .hero[data-anim~="heat"] .ov-climate,
+body.internal .hero[data-anim~="cool"] .ov-cool,
+body.internal .hero[data-anim~="defog"] .ov-defog,
+body.internal .hero[data-anim~="charging"] .ov-charging,
+body.internal .hero[data-anim~="plugged"] .ov-plugged,
+body.internal .hero[data-anim~="lockpulse"] .ov-lock,
+body.internal .hero[data-anim~="unlocked"] .ov-unlock,
+body.internal .hero[data-anim~="awake"] .ov-awake,
+body.internal .hero[data-anim~="asleep"] .ov-sleep,
+body.internal .hero[data-anim~="sleepsave"] .ov-sleepsave,
+body.internal .hero[data-anim~="open"] .ov-open{display:block}
+body.internal .hero[data-protect="on"] .ov-sentry,
+body.internal .hero[data-protect="dim"] .ov-sentry{display:block}
+body.internal .hero[data-anim~="asleep"] .car-main{filter:brightness(.74) saturate(.88)}
+body.internal .hero[data-anim~="asleep"] .ov-sentry{opacity:.25}
+body.internal .hero[data-anim~="asleep"] .ov-sentry *{animation:none!important}
+/* 开盖只亮真实打开的部位 */
+.ov-open .part-frunk,.ov-open .part-trunk,.ov-open .part-door{display:none}
+body.internal .hero[data-open-parts~="frunk"] .ov-open .part-frunk,
+body.internal .hero[data-open-parts~="trunk"] .ov-open .part-trunk,
+body.internal .hero[data-open-parts~="door"] .ov-open .part-door{display:block}
+.ov-open .th-open{animation:thWarnPulse 1.8s ease-in-out infinite}
+.ov-unlock .th-unlock{animation:thWarnPulse 1.8s ease-in-out infinite}
+@keyframes thWarnPulse{0%,100%{opacity:.55}50%{opacity:1}}
+/* 空调：热气在玻璃内上升 / 冷气流动 / 除雾扫过 */
+.ov-climate .th-wisp{opacity:0;animation:thWisp 3.2s ease-in-out infinite}
+.ov-climate .th-wisp.w2{animation-delay:1.1s}.ov-climate .th-wisp.w3{animation-delay:2.2s}
+@keyframes thWisp{0%{transform:translateY(7px);opacity:0}35%{opacity:.85}100%{transform:translateY(-7px);opacity:0}}
+.ov-cool .th-flow{opacity:0;animation:thFlow 3.4s ease-in-out infinite}
+.ov-cool .th-flow.f2{animation-delay:1.2s}.ov-cool .th-flow.f3{animation-delay:2.3s}
+@keyframes thFlow{0%{transform:translateX(-9px);opacity:0}35%{opacity:.9}100%{transform:translateX(11px);opacity:0}}
+.ov-defog .th-defogsweep{animation:thDefog 3.6s ease-in-out infinite}
+@keyframes thDefog{0%{transform:translateX(-70px);opacity:0}25%{opacity:.95}75%{opacity:.95}100%{transform:translateX(120px);opacity:0}}
+/* 充电能量点沿线进左后充电口；插枪未充琥珀静止 */
+.ov-charging .th-energy{opacity:0;animation:thEnergy 2.8s linear infinite}
+.ov-charging .th-energy.e2{animation-delay:.95s}.ov-charging .th-energy.e3{animation-delay:1.9s}
+@keyframes thEnergy{0%{transform:translate(0,0);opacity:0}12%{opacity:1}42%{transform:translate(-22px,-104px);opacity:1}72%{transform:translate(-120px,-66px);opacity:.9}100%{transform:translate(-238px,-50px);opacity:0}}
+.ov-charging .th-port{transform-box:fill-box;transform-origin:center;animation:thDot 2.4s ease-in-out infinite}
+body.internal .hero[data-anim~="charging"] .battbar i{animation:thBarGlow 2.4s ease-in-out infinite}
+.ov-plugged{opacity:.92}
+/* 锁车确认脉冲一次；唤醒青呼吸；睡眠 Zzz；休眠省电紫呼吸 */
+.ov-lock .th-lockpulse{transform-box:view-box;transform-origin:195px 155px;opacity:0;animation:thLockPulse 2.2s ease-out 1 forwards}
+.ov-lock .th-lockbadge{transform-box:fill-box;transform-origin:center;opacity:0;animation:thLockBadge 2.2s ease-out 1 forwards}
+@keyframes thLockPulse{0%{transform:scale(.86);opacity:.85}70%{opacity:.25}100%{transform:scale(1.06);opacity:0}}
+@keyframes thLockBadge{0%{transform:scale(.7);opacity:0}22%{transform:scale(1.08);opacity:1}45%{transform:scale(1)}80%{opacity:1}100%{opacity:0}}
+.ov-awake .th-awake{animation:thBreathe 4.8s ease-in-out infinite}
+.ov-sleepsave .th-sleepsave{animation:thBreathe 5.6s ease-in-out infinite}
+.ov-sleep .th-zzz{opacity:0;animation:thZzz 4.2s ease-in-out infinite}
+.ov-sleep .th-zzz.z2{animation-delay:1.4s}.ov-sleep .th-zzz.z3{animation-delay:2.8s}
+@keyframes thZzz{0%{transform:translateY(5px);opacity:0}40%{opacity:.95}100%{transform:translateY(-9px);opacity:0}}
+/* 低电量条脉冲（只动 opacity，不改宽度/数值） */
+body.internal .hero[data-lowbatt="1"] .battbar i{background:linear-gradient(90deg,#ff9f0a,#ffb340);animation:thBarGlow 1.9s ease-in-out infinite}
+body.internal .hero[data-lowbatt="2"] .battbar i{background:linear-gradient(90deg,#ff453a,#ff6b5e)}
+@keyframes thBarGlow{0%,100%{opacity:.62}50%{opacity:1}}
+/* 警告短文字：固定位置、长语言缩小换行、不溢出 */
+.internal-warn-chip{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);z-index:5;display:none;
+ max-width:88%;padding:5px 12px;border-radius:999px;text-align:center;line-height:1.25;
+ font-size:12.5px;font-weight:700;color:#ffe1a8;background:rgba(42,28,6,.78);
+ border:1px solid rgba(255,176,32,.65);backdrop-filter:blur(8px);overflow-wrap:break-word}
+body.internal .hero[data-warn="1"] .internal-warn-chip{display:block}
+body.internal .hero[data-anim~="heat"] .internal-warn-chip,
+body.internal .hero[data-anim~="cool"] .internal-warn-chip,
+body.internal .hero[data-anim~="defog"] .internal-warn-chip{bottom:46px}
+html[lang="fr"] .internal-warn-chip{font-size:11px;max-width:94%}
+html[lang="hi"] .internal-warn-chip{font-size:11.5px;line-height:1.4;max-width:94%}
+html[lang="en"] .internal-warn-chip{font-size:11.5px;max-width:94%}
+html[lang="ja"] .internal-warn-chip,html[lang="ko"] .internal-warn-chip{font-size:11.5px}
+/* 空调小标签跟 heat/cool/defog 走，制冷蓝/除雾青 */
+body.internal .hero[data-anim~="heat"] .internal-climate-chip,
+body.internal .hero[data-anim~="cool"] .internal-climate-chip,
+body.internal .hero[data-anim~="defog"] .internal-climate-chip{display:inline-flex}
+body.internal .hero[data-anim~="cool"] .internal-climate-chip svg{stroke:#6fd3ff}
+body.internal .hero[data-anim~="defog"] .internal-climate-chip svg{stroke:#5eead4}
+/* 软件更新入口温和发光（控制页签+首页 FSD 卡入口） */
+body.internal nav.tabbar a.update-glow{color:#ffb340}
+body.internal nav.tabbar a.update-glow .ic{animation:thUpdateGlow 2.6s ease-in-out infinite}
+@keyframes thUpdateGlow{0%,100%{opacity:.65}50%{opacity:1}}
+body.internal .internal-fsd.update-glow .go{color:#ffb340;border-color:rgba(255,176,32,.65);background:rgba(255,176,32,.14);animation:thUpdateGlow 2.6s ease-in-out infinite}
+/* 快捷按钮等高、长语言缩小换行不溢出 */
+body.internal .quick-row{align-items:stretch}
+body.internal .btn.quick{height:92px;justify-content:flex-start}
+body.internal .btn.quick .row,body.internal .btn.quick .quick-state{max-width:100%;overflow-wrap:anywhere;word-break:break-word}
+html:is([lang="en"],[lang="fr"],[lang="ja"],[lang="ko"],[lang="hi"]) body.internal .btn.quick .quick-state{white-space:normal;line-height:1.15}
+html[lang="fr"] body.internal .btn.quick{font-size:10.5px}
+html[lang="fr"] body.internal .btn.quick .quick-state{font-size:9.5px}
+html[lang="hi"] body.internal .btn.quick .quick-state{font-size:10px;line-height:1.3}
+@media(max-width:370px){body.internal .btn.quick{height:88px}}
+/* 页面隐藏暂停全部状态动画省电 */
+body.internal .hero.protect-paused .internal-ov *,
+body.internal .hero.protect-paused .battbar i,
+body.internal nav.tabbar a.update-glow .ic{animation-play-state:paused!important}
+@media (prefers-reduced-motion:reduce){
+ .internal-ov *,body.internal .hero .battbar i,body.internal nav.tabbar a.update-glow .ic{animation:none!important}
+ .ov-defog .th-defogsweep,.ov-lock .th-lockpulse{display:none}
+ .ov-lock .th-lockbadge{opacity:1}
 }
 </style>
 </head>
@@ -19098,7 +19214,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
 })();
 </script>
 <script id="internal-ui-v507-js">
-/* 内部版 v539：哨兵保护动画（地面保护圈+真实摄像头点位+覆盖扇区+开场扫描后慢呼吸，状态联动）；v538：横幅重复叠加修复（繁体译文让简体检查失效）；v537：首页 A 版卡片（哨兵卡换总里程+整行四轮胎压）；v536：状态点亮繁体归一（已鎖車/開/關照常点亮）；v534：副驾驶黑屏修复（字典报错/整页误藏/启动自修复）；v533 预约深链改回主页（v532 网络正常再试 tesla://service 仍落主页，确认不能直达，改回 tesla://）；v528 快捷自适应（可见几个铺满几个，副驾驶 4 个不再空右边）；模式合并出行（舒适并入出行+出行内分车内舒适/旅途停放）；分类版自查修正（分类全摊开不切字+锚点不被分类条遮+保养标题归位）；分类导航（底栏恢复导航 6 页+每页分类条，只看一类不再长滚）；暖光自查修正（低透明羽化按真实玻璃轮廓）；地址联想下拉不透明；哨兵按键状态同步（命令后确认读数）；接入英雄区+寻车雷达+行程卡片；3D 光影+充电 3D 展示；首页=Sam截图版式；真分页（首页滚不到控制页）；只搬 DOM/加显示层，不碰命令与确认逻辑 */
+/* 内部版 v540：全状态动画（加热/制冷/充电/锁车/唤醒/睡眠/开盖/除雾/低电量/更新，警告短文字 7 语言）；v539：哨兵保护动画（地面保护圈+真实摄像头点位+覆盖扇区+开场扫描后慢呼吸，状态联动）；v538：横幅重复叠加修复（繁体译文让简体检查失效）；v537：首页 A 版卡片（哨兵卡换总里程+整行四轮胎压）；v536：状态点亮繁体归一（已鎖車/開/關照常点亮）；v534：副驾驶黑屏修复（字典报错/整页误藏/启动自修复）；v533 预约深链改回主页（v532 网络正常再试 tesla://service 仍落主页，确认不能直达，改回 tesla://）；v528 快捷自适应（可见几个铺满几个，副驾驶 4 个不再空右边）；模式合并出行（舒适并入出行+出行内分车内舒适/旅途停放）；分类版自查修正（分类全摊开不切字+锚点不被分类条遮+保养标题归位）；分类导航（底栏恢复导航 6 页+每页分类条，只看一类不再长滚）；暖光自查修正（低透明羽化按真实玻璃轮廓）；地址联想下拉不透明；哨兵按键状态同步（命令后确认读数）；接入英雄区+寻车雷达+行程卡片；3D 光影+充电 3D 展示；首页=Sam截图版式；真分页（首页滚不到控制页）；只搬 DOM/加显示层，不碰命令与确认逻辑 */
 (function(){try{
  document.body.classList.add('internal');
  var hero=document.getElementById('home'),control=document.getElementById('control');
@@ -19120,11 +19236,17 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
     +'<path d="M344 26a12 12 0 1 0 9 20 15 15 0 0 1-9-20z" fill="rgba(190,215,240,.9)"/>'
     +'<circle cx="196" cy="104" r="16" fill="rgba(8,14,20,.72)" stroke="rgba(180,210,235,.55)"/>'
     +'<rect x="188.5" y="102" width="15" height="12" rx="3" fill="none" stroke="#dbe9f5" stroke-width="2"/>'
-    +'<path d="M191.5 102v-3.5a4.5 4.5 0 0 1 9 0V102" fill="none" stroke="#dbe9f5" stroke-width="2"/></svg>'
+    +'<path d="M191.5 102v-3.5a4.5 4.5 0 0 1 9 0V102" fill="none" stroke="#dbe9f5" stroke-width="2"/>'
+    +'<text class="th-zzz z1" x="318" y="52" fill="#cfe6ff" font-size="13" font-weight="700">Z</text>'
+    +'<text class="th-zzz z2" x="332" y="40" fill="#cfe6ff" font-size="16" font-weight="700">Z</text>'
+    +'<text class="th-zzz z3" x="348" y="26" fill="#cfe6ff" font-size="19" font-weight="700">Z</text></svg>'
     +'<svg class="internal-ov ov-charging" viewBox="0 0 390 214" preserveAspectRatio="none" aria-hidden="true">'
     +'<path d="M362 188 V96 q0-11-11-12 l-19-2" fill="none" stroke="#2ee66b" stroke-width="4" stroke-linecap="round" style="filter:drop-shadow(0 0 6px rgba(46,230,107,.9))"/>'
     +'<rect x="354" y="182" width="16" height="30" rx="5" fill="#17202a" stroke="rgba(120,255,170,.6)"/>'
-    +'<circle cx="340" cy="82" r="6" fill="#2ee66b" style="filter:drop-shadow(0 0 7px rgba(46,230,107,.95))"/>'
+    +'<circle class="th-port" cx="340" cy="82" r="6" fill="#2ee66b" style="filter:drop-shadow(0 0 7px rgba(46,230,107,.95))"/>'
+    +'<circle class="th-energy e1" cx="362" cy="188" r="3.4" fill="#8dffb0"/>'
+    +'<circle class="th-energy e2" cx="362" cy="188" r="3.4" fill="#8dffb0"/>'
+    +'<circle class="th-energy e3" cx="362" cy="188" r="3.4" fill="#8dffb0"/>'
     +'<circle cx="340" cy="82" r="14" fill="none" stroke="rgba(46,230,107,.55)" stroke-dasharray="4 5"/>'
     +'<path d="M330 92 C262 132 152 144 76 138" fill="none" stroke="rgba(46,230,107,.75)" stroke-width="2.5" stroke-dasharray="2 7" stroke-linecap="round"/>'
     +'<rect x="112" y="156" width="178" height="4" rx="2" fill="rgba(46,230,107,.45)" style="filter:drop-shadow(0 0 6px rgba(46,230,107,.8))"/></svg>'
@@ -19156,7 +19278,11 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
     +'<ellipse cx="228" cy="60" rx="76" ry="17" fill="url(#internalCabinCore)"/>'
     +'<ellipse cx="238" cy="76" rx="34" ry="7" fill="rgba(30,18,10,.20)"/>'
     +'<ellipse cx="158" cy="77" rx="46" ry="6" fill="rgba(30,18,10,.16)"/>'
-    +'</g></g>'
+    +'</g>'
+    +'<g fill="none" stroke="rgba(255,190,120,.85)" stroke-width="2" stroke-linecap="round">'
+    +'<path class="th-wisp w1" d="M172 76 q4-6 0-11 q-4-5 0-10"/>'
+    +'<path class="th-wisp w2" d="M226 76 q4-6 0-11 q-4-5 0-10"/>'
+    +'<path class="th-wisp w3" d="M272 76 q4-6 0-11 q-4-5 0-10"/></g></g>'
     +'<path d="M217 75 Q219 67 229 65 Q243 64 247 69 Q248 74 241 75 L222 75 Q217 75 217 75 Z" fill="rgba(43,52,62,.96)"/>'
     +'<path d="M221 68 Q232 65 243 68" fill="none" stroke="rgba(195,225,245,.42)" stroke-width="1"/></svg>'
     +'<svg class="internal-ov ov-sentry" viewBox="0 0 390 214" preserveAspectRatio="none" aria-hidden="true">'
@@ -19185,12 +19311,43 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
     +'<circle cx="193.9" cy="84.9" r="1.1" fill="#eafcff"/></g>'
     +'<circle class="th-rec" cx="354" cy="28" r="6" fill="#ff4655" style="filter:drop-shadow(0 0 7px rgba(255,70,85,.9))"/></svg>'
     +'<svg class="internal-ov ov-open" viewBox="0 0 390 214" preserveAspectRatio="none" aria-hidden="true">'
-    +'<path d="M60 100 L136 72 L148 84 L78 106 Z" fill="rgba(255,176,32,.16)"/>'
-    +'<path d="M60 100 L136 72" stroke="#ffb020" stroke-width="3" stroke-linecap="round"/>'
-    +'<path d="M298 80 L350 56 L358 78 L312 90 Z" fill="rgba(255,176,32,.16)"/>'
-    +'<path d="M298 80 L350 56" stroke="#ffb020" stroke-width="3" stroke-linecap="round"/>'
-    +'<path d="M182 90 q30-8 58 0 l4 54 q-32 6-62 0z" fill="rgba(255,176,32,.07)" stroke="rgba(255,176,32,.75)" stroke-dasharray="5 5"/>'
-    +'<path d="M48 104 L14 92 M48 114 L16 122" stroke="rgba(255,240,190,.85)" stroke-width="3" stroke-linecap="round"/></svg>';
+    +'<g class="part-frunk th-open"><path d="M54 102 L104 90 L132 97 L84 110 Z" fill="rgba(255,176,32,.14)" stroke="#ffb020" stroke-width="2.4" stroke-linejoin="round"/></g>'
+    +'<g class="part-trunk th-open"><path d="M292 88 L330 76 L346 88 L310 97 Z" fill="rgba(255,176,32,.14)" stroke="#ffb020" stroke-width="2.4" stroke-linejoin="round"/></g>'
+    +'<g class="part-door th-open"><path d="M182 90 q30-8 58 0 l4 54 q-32 6-62 0z" fill="rgba(255,176,32,.07)" stroke="rgba(255,176,32,.85)" stroke-width="2" stroke-dasharray="5 5"/></g></svg>'
+    /* v540 新增状态层：制冷/除雾/插枪未充/锁车确认/未锁/唤醒/休眠省电 */
+    +'<svg class="internal-ov ov-cool" viewBox="0 0 390 214" preserveAspectRatio="none" aria-hidden="true">'
+    +'<defs><clipPath id="internalCoolGlass"><path d="M127 76 Q142 62 162 55 Q186 50 207 54 L197 75 Q150 78 104 77 Z"/>'
+    +'<path d="M214 75 Q220 60 234 55 Q248 53 254 58 L254 75 Z"/>'
+    +'<path d="M260 75 L260 58 Q276 58 288 65 Q296 70 298 74 L291 75 Z"/></clipPath></defs>'
+    +'<g clip-path="url(#internalCoolGlass)"><rect x="100" y="46" width="205" height="34" fill="rgba(90,190,255,.20)"/>'
+    +'<g fill="none" stroke="rgba(160,225,255,.9)" stroke-width="2" stroke-linecap="round">'
+    +'<path class="th-flow f1" d="M118 66 q26-7 52 0 q26 7 52 0"/>'
+    +'<path class="th-flow f2" d="M128 73 q24-6 48 0 q24 6 48 0"/>'
+    +'<path class="th-flow f3" d="M214 66 q20-6 40 0 q20 6 40 0"/></g></g></svg>'
+    +'<svg class="internal-ov ov-defog" viewBox="0 0 390 214" preserveAspectRatio="none" aria-hidden="true">'
+    +'<defs><clipPath id="internalDefogGlass"><path d="M127 76 Q142 62 162 55 Q186 50 207 54 L197 75 Q150 78 104 77 Z"/></clipPath>'
+    +'<linearGradient id="internalDefogSweep" x1="0" y1="0" x2="1" y2="0">'
+    +'<stop offset="0%" stop-color="rgba(180,240,255,0)"/><stop offset="50%" stop-color="rgba(180,240,255,.55)"/>'
+    +'<stop offset="100%" stop-color="rgba(180,240,255,0)"/></linearGradient></defs>'
+    +'<g clip-path="url(#internalDefogGlass)"><rect x="100" y="46" width="112" height="34" fill="rgba(200,225,240,.18)"/>'
+    +'<rect class="th-defogsweep" x="118" y="44" width="34" height="38" fill="url(#internalDefogSweep)"/></g></svg>'
+    +'<svg class="internal-ov ov-plugged" viewBox="0 0 390 214" preserveAspectRatio="none" aria-hidden="true">'
+    +'<path d="M362 188 V96 q0-11-11-12 l-19-2" fill="none" stroke="#ffb340" stroke-width="4" stroke-linecap="round"/>'
+    +'<rect x="354" y="182" width="16" height="30" rx="5" fill="#17202a" stroke="rgba(255,179,64,.7)"/>'
+    +'<circle cx="340" cy="82" r="6" fill="#ffb340"/>'
+    +'<circle cx="340" cy="82" r="14" fill="none" stroke="rgba(255,179,64,.55)" stroke-dasharray="4 5"/></svg>'
+    +'<svg class="internal-ov ov-lock" viewBox="0 0 390 214" preserveAspectRatio="none" aria-hidden="true">'
+    +'<ellipse class="th-lockpulse" cx="195" cy="155" rx="182" ry="24" fill="none" stroke="rgba(48,209,88,.8)" stroke-width="2.4"/>'
+    +'<g class="th-lockbadge"><rect x="340" y="14" width="34" height="34" rx="10" fill="rgba(10,32,18,.85)" stroke="rgba(48,209,88,.8)"/>'
+    +'<rect x="350" y="30" width="14" height="11" rx="2.5" fill="none" stroke="#5cff8f" stroke-width="2.2"/>'
+    +'<path d="M353 30v-3.5a4 4 0 0 1 8 0V30" fill="none" stroke="#5cff8f" stroke-width="2.2"/></g></svg>'
+    +'<svg class="internal-ov ov-unlock" viewBox="0 0 390 214" preserveAspectRatio="none" aria-hidden="true">'
+    +'<path class="th-unlock" d="M182 90 q30-8 58 0 l4 54 q-32 6-62 0z" fill="rgba(255,176,32,.08)" stroke="#ffb020" stroke-width="2.4" stroke-dasharray="6 5"/></svg>'
+    +'<svg class="internal-ov ov-awake" viewBox="0 0 390 214" preserveAspectRatio="none" aria-hidden="true">'
+    +'<ellipse class="th-awake" cx="195" cy="155" rx="182" ry="24" fill="none" stroke="rgba(34,211,238,.55)" stroke-width="2" stroke-dasharray="7 6" stroke-linecap="round"/></svg>'
+    +'<svg class="internal-ov ov-sleepsave" viewBox="0 0 390 214" preserveAspectRatio="none" aria-hidden="true">'
+    +'<ellipse class="th-sleepsave" cx="195" cy="155" rx="182" ry="24" fill="none" stroke="rgba(167,139,250,.65)" stroke-width="2" stroke-dasharray="7 6" stroke-linecap="round"/>'
+    +'<path class="th-sleepsave" d="M344 26a12 12 0 1 0 9 20 15 15 0 0 1-9-20z" fill="rgba(196,181,253,.95)"/></svg>';
    while(ov.firstChild)stage.appendChild(ov.firstChild);
    /* v539 页面隐藏时暂停保护动画省电，只切换显示 class */
    document.addEventListener('visibilitychange',function(){
@@ -19198,6 +19355,9 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
    var climateChip=document.createElement('div');climateChip.className='internal-climate-chip';climateChip.id='internalClimateChip';
    climateChip.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.2"/><path d="M12 9.8c-.6-2.6.4-5 2.6-6.3.9 2.4.2 5-2.6 6.3zM14 13.4c2.5.9 5.1.3 6.7-1.7-2.2-1.3-4.9-.9-6.7 1.7zM10 13.4c-2.5.9-5.1.3-6.7-1.7 2.2-1.3 4.9-.9 6.7 1.7z"/></svg><span id="internalClimateChipText">空调开</span>';
    stage.appendChild(climateChip);
+    /* v540 警告短文字（未锁/开盖/低电量），普通状态不加标题挡车 */
+    var warnChip=document.createElement('div');warnChip.className='internal-warn-chip';warnChip.id='internalWarnChip';
+    warnChip.innerHTML='<span id="internalWarnText"></span>';stage.appendChild(warnChip);
  }
  /* 品牌行 */
  var brand=document.createElement('div');brand.className='internal-brand';
@@ -19243,7 +19403,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
  }
  /* 内部标记+提示条移第二页，首页干净 */
  var badge=document.createElement('div');badge.className='internal-badge';
- badge.textContent='内部版 v539 · 分类导航测试 · 不影响正式版';
+ badge.textContent='内部版 v540 · 全状态动画测试 · 不影响正式版';
  var sos=document.getElementById('sosBtn');
  var anchor=sos||control.firstChild;
  control.insertBefore(badge,anchor);
@@ -19672,11 +19832,88 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
     ||/^(Asleep|スリープ中|자는 중|सो रहा है|En veille)$/.test(String(wakeState||'').trim());
   var protectState=!sentryNow?'off':(protectDim?'dim':'on');
   if(hero.getAttribute('data-protect')!==protectState)hero.setAttribute('data-protect',protectState);
+   /* v540 全状态动画联动：只读现有真实字段（__lastStatus）+现有状态文字，
+      不发命令、不加轮询。优先级 警告>充电>空调>哨兵；睡着/最后数据
+      变暗暂停且不拿旧未锁/开盖吓人（v507 口径）；低电量<=20%提醒。 */
+   var ls=window.__lastStatus||{},lsec=ls.security||{},lclim=ls.climate||{},
+       lchg=ls.charging||{},lbatt=ls.battery||{},ldoors=lsec.doors_open||{};
+   var staleData=!!window.__statusStale||staleLock;
+   var lockedNow=(typeof lsec.locked==='boolean')?lsec.locked
+     :(ntxt('quickLockState')==='已锁车'?true:ntxt('quickLockState')==='未锁车'?false:null);
+   var unlockedNow=!staleData&&lockedNow===false;
+   var openParts=[],openLabels=[];
+   [['front_left','door','左前门开'],['front_right','door','右前门开'],
+    ['rear_left','door','左后门开'],['rear_right','door','右后门开'],
+    ['frunk','frunk','前备箱开'],['trunk','trunk','后备箱开']].forEach(function(p){
+     if(ldoors[p[0]]===true){if(openParts.indexOf(p[1])<0)openParts.push(p[1]);openLabels.push(p[2]);}});
+   if(!openLabels.length&&!staleData){
+     if(/前备箱开/.test(bodyTxt)){openParts.push('frunk');openLabels.push('前备箱开');}
+     if(/后备箱开/.test(bodyTxt)){openParts.push('trunk');openLabels.push('后备箱开');}
+     if(/门开着/.test(bodyTxt)){openParts.push('door');openLabels.push('左前门开');}
+   }
+   if(staleData){openParts=[];openLabels=[];}
+   var climOn=(lclim.is_climate_on!=null?lclim.is_climate_on:lclim.is_on);
+   if(typeof climOn!=='boolean')climOn=climateNow;
+   var inTemp=Number(lclim.inside_temp_c),setTemp=Number(lclim.driver_temp_setting_c);
+   var climTxt=ntxt('quickClimateState')+' '+ntxt('cardClimateNote');
+   var defogNow=!staleData&&(lclim.front_defroster===true||/^除雾/.test(ntxt('quickClimateState'))
+     ||/前挡除雾开/.test(ntxt('defrostState')));
+   var heatNow=!staleData&&!!climOn&&(/制热|预热/.test(climTxt)
+     ||(isFinite(inTemp)&&isFinite(setTemp)&&setTemp>inTemp+0.5));
+   var coolNow=!staleData&&!!climOn&&!heatNow&&!defogNow;
+   var chargingReal=chargingNow||lchg.state==='Charging'
+     ||/^(Charging|充電中|충전 중|चार्ज हो रहा है|Recharge en cours)$/.test(ntxt('quickChargeState').trim());
+   var pluggedReal=!chargingReal&&((lchg.state&&lchg.state!=='Disconnected')
+     ||/已插枪|准备充电|等待充电|充电完成|已充满|Plugged in|接続済み|연결됨|प्लग लगा है|Branché/.test(ntxt('quickChargeState')));
+   var battPct=Number(lbatt.level_percent);
+   if(!isFinite(battPct)){var bm=txt('heroBattery').match(/(\d+(?:\.\d+)?)/);battPct=bm?parseFloat(bm[1]):NaN;}
+   var lowBatt=isFinite(battPct)&&battPct<=20&&!chargingReal;
+   var sleepSaveNow=/^(开|On|on|オン|켬|चालू|activé)$/.test(String(sleepState||'').trim());
+   var awakeNow=!asleep&&!staleData&&(/已唤醒/.test(wakeState)
+     ||/^(Awake|起きている|깨어 있음|जागा हुआ|Réveillé)$/.test(String(wakeState||'').trim()));
+   /* 锁车确认脉冲：首次读到已锁或未锁->已锁转换时播一次，不循环吵 */
+   if(lockedNow===true&&window.__thPrevLocked!==true&&!staleData){
+     hero.classList.remove('lock-pulse-run');void hero.offsetWidth;
+     hero.classList.add('lock-pulse-run');
+   }
+   if(lockedNow!==null)window.__thPrevLocked=lockedNow;
+   var anim=[];
+   if(asleep||staleData)anim.push('asleep');
+   else{
+     if(unlockedNow)anim.push('unlocked');
+     if(openParts.length)anim.push('open');
+     if(chargingReal)anim.push('charging');else if(pluggedReal)anim.push('plugged');
+     if(defogNow)anim.push('defog');
+     if(heatNow)anim.push('heat');else if(coolNow)anim.push('cool');
+     if(lockedNow===true&&hero.classList.contains('lock-pulse-run'))anim.push('lockpulse');
+     if(sleepSaveNow&&!sentryNow)anim.push('sleepsave');
+     else if(awakeNow&&!chargingReal&&!heatNow&&!coolNow&&!sentryNow)anim.push('awake');
+   }
+   var animStr=anim.join(' ');
+   if(hero.getAttribute('data-anim')!==animStr)hero.setAttribute('data-anim',animStr);
+   var openStr=openParts.join(' ');
+   if(hero.getAttribute('data-open-parts')!==openStr)hero.setAttribute('data-open-parts',openStr);
+   hero.setAttribute('data-lowbatt',lowBatt?(battPct<=10?'2':'1'):'0');
+   var warnParts=[];
+   if(unlockedNow)warnParts.push('未锁车');
+   warnParts=warnParts.concat(openLabels);
+   if(lowBatt)warnParts.push('电量低，请充电');
+   hero.setAttribute('data-warn',warnParts.length?'1':'0');
+   var warnText=document.getElementById('internalWarnText');
+   if(warnText){var warnStr=warnParts.join(' · ');
+     if(warnText.getAttribute('data-zh')!==warnStr){
+       warnText.setAttribute('data-zh',warnStr);warnText.textContent=warnStr;}}
+   var heroAnimHeat=heatNow,heroAnimCool=coolNow,heroAnimDefog=defogNow;
+   /* 软件更新温和发光：只读现有更新状态文字 */
+   var updNow=/有新版本|新版已推送/.test(ntxt('softwareUpdateState')+' '+ntxt('internalFsdSub'));
+   if(tabEls.control)tabEls.control.classList.toggle('update-glow',updNow);
+   var fsdCard=document.querySelector('.internal-fsd');
+   if(fsdCard)fsdCard.classList.toggle('update-glow',updNow);
   /* v518 空调小标签文字：读真实状态+车内温度，表达清楚（空调开/制热中/预热中/除雾中） */
   var chipText=document.getElementById('internalClimateChipText');
-  if(chipText&&carState==='climate'){
+  if(chipText&&(carState==='climate'||heroAnimHeat||heroAnimCool||heroAnimDefog)){
     var cAll=ntxt('quickClimateState')+' '+ntxt('cardClimateNote');
-    var cLabel=/预热/.test(cAll)?'预热中':/制热/.test(cAll)?'制热中':/除雾/.test(cAll)?'除雾中':'空调开';
+    var cLabel=heroAnimDefog?'除雾中':/预热/.test(cAll)?'预热中':(heroAnimHeat||/制热/.test(cAll))?'制热中':heroAnimCool?'制冷中':'空调开';
     var cTemp=(txt('cardClimate').match(/-?\d+(?:\.\d+)?\s*°C/)||[])[0];
     chipText.textContent=cLabel+(cTemp?' · 车内 '+cTemp.replace(/\s+/g,''):'');
   }
