@@ -5735,7 +5735,7 @@ DICT["David Moss @DavidMossAI（X · 2026-12-27）：两天市区驾驶逾 6 小
     setPref:setPref,translateText:translateText,toHant:toHant,phoneLang:phoneLang,dict:DICT};
 })();
 </script>
-<style id="internal-ui-v513">
+<style id="internal-ui-v514">
 /* TeHappy 内部版 v512 新UI层（2026-12-30 自查修复）
    只改外观：首页定版方向（SOS 移到控制页顶部）+ 控制页原生分组列表 + 车轻微浮动。
    不改任何命令/确认/自动化逻辑。公开/App Store版不含此层。 */
@@ -6163,6 +6163,15 @@ body.internal .btn.quick.q-sleep{--qc:#818cf8}
 body.internal .btn.quick.q-sleep .qic{color:var(--qc);border-color:rgba(129,140,248,.55);background:rgba(129,140,248,.10);box-shadow:0 0 14px rgba(129,140,248,.30)}
 body.internal .btn.quick.q-sleep .qic svg{filter:drop-shadow(0 0 6px rgba(129,140,248,.8))}
 body.internal .btn.quick.q-sleep .quick-state{color:#a5b4fc;font-weight:600}
+/* v514 主题按钮对应主题色（Sam 2026-12-30：3 个颜色选择按钮应对应每个主题颜色）：
+   霓虹夜=青蓝、落日熔金=橙红、极光=绿紫双色；未选中也保持清楚主题色，
+   选中外圈改用该主题色发光，不再统一白圈。只改显示，不发车辆命令。 */
+.internal-theme-switch{border-color:var(--glow-soft);box-shadow:0 0 18px var(--glow-bg),inset 0 0 14px rgba(255,255,255,.035)}
+.internal-theme-dot{opacity:.86;border-color:rgba(255,255,255,.58);box-shadow:inset 0 1px 2px rgba(255,255,255,.72),inset 0 -3px 6px rgba(0,0,0,.38),0 0 9px currentColor}
+.internal-theme-dot[data-theme="neon"]{color:#00d9ff;background:radial-gradient(circle at 32% 28%,#ffffff 0 8%,#8ff4ff 24%,#00d9ff 48%,#0066ff 78%,#001e5a 100%)}
+.internal-theme-dot[data-theme="sunset"]{color:#ff7a18;background:radial-gradient(circle at 32% 28%,#fff8d6 0 8%,#ffd166 25%,#ff8a00 48%,#ff3d00 74%,#c2185b 100%)}
+.internal-theme-dot[data-theme="aurora"]{color:#2cf2a0;background:radial-gradient(circle at 30% 26%,rgba(255,255,255,.96) 0 7%,transparent 24%),linear-gradient(135deg,#00ff9d 0 38%,#00c2ff 56%,#7c3aed 82%,#b5179e 100%)}
+.internal-theme-dot.on{opacity:1;outline:2px solid currentColor;outline-offset:2px;box-shadow:inset 0 1px 2px rgba(255,255,255,.82),inset 0 -3px 6px rgba(0,0,0,.34),0 0 0 2px rgba(0,0,0,.62),0 0 17px currentColor}
 </style>
 </head>
 <body>
@@ -18873,9 +18882,9 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
  var brand=document.createElement('div');brand.className='internal-brand';
  brand.innerHTML='<div class="logo">TE<b>HAPPY</b></div><div class="internal-brand-right">'
   +'<div class="internal-theme-switch" aria-label="光影主题">'
-  +'<span class="internal-theme-dot" data-theme="neon" title="霓虹夜" aria-label="霓虹夜"></span>'
-  +'<span class="internal-theme-dot" data-theme="sunset" title="落日熔金" aria-label="落日熔金"></span>'
-  +'<span class="internal-theme-dot" data-theme="aurora" title="极光" aria-label="极光"></span></div>'
+  +'<span class="internal-theme-dot" data-theme="neon" title="霓虹夜 · 青蓝" aria-label="霓虹夜，青蓝主题"></span>'
+  +'<span class="internal-theme-dot" data-theme="sunset" title="落日熔金 · 橙红" aria-label="落日熔金，橙红主题"></span>'
+  +'<span class="internal-theme-dot" data-theme="aurora" title="极光 · 绿紫" aria-label="极光，绿紫主题"></span></div>'
   +'<div class="avatar">H</div></div>';
  hero.insertBefore(brand,hero.firstChild);
  /* v512 光影主题：点选切换，只改显示并保存在本机，不发车辆命令。 */
@@ -18913,7 +18922,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
  }
  /* 内部标记+提示条移第二页，首页干净 */
  var badge=document.createElement('div');badge.className='internal-badge';
- badge.textContent='内部版 v513 · 图标状态色测试 · 不影响正式版';
+ badge.textContent='内部版 v514 · 主题按钮对应色测试 · 不影响正式版';
  var sos=document.getElementById('sosBtn');
  var anchor=sos||control.firstChild;
  control.insertBefore(badge,anchor);
