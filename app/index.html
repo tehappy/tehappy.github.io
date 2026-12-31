@@ -19012,7 +19012,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
 })();
 </script>
 <script id="internal-ui-v507-js">
-/* 内部版 v534：副驾驶黑屏修复（字典报错/整页误藏/启动自修复）；v533 预约深链改回主页（v532 网络正常再试 tesla://service 仍落主页，确认不能直达，改回 tesla://）；v528 快捷自适应（可见几个铺满几个，副驾驶 4 个不再空右边）；模式合并出行（舒适并入出行+出行内分车内舒适/旅途停放）；分类版自查修正（分类全摊开不切字+锚点不被分类条遮+保养标题归位）；分类导航（底栏恢复导航 6 页+每页分类条，只看一类不再长滚）；暖光自查修正（低透明羽化按真实玻璃轮廓）；地址联想下拉不透明；哨兵按键状态同步（命令后确认读数）；接入英雄区+寻车雷达+行程卡片；3D 光影+充电 3D 展示；首页=Sam截图版式；真分页（首页滚不到控制页）；只搬 DOM/加显示层，不碰命令与确认逻辑 */
+/* 内部版 v535：状态点亮繁体归一（已鎖車/開/關照常点亮）；v534：副驾驶黑屏修复（字典报错/整页误藏/启动自修复）；v533 预约深链改回主页（v532 网络正常再试 tesla://service 仍落主页，确认不能直达，改回 tesla://）；v528 快捷自适应（可见几个铺满几个，副驾驶 4 个不再空右边）；模式合并出行（舒适并入出行+出行内分车内舒适/旅途停放）；分类版自查修正（分类全摊开不切字+锚点不被分类条遮+保养标题归位）；分类导航（底栏恢复导航 6 页+每页分类条，只看一类不再长滚）；暖光自查修正（低透明羽化按真实玻璃轮廓）；地址联想下拉不透明；哨兵按键状态同步（命令后确认读数）；接入英雄区+寻车雷达+行程卡片；3D 光影+充电 3D 展示；首页=Sam截图版式；真分页（首页滚不到控制页）；只搬 DOM/加显示层，不碰命令与确认逻辑 */
 (function(){try{
  document.body.classList.add('internal');
  var hero=document.getElementById('home'),control=document.getElementById('control');
@@ -19134,7 +19134,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
  }
  /* 内部标记+提示条移第二页，首页干净 */
  var badge=document.createElement('div');badge.className='internal-badge';
- badge.textContent='内部版 v534 · 分类导航测试 · 不影响正式版';
+ badge.textContent='内部版 v535 · 分类导航测试 · 不影响正式版';
  var sos=document.getElementById('sosBtn');
  var anchor=sos||control.firstChild;
  control.insertBefore(badge,anchor);
@@ -19435,6 +19435,12 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
  });
  /* 显示同步：只读现有真实数据字段，不发任何命令 */
  function txt(id){var e=document.getElementById(id);return e?e.textContent.trim():'';}
+ /* v535 状态点亮跨语言归一：v534 语言系统修好后，繁体手机状态文字变成
+    已鎖車/開/關/充電中，旧判断只认简体，锁车等点亮全灭。判断前把
+    繁体状态字归一成简体再匹配，显示文字不动。 */
+ function normState(t){return String(t||'').replace(/[鎖車開關喚預熱霧電槍滿備門後裡實時點調資狀態軟]/g,function(c){
+   return {'鎖':'锁','車':'车','開':'开','關':'关','喚':'唤','預':'预','熱':'热','霧':'雾','電':'电','槍':'枪','滿':'满','備':'备','門':'门','後':'后','裡':'里','實':'实','時':'时','點':'点','調':'调','資':'资','狀':'状','態':'态','軟':'软'}[c]||c;});}
+ function ntxt(id){return normState(txt(id));}
  /* v516 哨兵按键状态同步（Sam 2026-12-30 21:04：点开哨兵提示已执行，
     按键却没变化）：核心逻辑命令后只在 2 秒读一次状态，车还没翻过来
     就停了，要等下一次自动刷新才变，看起来像没执行。修法只在内部层：
@@ -19459,7 +19465,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
    });
    sentryPollTimers.push(setTimeout(function(){
      if(!sentryPending)return;
-     var real=txt('quickSentryState');
+     var real=ntxt('quickSentryState');
      clearSentryPending();
      if(real!==want&&typeof showToast==='function')
        showToast('哨兵状态还没变（现在'+(real||'未知')+'）：可能到家自动关哨兵又关掉了，或车还没确认，下拉刷新再看');
@@ -19471,7 +19477,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
    var toastEl=document.getElementById('toast');
    if(!toastEl||!window.MutationObserver)return;
    new MutationObserver(function(){
-     var t=toastEl.textContent||'';
+     var t=normState(toastEl.textContent||'');
      if(/开哨兵已执行/.test(t))startSentryPending('开');
      else if(/关哨兵已执行/.test(t))startSentryPending('关');
    }).observe(toastEl,{childList:true,characterData:true,subtree:true});
@@ -19481,8 +19487,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
     if(tabEls[k]){tabEls[k].classList.toggle('on',k===currentPage);tabEls[k].classList.toggle('internal-on',k===currentPage);}
   });
   var pill=document.getElementById('connectionPill');
-  var sleepState=txt('quickSleepState'),wakeState=txt('quickWakeState');
-  var asleep=/睡眠中/.test(wakeState)||/休眠|睡眠/.test(pill?pill.textContent:'');
+  var sleepState=ntxt('quickSleepState'),wakeState=ntxt('quickWakeState');
+  var asleep=/睡眠中/.test(wakeState)||/休眠|睡眠/.test(normState(pill?pill.textContent:''));
   if(pill){
     pill.classList.toggle('sleep',asleep);
     /* v506 区分「车睡着了」与「休眠省电模式开」：省电关时不写休眠/省电，免得和快捷键「休眠省电 关」打架 */
@@ -19497,20 +19503,24 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
      在记录之后自动落锁才睡（离车自动落锁），旧记录「未锁」不能当现状
      断言。改中性「待确认」+说明可能已自动落锁，点唤醒确认；醒着实时
      数据未锁照常显示「未锁车」，不掩盖真实未锁。 */
-  var staleLock=asleep||/最后一次数据/.test(pill?pill.textContent:'')
-    ||/最后一次数据/.test(txt('statusModeLabel'));
+  var staleLock=asleep||/最后一次(数据|资料)/.test(normState(pill?pill.textContent:''))
+    ||/最后一次(数据|资料)/.test(ntxt('statusModeLabel'));
   if(staleLock){
     ['quickLockState','heroLock'].forEach(function(id){
       var e=document.getElementById(id);
-      if(e&&e.textContent.trim()==='未锁车')e.textContent='待确认';});
+      var lt=e?e.textContent.trim():'';
+      if(lt==='未锁车')e.textContent='待确认';
+      else if(lt==='未鎖車')e.textContent='待確認';});
     var lb=document.getElementById('lockBodyState');
     if(lb&&lb.textContent.indexOf('未锁车')>=0)
       lb.textContent=lb.textContent.replace('未锁车','最后记录未锁（睡着后可能已自动落锁，点「唤醒」确认）');
+    else if(lb&&lb.textContent.indexOf('未鎖車')>=0)
+      lb.textContent=lb.textContent.replace('未鎖車','最後記錄未鎖（睡著後可能已自動落鎖，點「喚醒」確認）');
     ['climateChargeState','cardLocationNote'].forEach(function(id){
       var e=document.getElementById(id);if(!e)return;
       (function walk(n){[].forEach.call(n.childNodes,function(c){
-        if(c.nodeType===3&&c.textContent.indexOf('未锁车')>=0)
-          c.textContent=c.textContent.replace(/未锁车/g,'锁车待确认');
+        if(c.nodeType===3&&(c.textContent.indexOf('未锁车')>=0||c.textContent.indexOf('未鎖車')>=0))
+          c.textContent=c.textContent.replace(/未锁车/g,'锁车待确认').replace(/未鎖車/g,'鎖車待確認');
         else if(c.nodeType===1)walk(c);});})(e);});
     document.querySelectorAll('[data-action="unlock"]').forEach(function(b){
       b.classList.remove('primary');});
@@ -19518,12 +19528,12 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
   /* v511 状态车图切换：只读现有真实字段。睡着/最后数据时旧记录不可靠
      （v507 锁车教训），除充电外一律显示睡眠，不拿旧开盖/空调吓人；
      醒着实时才显示开盖>充电>预热>哨兵。 */
-  var chargeTxt=txt('quickChargeState')+' '+txt('cardCharging')+' '+txt('chargeBigState');
-  var chargingNow=/充电中|正在充电/.test(chargeTxt)&&!/未充电|未插枪|充电完成|已充满/.test(txt('quickChargeState'));
-  var bodyTxt=txt('lockBodyState');
+  var chargeTxt=ntxt('quickChargeState')+' '+ntxt('cardCharging')+' '+ntxt('chargeBigState');
+  var chargingNow=/充电中|正在充电/.test(chargeTxt)&&!/未充电|未插枪|充电完成|已充满/.test(ntxt('quickChargeState'));
+  var bodyTxt=ntxt('lockBodyState');
   var openNow=/前备箱开|后备箱开|门开着|车窗开/.test(bodyTxt);
-  var climateNow=/^(开|制热|预热|除雾)/.test(txt('quickClimateState'))||/空调开|制热中|预热中/.test(txt('cardClimateNote'));
-  var sentryReal=txt('quickSentryState');
+  var climateNow=/^(开|制热|预热|除雾)/.test(ntxt('quickClimateState'))||/空调开|制热中|预热中/.test(ntxt('cardClimateNote'));
+  var sentryReal=ntxt('quickSentryState');
   if(sentryPending&&sentryReal===sentryPending.want){
     var confirmedWant=sentryPending.want;clearSentryPending();
     if(typeof showToast==='function')showToast('✅ 哨兵已'+confirmedWant+'（状态已确认）');
@@ -19539,7 +19549,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
   /* v518 空调小标签文字：读真实状态+车内温度，表达清楚（空调开/制热中/预热中/除雾中） */
   var chipText=document.getElementById('internalClimateChipText');
   if(chipText&&carState==='climate'){
-    var cAll=txt('quickClimateState')+' '+txt('cardClimateNote');
+    var cAll=ntxt('quickClimateState')+' '+ntxt('cardClimateNote');
     var cLabel=/预热/.test(cAll)?'预热中':/制热/.test(cAll)?'制热中':/除雾/.test(cAll)?'除雾中':'空调开';
     var cTemp=(txt('cardClimate').match(/-?\d+(?:\.\d+)?\s*°C/)||[])[0];
     chipText.textContent=cLabel+(cTemp?' · 车内 '+cTemp.replace(/\s+/g,''):'');
@@ -19553,8 +19563,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
     b.classList.toggle('q-heat',cls==='heat');
     b.classList.toggle('q-warn',cls==='warn');
     b.classList.toggle('q-sleep',cls==='sleep');}
-  var lockTxt=txt('quickLockState');
-  setQ('quickClimateBtn',climateNow?(/制热|预热/.test(txt('quickClimateState')+' '+txt('cardClimateNote'))?'heat':'on'):'');
+  var lockTxt=ntxt('quickLockState');
+  setQ('quickClimateBtn',climateNow?(/制热|预热/.test(ntxt('quickClimateState')+' '+ntxt('cardClimateNote'))?'heat':'on'):'');
   setQ('quickLockBtn',lockTxt==='已锁车'?'on':(lockTxt==='未锁车'||lockTxt==='待确认')?'warn':'');
   setQ('quickSentryBtn',sentryPending?'warn':sentryNow?'on':'');
   if(sentryPending){
@@ -19562,7 +19572,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
     var pendingTxt=sentryPending.want==='开'?'开哨兵中…':'关哨兵中…';
     if(qs&&qs.textContent!==pendingTxt)qs.textContent=pendingTxt;
   }
-  setQ('quickChargeBtn',(chargingNow||txt('quickChargeState')==='已充满')?'on':/已插枪|准备充电|等待充电/.test(txt('quickChargeState'))?'warn':'');
+  setQ('quickChargeBtn',(chargingNow||ntxt('quickChargeState')==='已充满')?'on':/已插枪|准备充电|等待充电/.test(ntxt('quickChargeState'))?'warn':'');
   setQ('quickWakeBtn',wakeState==='已唤醒'?'on':/睡眠中/.test(wakeState)?'sleep':'');
   setQ('quickSleepBtn',sleepState==='开'?'on':'');
   var noticeText=document.getElementById('dataNoticeText');
@@ -19585,8 +19595,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
     var pctVal=pctMatch?Math.max(0,Math.min(100,parseFloat(pctMatch[1]))):null;
     var limVal=limMatch?Math.max(0,Math.min(100,parseFloat(limMatch[1]))):null;
     var stateTxt=txt('chargeBigState').replace(/^当前状态：/,'');
-    var pluggedNow=chargingNow||/已插枪|充电完成|已充满|停止充电|准备充电|等待充电|交流充电|超级充电/.test(stateTxt+' '+txt('quickChargeState'));
-    if(/未插枪|未充电|未连接电源/.test(txt('quickChargeState'))&&!chargingNow)pluggedNow=false;
+    var pluggedNow=chargingNow||/已插枪|充电完成|已充满|停止充电|准备充电|等待充电|交流充电|超级充电/.test(normState(stateTxt)+' '+ntxt('quickChargeState'));
+    if(/未插枪|未充电|未连接电源/.test(ntxt('quickChargeState'))&&!chargingNow)pluggedNow=false;
     charge3d.setAttribute('data-plugged',pluggedNow?'1':'0');
     charge3d.setAttribute('data-charging',chargingNow?'1':'0');
     document.getElementById('internalCharge3dPct').innerHTML=(pctVal==null?'--':Math.round(pctVal))+'<small>%</small>';
@@ -19602,7 +19612,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
      不用服务器检查时间（如 18:38，dataUpdatedAt 在 asleep 时是检查时刻）。 */
   var noticeAll=txt('dataNoticeText');
   var nm=noticeAll.match(/最后一次数据（[^）]*?(\d{1,2}:\d{2})(?::\d{2})?）/);
-  var sm2=txt('statusModeLabel').match(/最后一次数据[^0-9]*\d{1,2}\/\d{1,2}\s+(\d{1,2}:\d{2})/);
+  var sm2=txt('statusModeLabel').match(/最后一次(?:数据|资料)[^0-9]*\d{1,2}\/\d{1,2}\s+(\d{1,2}:\d{2})/);
   var upd=txt('dataUpdatedAt'),tm=upd.match(/(\d{1,2}:\d{2})/);
   var ch=txt('quickChargeState'),chTxt=(ch&&ch.indexOf('状态')<0)?ch:'--';
   if(asleep){
