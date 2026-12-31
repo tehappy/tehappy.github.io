@@ -6358,6 +6358,43 @@ html:is([lang="en"],[lang="fr"],[lang="ja"],[lang="ko"],[lang="hi"]) body.intern
 }
 
 </style>
+<style id="internal-v539-css">
+/* v539 哨兵保护动画（Sam 2026-12-31 确认 v2 预览）：地面保护圈+真实摄像头点位+
+   覆盖扇区+开场扫描一圈后慢呼吸。只读真实状态：哨兵关=整层消失；
+   睡着/充电=变暗静止不抢充电能量流；页面隐藏暂停；减少动态效果时静止。
+   动画只用 transform/opacity。 */
+body.internal .hero[data-protect="on"] .ov-sentry,
+body.internal .hero[data-protect="dim"] .ov-sentry{display:block}
+body.internal .hero[data-protect="dim"] .ov-sentry{opacity:.32}
+body.internal .hero[data-protect="dim"] .ov-sentry *{animation:none!important}
+body.internal .hero[data-protect="dim"] .ov-sentry .th-halo,
+body.internal .hero[data-protect="dim"] .ov-sentry .th-sweep{display:none}
+body.internal .hero.protect-paused .ov-sentry *{animation-play-state:paused!important}
+.ov-sentry .th-ring{animation:thBreathe 6s ease-in-out infinite}
+.ov-sentry .th-pulse{transform-box:view-box;transform-origin:195px 155px;animation:thRingPulse 6s ease-out infinite}
+.ov-sentry .th-pulse.p2{animation-delay:3s}
+.ov-sentry .th-sector{animation:thSector 6s ease-in-out infinite}
+.ov-sentry .th-sector.s2{animation-delay:1.2s}
+.ov-sentry .th-sector.s3{animation-delay:2.4s}
+.ov-sentry .th-sweep{transform-box:view-box;transform-origin:195px 155px;opacity:0;animation:thSweep 3.2s ease-in-out 1 forwards}
+.ov-sentry .th-cam{transform-box:fill-box;transform-origin:center;animation:thDot 4.8s ease-in-out infinite}
+.ov-sentry .th-cam.c2{animation-delay:1.2s}
+.ov-sentry .th-cam.c3{animation-delay:2.4s}
+.ov-sentry .th-cam.c4{animation-delay:3.6s}
+.ov-sentry .th-halo{transform-box:fill-box;transform-origin:center;animation:thHalo 4.8s ease-out infinite}
+.ov-sentry .th-rec{transform-box:fill-box;transform-origin:center;animation:thRec 2.4s ease-in-out infinite}
+@keyframes thBreathe{0%,100%{opacity:.78}50%{opacity:1}}
+@keyframes thRingPulse{0%{transform:scale(.88);opacity:.5}70%{opacity:.1}100%{transform:scale(1.07);opacity:0}}
+@keyframes thSector{0%,100%{opacity:.4}50%{opacity:.9}}
+@keyframes thSweep{0%{transform:rotate(0deg);opacity:0}14%{opacity:1}86%{opacity:1}100%{transform:rotate(360deg);opacity:0}}
+@keyframes thDot{0%,100%{transform:scale(1);opacity:.88}50%{transform:scale(1.3);opacity:1}}
+@keyframes thHalo{0%{transform:scale(.45);opacity:.65}100%{transform:scale(2.3);opacity:0}}
+@keyframes thRec{0%,100%{transform:scale(1);opacity:.75}50%{transform:scale(1.18);opacity:1}}
+@media (prefers-reduced-motion:reduce){
+ .ov-sentry *{animation:none!important}
+ .ov-sentry .th-sweep{display:none}
+}
+</style>
 </head>
 <body>
 <script>
@@ -19061,7 +19098,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
 })();
 </script>
 <script id="internal-ui-v507-js">
-/* 内部版 v538：横幅重复叠加修复（繁体译文让简体检查失效）；v537：首页 A 版卡片（哨兵卡换总里程+整行四轮胎压）；v536：状态点亮繁体归一（已鎖車/開/關照常点亮）；v534：副驾驶黑屏修复（字典报错/整页误藏/启动自修复）；v533 预约深链改回主页（v532 网络正常再试 tesla://service 仍落主页，确认不能直达，改回 tesla://）；v528 快捷自适应（可见几个铺满几个，副驾驶 4 个不再空右边）；模式合并出行（舒适并入出行+出行内分车内舒适/旅途停放）；分类版自查修正（分类全摊开不切字+锚点不被分类条遮+保养标题归位）；分类导航（底栏恢复导航 6 页+每页分类条，只看一类不再长滚）；暖光自查修正（低透明羽化按真实玻璃轮廓）；地址联想下拉不透明；哨兵按键状态同步（命令后确认读数）；接入英雄区+寻车雷达+行程卡片；3D 光影+充电 3D 展示；首页=Sam截图版式；真分页（首页滚不到控制页）；只搬 DOM/加显示层，不碰命令与确认逻辑 */
+/* 内部版 v539：哨兵保护动画（地面保护圈+真实摄像头点位+覆盖扇区+开场扫描后慢呼吸，状态联动）；v538：横幅重复叠加修复（繁体译文让简体检查失效）；v537：首页 A 版卡片（哨兵卡换总里程+整行四轮胎压）；v536：状态点亮繁体归一（已鎖車/開/關照常点亮）；v534：副驾驶黑屏修复（字典报错/整页误藏/启动自修复）；v533 预约深链改回主页（v532 网络正常再试 tesla://service 仍落主页，确认不能直达，改回 tesla://）；v528 快捷自适应（可见几个铺满几个，副驾驶 4 个不再空右边）；模式合并出行（舒适并入出行+出行内分车内舒适/旅途停放）；分类版自查修正（分类全摊开不切字+锚点不被分类条遮+保养标题归位）；分类导航（底栏恢复导航 6 页+每页分类条，只看一类不再长滚）；暖光自查修正（低透明羽化按真实玻璃轮廓）；地址联想下拉不透明；哨兵按键状态同步（命令后确认读数）；接入英雄区+寻车雷达+行程卡片；3D 光影+充电 3D 展示；首页=Sam截图版式；真分页（首页滚不到控制页）；只搬 DOM/加显示层，不碰命令与确认逻辑 */
 (function(){try{
  document.body.classList.add('internal');
  var hero=document.getElementById('home'),control=document.getElementById('control');
@@ -19123,10 +19160,30 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
     +'<path d="M217 75 Q219 67 229 65 Q243 64 247 69 Q248 74 241 75 L222 75 Q217 75 217 75 Z" fill="rgba(43,52,62,.96)"/>'
     +'<path d="M221 68 Q232 65 243 68" fill="none" stroke="rgba(195,225,245,.42)" stroke-width="1"/></svg>'
     +'<svg class="internal-ov ov-sentry" viewBox="0 0 390 214" preserveAspectRatio="none" aria-hidden="true">'
-    +'<g fill="none" stroke="rgba(0,225,255,.55)"><ellipse cx="195" cy="140" rx="168" ry="42" stroke-dasharray="5 7"/>'
-    +'<ellipse cx="195" cy="140" rx="128" ry="31" stroke-dasharray="3 6" opacity=".7"/></g>'
-    +'<g fill="#35e0ff"><circle cx="52" cy="104" r="4"/><circle cx="196" cy="56" r="4"/><circle cx="338" cy="96" r="4"/><circle cx="196" cy="140" r="3.5"/></g>'
-    +'<circle cx="354" cy="28" r="6" fill="#ff4655" style="filter:drop-shadow(0 0 7px rgba(255,70,85,.9))"/></svg>'
+    +'<polygon class="th-sector" points="94,122 16,158 42,180 122,188" fill="rgba(53,224,255,.07)"/>'
+    +'<polygon class="th-sector s2" points="195,86 58,150 92,184 214,192" fill="rgba(53,224,255,.05)"/>'
+    +'<polygon class="th-sector s3" points="239,58 302,150 362,168 252,190" fill="rgba(53,224,255,.05)"/>'
+    +'<g fill="none"><ellipse class="th-pulse" cx="195" cy="155" rx="182" ry="24" stroke="rgba(53,224,255,.5)" stroke-width="1.6"/>'
+    +'<ellipse class="th-pulse p2" cx="195" cy="155" rx="182" ry="24" stroke="rgba(53,224,255,.5)" stroke-width="1.6"/></g>'
+    +'<g class="th-ring" fill="none">'
+    +'<path d="M9 155 A186 26 0 0 0 381 155" stroke="rgba(53,224,255,.22)" stroke-width="5" stroke-linecap="round"/>'
+    +'<path d="M13 155 A182 24 0 0 0 377 155" stroke="rgba(53,224,255,.85)" stroke-width="2" stroke-dasharray="7 6" stroke-linecap="round"/>'
+    +'<path d="M27 155 A168 21 0 0 0 363 155" stroke="rgba(53,224,255,.45)" stroke-width="1.4" stroke-dasharray="3 6" stroke-linecap="round"/></g>'
+    +'<g transform="translate(195 155) scale(1 .132) translate(-195 -155)"><g class="th-sweep">'
+    +'<path d="M195 155 L368 99 A182 182 0 0 1 368 211 Z" fill="rgba(53,224,255,.13)"/></g></g>'
+    +'<g class="th-cam c1"><circle class="th-halo" cx="94" cy="122" r="7" fill="none" stroke="rgba(53,224,255,.8)" stroke-width="1.4"/>'
+    +'<circle cx="94" cy="122" r="3.6" fill="#35e0ff" style="filter:drop-shadow(0 0 5px rgba(53,224,255,.9))"/>'
+    +'<circle cx="92.9" cy="120.9" r="1.1" fill="#eafcff"/></g>'
+    +'<g class="th-cam c2"><circle class="th-halo" cx="165" cy="52" r="7" fill="none" stroke="rgba(53,224,255,.8)" stroke-width="1.4"/>'
+    +'<circle cx="165" cy="52" r="3.6" fill="#35e0ff" style="filter:drop-shadow(0 0 5px rgba(53,224,255,.9))"/>'
+    +'<circle cx="163.9" cy="50.9" r="1.1" fill="#eafcff"/></g>'
+    +'<g class="th-cam c3"><circle class="th-halo" cx="239" cy="58" r="7" fill="none" stroke="rgba(53,224,255,.8)" stroke-width="1.4"/>'
+    +'<circle cx="239" cy="58" r="3.6" fill="#35e0ff" style="filter:drop-shadow(0 0 5px rgba(53,224,255,.9))"/>'
+    +'<circle cx="237.9" cy="56.9" r="1.1" fill="#eafcff"/></g>'
+    +'<g class="th-cam c4"><circle class="th-halo" cx="195" cy="86" r="7" fill="none" stroke="rgba(53,224,255,.8)" stroke-width="1.4"/>'
+    +'<circle cx="195" cy="86" r="3.6" fill="#35e0ff" style="filter:drop-shadow(0 0 5px rgba(53,224,255,.9))"/>'
+    +'<circle cx="193.9" cy="84.9" r="1.1" fill="#eafcff"/></g>'
+    +'<circle class="th-rec" cx="354" cy="28" r="6" fill="#ff4655" style="filter:drop-shadow(0 0 7px rgba(255,70,85,.9))"/></svg>'
     +'<svg class="internal-ov ov-open" viewBox="0 0 390 214" preserveAspectRatio="none" aria-hidden="true">'
     +'<path d="M60 100 L136 72 L148 84 L78 106 Z" fill="rgba(255,176,32,.16)"/>'
     +'<path d="M60 100 L136 72" stroke="#ffb020" stroke-width="3" stroke-linecap="round"/>'
@@ -19135,6 +19192,9 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
     +'<path d="M182 90 q30-8 58 0 l4 54 q-32 6-62 0z" fill="rgba(255,176,32,.07)" stroke="rgba(255,176,32,.75)" stroke-dasharray="5 5"/>'
     +'<path d="M48 104 L14 92 M48 114 L16 122" stroke="rgba(255,240,190,.85)" stroke-width="3" stroke-linecap="round"/></svg>';
    while(ov.firstChild)stage.appendChild(ov.firstChild);
+   /* v539 页面隐藏时暂停保护动画省电，只切换显示 class */
+   document.addEventListener('visibilitychange',function(){
+     hero.classList.toggle('protect-paused',document.hidden);});
    var climateChip=document.createElement('div');climateChip.className='internal-climate-chip';climateChip.id='internalClimateChip';
    climateChip.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.2"/><path d="M12 9.8c-.6-2.6.4-5 2.6-6.3.9 2.4.2 5-2.6 6.3zM14 13.4c2.5.9 5.1.3 6.7-1.7-2.2-1.3-4.9-.9-6.7 1.7zM10 13.4c-2.5.9-5.1.3-6.7-1.7 2.2-1.3 4.9-.9 6.7 1.7z"/></svg><span id="internalClimateChipText">空调开</span>';
    stage.appendChild(climateChip);
@@ -19183,7 +19243,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
  }
  /* 内部标记+提示条移第二页，首页干净 */
  var badge=document.createElement('div');badge.className='internal-badge';
- badge.textContent='内部版 v538 · 分类导航测试 · 不影响正式版';
+ badge.textContent='内部版 v539 · 分类导航测试 · 不影响正式版';
  var sos=document.getElementById('sosBtn');
  var anchor=sos||control.firstChild;
  control.insertBefore(badge,anchor);
@@ -19594,7 +19654,9 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
     var confirmedWant=sentryPending.want;clearSentryPending();
     if(typeof showToast==='function')showToast('✅ 哨兵已'+confirmedWant+'（状态已确认）');
   }
-  var sentryNow=sentryReal==='开';
+  /* v539 哨兵开多语言识别：界面翻译会把「开」译成 On/オン/켬/चालू/activé，
+     只认中文会让英文等界面保护层不显示（繁体「開」已由 normState 归一）。 */
+  var sentryNow=/^(开|On|on|オン|켬|चालू|activé)$/.test(String(sentryReal||'').trim());
   var carState='normal';
   if(chargingNow)carState='charging';
   else if(asleep||staleLock)carState='sleep';
@@ -19602,6 +19664,14 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
   else if(climateNow)carState='climate';
   else if(sentryNow)carState='sentry';
   if(hero.getAttribute('data-state')!==carState)hero.setAttribute('data-state',carState);
+  /* v539 哨兵保护动画跟真实状态走：哨兵关整层消失不假装保护；
+     睡着/最后数据/充电中变暗静止（充电能量流优先）；醒着哨兵开才动画。
+     只读现有状态文字，不发命令、不加轮询。 */
+  var protectDim=chargingNow||asleep||staleLock
+    ||/^(Charging|充電中|충전 중|चार्ज हो रहा है|Recharge en cours)$/.test(ntxt('quickChargeState').trim())
+    ||/^(Asleep|スリープ中|자는 중|सो रहा है|En veille)$/.test(String(wakeState||'').trim());
+  var protectState=!sentryNow?'off':(protectDim?'dim':'on');
+  if(hero.getAttribute('data-protect')!==protectState)hero.setAttribute('data-protect',protectState);
   /* v518 空调小标签文字：读真实状态+车内温度，表达清楚（空调开/制热中/预热中/除雾中） */
   var chipText=document.getElementById('internalClimateChipText');
   if(chipText&&carState==='climate'){
