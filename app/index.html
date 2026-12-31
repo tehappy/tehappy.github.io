@@ -5735,9 +5735,9 @@ DICT["David Moss @DavidMossAI（X · 2026-12-27）：两天市区驾驶逾 6 小
     setPref:setPref,translateText:translateText,toHant:toHant,phoneLang:phoneLang,dict:DICT};
 })();
 </script>
-<style id="internal-ui-v510">
-/* TeHappy 内部版 v510 新UI层（2026-12-30 自查修复）
-   只改外观：首页定版方向（SOS 移到控制页顶部）+ 控制页原生分组列表 + 首页车静止（Sam 2026-12-30：不用自己动来动去）。
+<style id="internal-ui-v511">
+/* TeHappy 内部版 v511 新UI层（2026-12-30 自查修复）
+   只改外观：首页定版方向（SOS 移到控制页顶部）+ 控制页原生分组列表 + 车轻微浮动。
    不改任何命令/确认/自动化逻辑。公开/App Store版不含此层。 */
 body.internal{--panel:#16181c;--bg:#050506;--surface:#16181c;--surface2:#1e2126;--ink:#f5f5f7;--muted:#9a9aa3;--line:rgba(255,255,255,.09);--shadow:0 18px 44px rgba(0,0,0,.5);background:radial-gradient(120% 40% at 50% 0%,#1a1d22 0%,#050506 55%);color:var(--ink)}
 body.internal .wrap{padding-bottom:118px}
@@ -5991,6 +5991,97 @@ body.internal .wrap{padding-bottom:calc(env(safe-area-inset-bottom) + 74px)}
 html:has(body.internal){scroll-padding-bottom:calc(env(safe-area-inset-bottom) + 74px)}
 body.internal #moreMenu{bottom:calc(env(safe-area-inset-bottom) + 70px)!important;max-height:calc(100dvh - 114px - env(safe-area-inset-bottom))!important}
 body.internal #toast{bottom:calc(env(safe-area-inset-bottom) + 70px)}
+
+/* ---------- v511 cool 科技感整体（2026-12-30 Sam：要 cool cool 的科技感；
+   竞品毛豆歪/Wattson 卡片式借鉴，车图随真实状态变、车静止不浮动） ----------
+   深空底+细网格+青色光线；玻璃卡片顶边光；首页状态车图（睡眠/充电/
+   预热/哨兵/开盖光效层，只读现有真实字段切换）；温度大卡+胎压/哨兵小卡；
+   充电页大百分比官方样；底栏贴底选中青色发光。只改内部显示层，
+   命令/确认/自动化零改动。 */
+body.internal{background:
+ radial-gradient(560px 380px at 16% -6%,rgba(110,200,255,.17),transparent 60%),
+ radial-gradient(440px 320px at 96% 20%,rgba(46,230,107,.07),transparent 65%),
+ linear-gradient(rgba(120,190,255,.035) 1px,transparent 1px),
+ linear-gradient(90deg,rgba(120,190,255,.035) 1px,transparent 1px),
+ linear-gradient(180deg,#11151b,#090b0e 46%,#07080a);
+ background-size:auto,auto,34px 34px,34px 34px,auto;background-attachment:fixed;
+ --panel:rgba(22,26,32,.82);--surface:rgba(22,26,32,.82);--surface2:rgba(32,38,46,.9);
+ --line:rgba(130,200,255,.13);--muted:#9aa7b4}
+body.internal .internal-brand .logo{color:#eaf6ff;text-shadow:0 0 14px rgba(110,220,255,.35)}
+body.internal .internal-brand .avatar{border-color:rgba(110,220,255,.4);background:rgba(110,220,255,.07);box-shadow:0 0 16px rgba(110,220,255,.18);color:#dff4ff}
+body.internal .hero-top h1{letter-spacing:.02em;text-shadow:0 0 22px rgba(140,210,255,.18)}
+body.internal .hero .pill{background:rgba(10,18,26,.62);border-color:rgba(130,200,255,.28);color:#dff2ff;backdrop-filter:blur(12px)}
+body.internal .hero .pill.sleep{background:rgba(250,204,21,.10);border-color:rgba(250,204,21,.45);color:#facc15}
+body.internal .hero[data-state="charging"] .pill{border-color:rgba(46,230,107,.55);color:#b9ffd2}
+body.internal .hero[data-state="climate"] .pill{border-color:rgba(255,138,60,.55);color:#ffd9bd}
+body.internal .hero[data-state="sentry"] .pill{border-color:rgba(255,70,85,.55);color:#ffd0d5}
+body.internal .hero[data-state="open"] .pill{border-color:rgba(255,176,32,.6);color:#ffe6b3}
+/* 状态车图舞台：车静止，倒影+扫描线+状态光效层 */
+.internal-stage{position:relative;height:184px;margin:4px -22px 0;overflow:visible}
+.internal-stage:before{content:"";position:absolute;left:7%;right:7%;bottom:24px;height:48px;background:radial-gradient(ellipse,rgba(150,195,230,.26),transparent 70%);filter:blur(7px)}
+.internal-stage>img.car-main{position:absolute;left:50%;top:2px;width:calc(100% + 10px);max-width:none;height:160px;object-fit:contain;object-position:50% 58%;transform:translateX(-50%) scale(1.08);mix-blend-mode:screen;
+ -webkit-mask-image:radial-gradient(ellipse 76% 92% at 50% 48%,#000 62%,transparent 99%);mask-image:radial-gradient(ellipse 76% 92% at 50% 48%,#000 62%,transparent 99%)}
+.internal-stage>img.car-refl{position:absolute;left:50%;top:106px;width:calc(100% + 10px);max-width:none;height:160px;mix-blend-mode:screen;object-fit:contain;object-position:50% 58%;transform:translateX(-50%) scale(1.08) scaleY(-1);opacity:.13;pointer-events:none;
+ -webkit-mask-image:linear-gradient(180deg,transparent 58%,#000 97%);mask-image:linear-gradient(180deg,transparent 58%,#000 97%)}
+.internal-scan{position:absolute;left:10%;right:10%;bottom:24px;height:1px;background:linear-gradient(90deg,transparent,rgba(0,225,255,.85),transparent);box-shadow:0 0 14px rgba(0,225,255,.8);pointer-events:none}
+.internal-ov{position:absolute;inset:0;width:100%;height:100%;display:none;pointer-events:none;overflow:visible}
+body.internal .hero[data-state="sleep"] .ov-sleep,
+body.internal .hero[data-state="charging"] .ov-charging,
+body.internal .hero[data-state="climate"] .ov-climate,
+body.internal .hero[data-state="sentry"] .ov-sentry,
+body.internal .hero[data-state="open"] .ov-open{display:block}
+body.internal .hero[data-state="sleep"] .car-main{filter:brightness(.8) saturate(.88)}
+body.internal .hero[data-state="charging"] .internal-scan{background:linear-gradient(90deg,transparent,rgba(46,230,107,.9),transparent);box-shadow:0 0 14px rgba(46,230,107,.85)}
+/* 电量数字/条 */
+body.internal .hero-stats .num{font-variant-numeric:tabular-nums;text-shadow:0 0 26px rgba(120,220,255,.22)}
+body.internal .battbar{height:7px;background:rgba(255,255,255,.13);box-shadow:inset 0 0 0 1px rgba(130,200,255,.16)}
+body.internal .battbar i{background:linear-gradient(90deg,#16c95c,#5cff8f);box-shadow:0 0 14px rgba(46,230,107,.55)}
+/* 6 快捷细线发光 */
+body.internal .btn.quick .qic{border-color:rgba(140,210,255,.26);background:rgba(120,190,255,.055);color:#eaf6ff}
+body.internal .btn.quick .qic svg{filter:drop-shadow(0 0 5px rgba(140,220,255,.35))}
+body.internal .btn.quick.on{color:#b9ffd2}
+body.internal .btn.quick.on .qic{border-color:rgba(46,230,107,.65);background:rgba(46,230,107,.12);color:#5cff8f;box-shadow:0 0 16px rgba(46,230,107,.22)}
+/* 状态卡片网格：温度大卡 + 胎压/哨兵小卡 */
+body.internal .internal-rows{display:grid;grid-template-columns:1.15fr 1fr;gap:11px;margin-top:14px;border-top:0}
+body.internal .internal-row{position:relative;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:4px;padding:12px 15px;border:1px solid rgba(130,200,255,.14);border-radius:20px;
+ background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.032));box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 12px 28px rgba(0,0,0,.3);overflow:hidden}
+body.internal .internal-row:before{content:"";position:absolute;left:14px;right:14px;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(110,220,255,.55),transparent)}
+body.internal .internal-row:first-child{grid-row:span 2;background:radial-gradient(190px 150px at 88% 0%,rgba(255,106,42,.26),transparent 65%),linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.032))}
+body.internal .internal-row .k{font-size:12px;color:#9fabba;letter-spacing:.03em}
+body.internal .internal-row .k span{display:block;margin:4px 0 0;font-size:11.5px;color:#7f8b98}
+body.internal .internal-row .v{font-size:18px;font-weight:650;font-variant-numeric:tabular-nums;white-space:normal}
+body.internal .internal-row:first-child .v{font-size:32px;font-weight:300;margin-top:auto;padding-top:10px}
+/* FSD 卡 */
+body.internal .internal-fsd{position:relative;border:1px solid rgba(130,200,255,.16);background:linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.032));box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 12px 28px rgba(0,0,0,.28);overflow:hidden}
+body.internal .internal-fsd:before{content:"";position:absolute;left:14px;right:14px;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(110,220,255,.55),transparent)}
+body.internal .internal-fsd .go{color:#5cff8f;border-color:rgba(46,230,107,.4);background:rgba(46,230,107,.1)}
+/* 全页玻璃面板+顶边光 */
+body.internal .panel{position:relative;background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.03));border:1px solid rgba(130,200,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 12px 28px rgba(0,0,0,.28)}
+body.internal .panel:before{content:"";position:absolute;left:16px;right:16px;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(110,220,255,.5),transparent);pointer-events:none;z-index:1}
+body.internal .sec-head h2{letter-spacing:.02em;text-shadow:0 0 18px rgba(140,210,255,.16)}
+body.internal .sec-head span{color:#7fd8f7}
+body.internal #control .btns>.btn .ic,body.internal .internal-modes-panel .btns>.btn .ic{background:rgba(120,190,255,.09);color:#dff4ff;box-shadow:inset 0 0 0 1px rgba(130,200,255,.16)}
+body.internal #control .btns>.btn:active,body.internal .internal-modes-panel .btns>.btn:active{background:rgba(110,220,255,.08)}
+body.internal .notice{background:rgba(250,204,21,.09);border-color:rgba(250,204,21,.3)}
+body.internal .sos-home{box-shadow:0 14px 36px rgba(232,33,39,.35),inset 0 1px 0 rgba(255,255,255,.25)}
+/* 充电页官方样：大百分比+绿色光 */
+body.internal #chargeBigCard .charge-pct{font-size:68px;font-weight:200;letter-spacing:-1px;font-variant-numeric:tabular-nums;text-shadow:0 0 30px rgba(46,230,107,.28)}
+body.internal #chargeBigCard .charge-bolt{color:#2ee66b;filter:drop-shadow(0 0 8px rgba(46,230,107,.8))}
+body.internal .charge-slider{accent-color:#2ee66b}
+body.internal .charge-live-line{font-variant-numeric:tabular-nums}
+/* 底栏贴底选中青色发光 */
+body.internal nav.tabbar{background:rgba(11,15,20,.92);border-top:1px solid rgba(130,200,255,.16)}
+body.internal nav.tabbar a{color:#93a3b2}
+body.internal nav.tabbar a.internal-on{color:#35e0ff}
+body.internal nav.tabbar a.internal-on .ic{filter:drop-shadow(0 0 7px rgba(0,225,255,.85))}
+@media(max-width:375px){
+ .internal-stage{height:184px;margin-left:-18px;margin-right:-18px}
+ .internal-stage>img.car-main,.internal-stage>img.car-refl{height:152px}
+ .internal-stage>img.car-refl{top:100px}
+ body.internal .internal-row:first-child .v{font-size:28px}
+ body.internal #chargeBigCard .charge-pct{font-size:58px}
+}
+
 </style>
 </head>
 <body>
@@ -18647,19 +18738,63 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
 })();
 </script>
 <script id="internal-ui-v507-js">
-/* 内部版 v507：首页=Sam截图版式；真分页（首页滚不到控制页）；只搬 DOM/加显示层，不碰命令与确认逻辑 */
+/* 内部版 v511：cool 科技感整体+状态车图；首页=Sam截图版式；真分页（首页滚不到控制页）；只搬 DOM/加显示层，不碰命令与确认逻辑 */
 (function(){try{
  document.body.classList.add('internal');
  var hero=document.getElementById('home'),control=document.getElementById('control');
  if(!hero||!control)return;
  var img=hero.querySelector('img');if(img){img.src='car-studio.jpg';img.alt='Model Y 深灰';}
+ /* v511 状态车图舞台：车静止，倒影+扫描线+状态光效层（官方那种状态变图变，
+    不是车自己动）。光效只读现有真实字段在 sync() 里切换，不发命令。 */
+ var stage=null;
+ if(img&&img.parentNode){
+   stage=document.createElement('div');stage.className='internal-stage';
+   img.parentNode.insertBefore(stage,img);
+   var refl=document.createElement('img');refl.className='car-refl';refl.src='car-studio.jpg';refl.alt='';refl.setAttribute('aria-hidden','true');
+   img.classList.add('car-main');
+   stage.appendChild(refl);stage.appendChild(img);
+   var scan=document.createElement('div');scan.className='internal-scan';stage.appendChild(scan);
+   var ov=document.createElement('div');
+   ov.innerHTML=
+    '<svg class="internal-ov ov-sleep" viewBox="0 0 390 214" preserveAspectRatio="none" aria-hidden="true">'
+    +'<path d="M344 26a12 12 0 1 0 9 20 15 15 0 0 1-9-20z" fill="rgba(190,215,240,.9)"/>'
+    +'<circle cx="196" cy="104" r="16" fill="rgba(8,14,20,.72)" stroke="rgba(180,210,235,.55)"/>'
+    +'<rect x="188.5" y="102" width="15" height="12" rx="3" fill="none" stroke="#dbe9f5" stroke-width="2"/>'
+    +'<path d="M191.5 102v-3.5a4.5 4.5 0 0 1 9 0V102" fill="none" stroke="#dbe9f5" stroke-width="2"/></svg>'
+    +'<svg class="internal-ov ov-charging" viewBox="0 0 390 214" preserveAspectRatio="none" aria-hidden="true">'
+    +'<path d="M362 188 V96 q0-11-11-12 l-19-2" fill="none" stroke="#2ee66b" stroke-width="4" stroke-linecap="round" style="filter:drop-shadow(0 0 6px rgba(46,230,107,.9))"/>'
+    +'<rect x="354" y="182" width="16" height="30" rx="5" fill="#17202a" stroke="rgba(120,255,170,.6)"/>'
+    +'<circle cx="340" cy="82" r="6" fill="#2ee66b" style="filter:drop-shadow(0 0 7px rgba(46,230,107,.95))"/>'
+    +'<circle cx="340" cy="82" r="14" fill="none" stroke="rgba(46,230,107,.55)" stroke-dasharray="4 5"/>'
+    +'<path d="M330 92 C262 132 152 144 76 138" fill="none" stroke="rgba(46,230,107,.75)" stroke-width="2.5" stroke-dasharray="2 7" stroke-linecap="round"/>'
+    +'<rect x="112" y="156" width="178" height="4" rx="2" fill="rgba(46,230,107,.45)" style="filter:drop-shadow(0 0 6px rgba(46,230,107,.8))"/></svg>'
+    +'<svg class="internal-ov ov-climate" viewBox="0 0 390 214" preserveAspectRatio="none" aria-hidden="true">'
+    +'<path d="M158 82 L198 56 L298 56 L330 82 L298 88 L180 88 Z" fill="rgba(255,122,40,.30)"/>'
+    +'<g fill="none" stroke="#ff9a4d" stroke-width="3" stroke-linecap="round" opacity=".95" style="filter:drop-shadow(0 0 6px rgba(255,138,60,.8))">'
+    +'<path d="M168 48 q7-11 0-22 q-7-11 0-20"/><path d="M216 44 q7-11 0-22 q-7-11 0-20"/>'
+    +'<path d="M264 44 q7-11 0-22 q-7-11 0-20"/><path d="M308 50 q7-11 0-22 q-7-11 0-18"/></g>'
+    +'<circle cx="216" cy="76" r="4" fill="#ffb37a"/><circle cx="280" cy="76" r="4" fill="#ffb37a"/></svg>'
+    +'<svg class="internal-ov ov-sentry" viewBox="0 0 390 214" preserveAspectRatio="none" aria-hidden="true">'
+    +'<g fill="none" stroke="rgba(0,225,255,.55)"><ellipse cx="195" cy="140" rx="168" ry="42" stroke-dasharray="5 7"/>'
+    +'<ellipse cx="195" cy="140" rx="128" ry="31" stroke-dasharray="3 6" opacity=".7"/></g>'
+    +'<g fill="#35e0ff"><circle cx="52" cy="104" r="4"/><circle cx="196" cy="56" r="4"/><circle cx="338" cy="96" r="4"/><circle cx="196" cy="140" r="3.5"/></g>'
+    +'<circle cx="354" cy="28" r="6" fill="#ff4655" style="filter:drop-shadow(0 0 7px rgba(255,70,85,.9))"/></svg>'
+    +'<svg class="internal-ov ov-open" viewBox="0 0 390 214" preserveAspectRatio="none" aria-hidden="true">'
+    +'<path d="M60 100 L136 72 L148 84 L78 106 Z" fill="rgba(255,176,32,.16)"/>'
+    +'<path d="M60 100 L136 72" stroke="#ffb020" stroke-width="3" stroke-linecap="round"/>'
+    +'<path d="M298 80 L350 56 L358 78 L312 90 Z" fill="rgba(255,176,32,.16)"/>'
+    +'<path d="M298 80 L350 56" stroke="#ffb020" stroke-width="3" stroke-linecap="round"/>'
+    +'<path d="M182 90 q30-8 58 0 l4 54 q-32 6-62 0z" fill="rgba(255,176,32,.07)" stroke="rgba(255,176,32,.75)" stroke-dasharray="5 5"/>'
+    +'<path d="M48 104 L14 92 M48 114 L16 122" stroke="rgba(255,240,190,.85)" stroke-width="3" stroke-linecap="round"/></svg>';
+   while(ov.firstChild)stage.appendChild(ov.firstChild);
+ }
  /* 品牌行 */
  var brand=document.createElement('div');brand.className='internal-brand';
  brand.innerHTML='<div class="logo">TE<b>HAPPY</b></div><div class="avatar">H</div>';
  hero.insertBefore(brand,hero.firstChild);
  /* 内部标记+提示条移第二页，首页干净 */
  var badge=document.createElement('div');badge.className='internal-badge';
- badge.textContent='内部版 v510 · 新 UI 测试 · 不影响正式版';
+ badge.textContent='内部版 v511 · 新 UI 测试 · 不影响正式版';
  var sos=document.getElementById('sosBtn');
  var anchor=sos||control.firstChild;
  control.insertBefore(badge,anchor);
@@ -18826,6 +18961,22 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
     document.querySelectorAll('[data-action="unlock"]').forEach(function(b){
       b.classList.remove('primary');});
   }
+  /* v511 状态车图切换：只读现有真实字段。睡着/最后数据时旧记录不可靠
+     （v507 锁车教训），除充电外一律显示睡眠，不拿旧开盖/空调吓人；
+     醒着实时才显示开盖>充电>预热>哨兵。 */
+  var chargeTxt=txt('quickChargeState')+' '+txt('cardCharging')+' '+txt('chargeBigState');
+  var chargingNow=/充电中|正在充电/.test(chargeTxt)&&!/未充电|未插枪|充电完成|已充满/.test(txt('quickChargeState'));
+  var bodyTxt=txt('lockBodyState');
+  var openNow=/前备箱开|后备箱开|门开着|车窗开/.test(bodyTxt);
+  var climateNow=/^(开|制热|预热|除雾)/.test(txt('quickClimateState'))||/空调开|制热中|预热中/.test(txt('cardClimateNote'));
+  var sentryNow=txt('quickSentryState')==='开';
+  var carState='normal';
+  if(chargingNow)carState='charging';
+  else if(asleep||staleLock)carState='sleep';
+  else if(openNow)carState='open';
+  else if(climateNow)carState='climate';
+  else if(sentryNow)carState='sentry';
+  if(hero.getAttribute('data-state')!==carState)hero.setAttribute('data-state',carState);
   var noticeText=document.getElementById('dataNoticeText');
   if(noticeText&&asleep&&sleepState==='关'){
     var b=noticeText.querySelector('b'),sp=noticeText.querySelector('span');
