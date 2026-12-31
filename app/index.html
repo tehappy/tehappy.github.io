@@ -5735,8 +5735,8 @@ DICT["David Moss @DavidMossAI（X · 2026-12-27）：两天市区驾驶逾 6 小
     setPref:setPref,translateText:translateText,toHant:toHant,phoneLang:phoneLang,dict:DICT};
 })();
 </script>
-<style id="internal-ui-v511">
-/* TeHappy 内部版 v511 新UI层（2026-12-30 自查修复）
+<style id="internal-ui-v512">
+/* TeHappy 内部版 v512 新UI层（2026-12-30 自查修复）
    只改外观：首页定版方向（SOS 移到控制页顶部）+ 控制页原生分组列表 + 车轻微浮动。
    不改任何命令/确认/自动化逻辑。公开/App Store版不含此层。 */
 body.internal{--panel:#16181c;--bg:#050506;--surface:#16181c;--surface2:#1e2126;--ink:#f5f5f7;--muted:#9a9aa3;--line:rgba(255,255,255,.09);--shadow:0 18px 44px rgba(0,0,0,.5);background:radial-gradient(120% 40% at 50% 0%,#1a1d22 0%,#050506 55%);color:var(--ink)}
@@ -6080,6 +6080,66 @@ body.internal nav.tabbar a.internal-on .ic{filter:drop-shadow(0 0 7px rgba(0,225
  .internal-stage>img.car-refl{top:100px}
  body.internal .internal-row:first-child .v{font-size:28px}
  body.internal #chargeBigCard .charge-pct{font-size:58px}
+}
+
+/* ---------- v512 3D 光影 + 充电 3D 展示（2026-12-30 Sam 批准效果图；
+   车型/颜色按登录车辆显示，当前个人版素材为 Stealth Grey Model Y；
+   三套光影主题可点选并保存在本机；充电页同车 3D + 真实电量/上限） ---------- */
+body.internal{--glow:#35e0ff;--glow-soft:rgba(53,224,255,.55);--glow-bg:rgba(53,224,255,.10)}
+body.internal[data-light-theme="sunset"]{--glow:#ffb37a;--glow-soft:rgba(255,150,80,.58);--glow-bg:rgba(255,138,60,.12);
+ background:radial-gradient(560px 380px at 16% -6%,rgba(251,146,60,.22),transparent 60%),radial-gradient(440px 320px at 96% 20%,rgba(244,114,182,.12),transparent 65%),linear-gradient(rgba(255,180,120,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,180,120,.035) 1px,transparent 1px),linear-gradient(180deg,#17100c,#0d0806 46%,#070504);background-size:auto,auto,34px 34px,34px 34px,auto;background-attachment:fixed}
+body.internal[data-light-theme="aurora"]{--glow:#6ee7b7;--glow-soft:rgba(110,231,183,.58);--glow-bg:rgba(110,231,183,.11);
+ background:radial-gradient(560px 380px at 18% -6%,rgba(52,255,170,.17),transparent 60%),radial-gradient(440px 320px at 94% 20%,rgba(167,139,250,.17),transparent 65%),linear-gradient(rgba(150,255,210,.032) 1px,transparent 1px),linear-gradient(90deg,rgba(150,255,210,.032) 1px,transparent 1px),linear-gradient(180deg,#0d1417,#080b0e 46%,#050708);background-size:auto,auto,34px 34px,34px 34px,auto;background-attachment:fixed}
+.internal-brand-right{display:flex;align-items:center;gap:10px}
+.internal-theme-switch{display:flex;align-items:center;gap:7px;padding:7px 9px;border:1px solid rgba(255,255,255,.13);border-radius:999px;background:rgba(8,14,20,.55);backdrop-filter:blur(12px)}
+.internal-theme-dot{width:15px;height:15px;border-radius:50%;cursor:pointer;border:1px solid rgba(255,255,255,.35);box-shadow:0 0 10px currentColor;opacity:.55}
+.internal-theme-dot[data-theme="neon"]{color:#35e0ff;background:radial-gradient(circle at 35% 35%,#d9fbff,#35e0ff 55%,#075985)}
+.internal-theme-dot[data-theme="sunset"]{color:#fb923c;background:radial-gradient(circle at 35% 35%,#fff7ed,#fb923c 55%,#9a3412)}
+.internal-theme-dot[data-theme="aurora"]{color:#6ee7b7;background:radial-gradient(circle at 35% 35%,#ecfdf5,#6ee7b7 45%,#7c3aed)}
+.internal-theme-dot.on{opacity:1;outline:2px solid rgba(255,255,255,.85);outline-offset:2px}
+.internal-stage{height:218px;margin:2px -22px 0;overflow:hidden;border-radius:0 0 26px 26px}
+.internal-stage:before{bottom:18px;background:radial-gradient(ellipse,var(--glow-soft),transparent 70%);opacity:.42}
+.internal-stage>img.car-main{left:0;top:0;width:100%;height:100%;margin:0;object-fit:cover;object-position:center 58%;transform:none;mix-blend-mode:normal;
+ -webkit-mask-image:linear-gradient(180deg,#000 78%,transparent 100%);mask-image:linear-gradient(180deg,#000 78%,transparent 100%)}
+.internal-stage>img.car-refl{display:none}
+body.internal[data-light-theme="sunset"] .car-main,body.internal[data-light-theme="sunset"] .charge-3d-img{filter:hue-rotate(155deg) saturate(1.22) brightness(1.02)}
+body.internal[data-light-theme="aurora"] .car-main,body.internal[data-light-theme="aurora"] .charge-3d-img{filter:hue-rotate(55deg) saturate(1.14)}
+body.internal .hero[data-state="sleep"] .car-main{filter:brightness(.78) saturate(.9)}
+body.internal[data-light-theme="sunset"] .hero[data-state="sleep"] .car-main{filter:hue-rotate(155deg) saturate(1.05) brightness(.8)}
+body.internal[data-light-theme="aurora"] .hero[data-state="sleep"] .car-main{filter:hue-rotate(55deg) saturate(1.02) brightness(.8)}
+.internal-scan{bottom:18px;background:linear-gradient(90deg,transparent,var(--glow),transparent);box-shadow:0 0 14px var(--glow)}
+body.internal .panel:before,body.internal .internal-row:before,body.internal .internal-fsd:before{background:linear-gradient(90deg,transparent,var(--glow-soft),transparent)}
+body.internal nav.tabbar a.internal-on{color:var(--glow)}
+body.internal nav.tabbar a.internal-on .ic{filter:drop-shadow(0 0 7px var(--glow))}
+body.internal .internal-brand .avatar{border-color:var(--glow-soft);background:var(--glow-bg);box-shadow:0 0 16px var(--glow-bg)}
+/* 充电 3D：官方样大车 + 插枪线缆/能量线 + 真实电量条与上限标记 */
+.charge-3d{position:relative;height:224px;margin:12px -14px 4px;overflow:hidden;border-radius:24px;background:#04070c;border:1px solid rgba(255,255,255,.08)}
+.charge-3d-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 58%;display:block;
+ -webkit-mask-image:linear-gradient(180deg,#000 80%,transparent 100%);mask-image:linear-gradient(180deg,#000 80%,transparent 100%)}
+.charge-3d:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.08),transparent 45%,rgba(3,6,10,.72) 100%);pointer-events:none}
+.charge-3d-ov{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;overflow:visible}
+.charge-3d .ov-cable,.charge-3d .ov-energy{opacity:0;transition:opacity .25s ease}
+.charge-3d[data-plugged="1"] .ov-cable{opacity:1}
+.charge-3d[data-charging="1"] .ov-energy{opacity:1}
+.charge-3d[data-plugged="0"] .charge-3d-img{filter:brightness(.72) saturate(.82)}
+body.internal[data-light-theme="sunset"] .charge-3d[data-plugged="0"] .charge-3d-img{filter:hue-rotate(155deg) saturate(1.05) brightness(.74)}
+body.internal[data-light-theme="aurora"] .charge-3d[data-plugged="0"] .charge-3d-img{filter:hue-rotate(55deg) saturate(1.02) brightness(.74)}
+.charge-3d-meta{position:absolute;z-index:3;left:16px;right:16px;bottom:13px;display:flex;align-items:flex-end;justify-content:space-between;gap:14px;text-shadow:0 2px 14px #000}
+.charge-3d-pct{font-size:46px;font-weight:220;line-height:1;font-variant-numeric:tabular-nums}
+.charge-3d-pct small{font-size:22px;color:#dbeafe}
+.charge-3d-state{text-align:right;font-size:13px;color:#dbeafe;line-height:1.45}
+.charge-3d-state b{display:block;font-size:15px;color:#fff}
+.charge-3d-bar{position:absolute;z-index:3;left:16px;right:16px;bottom:6px;height:5px;border-radius:999px;background:rgba(255,255,255,.18);overflow:visible}
+.charge-3d-fill{height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#16c95c,#5cff8f);box-shadow:0 0 12px rgba(46,230,107,.75)}
+.charge-3d-limit{position:absolute;top:-4px;width:2px;height:13px;border-radius:2px;background:#fff;box-shadow:0 0 8px rgba(255,255,255,.85)}
+.charge-3d-limit:after{display:none}
+body.internal #chargeBigCard .charge-top{display:none}
+@media(max-width:375px){
+ .internal-stage{height:202px;margin-left:-18px;margin-right:-18px}
+ .internal-stage>img.car-main{height:100%}
+ .charge-3d{height:206px;margin-left:-12px;margin-right:-12px}
+ .charge-3d-pct{font-size:40px}
+ .internal-theme-switch{gap:6px;padding:6px 8px}.internal-theme-dot{width:14px;height:14px}
 }
 
 </style>
@@ -18738,19 +18798,19 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
 })();
 </script>
 <script id="internal-ui-v507-js">
-/* 内部版 v511：cool 科技感整体+状态车图；首页=Sam截图版式；真分页（首页滚不到控制页）；只搬 DOM/加显示层，不碰命令与确认逻辑 */
+/* 内部版 v512：3D 光影+充电 3D 展示；首页=Sam截图版式；真分页（首页滚不到控制页）；只搬 DOM/加显示层，不碰命令与确认逻辑 */
 (function(){try{
  document.body.classList.add('internal');
  var hero=document.getElementById('home'),control=document.getElementById('control');
  if(!hero||!control)return;
- var img=hero.querySelector('img');if(img){img.src='car-studio.jpg';img.alt='Model Y 深灰';}
+ var img=hero.querySelector('img');if(img){img.src='car-3d-neon.webp';img.alt='Model Y 深灰 3D';}
  /* v511 状态车图舞台：车静止，倒影+扫描线+状态光效层（官方那种状态变图变，
     不是车自己动）。光效只读现有真实字段在 sync() 里切换，不发命令。 */
  var stage=null;
  if(img&&img.parentNode){
    stage=document.createElement('div');stage.className='internal-stage';
    img.parentNode.insertBefore(stage,img);
-   var refl=document.createElement('img');refl.className='car-refl';refl.src='car-studio.jpg';refl.alt='';refl.setAttribute('aria-hidden','true');
+   var refl=document.createElement('img');refl.className='car-refl';refl.src='car-3d-neon.webp';refl.alt='';refl.setAttribute('aria-hidden','true');
    img.classList.add('car-main');
    stage.appendChild(refl);stage.appendChild(img);
    var scan=document.createElement('div');scan.className='internal-scan';stage.appendChild(scan);
@@ -18790,11 +18850,49 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
  }
  /* 品牌行 */
  var brand=document.createElement('div');brand.className='internal-brand';
- brand.innerHTML='<div class="logo">TE<b>HAPPY</b></div><div class="avatar">H</div>';
+ brand.innerHTML='<div class="logo">TE<b>HAPPY</b></div><div class="internal-brand-right">'
+  +'<div class="internal-theme-switch" aria-label="光影主题">'
+  +'<span class="internal-theme-dot" data-theme="neon" title="霓虹夜" aria-label="霓虹夜"></span>'
+  +'<span class="internal-theme-dot" data-theme="sunset" title="落日熔金" aria-label="落日熔金"></span>'
+  +'<span class="internal-theme-dot" data-theme="aurora" title="极光" aria-label="极光"></span></div>'
+  +'<div class="avatar">H</div></div>';
  hero.insertBefore(brand,hero.firstChild);
+ /* v512 光影主题：点选切换，只改显示并保存在本机，不发车辆命令。 */
+ function setLightTheme(theme){
+   if(['neon','sunset','aurora'].indexOf(theme)<0)theme='neon';
+   document.body.setAttribute('data-light-theme',theme);
+   document.querySelectorAll('.internal-theme-dot').forEach(function(d){
+     d.classList.toggle('on',d.getAttribute('data-theme')===theme);});
+   try{localStorage.setItem('tehappy-internal-light-theme',theme);}catch(e){}
+ }
+ var savedTheme='neon';try{savedTheme=localStorage.getItem('tehappy-internal-light-theme')||'neon';}catch(e){}
+ setLightTheme(savedTheme);
+ document.querySelectorAll('.internal-theme-dot').forEach(function(d){
+   d.addEventListener('click',function(){setLightTheme(d.getAttribute('data-theme'));});});
+ /* v512 充电 3D 展示：插入现有充电卡，只读真实电量/上限/状态同步；
+    未插枪不画线缆，充电中才显示能量线，不编造功率或进度。 */
+ var chargeCard=document.getElementById('chargeBigCard'),charge3d=null;
+ if(chargeCard){
+   charge3d=document.createElement('div');charge3d.className='charge-3d';charge3d.id='internalCharge3d';
+   charge3d.setAttribute('data-plugged','0');charge3d.setAttribute('data-charging','0');
+   charge3d.innerHTML='<img class="charge-3d-img" src="car-3d-neon.webp" alt="Model Y 深灰 3D 充电展示">'
+    +'<svg class="charge-3d-ov" viewBox="0 0 390 224" preserveAspectRatio="none" aria-hidden="true">'
+    +'<g class="ov-cable"><path d="M374 202 V104 q0-13-13-14 l-38-3" fill="none" stroke="#2ee66b" stroke-width="4" stroke-linecap="round" style="filter:drop-shadow(0 0 6px rgba(46,230,107,.9))"/>'
+    +'<rect x="365" y="196" width="17" height="28" rx="5" fill="#17202a" stroke="rgba(120,255,170,.65)"/>'
+    +'<circle cx="331" cy="87" r="6" fill="#2ee66b" style="filter:drop-shadow(0 0 7px rgba(46,230,107,.95))"/>'
+    +'<circle cx="331" cy="87" r="14" fill="none" stroke="rgba(46,230,107,.55)" stroke-dasharray="4 5"/></g>'
+    +'<g class="ov-energy"><path d="M323 98 C260 138 150 150 72 142" fill="none" stroke="rgba(46,230,107,.8)" stroke-width="2.5" stroke-dasharray="2 7" stroke-linecap="round"/>'
+    +'<rect x="108" y="154" width="178" height="4" rx="2" fill="rgba(46,230,107,.5)" style="filter:drop-shadow(0 0 6px rgba(46,230,107,.85))"/></g></svg>'
+    +'<div class="charge-3d-meta"><div class="charge-3d-pct" id="internalCharge3dPct">--<small>%</small></div>'
+    +'<div class="charge-3d-state"><b id="internalCharge3dState">等真实数据</b><span id="internalCharge3dLimit">充电上限 --</span></div></div>'
+    +'<div class="charge-3d-bar"><div class="charge-3d-fill" id="internalCharge3dFill"></div>'
+    +'<div class="charge-3d-limit" id="internalCharge3dLimitMark" data-label=""></div></div>';
+   var chargeTop=chargeCard.querySelector('.charge-top');
+   if(chargeTop)chargeCard.insertBefore(charge3d,chargeTop);else chargeCard.appendChild(charge3d);
+ }
  /* 内部标记+提示条移第二页，首页干净 */
  var badge=document.createElement('div');badge.className='internal-badge';
- badge.textContent='内部版 v511 · 新 UI 测试 · 不影响正式版';
+ badge.textContent='内部版 v512 · 3D 光影测试 · 不影响正式版';
  var sos=document.getElementById('sosBtn');
  var anchor=sos||control.firstChild;
  control.insertBefore(badge,anchor);
@@ -18985,6 +19083,31 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
   }
   var lim=txt('chargeLimitVal');
   limit.textContent='充电上限 '+(lim&&lim!=='--'?lim:'--');
+  /* v512 车型跟随登录车辆的现有真实字段；当前个人版只有 Model Y
+     Stealth Grey 一套 3D 素材，其他车型/颜色正式版需补素材库后再映射，
+     不拿这张图冒充别的车。 */
+  var modelTxt=txt('vehicleSub');
+  if(img&&modelTxt&&modelTxt.indexOf('连接车辆')<0)img.alt=modelTxt+' 3D';
+  /* v512 充电 3D 同步：电量/上限/插枪/充电状态全部读现有真实字段。 */
+  if(charge3d){
+    var pctMatch=txt('chargePct').match(/(\d+(?:\.\d+)?)\s*%/);
+    var limMatch=lim.match(/(\d+(?:\.\d+)?)\s*%/);
+    var pctVal=pctMatch?Math.max(0,Math.min(100,parseFloat(pctMatch[1]))):null;
+    var limVal=limMatch?Math.max(0,Math.min(100,parseFloat(limMatch[1]))):null;
+    var stateTxt=txt('chargeBigState').replace(/^当前状态：/,'');
+    var pluggedNow=chargingNow||/已插枪|充电完成|已充满|停止充电|准备充电|等待充电|交流充电|超级充电/.test(stateTxt+' '+txt('quickChargeState'));
+    if(/未插枪|未充电|未连接电源/.test(txt('quickChargeState'))&&!chargingNow)pluggedNow=false;
+    charge3d.setAttribute('data-plugged',pluggedNow?'1':'0');
+    charge3d.setAttribute('data-charging',chargingNow?'1':'0');
+    document.getElementById('internalCharge3dPct').innerHTML=(pctVal==null?'--':Math.round(pctVal))+'<small>%</small>';
+    document.getElementById('internalCharge3dState').textContent=stateTxt||'等真实数据';
+    document.getElementById('internalCharge3dLimit').textContent='充电上限 '+(limVal==null?'--':Math.round(limVal)+'%');
+    document.getElementById('internalCharge3dFill').style.width=(pctVal==null?0:pctVal)+'%';
+    var mark=document.getElementById('internalCharge3dLimitMark');
+    mark.style.left=(limVal==null?100:limVal)+'%';
+    mark.setAttribute('data-label',limVal==null?'':'上限 '+Math.round(limVal)+'%');
+    mark.style.display=limVal==null?'none':'';
+  }
   /* v506 最后数据时间口径：睡着时用提示条里的最后一次数据时间（如 15:49），
      不用服务器检查时间（如 18:38，dataUpdatedAt 在 asleep 时是检查时刻）。 */
   var noticeAll=txt('dataNoticeText');
