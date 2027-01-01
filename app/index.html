@@ -15219,7 +15219,7 @@ function renderUpdatePreview(currentVersion,upd,display){
        render:function(){return buildTwoVersionEvaluation(unknownPv,null,upd,true);}});
   }
 }
-function applyLiveStatus(data,stale){
+function applyLiveStatus(data,stale){ if(stale)data=inferChargeComplete(data);
   /* v459 单位跟车上屏幕设置走（gui_settings），不跟界面语言。 */
   if(window.TU&&data&&data.vehicle&&data.vehicle.gui_units)TU.applyCarUnits(data.vehicle.gui_units);
   hasLiveData=!stale;window.__statusStale=!!stale;if(!stale)setWakeBtnState(true);window.__lastStatus=data;saveLastStatus(data);if(typeof renderCampEstimate==='function')renderCampEstimate();
@@ -15463,7 +15463,7 @@ function applyLiveStatus(data,stale){
     if(b.id==='quickClimateBtn'){const st=b.querySelector('.quick-state');const con=climate.is_climate_on??climate.is_on;if(st)st.textContent=con===true?'开':con===false?'关':'状态 --';}
     if(b.id==='quickLockBtn'){const st=b.querySelector('.quick-state');if(st)st.textContent=security.locked===true?'已锁车':security.locked===false?'未锁车':'状态 --';}
     if(b.id==='quickSentryBtn'){const st=b.querySelector('.quick-state');if(st)st.textContent=security.sentry_mode===true?'开':security.sentry_mode===false?'关':'状态 --';}
-    if(b.id==='quickChargeBtn'){const st=b.querySelector('.quick-state');if(st)st.textContent=charging.state==='Charging'?'充电中':charging.state==='Complete'?'已充满':charging.state==='Disconnected'?'未插枪':charging.state?'未充电':'状态 --';}
+    if(b.id==='quickChargeBtn'){const st=b.querySelector('.quick-state');if(st)st.textContent=charging.state==='Charging'?'充电中':charging.state==='Complete'?'充电完成':charging.state==='Disconnected'?'未插枪':charging.state==='Stopped'?'已插枪':charging.state==='Starting'?'准备充电':charging.state?'已插枪':'状态 --';}
     if(b.id==='quickSleepBtn')setSleepBtnState(typeof data.sleep_mode==='boolean'?data.sleep_mode:null);
     if(a.includes('charge-start'))b.classList.toggle('blue',charging.state==='Charging');
     if(a==='sentry-on')b.classList.toggle('primary',security.sentry_mode===true);
@@ -15568,6 +15568,33 @@ function applyLiveStatus(data,stale){
   setConnectionPill('refresh',statusInfo[0],statusInfo[1]);
   setDataNotice(true,'真实数据已连接。','下面车辆状态来自你的 Tesla 账号。'+(data&&data.sleep_mode?'休眠省电已开。':''));
 }
+
+function inferChargeComplete(st){
+  /* v559 睡前充电完成推断（Sam 2027-01-01：TeHappy 睡眠 79% 充电中，
+     官方 80% 充电已完成）：最后记录充电中、之后车睡了，datalog 15 分钟
+     一轮没赶上完成瞬间。记录时间+车回传预计剩余时间已过（或距上限
+     <=1% 且记录已旧 45 分钟）=> 按充电完成显示，电量=上限，与官方一致；
+     不满足条件不动，不编造。返回新对象不改原记录。 */
+  if(!st||!st.charging||st.charging.state!=='Charging')return st;
+  const t=Date.parse(st.updated_at||st.fetched_at||'')||0;
+  if(!t)return st;
+  const ageMin=(Date.now()-t)/60000;
+  const lim=Number((st.battery||{}).charge_limit_percent);
+  const lvl=Number((st.battery||{}).level_percent);
+  const eta=Number(st.charging.minutes_to_full_charge);
+  const etaPassed=isFinite(eta)&&eta>=0&&ageMin>eta+10;
+  const nearLimit=isFinite(lim)&&isFinite(lvl)&&lvl>=lim-1&&ageMin>=45;
+  if(!etaPassed&&!nearLimit)return st;
+  const out=JSON.parse(JSON.stringify(st));
+  out.charging.state='Complete';out.charging.state_label='充电完成';
+  out.charging.power_kw=0;out.charging.minutes_to_full_charge=0;
+  if(isFinite(lim)&&isFinite(lvl)&&lvl<lim&&lvl>=lim-2){
+    out.battery.level_percent=lim;
+    if(out.battery.range_km&&lvl>0)out.battery.range_km=Math.round(out.battery.range_km*lim/lvl);
+  }
+  out.charge_complete_inferred=true;
+  return out;
+}
 function applyServerState(data){
   if(data.state==='asleep_or_offline'){
     /* v501 睡前最后真实值：服务器 last_status 已合并最新 datalog，
@@ -15575,9 +15602,9 @@ function applyServerState(data){
        旧缓存 65% vs 官方 61%，差 4% 车主会不信任）。之前实时、
        现在睡了也一样换新，不停在旧电量；标注最后一次+时间。 */
     const cached=loadLastStatus();
-    const cur=window.__lastStatus||cached;
+    const cur=inferChargeComplete(window.__lastStatus||cached);
     const tOf=s=>s?(Date.parse(s.updated_at||s.fetched_at||'')||0):0;
-    const server=data.last_status||null;
+    const server=inferChargeComplete(data.last_status||null);
     const best=(server&&tOf(server)>=tOf(cur))?server:cur;
     if(best&&best!==window.__lastStatus){
       try{applyLiveStatus(best,true);}catch(e){hasLiveData=false;window.__statusStale=true;}
@@ -19787,7 +19814,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
 })();
 </script>
 <script id="internal-ui-v507-js">
-/* 内部版 v558：线缆柔光细化（更细更柔更顺滑）；v557：线缆柔光流动（比例锁定容器对齐）；v556：充电场景去全部流动覆盖层（只留实景图，Sam 2026-12-31 23:22）；v555：充电页修正（去重复状态/去能量圆点改线缆柔光/文字间距/滑杆图例，Sam 2026-12-31）；v554：家充墙盒提亮（银色墙盒+绿色灯更明显，Sam 2026-12-31）；v553：充电实景修正（小能量点贴线缆+舞台四边羽化+充电页同步实景）；v552：充电实景舞台（超充桩/家充墙盒自动切换+线缆能量流，主题不动）；v551：后备箱真实状态（开着发专用关、执行中待确认、多次回读）；v550：首页点击反馈动画（车灯闪/盖门动态/蓝光圈，两套车图几何校准，确认后播，失败停，真实回读）；v549：光影极光状态动画对齐加强+极光流动；v548：光影极光为新增第4主题选项，原三主题不变；v547：原图光影保留紫色极光主题；v546：Sam 原图光影首页车台（个人专用）；v545：轨道闪电标志+HAPPY红字（Sam 选定，只改页眉显示）；v544：高级控制图标（玻璃渐变圆底+金属极光线条，17图标映射，只改显示）；v543：红色严重胎压提醒（<推荐-8psi 请检查胎压，7语言）；v542：操作栏打开状态琥珀边框光晕（Sam 确认原版样子，只改 CSS）；v541：首页 C7 操作栏（前备箱/后备箱/充电口开-关/车门，敏感逐次确认，真实状态点，副驾驶权限隐藏）；v540：全状态动画（加热/制冷/充电/锁车/唤醒/睡眠/开盖/除雾/低电量/更新，警告短文字 7 语言）；v539：哨兵保护动画（地面保护圈+真实摄像头点位+覆盖扇区+开场扫描后慢呼吸，状态联动）；v538：横幅重复叠加修复（繁体译文让简体检查失效）；v537：首页 A 版卡片（哨兵卡换总里程+整行四轮胎压）；v536：状态点亮繁体归一（已鎖車/開/關照常点亮）；v534：副驾驶黑屏修复（字典报错/整页误藏/启动自修复）；v533 预约深链改回主页（v532 网络正常再试 tesla://service 仍落主页，确认不能直达，改回 tesla://）；v528 快捷自适应（可见几个铺满几个，副驾驶 4 个不再空右边）；模式合并出行（舒适并入出行+出行内分车内舒适/旅途停放）；分类版自查修正（分类全摊开不切字+锚点不被分类条遮+保养标题归位）；分类导航（底栏恢复导航 6 页+每页分类条，只看一类不再长滚）；暖光自查修正（低透明羽化按真实玻璃轮廓）；地址联想下拉不透明；哨兵按键状态同步（命令后确认读数）；接入英雄区+寻车雷达+行程卡片；3D 光影+充电 3D 展示；首页=Sam截图版式；真分页（首页滚不到控制页）；只搬 DOM/加显示层，不碰命令与确认逻辑 */
+/* 内部版 v559 · 睡眠充电完成修正；v543 红色胎压警告（<推荐-8psi 请检查胎压，7语言）；v542：操作栏打开状态琥珀边框光晕（Sam 确认原版样子，只改 CSS）；v541：首页 C7 操作栏（前备箱/后备箱/充电口开-关/车门，敏感逐次确认，真实状态点，副驾驶权限隐藏）；v540：全状态动画（加热/制冷/充电/锁车/唤醒/睡眠/开盖/除雾/低电量/更新，警告短文字 7 语言）；v539：哨兵保护动画（地面保护圈+真实摄像头点位+覆盖扇区+开场扫描后慢呼吸，状态联动）；v538：横幅重复叠加修复（繁体译文让简体检查失效）；v537：首页 A 版卡片（哨兵卡换总里程+整行四轮胎压）；v536：状态点亮繁体归一（已鎖車/開/關照常点亮）；v534：副驾驶黑屏修复（字典报错/整页误藏/启动自修复）；v533 预约深链改回主页（v532 网络正常再试 tesla://service 仍落主页，确认不能直达，改回 tesla://）；v528 快捷自适应（可见几个铺满几个，副驾驶 4 个不再空右边）；模式合并出行（舒适并入出行+出行内分车内舒适/旅途停放）；分类版自查修正（分类全摊开不切字+锚点不被分类条遮+保养标题归位）；分类导航（底栏恢复导航 6 页+每页分类条，只看一类不再长滚）；暖光自查修正（低透明羽化按真实玻璃轮廓）；地址联想下拉不透明；哨兵按键状态同步（命令后确认读数）；接入英雄区+寻车雷达+行程卡片；3D 光影+充电 3D 展示；首页=Sam截图版式；真分页（首页滚不到控制页）；只搬 DOM/加显示层，不碰命令与确认逻辑 */
 (function(){try{
  document.body.classList.add('internal');
  var hero=document.getElementById('home'),control=document.getElementById('control');
@@ -19976,7 +20003,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
  }
  /* 内部标记+提示条移第二页，首页干净 */
  var badge=document.createElement('div');badge.className='internal-badge';
- badge.textContent='内部版 v558 · 线缆柔光细化 · 不影响正式版';
+ badge.textContent='内部版 v559 · 睡眠充电完成修正 · 不影响正式版';
  var sos=document.getElementById('sosBtn');
  var anchor=sos||control.firstChild;
  control.insertBefore(badge,anchor);
@@ -19997,6 +20024,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
  var wakeRow=document.querySelector('#quickWakeBtn .row');if(wakeRow)wakeRow.textContent='唤醒';
  var rows=document.createElement('div');rows.className='internal-rows';
  rows.innerHTML='<div class="internal-row"><div class="k">车内温度<span id="internalTempSub">--</span></div><div class="v" id="internalTemp">--</div></div>'
+  +'<div class="internal-row internal-odo-card"><div class="k">总里程<span>车辆总行驶</span></div><div class="v" id="internalOdo">--</div></div>'
   +'<div class="internal-row internal-odo-card"><div class="k">总里程<span>车辆总行驶</span></div><div class="v" id="internalOdo">--</div></div>'
   +'<div class="internal-row internal-tire-card"><div class="internal-tire-head"><div class="k">胎压</div><div class="internal-tire-badge" id="internalTireSub">--</div></div>'
   +'<div class="internal-tire-grid"><div class="internal-tire-side">'
@@ -20507,7 +20535,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
      （v507 锁车教训），除充电外一律显示睡眠，不拿旧开盖/空调吓人；
      醒着实时才显示开盖>充电>预热>哨兵。 */
   var chargeTxt=ntxt('quickChargeState')+' '+ntxt('cardCharging')+' '+ntxt('chargeBigState');
-  var chargingNow=/充电中|正在充电/.test(chargeTxt)&&!/未充电|未插枪|充电完成|已充满/.test(ntxt('quickChargeState'));
+  var chargingNow=!asleep&&!/最后一次/.test(normState(pill?pill.textContent:''))&&/充电中|正在充电/.test(chargeTxt)&&!/未充电|未插枪|充电完成|已充满/.test(ntxt('quickChargeState'));
   var bodyTxt=ntxt('lockBodyState');
   var openNow=/前备箱开|后备箱开|门开着|车窗开/.test(bodyTxt);
   var climateNow=/^(开|制热|预热|除雾)/.test(ntxt('quickClimateState'))||/空调开|制热中|预热中/.test(ntxt('cardClimateNote'));
@@ -20563,7 +20591,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
    var heatNow=!staleData&&!!climOn&&(/制热|预热/.test(climTxt)
      ||(isFinite(inTemp)&&isFinite(setTemp)&&setTemp>inTemp+0.5));
    var coolNow=!staleData&&!!climOn&&!heatNow&&!defogNow;
-   var chargingReal=chargingNow||lchg.state==='Charging'
+   var chargingReal=chargingNow||(!staleData&&!asleep&&lchg.state==='Charging')
      ||/^(Charging|充電中|충전 중|चार्ज हो रहा है|Recharge en cours)$/.test(ntxt('quickChargeState').trim());
    var pluggedReal=!chargingReal&&((lchg.state&&lchg.state!=='Disconnected')
      ||/已插枪|准备充电|等待充电|充电完成|已充满|Plugged in|接続済み|연결됨|प्लग लगा है|Branché/.test(ntxt('quickChargeState')));
@@ -20596,12 +20624,12 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
     /* v552 充电实景切换：只读真实字段。超充标识=超充桩场景，否则家充墙盒；
        充电中能量流动（功率分档），插枪未充静止；睡着/旧数据不显示。 */
     (function(){
-      var showScene=!staleData&&!asleep&&(chargingReal||pluggedReal);
+      var showScene=(chargingReal||pluggedReal); /* v559 未拔枪充电完成睡着也显示静态实景，标注最后数据时间，不冒充实时 */
       if(!showScene){hero.removeAttribute('data-charge-scene');hero.removeAttribute('data-charge-flow');return;}
       var brand=String(lchg.fast_charger_brand||'')+' '+String(lchg.fast_charger_type||'');
       var isFast=lchg.fast_charger_present===true||/tesla|supercharg/i.test(brand);
       hero.setAttribute('data-charge-scene',isFast?'super':'home');
-      hero.setAttribute('data-charge-flow',chargingReal?'on':'off');
+      hero.setAttribute('data-charge-flow',(chargingReal&&!staleData&&!asleep)?'on':'off');
     })();
    var openStr=openParts.join(' ');
    if(hero.getAttribute('data-open-parts')!==openStr)hero.setAttribute('data-open-parts',openStr);
@@ -20639,7 +20667,14 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
         if(ldoors[k]===true)anyDoor=true;
         else if(ldoors[k]===false&&anyDoor!==true)anyDoor=false;});
       setDock('dockDoorBtn',anyDoor);
-      setDock('dockChargeBtn',lchg.port_door_open);
+      (function(){var b=document.getElementById('dockChargeBtn');
+        if(b&&typeof lchg.port_door_open==='boolean'){
+          var st2=lchg.port_door_open?'open':'closed';
+          if(b.getAttribute('data-dock-state')!==st2)b.setAttribute('data-dock-state',st2);
+          var t2=b.querySelector('.dock-state-txt');
+          var want2=lchg.port_door_open?'开着':'关着';
+          if(t2&&t2.getAttribute('data-zh')!==want2){t2.setAttribute('data-zh',want2);t2.textContent=want2;}
+        }else setDock('dockChargeBtn',lchg.port_door_open);})();
       var tb=document.getElementById('dockTrunkBtn');
       if(tb&&!staleData&&typeof ldoors.trunk==='boolean'){
         var wantTrunk=ldoors.trunk?'trunk-close':'trunk';
@@ -20694,7 +20729,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
     var pendingTxt=sentryPending.want==='开'?'开哨兵中…':'关哨兵中…';
     if(qs&&qs.textContent!==pendingTxt)qs.textContent=pendingTxt;
   }
-  setQ('quickChargeBtn',(chargingNow||ntxt('quickChargeState')==='已充满')?'on':/已插枪|准备充电|等待充电/.test(ntxt('quickChargeState'))?'warn':'');
+  setQ('quickChargeBtn',(chargingNow||/已充满|充电完成/.test(ntxt('quickChargeState')))?'on':/已插枪|准备充电|等待充电/.test(ntxt('quickChargeState'))?'warn':'');
   setQ('quickWakeBtn',wakeState==='已唤醒'?'on':/睡眠中/.test(wakeState)?'sleep':'');
   setQ('quickSleepBtn',sleepState==='开'?'on':'');
   var noticeText=document.getElementById('dataNoticeText');
@@ -20744,12 +20779,17 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
   /* v506 最后数据时间口径：睡着时用提示条里的最后一次数据时间（如 15:49），
      不用服务器检查时间（如 18:38，dataUpdatedAt 在 asleep 时是检查时刻）。 */
   var noticeAll=txt('dataNoticeText');
-  var nm=noticeAll.match(/最后一次数据（[^）]*?(\d{1,2}:\d{2})(?::\d{2})?）/);
-  var sm2=txt('statusModeLabel').match(/最后一次(?:数据|资料)[^0-9]*\d{1,2}\/\d{1,2}\s+(\d{1,2}:\d{2})/);
+  var nm=noticeAll.match(/最后一次(?:数据|资料)（[^）]*?(\d{1,2}:\d{2})(?::\d{2})?）/)
+    ||normState(noticeAll).match(/最后一次(?:数据|资料)（[^）]*?(\d{1,2}:\d{2})(?::\d{2})?）/);
+  var sm2=normState(txt('statusModeLabel')).match(/最后一次(?:数据|资料)[^0-9]*\d{1,2}\/\d{1,2}\s+(\d{1,2}:\d{2})/);
+  var lsTm=null;
+  try{var lsD=new Date((window.__lastStatus&&(window.__lastStatus.updated_at||window.__lastStatus.fetched_at))||'');
+    if(!isNaN(lsD.getTime()))lsTm=String(lsD.getHours()).padStart(2,'0')+':'+String(lsD.getMinutes()).padStart(2,'0');}catch(e){}
   var upd=txt('dataUpdatedAt'),tm=upd.match(/(\d{1,2}:\d{2})/);
   var ch=txt('quickChargeState'),chTxt=(ch&&ch.indexOf('状态')<0)?ch:'--';
+  if(/充电完成|充電完成/.test(chTxt)&&!/已插/.test(chTxt))chTxt=chTxt+' · 已插枪';
   if(asleep){
-    var lastTm=nm?nm[1]:(sm2?sm2[1]:null);
+    var lastTm=lsTm||(nm?nm[1]:(sm2?sm2[1]:null));
     last.textContent=lastTm?('最后数据 '+lastTm+' · '+chTxt+' · 点「唤醒」看实时'):'最后数据 -- · 点「唤醒」看实时';
   }else if(tm){
     last.textContent='数据更新 '+tm[1]+' · '+chTxt;
