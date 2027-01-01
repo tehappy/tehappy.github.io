@@ -6343,6 +6343,18 @@ body.internal .charge-status-row>.btn.quick.charge-status-block.primary{border-c
 body.internal .charge-status-row>.btn.quick.charge-status-block.primary .row{color:#ffd9a0}
 body.internal .charge-status-row>.btn.quick.charge-status-block.primary .quick-state{color:#ffb340;font-weight:700}
 body.internal .panel .hint.charge-heater-note{margin-top:8px;padding:0 2px}
+/* v564 顶部收紧（Sam 2027-01-01：上面版面有点往下）：
+   黑条是粘性分类条遮盖层未滚动时也显示；改粘住才出现。
+   页面上边距 safe+20→+8，分类条贴近安全区，标题上距 26→2。 */
+body.internal .wrap{padding-top:calc(env(safe-area-inset-top) + 8px)}
+body.internal .internal-catbar{top:calc(env(safe-area-inset-top) + 4px);margin:0 0 10px}
+body.internal .internal-catbar[data-page="charging"]{margin-top:0;margin-bottom:8px}
+body.internal .internal-catbar::before{top:calc(-1 * (env(safe-area-inset-top) + 12px));height:calc(env(safe-area-inset-top) + 12px);opacity:0;transition:opacity .15s}
+body.internal .internal-catbar.stuck::before{opacity:1}
+body.internal .internal-catbar[data-page="more"]::before{display:none}
+body.internal #charging{margin-top:2px!important;margin-bottom:8px}
+body.internal .internal-catbar + .sec-head{margin-top:2px;margin-bottom:8px}
+
 body.internal .internal-chips{display:grid;gap:6px}
 body.internal .internal-catbar[data-page="depart"] .internal-chips{grid-template-columns:repeat(4,1fr)}
 body.internal .internal-catbar[data-page="control"] .internal-chips{grid-template-columns:repeat(3,1fr)}
@@ -20062,7 +20074,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
  }
  /* 内部标记+提示条移第二页，首页干净 */
  var badge=document.createElement('div');badge.className='internal-badge';
- badge.textContent='内部版 v563 · 电池加热状态卡 · 不影响正式版';
+ badge.textContent='内部版 v564 · 顶部收紧 · 不影响正式版';
  var sos=document.getElementById('sosBtn');
  var anchor=sos||control.firstChild;
  control.insertBefore(badge,anchor);
@@ -20217,6 +20229,10 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
      +'</div>';
    bar.querySelectorAll('.internal-chip').forEach(function(ch){
      ch.addEventListener('click',function(){setCat(page,ch.dataset.cat);window.scrollTo(0,0);});});
+   /* v564 粘住才显示上方遮盖层，静止时不露黑条 */
+   var onScroll=function(){var t=parseFloat(getComputedStyle(bar).top)||0;
+     bar.classList.toggle('stuck',window.scrollY>4&&bar.getBoundingClientRect().top<=t+1);};
+   window.addEventListener('scroll',onScroll,{passive:true});onScroll();
    return bar;}
  function headChild(container,tag,text){if(!container)return null;
    return [].find.call(container.children,function(c){
