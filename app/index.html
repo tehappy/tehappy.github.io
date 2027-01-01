@@ -6321,10 +6321,10 @@ body.internal .hero[data-state="climate"] .internal-climate-chip{display:inline-
    免得长滚时占屏。只改显示层，不碰命令/确认/自动化。 */
 body.internal .internal-cat-off{display:none!important}
 body.internal .internal-catbar{position:sticky;top:6px;z-index:60;margin:2px 0 14px;padding:8px;
- border-radius:16px;background:rgba(13,18,26,.90);border:1px solid rgba(130,200,255,.20);
+ border-radius:16px;background:rgba(13,18,26,.98);border:1px solid rgba(130,200,255,.20);
  box-shadow:0 14px 34px rgba(0,0,0,.50),inset 0 1px 0 rgba(255,255,255,.07);
  backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4)}
-body.internal .internal-catbar[data-page="more"]{position:relative;top:auto}
+/* v562 粘性分类条上方缝隙遮盖，滚动文字不透出 */ body.internal .internal-catbar::before{content:"";position:absolute;left:-4px;right:-4px;top:-16px;height:16px;background:rgba(13,18,26,.98);z-index:-1} body.internal .internal-catbar[data-page="more"]{position:relative;top:auto}
 body.internal .internal-chips{display:grid;gap:6px}
 body.internal .internal-catbar[data-page="depart"] .internal-chips{grid-template-columns:repeat(4,1fr)}
 body.internal .internal-catbar[data-page="control"] .internal-chips{grid-template-columns:repeat(3,1fr)}
@@ -20032,7 +20032,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
    charge3d=document.createElement('div');charge3d.className='charge-3d';charge3d.id='internalCharge3d';
    charge3d.setAttribute('data-plugged','0');charge3d.setAttribute('data-charging','0');
    charge3d.innerHTML='<img class="charge-3d-img" src="car-3d-neon.webp" alt="Model Y 深灰 3D 充电展示">'    +'<div class="charge-3d-meta"><div class="charge-3d-pct" id="internalCharge3dPct">--<small>%</small></div>'
-    +'<div class="charge-3d-state"><b id="internalCharge3dState">等真实数据</b><span id="internalCharge3dLimit">充电上限 --</span></div></div>'
+    +'<div class="charge-3d-state"><b id="internalCharge3dState">等真实数据</b></div></div>'
     +''; /* v560 Sam 选去掉图上绿条，只留下面可调滑杆 */
    var chargeTop=chargeCard.querySelector('.charge-top');
    if(chargeTop)chargeCard.insertBefore(charge3d,chargeTop);else chargeCard.appendChild(charge3d);
@@ -20044,7 +20044,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
  }
  /* 内部标记+提示条移第二页，首页干净 */
  var badge=document.createElement('div');badge.className='internal-badge';
- badge.textContent='内部版 v561 · 充电页文字去重 · 不影响正式版';
+ badge.textContent='内部版 v562 · 充电上限去重 · 不影响正式版';
  var sos=document.getElementById('sosBtn');
  var anchor=sos||control.firstChild;
  control.insertBefore(badge,anchor);
@@ -20810,7 +20810,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
       if(v)charge3d.setAttribute(k,v);else charge3d.removeAttribute(k);});
     document.getElementById('internalCharge3dPct').innerHTML=(pctVal==null?'--':Math.round(pctVal))+'<small>%</small>';
     document.getElementById('internalCharge3dState').textContent=stateTxt||'等真实数据';
-    document.getElementById('internalCharge3dLimit').textContent='充电上限 '+(limVal==null?'--':Math.round(limVal)+'%');
+    /* v562 图上上限行去掉，只留滑杆标签+图例（Sam：重复） */
     /* v560 图上绿条已去掉，电量/上限只看下面可调滑杆 */
   }
   /* v506 最后数据时间口径：睡着时用提示条里的最后一次数据时间（如 15:49），
