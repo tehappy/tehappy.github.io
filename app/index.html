@@ -435,6 +435,48 @@ html[data-co-navigate="0"] [data-nearby-nav],html[data-co-navigate="0"] [data-ot
 .deploy-badge{display:inline-block;vertical-align:2px;margin-left:7px;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:650;line-height:1.5;color:#92400e;background:#fde68a;border:1px solid #f59e0b;white-space:nowrap}
 .panel-head{flex-wrap:wrap}
 .btn .deploy-badge{margin-left:8px;vertical-align:1px}
+/* v569 星链面板：实景图+状态徽章+三行状态（Sam 批准效果图）。
+   徽章/图注压在照片上，恒定深色底；三行卡跟随主题变量。 */
+.sl-head-note{margin-left:auto;font-size:12.5px;color:var(--cyan);white-space:nowrap}
+.sl-scene{position:relative;margin-top:12px;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#0b0e13;aspect-ratio:2/1}
+.sl-scene-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 62%;display:block}
+.sl-scene[data-state="offline"] .sl-scene-img{filter:grayscale(.75) brightness(.55)}
+.sl-scene::after{content:"";position:absolute;left:0;right:0;bottom:0;height:45%;background:linear-gradient(transparent,rgba(4,8,14,.72));pointer-events:none}
+.sl-badge{position:absolute;top:12px;left:12px;z-index:2;display:inline-flex;align-items:center;gap:7px;max-width:calc(100% - 24px);padding:6px 12px;border-radius:999px;font-size:13px;font-weight:700;line-height:1.35;color:#e5e7eb;background:rgba(10,14,20,.62);border:1px solid rgba(255,255,255,.35);overflow-wrap:anywhere}
+.sl-dot{flex:none;width:8px;height:8px;border-radius:50%;background:#9ca3af}
+.sl-badge-starlink{color:#6ee7a8;border-color:rgba(52,211,153,.75);background:rgba(4,32,20,.66)}
+.sl-badge-starlink .sl-dot{background:#34d399;box-shadow:0 0 8px #34d399}
+.sl-badge-hotspot{color:#fcd34d;border-color:rgba(245,158,11,.8);background:rgba(40,26,2,.66)}
+.sl-badge-hotspot .sl-dot{background:#f59e0b;box-shadow:0 0 8px #f59e0b}
+.sl-badge-home{color:#7dd3fc;border-color:rgba(56,189,248,.8);background:rgba(3,27,44,.66)}
+.sl-badge-home .sl-dot{background:#38bdf8;box-shadow:0 0 8px #38bdf8}
+.sl-caption{position:absolute;left:14px;bottom:11px;z-index:2;margin:0;max-width:calc(100% - 84px);color:#f3f4f6;font-size:13px;font-weight:600;line-height:1.45;text-shadow:0 1px 6px rgba(0,0,0,.85);overflow-wrap:anywhere}
+.sl-state-icon{position:absolute;right:14px;bottom:12px;z-index:2;width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(10,14,20,.45)}
+.sl-state-icon[hidden]{display:none}
+.sl-state-icon svg{width:26px;height:26px}
+.sl-icon-hotspot{color:#fbbf24;border:2px solid rgba(245,158,11,.9)}
+.sl-icon-home{color:#38bdf8;border:2px solid rgba(56,189,248,.9)}
+.sl-rows{margin-top:12px;border:1px solid var(--line);border-radius:16px;background:var(--surface2);padding:4px 14px}
+.sl-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:11px 0}
+.sl-row+.sl-row{border-top:1px solid var(--line)}
+.sl-row-label{color:var(--muted);font-size:14px;line-height:1.4;flex:none}
+.sl-row-val{font-size:14.5px;font-weight:700;text-align:right;line-height:1.4;overflow-wrap:anywhere;min-width:0}
+.sl-green{color:#15803d}.sl-amber{color:#b45309}.sl-blue{color:#0369a1}.sl-dim{color:var(--muted)}
+body.internal .sl-green{color:#4ade80}
+body.internal .sl-amber{color:#fbbf24}
+body.internal .sl-blue{color:#38bdf8}
+.sl-label-box{margin-top:12px}
+.sl-label-box[hidden]{display:none}
+.sl-label-hint{color:var(--muted);font-size:13px;line-height:1.55;margin:0 0 9px}
+.sl-label-btns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.sl-label-btns .btn{min-height:52px;padding:9px 6px;font-size:13.5px}
+.sl-label-rec{border-color:#f59e0b!important;background:rgba(245,158,11,.14)!important}
+.sl-rec-tag{font-size:11px;font-weight:700;color:#92400e;background:#fde68a;border-radius:999px;padding:1px 7px;white-space:nowrap}
+.sl-rec-tag[hidden]{display:none}
+.btn.sl-reboot{background:#8c1d24;border-color:#8c1d24;color:#fff}
+.btn.sl-reboot.sl-btn-off{opacity:.45}
+#starlinkPanel .btns:has(>.perm-hidden)>#starlinkRefreshBtn{grid-column:1/-1}
+body.internal .internal-chip{overflow:hidden;text-overflow:ellipsis}
 .maint-head .iv{font-size:13px;white-space:normal;text-align:right;overflow-wrap:anywhere}
 .maint-grid label{font-size:13px}.maint-alert-item .s{font-size:13px}.maint-alert-item .t{font-size:15px}
 h3{font-size:19px}
@@ -5595,6 +5637,46 @@ DICT["David Moss @DavidMossAI（X · 2026-12-27）：两天市区驾驶逾 6 小
   DICT["已复制，填进盒子，不要发群里"]="Copied — enter it in the box, don't post it in a group chat";DICT_FR["已复制，填进盒子，不要发群里"]="Copié — entrez-le dans le boîtier, ne le publiez pas dans un groupe";DICT_JA["已复制，填进盒子，不要发群里"]="コピーしました — ボックスに入力してください。グループに送らないでください";DICT_KO["已复制，填进盒子，不要发群里"]="복사했습니다 — 박스에 입력하세요. 그룹 채팅에 올리지 마세요";DICT_HI["已复制，填进盒子，不要发群里"]="कॉपी हो गया — बॉक्स में डालें, समूह चैट में न भेजें";
   DICT["车载盒子授权码已取消"]="Car box code cancelled";DICT_FR["车载盒子授权码已取消"]="Code du boîtier annulé";DICT_JA["车载盒子授权码已取消"]="車載ボックスのコードを取り消しました";DICT_KO["车载盒子授权码已取消"]="차량 박스 코드를 취소했습니다";DICT_HI["车载盒子授权码已取消"]="कार बॉक्स कोड रद्द हो गया";
   DICT["生成没成功，请稍后再试"]="Couldn't create it. Please try again later.";DICT_FR["生成没成功，请稍后再试"]="La création a échoué. Réessayez plus tard.";DICT_JA["生成没成功，请稍后再试"]="作成できませんでした。あとでお試しください。";DICT_KO["生成没成功，请稍后再试"]="만들지 못했습니다. 나중에 다시 시도하세요.";DICT_HI["生成没成功，请稍后再试"]="नहीं बन पाया। बाद में फिर कोशिश करें।";
+  /* v569 星链面板词条五语齐全，繁体自动转换。 */
+  DICT["星链已连接"]="Starlink connected";DICT_FR["星链已连接"]="Starlink connecté";DICT_JA["星链已连接"]="Starlink接続中";DICT_KO["星链已连接"]="Starlink 연결됨";DICT_HI["星链已连接"]="Starlink जुड़ा है";
+  DICT["手机热点已连接"]="Phone hotspot connected";DICT_FR["手机热点已连接"]="Hotspot du téléphone connecté";DICT_JA["手机热点已连接"]="スマホのテザリング接続中";DICT_KO["手机热点已连接"]="휴대폰 핫스팟 연결됨";DICT_HI["手机热点已连接"]="फ़ोन हॉटस्पॉट जुड़ा है";
+  DICT["家里 WiFi 已连接"]="Home Wi-Fi connected";DICT_FR["家里 WiFi 已连接"]="Wi-Fi de la maison connecté";DICT_JA["家里 WiFi 已连接"]="自宅Wi-Fi接続中";DICT_KO["家里 WiFi 已连接"]="집 Wi-Fi 연결됨";DICT_HI["家里 WiFi 已连接"]="घर का Wi-Fi जुड़ा है";
+  DICT["盒子离线，星链状态未知"]="Box offline — Starlink status unknown";DICT_FR["盒子离线，星链状态未知"]="Boîtier hors ligne, état Starlink inconnu";DICT_JA["盒子离线，星链状态未知"]="ボックスはオフライン、Starlinkの状態は不明";DICT_KO["盒子离线，星链状态未知"]="박스 오프라인, Starlink 상태 알 수 없음";DICT_HI["盒子离线，星链状态未知"]="बॉक्स ऑफ़लाइन, Starlink स्थिति अज्ञात";
+  DICT["未连接 WiFi"]="No Wi-Fi connected";DICT_FR["未连接 WiFi"]="Aucun Wi-Fi connecté";DICT_JA["未连接 WiFi"]="Wi-Fi未接続";DICT_KO["未连接 WiFi"]="Wi-Fi 연결 안 됨";DICT_HI["未连接 WiFi"]="Wi-Fi जुड़ा नहीं";
+  DICT["连接方式"]="Connection";DICT_FR["连接方式"]="Connexion";DICT_JA["连接方式"]="接続方法";DICT_KO["连接方式"]="연결 방식";DICT_HI["连接方式"]="कनेक्शन";
+  DICT["连接状态"]="Connection status";DICT_FR["连接状态"]="État de connexion";DICT_JA["连接状态"]="接続状態";DICT_KO["连接状态"]="연결 상태";DICT_HI["连接状态"]="कनेक्शन स्थिति";
+  DICT["最后上报"]="Last report";DICT_FR["最后上报"]="Dernier rapport";DICT_JA["最后上报"]="最終報告";DICT_KO["最后上报"]="마지막 보고";DICT_HI["最后上报"]="अंतिम रिपोर्ट";
+  DICT["手机热点"]="Phone hotspot";DICT_FR["手机热点"]="Hotspot du téléphone";DICT_JA["手机热点"]="スマホのテザリング";DICT_KO["手机热点"]="휴대폰 핫스팟";DICT_HI["手机热点"]="फ़ोन हॉटस्पॉट";
+  DICT["家里 WiFi"]="Home Wi-Fi";DICT_FR["家里 WiFi"]="Wi-Fi de la maison";DICT_JA["家里 WiFi"]="自宅Wi-Fi";DICT_KO["家里 WiFi"]="집 Wi-Fi";DICT_HI["家里 WiFi"]="घर का Wi-Fi";
+  DICT["星链"]="Starlink";DICT_FR["星链"]="Starlink";DICT_JA["星链"]="Starlink";DICT_KO["星链"]="스타링크";DICT_HI["星链"]="स्टारलिंक";
+  DICT["离线"]="Offline";DICT_FR["离线"]="Hors ligne";DICT_JA["离线"]="オフライン";DICT_KO["离线"]="오프라인";DICT_HI["离线"]="ऑफ़लाइन";
+  DICT["刚刚"]="Just now";DICT_FR["刚刚"]="À l'instant";DICT_JA["刚刚"]="たった今";DICT_KO["刚刚"]="방금";DICT_HI["刚刚"]="अभी-अभी";
+  DICT["刚刚上报"]="reported just now";DICT_FR["刚刚上报"]="rapport à l'instant";DICT_JA["刚刚上报"]="たった今報告";DICT_KO["刚刚上报"]="방금 보고됨";DICT_HI["刚刚上报"]="अभी रिपोर्ट हुई";
+  DICT["分钟前"]="min ago";DICT_FR["分钟前"]="min plus tôt";DICT_JA["分钟前"]="分前";DICT_KO["分钟前"]="분 전";DICT_HI["分钟前"]="मिनट पहले";
+  DICT["小时前"]="h ago";DICT_FR["小时前"]="h plus tôt";DICT_JA["小时前"]="時間前";DICT_KO["小时前"]="시간 전";DICT_HI["小时前"]="घंटे पहले";
+  DICT["车载盒子离线"]="Car box offline";DICT_FR["车载盒子离线"]="Boîtier hors ligne";DICT_JA["车载盒子离线"]="車載ボックスはオフライン";DICT_KO["车载盒子离线"]="차량 박스 오프라인";DICT_HI["车载盒子离线"]="कार बॉक्स ऑफ़लाइन";
+  DICT["这是家里 WiFi"]="This is home Wi-Fi";DICT_FR["这是家里 WiFi"]="C'est le Wi-Fi de la maison";DICT_JA["这是家里 WiFi"]="これは自宅Wi-Fi";DICT_KO["这是家里 WiFi"]="이건 집 Wi-Fi";DICT_HI["这是家里 WiFi"]="यह घर का Wi-Fi है";
+  DICT["这是手机热点"]="This is a phone hotspot";DICT_FR["这是手机热点"]="C'est le hotspot du téléphone";DICT_JA["这是手机热点"]="これはスマホのテザリング";DICT_KO["这是手机热点"]="이건 휴대폰 핫스팟";DICT_HI["这是手机热点"]="यह फ़ोन हॉटस्पॉट है";
+  DICT["这是星链"]="This is Starlink";DICT_FR["这是星链"]="C'est Starlink";DICT_JA["这是星链"]="これはStarlink";DICT_KO["这是星链"]="이건 Starlink";DICT_HI["这是星链"]="यह Starlink है";
+  DICT["这个网络还没标记，点一下告诉盒子它是什么："]="This network isn't labelled yet — tap to tell the box what it is:";DICT_FR["这个网络还没标记，点一下告诉盒子它是什么："]="Ce réseau n'est pas encore étiqueté — touchez pour dire au boîtier ce que c'est :";DICT_JA["这个网络还没标记，点一下告诉盒子它是什么："]="このネットワークはまだ未登録です。タップしてボックスに教えてください：";DICT_KO["这个网络还没标记，点一下告诉盒子它是什么："]="이 네트워크는 아직 표시되지 않았어요. 눌러서 박스에 알려주세요:";DICT_HI["这个网络还没标记，点一下告诉盒子它是什么："]="यह नेटवर्क अभी चिह्नित नहीं है — बॉक्स को बताने के लिए टैप करें:";
+  DICT["盒子会自动分辨星链、手机热点和家里 WiFi；其他网络第一次出现时，标记一次即可。"]="The box tells Starlink, phone hotspot and home Wi-Fi apart automatically; label any other network once when it first appears.";DICT_FR["盒子会自动分辨星链、手机热点和家里 WiFi；其他网络第一次出现时，标记一次即可。"]="Le boîtier distingue automatiquement Starlink, le hotspot du téléphone et le Wi-Fi de la maison ; étiquetez tout autre réseau une fois à sa première apparition.";DICT_JA["盒子会自动分辨星链、手机热点和家里 WiFi；其他网络第一次出现时，标记一次即可。"]="ボックスがStarlink・スマホのテザリング・自宅Wi-Fiを自動で判別します。その他のネットワークは初回に一度だけ登録してください。";DICT_KO["盒子会自动分辨星链、手机热点和家里 WiFi；其他网络第一次出现时，标记一次即可。"]="박스가 Starlink, 휴대폰 핫스팟, 집 Wi-Fi를 자동으로 구분해요. 다른 네트워크는 처음 나타날 때 한 번만 표시하면 돼요.";DICT_HI["盒子会自动分辨星链、手机热点和家里 WiFi；其他网络第一次出现时，标记一次即可。"]="बॉक्स Starlink, फ़ोन हॉटस्पॉट और घर के Wi-Fi को अपने आप पहचानता है; कोई अन्य नेटवर्क पहली बार दिखे तो एक बार चिह्नित कर दें।";
+  DICT["已标记"]="Labelled";DICT_FR["已标记"]="Étiqueté";DICT_JA["已标记"]="登録しました";DICT_KO["已标记"]="표시했어요";DICT_HI["已标记"]="चिह्नित हो गया";
+  DICT["标记没成功，请稍后再试"]="Labelling failed — please try again later";DICT_FR["标记没成功，请稍后再试"]="Étiquetage échoué, réessayez plus tard";DICT_JA["标记没成功，请稍后再试"]="登録できませんでした。あとでお試しください";DICT_KO["标记没成功，请稍后再试"]="표시하지 못했어요. 나중에 다시 시도하세요";DICT_HI["标记没成功，请稍后再试"]="चिह्नित नहीं हुआ, बाद में फिर कोशिश करें";
+  DICT["保存片段"]="Saved clip";DICT_FR["保存片段"]="Clip enregistré";DICT_JA["保存片段"]="保存クリップ";DICT_KO["保存片段"]="저장된 클립";DICT_HI["保存片段"]="सहेजा गया क्लिप";
+  DICT["星链状态读取中…"]="Reading Starlink status…";DICT_FR["星链状态读取中…"]="Lecture de l'état Starlink…";DICT_JA["星链状态读取中…"]="Starlinkの状態を読込中…";DICT_KO["星链状态读取中…"]="Starlink 상태 읽는 중…";DICT_HI["星链状态读取中…"]="Starlink स्थिति पढ़ी जा रही है…";
+  DICT["车载盒子状态读取中…"]="Reading car box status…";DICT_FR["车载盒子状态读取中…"]="Lecture de l'état du boîtier…";DICT_JA["车载盒子状态读取中…"]="車載ボックスの状態を読込中…";DICT_KO["车载盒子状态读取中…"]="차량 박스 상태 읽는 중…";DICT_HI["车载盒子状态读取中…"]="कार बॉक्स स्थिति पढ़ी जा रही है…";
+  DICT["内部版"]="Internal";DICT_FR["内部版"]="Interne";DICT_JA["内部版"]="内部版";DICT_KO["内部版"]="내부 버전";DICT_HI["内部版"]="आंतरिक संस्करण";
+  DICT["星链面板"]="Starlink panel";DICT_FR["星链面板"]="Panneau Starlink";DICT_JA["星链面板"]="Starlinkパネル";DICT_KO["星链面板"]="Starlink 패널";DICT_HI["星链面板"]="Starlink पैनल";
+  DICT["不影响正式版"]="does not affect the release version";DICT_FR["不影响正式版"]="sans effet sur la version officielle";DICT_JA["不影响正式版"]="正式版に影響なし";DICT_KO["不影响正式版"]="정식 버전에 영향 없음";DICT_HI["不影响正式版"]="रिलीज़ संस्करण पर असर नहीं";
+  /* v569 更多页分类 chip/家人页签词条（截图发现混排）五语齐全。 */
+  DICT["家人"]="Family";DICT_FR["家人"]="Famille";DICT_JA["家人"]="家族";DICT_KO["家人"]="가족";DICT_HI["家人"]="परिवार";
+  DICT["急救"]="SOS";DICT_FR["急救"]="Urgence";DICT_JA["急救"]="救急";DICT_KO["急救"]="긴급";DICT_HI["急救"]="SOS";
+  DICT["天气"]="Weather";DICT_FR["天气"]="Météo";DICT_JA["天气"]="天気";DICT_KO["天气"]="날씨";DICT_HI["天气"]="मौसम";
+  DICT["出行"]="Travel";DICT_FR["出行"]="Voyage";DICT_JA["出行"]="外出";DICT_KO["出行"]="이동";DICT_HI["出行"]="यात्रा";
+  DICT["行车"]="Driving";DICT_FR["行车"]="Conduite";DICT_JA["行车"]="走行";DICT_KO["行车"]="주행";DICT_HI["行车"]="ड्राइविंग";
+  DICT["自动化"]="Auto";DICT_FR["自动化"]="Auto";DICT_JA["自动化"]="自動化";DICT_KO["自动化"]="자동화";DICT_HI["自动化"]="ऑटोमेशन";
+  DICT["账号"]="Account";DICT_FR["账号"]="Compte";DICT_JA["账号"]="アカウント";DICT_KO["账号"]="계정";DICT_HI["账号"]="खाता";
+  DICT["试用与订阅"]="Trial & subscription";DICT_FR["试用与订阅"]="Essai et abonnement";DICT_JA["试用与订阅"]="試用とサブスクリプション";DICT_KO["试用与订阅"]="체험 및 구독";DICT_HI["试用与订阅"]="ट्रायल और सदस्यता";
   /* v475 时间/日期自定义显示层（见 CSS 说明）。原生选择器弹窗语言仍由
      iOS 系统决定，页面只能改显示层；值读写完全不变。 */
   function thFmtTime(v){
@@ -8185,15 +8267,33 @@ body.internal .hero.protect-paused .ov-tap *{animation-play-state:paused!importa
         <p class="hint" id="automationState">家的位置还没设：车停在家里时点上面按钮，或输入家里地址。</p>
   </div>
 <section>
-  <div class="panel">
-    <div class="panel-head"><span class="icon-tile big tone-blue"><svg class="ic"><use href="#i-wifioff"/></svg></span><h3>星链 Starlink<span class="deploy-badge">部署中</span></h3><span class="chip">需要 TeHappy 车载盒子</span></div>
-    <p class="state" id="starlinkState">等车载盒子接入后显示碟子状态、网速和遮挡。</p>
-    <p class="state" id="piStarlinkStatus" style="margin-top:6px">车载盒子：未接入</p>
-    <div class="btns">
-      <button class="btn" id="starlinkRefreshBtn"><span class="row">刷新星链状态</span></button>
-      <button class="btn" data-starlink-cmd="reboot"><span class="row">重启碟子</span></button>
+  <div class="panel" id="starlinkPanel">
+    <div class="panel-head"><span class="icon-tile big tone-blue"><svg class="ic"><use href="#i-wifioff"/></svg></span><h3>星链 Starlink</h3><span class="sl-head-note">连接状态</span></div>
+    <div class="sl-scene" id="slScene" data-state="loading">
+      <img class="sl-scene-img" src="starlink-scene.jpg" alt="星链 Starlink">
+      <span class="sl-badge" id="slBadge"><span class="sl-dot"></span><span>星链状态读取中…</span></span>
+      <span class="sl-state-icon" id="slStateIcon" hidden></span>
+      <p class="sl-caption" id="starlinkState">车载盒子状态读取中…</p>
     </div>
-    <p class="hint">车载 WiFi 名字在星链 app 里设置。车载盒子装好后，它在车里读星链数据上报到这里，命令也由车载盒子执行。</p>
+    <div class="sl-rows">
+      <div class="sl-row"><span class="sl-row-label">连接方式</span><span class="sl-row-val" id="slConnVal">--</span></div>
+      <div class="sl-row"><span class="sl-row-label">车载盒子</span><span class="sl-row-val" id="piStarlinkStatus">--</span></div>
+      <div class="sl-row"><span class="sl-row-label">最后上报</span><span class="sl-row-val" id="slReportVal">--</span></div>
+    </div>
+    <p class="hint" id="slDishLine" hidden></p>
+    <div class="sl-label-box" id="slLabelBox" hidden>
+      <p class="sl-label-hint">这个网络还没标记，点一下告诉盒子它是什么：</p>
+      <div class="sl-label-btns">
+        <button class="btn" data-sl-label="home"><span class="row">这是家里 WiFi</span></button>
+        <button class="btn" data-sl-label="hotspot"><span class="row">这是手机热点<span class="sl-rec-tag" hidden>推荐</span></span></button>
+        <button class="btn" data-sl-label="starlink"><span class="row">这是星链</span></button>
+      </div>
+    </div>
+    <div class="btns" style="margin-top:12px">
+      <button class="btn" id="starlinkRefreshBtn"><span class="row">刷新星链状态</span></button>
+      <button class="btn sl-reboot" data-starlink-cmd="reboot"><span class="row">重启碟子</span></button>
+    </div>
+    <p class="hint">盒子会自动分辨星链、手机热点和家里 WiFi；其他网络第一次出现时，标记一次即可。</p>
     <div class="btns" style="margin-top:10px">
       <a class="btn wide" href="https://starlink.com/?referral=RC-DF-17325236-96795-11" target="_blank" rel="noopener" style="text-decoration:none"><span class="row"><span style="letter-spacing:.14em;font-weight:700">STARLINK</span> 星链官方购买优惠链接</span></a>
     </div>
@@ -9338,39 +9438,128 @@ document.getElementById('parkProtectToggleBtn').addEventListener('click',async()
   if(!ok)box.checked=prev;
 });
 
-// 星链
+// 星链面板 v569：实景图+状态徽章+三行状态。数据来自 GET /api/pi 的
+// pi.network {kind,ssid,gateway,dish_reachable,signal_dbm,hint} 与
+// pi.online_at / online。只显示真实上报，不编造连接方式。
+let slLastPi=null;      // 最近一次成功读取的 /api/pi 返回
+let slPiTried=false;    // 试过读取（成功/失败/未连接）后才显示离线态
+let slLabelledSsid=null;// 刚标记过的 ssid，刷新回来前先藏标记按钮
+const SL_ICON_PHONE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><line x1="10.5" y1="18.5" x2="13.5" y2="18.5"/></svg>';
+const SL_ICON_HOME='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 4l8 7.5"/><path d="M6.5 9.8V20h11V9.8"/><path d="M10 20v-5h4v5"/></svg>';
+function slAgo(ts){
+  const t=Date.parse(ts);if(!isFinite(t))return '--';
+  const sec=Math.max(0,(Date.now()-t)/1000);
+  if(sec<120)return '刚刚';
+  if(sec<3600)return Math.floor(sec/60)+' 分钟前';
+  if(sec<86400)return Math.floor(sec/3600)+' 小时前';
+  const d=new Date(t),now=new Date();
+  const hm=d.toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit',hour12:false});
+  const sameDay=d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth()&&d.getDate()===now.getDate();
+  return sameDay?hm:(d.getMonth()+1)+'/'+d.getDate()+' '+hm;
+}
+function renderStarlinkPanel(){
+  const scene=document.getElementById('slScene');if(!scene||!slPiTried)return;
+  const badge=document.getElementById('slBadge');
+  const cap=document.getElementById('starlinkState');
+  const icon=document.getElementById('slStateIcon');
+  const conn=document.getElementById('slConnVal');
+  const box=document.getElementById('piStarlinkStatus');
+  const rep=document.getElementById('slReportVal');
+  const labelBox=document.getElementById('slLabelBox');
+  const reboot=document.querySelector('[data-starlink-cmd="reboot"]');
+  const pi=slLastPi&&slLastPi.pi;
+  const online=!!(slLastPi&&slLastPi.online&&pi);
+  const net=(pi&&pi.network)||{};
+  const kind=online?(net.kind||'none'):'offline';
+  const ssid=String(net.ssid||'').trim();
+  const isSsid=(kind==='other'||kind==='none')&&!!ssid;
+  scene.dataset.state=kind;
+  let badgeText,connText,connCls='';
+  if(kind==='starlink'){badgeText='星链已连接';connText='星链';connCls='sl-green';}
+  else if(kind==='hotspot'){badgeText='手机热点已连接';connText='手机热点';connCls='sl-amber';}
+  else if(kind==='home'){badgeText='家里 WiFi 已连接';connText='家里 WiFi';connCls='sl-blue';}
+  else if(kind==='offline'){badgeText='盒子离线，星链状态未知';connText='未知';connCls='sl-dim';}
+  else{badgeText=ssid||'未连接 WiFi';connText=ssid||'未连接 WiFi';}
+  badge.className='sl-badge sl-badge-'+kind;
+  badge.innerHTML='<span class="sl-dot"></span><span'+(isSsid?' data-no-i18n="1"':'')+'></span>';
+  badge.lastChild.textContent=badgeText;
+  conn.className='sl-row-val '+connCls;
+  conn.innerHTML='';const cs=document.createElement('span');
+  if(isSsid)cs.setAttribute('data-no-i18n','1');
+  cs.textContent=connText;conn.appendChild(cs);
+  box.textContent=online?'在线':'离线';
+  box.className='sl-row-val'+(online?'':' sl-dim');
+  const ago=pi?slAgo(pi.online_at):'--';
+  rep.textContent=ago;
+  cap.textContent=online
+    ?'车载盒子在线 · '+(ago==='刚刚'?'刚刚上报':'最后上报 '+ago)
+    :(pi?'最后上报 '+ago:'盒子离线，星链状态未知');
+  icon.hidden=!(kind==='hotspot'||kind==='home');
+  icon.className='sl-state-icon sl-icon-'+kind;
+  icon.innerHTML=kind==='hotspot'?SL_ICON_PHONE:kind==='home'?SL_ICON_HOME:'';
+  // 未标记网络：只有车主能标记，副驾驶不显示（服务器也会拒）。
+  const canLabel=online&&(kind==='other'||kind==='none')&&!!ssid&&
+    ssid!==slLabelledSsid&&!!window.__myRole&&window.__myRole!=='member';
+  labelBox.hidden=!canLabel;
+  if(canLabel)labelBox.querySelectorAll('[data-sl-label]').forEach(b=>{
+    const rec=net.hint==='hotspot'&&b.dataset.slLabel==='hotspot';
+    b.classList.toggle('sl-label-rec',rec);
+    const tag=b.querySelector('.sl-rec-tag');if(tag)tag.hidden=!rec;
+  });
+  if(reboot){reboot.disabled=!online;reboot.classList.toggle('sl-btn-off',!online);}
+}
+document.querySelectorAll('[data-sl-label]').forEach(b=>b.addEventListener('click',async()=>{
+  const net=(slLastPi&&slLastPi.pi&&slLastPi.pi.network)||{};
+  const ssid=String(net.ssid||'').trim();if(!ssid)return;
+  const btns=[...document.querySelectorAll('[data-sl-label]')];
+  btns.forEach(x=>x.disabled=true);
+  try{
+    const data=await workerApi('/api/pi/network-label',{method:'POST',
+      body:JSON.stringify({ssid:ssid,label:b.dataset.slLabel})});
+    if(!data)return;
+    slLabelledSsid=ssid;
+    showToast('✅ 已标记');
+    await refreshPiSentry();
+  }catch(e){showToast('❌ 标记没成功，请稍后再试');}
+  finally{btns.forEach(x=>x.disabled=false);renderStarlinkPanel();}
+}));
 document.getElementById('starlinkRefreshBtn').addEventListener('click',async()=>{
+  refreshPiSentry();
   try{
     const data=await workerApi('/api/starlink',{method:'GET'});
     if(!data)return;
-    const el=document.getElementById('starlinkState');
-    if(!data.report){el.textContent='还没有数据：车载盒子还没接入上报。';return}
+    const line=document.getElementById('slDishLine');
+    if(!data.report){if(line)line.hidden=true;
+      showToast('还没有数据：车载盒子还没接入上报。');return}
     const r=data.report;
-    el.textContent='状态 '+r.state+
-      ' · 下载 '+(r.down_mbps??'-')+' Mbps · 上传 '+(r.up_mbps??'-')+' Mbps'+
-      ' · 延迟 '+(r.latency_ms??'-')+' ms · 遮挡 '+(r.obstruction_percent??'-')+'%'+
-      ' · 更新于 '+new Date(r.reported_at).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'});
+    if(line){line.hidden=false;
+      line.textContent='状态 '+r.state+
+        ' · 下载 '+(r.down_mbps??'-')+' Mbps · 上传 '+(r.up_mbps??'-')+' Mbps'+
+        ' · 延迟 '+(r.latency_ms??'-')+' ms · 遮挡 '+(r.obstruction_percent??'-')+'%'+
+        ' · 更新于 '+new Date(r.reported_at).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'});}
   }catch(e){showToast('❌ '+e.message)}
 });
 
 // Pi 伴侣：真实哨兵事件（没有 Pi 数据时保留示例标注，不编造）
-const SENTRY_REASONS={sentry_aware_object_detection:'有人/车靠近',sentry_aware_accel:'车辆被碰动',user_interaction_honk:'按喇叭保存',user_interaction_dashcam_panel_save:'手动保存',user_interaction_dashcam_icon_tapped:'手动保存'};
+const SENTRY_REASONS={sentry_aware_object_detection:'有人/车靠近',sentry_aware_accel:'车辆被碰动',user_interaction_honk:'按喇叭保存',user_interaction_dashcam_panel_save:'手动保存',user_interaction_dashcam_icon_tapped:'手动保存',saved_clip:'手动保存'};
 async function refreshPiSentry(){
-  const config=getDataConfigSafe(); if(!config)return;
+  const config=getDataConfigSafe();
+  if(!config){slPiTried=true;renderStarlinkPanel();return;}
   try{
     const [piData,evData]=await Promise.all([
       workerApi('/api/pi',{method:'GET'}),
       workerApi('/api/pi/sentry-events',{method:'GET'}),
     ]);
     if(!piData||!evData)return;
+    slLastPi=piData;slPiTried=true;renderStarlinkPanel();
     const statusEl=document.getElementById('piStatus');
     const labelEl=document.getElementById('piSentryLabel');
-    const piLine=document.getElementById('piStarlinkStatus');
     if(piData.pi){
       const seen=new Date(piData.pi.online_at).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
       const txt=piData.online?'🟢 车载盒子在线':'⚪ 车载盒子离线（最后上报 '+seen+'）';
       if(statusEl)statusEl.textContent=txt+(piData.pi.sentry_events_count!=null?' · 车上哨兵事件 '+piData.pi.sentry_events_count+' 个':'');
-      if(piLine)piLine.textContent='车载盒子：'+(piData.online?'在线':'离线，最后上报 '+seen);
+    }else if(statusEl){
+      statusEl.textContent='车载盒子未接入：装好 TeHappy 车载盒子后，这里显示真实哨兵事件。';
     }
     const events=evData.events||[];
     if(events.length){
@@ -9383,10 +9572,12 @@ async function refreshPiSentry(){
         const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
         const reason=esc(SENTRY_REASONS[e.reason]||e.reason||'哨兵事件');
         const place=esc([e.city,e.street].filter(Boolean).join(' '));
-        return '<li><span>哨兵事件 · '+reason+(place?' · '+place:'')+'</span><span class="when">'+when+'</span></li>';
+        const head=e.reason==='saved_clip'?'保存片段':'哨兵事件';
+        return '<li><span>'+head+' · '+reason+(place?' · '+place:'')+'</span><span class="when">'+when+'</span></li>';
       }).join('');
     }
-  }catch(e){/* 没网或 Pi 未接入时保留示例标注，不打扰 */}
+  }catch(e){/* 没网或 Pi 未接入时保留示例标注，不打扰 */
+    if(!slLastPi){slPiTried=true;renderStarlinkPanel();}}
 }
 refreshPiSentry();
 setInterval(()=>{if(document.visibilityState==='visible')refreshPiSentry()},120000);
@@ -10010,6 +10201,7 @@ function applyCoDriverVisibility(role,permsRaw){
   const perms=isMember?normalizeFamilyPerms(permsRaw):null;
   window.__myRole=role||null;
   window.__coDriverPerms=perms;
+  if(typeof renderStarlinkPanel==='function')renderStarlinkPanel();
   try{
     if(isMember)localStorage.setItem(CO_PERM_CACHE_KEY,
       JSON.stringify({role:role,permissions:perms}));
@@ -16728,6 +16920,7 @@ addEventListener('touchcancel',()=>{pulling=false;y=null;if(!busy)hide();},{pass
   <a href="#insurance" class="btn" style="display:block;text-align:center;text-decoration:none;color:inherit;margin-bottom:8px"><span class="row">车保险</span></a>
   <a href="#roadtrip" class="btn" style="display:block;text-align:center;text-decoration:none;color:inherit;margin-bottom:8px"><span class="row">自驾游</span></a>
   <a href="#findcar" class="btn" style="display:block;text-align:center;text-decoration:none;color:inherit;margin-bottom:8px"><span class="row">寻车</span></a>
+  <a href="#starlinkPanel" class="btn" style="display:block;text-align:center;text-decoration:none;color:inherit;margin-bottom:8px"><span class="row">星链</span></a>
   <a href="#trial-subscription" class="btn" style="display:block;text-align:center;text-decoration:none;color:inherit"><span class="row">试用与订阅</span></a>
 </div>
 <script>
@@ -20139,7 +20332,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
  }
  /* 内部标记+提示条移第二页，首页干净 */
  var badge=document.createElement('div');badge.className='internal-badge';
- badge.textContent='内部版 v568 · 充电上限锁定 · 不影响正式版';
+ badge.textContent='内部版 v569 · 星链面板 · 不影响正式版';
  var sos=document.getElementById('sosBtn');
  var anchor=sos||control.firstChild;
  control.insertBefore(badge,anchor);
