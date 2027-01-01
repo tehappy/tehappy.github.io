@@ -3695,6 +3695,8 @@ DICT['清除停车记录']='Clear parking note';DICT['停车位置照片']='Park
   DICT["后备箱开启中"]="Opening trunk…";DICT_JA["后备箱开启中"]="トランクを開いています…";DICT_KO["后备箱开启中"]="트렁크 여는 중…";DICT_HI["后备箱开启中"]="ट्रंक खुल रहा है…";DICT_FR["后备箱开启中"]="Ouverture du coffre arrière…";
   DICT["车门弹开中"]="Popping door…";DICT_JA["车门弹开中"]="ドアを開いています…";DICT_KO["车门弹开中"]="도어 여는 중…";DICT_HI["车门弹开中"]="दरवाज़ा खुल रहा है…";DICT_FR["车门弹开中"]="Ouverture de la porte…";
   DICT["充电口开启中"]="Opening charge port…";DICT_JA["充电口开启中"]="充電ポートを開いています…";DICT_KO["充电口开启中"]="충전 포트 여는 중…";DICT_HI["充电口开启中"]="चार्ज पोर्ट खुल रहा है…";DICT_FR["充电口开启中"]="Ouverture du port de recharge…";
+  DICT["充电完成 · 已插枪"]="Charge complete · Plugged in";DICT_JA["充电完成 · 已插枪"]="充電完了 · 接続済み";DICT_KO["充电完成 · 已插枪"]="충전 완료 · 연결됨";DICT_HI["充电完成 · 已插枪"]="चार्ज पूरा · प्लग लगा है";DICT_FR["充电完成 · 已插枪"]="Recharge terminée · Branché";
+  DICT["超级充电中"]="Supercharging";DICT_JA["超级充电中"]="スーパーチャージ中";DICT_KO["超级充电中"]="슈퍼차징 중";DICT_HI["超级充电中"]="सुपरचार्ज हो रहा है";DICT_FR["超级充电中"]="Supercharge en cours";
   DICT["充电口关闭中"]="Closing charge port…";DICT_JA["充电口关闭中"]="充電ポートを閉じています…";DICT_KO["充电口关闭中"]="충전 포트 닫는 중…";DICT_HI["充电口关闭中"]="चार्ज पोर्ट बंद हो रहा है…";DICT_FR["充电口关闭中"]="Fermeture du port de recharge…";
   DICT["锁车中"]="Locking…";DICT_JA["锁车中"]="ロック中…";DICT_KO["锁车中"]="잠그는 중…";DICT_HI["锁车中"]="लॉक हो रहा है…";DICT_FR["锁车中"]="Verrouillage…";
   DICT["空调开启中"]="Turning climate on…";DICT_JA["空调开启中"]="エアコンをオンにしています…";DICT_KO["空调开启中"]="공조 켜는 중…";DICT_HI["空调开启中"]="क्लाइमेट चालू हो रहा है…";DICT_FR["空调开启中"]="Activation de la climatisation…";
@@ -6188,7 +6190,7 @@ body.internal[data-light-theme="aurora"] .charge-3d[data-plugged="0"] .charge-3d
 .charge-3d-pct{font-size:46px;font-weight:220;line-height:1;font-variant-numeric:tabular-nums}
 .charge-3d-pct small{font-size:22px;color:#dbeafe}
 .charge-3d-state{text-align:right;font-size:13px;color:#dbeafe;line-height:1.45}
-.charge-3d-state b{display:block;font-size:15px;color:#fff}
+.charge-3d-state b{display:block;font-size:15px;color:#fff;white-space:nowrap} /* v561 状态不换行孤字 */
 body.internal #chargeBigCard .charge-top{display:none}
 @media(max-width:375px){
  .internal-stage{height:202px;margin-left:-18px;margin-right:-18px}
@@ -7372,7 +7374,7 @@ body.internal .hero.protect-paused .ov-tap *{animation-play-state:paused!importa
     <p class="charge-avp" id="chargeAvp" style="display:none"></p>
     <p class="charge-eta-line" id="chargeEtaLine" style="display:none"></p>
     <p class="charge-eta-check" id="chargeEtaCheck" style="display:none"></p>
-    <div class="charge-limit-row"><span>充电限制：<b id="chargeLimitVal">--</b></span><span class="sep">·</span><span id="chargeLimitState">等真实数据</span></div>
+    <div class="charge-limit-row"><span>充电上限 <b id="chargeLimitVal">--</b></span></div> <!-- v561 状态只在图上说一次 -->
     <div class="charge-slider-wrap">
       <input type="range" class="charge-slider" id="chargeLimitSlider" min="0" max="100" step="1" value="80" disabled aria-label="拖动设置充电上限">
       <div class="charge-ticks"><span class="tick-0">0%</span><span class="tick-50">50%</span><span class="tick-80">80%</span><span class="tick-100">100%</span></div>
@@ -13196,8 +13198,11 @@ function renderChargeCard(data){
   const show=(id,on)=>{const el=document.getElementById(id);if(el)el.style.display=on?'':'none';};
   const isCharging=charging.state==='Charging';
   const plugged=charging.state&&charging.state!=='Disconnected';
-  set('chargeBigState','当前状态：'+(charging.state_label||'未知')+
-    (charging.fast_charger_present===true?' · 超级充电':charging.fast_charger_present===false&&plugged?' · 交流充电':''));
+  /* v561 去重：状态只说一次、短句不换行。完成=充电完成·已插枪，
+     充电中只说充电中/超级充电中，不再 当前状态：…·交流充电 长串。 */
+  set('chargeBigState',charging.state==='Complete'?'充电完成 · 已插枪'
+    :isCharging?(charging.fast_charger_present===true?'超级充电中':'充电中')
+    :(charging.state_label||'未知'));
   /* v499 休眠/缓存时充电页明确标最后一次数据时间，不冒充实时
      （Sam 截图：充电页 73% 像实时，Tesla app 已 66% 睡眠中）。 */
   const staleNote=document.getElementById('chargeStaleNote');
@@ -13322,7 +13327,7 @@ function renderChargeCard(data){
       }
     }
   }
-  else if(charging.state==='Complete')etaLine='已充到上限';
+  /* v561 完成状态图上已说，不再重复 已充到上限 一行 */
   set('chargeEtaLine',etaLine);show('chargeEtaLine',!!etaLine);
   if(!etaCheckShown){set('chargeEtaCheck','');show('chargeEtaCheck',false);}
   // 充电限制 + 滑杆（圆点=上限，绿色填充=当前电量；拖动中不被刷新覆盖）
@@ -13341,12 +13346,30 @@ function renderChargeCard(data){
   // 实时行：kW · 速率 · 本次 +kWh · 费用
   const rate=chargeRateKmh(data);
   set('chargeRate',rate?(TU.dist==='mi'?Math.round(rate.kmh*0.621371)+' mi/hr'
-    :Math.round(rate.kmh)+' km/hr')+(rate.estimated?'（推算）':''):'--');
-  set('chargeAdded',charging.energy_added_kwh!=null?'+'+charging.energy_added_kwh+' kWh':'--');
-  set('chargeRangeAdded',charging.range_added_km!=null?'+'+TU.fmtDist(charging.range_added_km):'--');
+    :Math.round(rate.kmh)+' km/hr')+(rate.estimated?'（推算）':''):'');
+  set('chargeAdded',charging.energy_added_kwh!=null?'+'+charging.energy_added_kwh+' kWh':'');
+  /* v561 +km 审计：datalog 没记 range_added，合并时旧值残留
+     （Sam：+26.2kWh 却 +61km，2.3km/kWh 不可能）。与 kWh 明显
+     对不上（<3.5 或 >9 km/kWh）就不显示，不编造；Worker 已补记。 */
+  const addedKwh=charging.energy_added_kwh!=null?Number(charging.energy_added_kwh):null;
+  const addedKm=charging.range_added_km!=null?Number(charging.range_added_km):null;
+  const addedKmOk=addedKm!=null&&isFinite(addedKm)&&addedKm>0&&
+    !(addedKwh!=null&&isFinite(addedKwh)&&addedKwh>1&&(addedKm/addedKwh<3.5||addedKm/addedKwh>9));
+  set('chargeRangeAdded',addedKmOk?'+'+TU.fmtDist(addedKm):'');
   renderChargePriceNotes();
   const cost=chargeCostInfo(data);
-  set('chargeCost',cost.text);
+  set('chargeCost',cost.text==='费用 —'?'':cost.text);
+  /* v561 实时行只留有值的项，-- 占位和多余分隔点一起藏 */
+  (function(){const line=document.getElementById('chargeLiveLine');if(!line)return;
+    const parts=['chargeRate','chargeAdded','chargeRangeAdded','chargeCost']
+      .map(id=>document.getElementById(id));
+    let seen=false;
+    parts.forEach((el,i)=>{if(!el)return;const on=!!el.textContent.trim();
+      el.style.display=on?'':'none';
+      const dot=el.previousElementSibling;
+      if(dot&&dot.classList.contains('dot'))dot.style.display=(on&&seen)?'':'none';
+      if(on)seen=true;});
+    line.style.display=seen?'':'none';})();
   set('chargeCostBasis',cost.basis);show('chargeCostBasis',!!cost.basis);
   // 公开价网络（BC Hydro 等）：查站点运营商后按实际价补费用，查不到不编造
   const token=++chargeCostToken;
@@ -13361,6 +13384,8 @@ function renderChargeCard(data){
         {home:(typeof automationHome!=='undefined')?automationHome:null,bills:[],station});
       if(pr.cost!=null&&!/petro/i.test(pr.type)){
         set('chargeCost',TU.fmtMoney(pr.cost,pr.currency));
+        const ccEl=document.getElementById('chargeCost');if(ccEl)ccEl.style.display='';
+        const llEl=document.getElementById('chargeLiveLine');if(llEl)llEl.style.display='';
         set('chargeCostBasis','本次费用按实际公开价计算：'+pr.basis);
       }else{
         set('chargeCostBasis',/petro/i.test(pr.type)?pr.basis
@@ -13380,7 +13405,9 @@ function renderChargeCard(data){
     if(isCharging){btn.disabled=false;btn.dataset.chargeAction='charge-stop';
       set('chargeToggleLabel','停止充电');}
     else if(charging.state==='Complete'){btn.disabled=true;btn.dataset.chargeAction='';
-      set('chargeToggleLabel','已充到上限');}
+      set('chargeToggleLabel','已充到上限');} /* v561 完成时整钮藏起，状态图上已说 */
+    const tgWrap=btn.closest('.charge-toggle');
+    if(tgWrap)tgWrap.style.display=charging.state==='Complete'?'none':'';
     else if(plugged){btn.disabled=false;btn.dataset.chargeAction='charge-start';
       set('chargeToggleLabel','开始充电');}
     else{btn.disabled=true;btn.dataset.chargeAction='';
@@ -20017,7 +20044,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
  }
  /* 内部标记+提示条移第二页，首页干净 */
  var badge=document.createElement('div');badge.className='internal-badge';
- badge.textContent='内部版 v560 · 充电条与预计时间修正 · 不影响正式版';
+ badge.textContent='内部版 v561 · 充电页文字去重 · 不影响正式版';
  var sos=document.getElementById('sosBtn');
  var anchor=sos||control.firstChild;
  control.insertBefore(badge,anchor);
@@ -20771,7 +20798,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
     var limMatch=lim.match(/(\d+(?:\.\d+)?)\s*%/);
     var pctVal=pctMatch?Math.max(0,Math.min(100,parseFloat(pctMatch[1]))):null;
     var limVal=limMatch?Math.max(0,Math.min(100,parseFloat(limMatch[1]))):null;
-    var stateTxt=txt('chargeBigState').replace(/^当前状态：/,'');
+    var stateTxt=txt('chargeBigState').replace(/^(?:当前状态|當前狀態)：/,''); /* v561 繁体前缀也剥 */
     var pluggedNow=chargingNow||/已插枪|充电完成|已充满|停止充电|准备充电|等待充电|交流充电|超级充电/.test(normState(stateTxt)+' '+ntxt('quickChargeState'));
     if(/未插枪|未充电|未连接电源/.test(ntxt('quickChargeState'))&&!chargingNow)pluggedNow=false;
     charge3d.setAttribute('data-plugged',pluggedNow?'1':'0');
