@@ -12499,6 +12499,33 @@ const COMFORT_RETURN={
 };
 COMFORT_RETURN['rain-mode']=COMFORT_RETURN['开暴雨模式'];
 COMFORT_RETURN['snow-mode']=COMFORT_RETURN['开雪天模式'];
+/* v565 唤醒真流程（Sam 2027-01-01：点唤醒车没醒、充电口也打不开）：
+   旧 Worker wake_up 失败被吞、永远报成功，前端只在 2 秒后刷新一次，
+   车还没醒就没下文。修：只发一次 wake，按钮显示唤醒中并锁住防连点，
+   有界回读 3/7/12/19 秒确认真醒了才报已唤醒；没醒如实说，不叠发。 */
+let thWakeInFlight=false;
+async function thWakeOnce(){
+  if(thWakeInFlight)return false;
+  thWakeInFlight=true;
+  const st=document.getElementById('quickWakeState');
+  if(st)st.textContent='唤醒中…';
+  showToast('正在唤醒车辆…');
+  try{
+    const res=await sendCommand('wake',{},false);
+    if(!res||!res.ok){showToast('❌ '+((res&&res.message)||'唤醒没成功'));return false;}
+    for(const ms of [3000,4000,5000,7000]){
+      await new Promise(r=>setTimeout(r,ms));
+      await fetchLiveStatus(false);
+      if(!window.__statusStale){showToast('✅ 车辆已唤醒');return true;}
+    }
+    showToast('车辆还没醒，唤醒已发出。等一会再刷新，不要连点。');
+    return false;
+  }catch(e){showToast('❌ '+(e.message||'唤醒没成功'));return false;}
+  finally{
+    thWakeInFlight=false;
+    if(window.__statusStale&&st)st.textContent='睡眠中';
+  }
+}
 document.querySelectorAll('[data-cmd]').forEach(b=>{
   let pressTimer=null,longPressed=false;
   const startPress=()=>{longPressed=false;clearTimeout(pressTimer);
@@ -12516,6 +12543,12 @@ document.querySelectorAll('[data-cmd]').forEach(b=>{
   if(!actionSpec){showToast('这个按钮还没有可执行功能');return;}
   if(!getDataConfigSafe()){needAccessCode();return;}
   let spec=actionSpec;
+  if(spec==='wake'){
+    if(b.disabled)return;
+    b.disabled=true;
+    try{await thWakeOnce();}finally{b.disabled=false;}
+    return;
+  }
   if(spec==='climate-toggle'){
     // v327 首页预热是开关：按真实空调状态决定开/关，红色时点按必须关，不能再发 climate-on。
     let on=(window.__lastStatus&&window.__lastStatus.climate)?(window.__lastStatus.climate.is_climate_on??window.__lastStatus.climate.is_on):null;
@@ -12548,8 +12581,24 @@ document.querySelectorAll('[data-cmd]').forEach(b=>{
       if(dr.front_left){showToast('左前车门已开着，不用再弹');return;}
       closureExpect={id:'dockDoorBtn',want:true};
     }else{
-      const port=(ls.charging||{}).port_door_open;
-      if(!known(port)){showToast('充电口状态待确认，先唤醒/刷新确认后再点，不盲发');return;}
+      let port=(ls.charging||{}).port_door_open;
+      if(!known(port)){
+        /* v565 睡眠中点充电口：先唤醒一次并确认真醒，再读真实状态，
+           醒不来就不发充电口命令，不盲发、不叠发。 */
+        showToast('车在睡眠，先唤醒再开充电口…');
+        const woke=await thWakeOnce();
+        if(!woke){showToast('车辆还没醒，充电口没有发命令。醒了再点一次。');return;}
+        const ls2=window.__lastStatus||{};
+        port=(ls2.charging||{}).port_door_open;
+        if(window.__statusStale||typeof port!=='boolean'){
+          showToast('充电口状态待确认，先刷新确认后再点，不盲发');return;}
+        ls.charging=ls2.charging;
+      }
+      const chgState=(ls.charging||{}).state;
+      if(port&&chgState&&chgState!=='Disconnected'){
+        showToast('已插枪，充电口已开着，不用再打开');return;}
+      if(port&&spec==='charge-port-open'&&b.id!=='dockChargeBtn'){
+        showToast('充电口已开着');return;}
       spec=port?'charge-port-close':'charge-port-open';
       text=(port?'关闭充电口':'打开充电口')+'（敏感操作，请先确认）';
       closureExpect={id:'dockChargeBtn',want:!port};
@@ -20074,7 +20123,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
  }
  /* 内部标记+提示条移第二页，首页干净 */
  var badge=document.createElement('div');badge.className='internal-badge';
- badge.textContent='内部版 v564 · 顶部收紧 · 不影响正式版';
+ badge.textContent='内部版 v565 · 唤醒修复 · 不影响正式版';
  var sos=document.getElementById('sosBtn');
  var anchor=sos||control.firstChild;
  control.insertBefore(badge,anchor);
