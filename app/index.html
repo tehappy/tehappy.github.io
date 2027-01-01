@@ -6184,15 +6184,11 @@ body.internal .internal-brand .avatar{border-color:var(--glow-soft);background:v
 .charge-3d[data-plugged="0"] .charge-3d-img{filter:brightness(.72) saturate(.82)}
 body.internal[data-light-theme="sunset"] .charge-3d[data-plugged="0"] .charge-3d-img{filter:hue-rotate(155deg) saturate(1.05) brightness(.74)}
 body.internal[data-light-theme="aurora"] .charge-3d[data-plugged="0"] .charge-3d-img{filter:hue-rotate(55deg) saturate(1.02) brightness(.74)}
-.charge-3d-meta{position:absolute;z-index:3;left:16px;right:16px;bottom:13px;display:flex;align-items:flex-end;justify-content:space-between;gap:14px;text-shadow:0 2px 14px #000}
+.charge-3d-meta{position:absolute;z-index:3;left:16px;right:16px;bottom:16px;display:flex;align-items:flex-end;justify-content:space-between;gap:14px;text-shadow:0 2px 14px #000}
 .charge-3d-pct{font-size:46px;font-weight:220;line-height:1;font-variant-numeric:tabular-nums}
 .charge-3d-pct small{font-size:22px;color:#dbeafe}
 .charge-3d-state{text-align:right;font-size:13px;color:#dbeafe;line-height:1.45}
 .charge-3d-state b{display:block;font-size:15px;color:#fff}
-.charge-3d-bar{position:absolute;z-index:3;left:16px;right:16px;bottom:6px;height:5px;border-radius:999px;background:rgba(255,255,255,.18);overflow:visible}
-.charge-3d-fill{height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#16c95c,#5cff8f);box-shadow:0 0 12px rgba(46,230,107,.75)}
-.charge-3d-limit{position:absolute;top:-4px;width:2px;height:13px;border-radius:2px;background:#fff;box-shadow:0 0 8px rgba(255,255,255,.85)}
-.charge-3d-limit:after{display:none}
 body.internal #chargeBigCard .charge-top{display:none}
 @media(max-width:375px){
  .internal-stage{height:202px;margin-left:-18px;margin-right:-18px}
@@ -13155,8 +13151,12 @@ function chargeRateKmh(data){
     :(charging.time_to_full_hours?Number(charging.time_to_full_hours)*60:null);
   const fullKm=(lvl>0&&battery.range_km!=null)?Number(battery.range_km)/lvl*100:null;
   // 由车回传的到上限时间+续航推算速率，标注推算
-  if(fullKm&&isFinite(lim)&&lim>lvl&&mins>0)
-    return {kmh:(lim-lvl)/100*fullKm/(mins/60),estimated:true};
+  if(fullKm&&isFinite(lim)&&lim>lvl&&mins>0){
+    const derived=(lim-lvl)/100*fullKm/(mins/60);
+    const kw0=Number(charging.power_kw);
+    /* v560 车回传剩余时间若与功率明显对不上（旧记录合并残留），不用它推速率 */
+    if(!(isFinite(kw0)&&kw0>0&&derived<kw0*2))return {kmh:derived,estimated:true};
+  }
   const kw=Number(charging.power_kw);
   if(isFinite(kw)&&kw>0)return {kmh:kw*6.9,estimated:true}; // 约145Wh/km 推算
   return null;
@@ -13239,8 +13239,23 @@ function renderChargeCard(data){
   const mins=charging.minutes_to_full_charge!=null?Number(charging.minutes_to_full_charge)
     :(charging.time_to_full_hours?Number(charging.time_to_full_hours)*60:null);
   let etaLine='',etaCheckShown=false;
-  if(isCharging&&mins!=null&&isFinite(mins)&&mins>=0){
-    etaLine='离充电上限尚余 '+(mins>180?(mins/60).toFixed(1)+' 小时':Math.round(mins)+' 分钟');
+  /* v560 ETA 审计（Sam 2027-01-01：79% 上限80% 显示尚余 5.8 小时）：
+     旧记录的 minutes_to_full_charge 被合并残留/睡着后仍显示。睡着或
+     数据超过 5 分钟不显示剩余时间（横幅已标最后数据时间）；车回传
+     剩余时间与按真实功率推算差太远时不用车值，改用推算并标注。 */
+  const etaUpdMs=data.updated_at?Date.parse(data.updated_at):NaN;
+  const etaFresh=!window.__statusStale&&(!isFinite(etaUpdMs)||Date.now()-etaUpdMs<=5*60000);
+  const etaKw=Number(charging.power_kw);
+  const etaFullKm=(lvl!=null&&lvl>0&&battery.range_km!=null)?Number(battery.range_km)/lvl*100:null;
+  const inferMins0=(etaKw>0&&isFinite(etaKw)&&etaFullKm&&isFinite(etaFullKm)&&lim!=null&&isFinite(lim)&&lvl!=null&&lim>lvl)
+    ?(lim-lvl)/100*etaFullKm*0.145/etaKw*60:null;
+  const carEtaBad=mins!=null&&isFinite(mins)&&inferMins0!=null&&isFinite(inferMins0)
+    &&mins>inferMins0*2+60&&mins-inferMins0>60;
+  const etaMins=carEtaBad?inferMins0:mins;
+  if(isCharging&&etaFresh&&etaMins!=null&&isFinite(etaMins)&&etaMins>=0){
+    const mins=etaMins;
+    etaLine='离充电上限尚余 '+(carEtaBad?'约 ':'')+(mins>180?(mins/60).toFixed(1)+' 小时':Math.round(mins)+' 分钟')
+      +(carEtaBad?'（按当前功率推算）':'');
     /* v493 预计充满时钟：只用车刚回传的真实剩余分钟算，打开/刷新即时
        计算（基准=数据回传时刻 updated_at，无则现在）；旧缓存/休眠最后
        一次数据（__statusStale 或回传超过 5 分钟）不显示时钟，不冒充实时，
@@ -13278,7 +13293,7 @@ function renderChargeCard(data){
          数据不新鲜时与时钟一起不显示。 */
       const kw=Number(charging.power_kw);
       const fullKm=(lvl!=null&&lvl>0&&battery.range_km!=null)?Number(battery.range_km)/lvl*100:null;
-      if(kw>0&&isFinite(kw)&&fullKm&&isFinite(fullKm)&&lim!=null&&isFinite(lim)&&lvl!=null&&lim>lvl){
+      if(!carEtaBad&&kw>0&&isFinite(kw)&&fullKm&&isFinite(fullKm)&&lim!=null&&isFinite(lim)&&lvl!=null&&lim>lvl){
         const inferMins=(lim-lvl)/100*fullKm*0.145/kw*60;
         if(isFinite(inferMins)&&inferMins>0){
           const inferAt=new Date(baseMs+inferMins*60000);
@@ -15268,7 +15283,7 @@ function applyLiveStatus(data,stale){ if(stale)data=inferChargeComplete(data);
     chargingNotes.push('本次已充 '+charging.energy_added_kwh+' kWh');
   const etaMin=charging.minutes_to_full_charge!==null&&charging.minutes_to_full_charge!==undefined
     ?charging.minutes_to_full_charge:(charging.time_to_full_hours?charging.time_to_full_hours*60:null);
-  if(etaMin!==null)chargingNotes.push('距上限约 '+(etaMin>180?(etaMin/60).toFixed(1)+' 小时':Math.round(etaMin)+' 分钟'));
+  if(etaMin!==null&&charging.state==='Charging'&&!window.__statusStale)chargingNotes.push('距上限约 '+(etaMin>180?(etaMin/60).toFixed(1)+' 小时':Math.round(etaMin)+' 分钟')); /* v560 睡着旧 ETA 不显示 */
   document.getElementById('cardChargingNote').textContent=
     chargingNotes.join('\n')||'充电状态来自 Tesla 官方';
   setMetric('cardClimate',TU.tempVal(climate.inside_temp_c),'°'+TU.temp);
@@ -19991,8 +20006,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
    charge3d.setAttribute('data-plugged','0');charge3d.setAttribute('data-charging','0');
    charge3d.innerHTML='<img class="charge-3d-img" src="car-3d-neon.webp" alt="Model Y 深灰 3D 充电展示">'    +'<div class="charge-3d-meta"><div class="charge-3d-pct" id="internalCharge3dPct">--<small>%</small></div>'
     +'<div class="charge-3d-state"><b id="internalCharge3dState">等真实数据</b><span id="internalCharge3dLimit">充电上限 --</span></div></div>'
-    +'<div class="charge-3d-bar"><div class="charge-3d-fill" id="internalCharge3dFill"></div>'
-    +'<div class="charge-3d-limit" id="internalCharge3dLimitMark" data-label=""></div></div>';
+    +''; /* v560 Sam 选去掉图上绿条，只留下面可调滑杆 */
    var chargeTop=chargeCard.querySelector('.charge-top');
    if(chargeTop)chargeCard.insertBefore(charge3d,chargeTop);else chargeCard.appendChild(charge3d);
    /* v553 充电页车图同步实景：克隆首页场景图(不重复内嵌图片，无流动覆盖层)，
@@ -20003,7 +20017,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
  }
  /* 内部标记+提示条移第二页，首页干净 */
  var badge=document.createElement('div');badge.className='internal-badge';
- badge.textContent='内部版 v559 · 睡眠充电完成修正 · 不影响正式版';
+ badge.textContent='内部版 v560 · 充电条与预计时间修正 · 不影响正式版';
  var sos=document.getElementById('sosBtn');
  var anchor=sos||control.firstChild;
  control.insertBefore(badge,anchor);
@@ -20770,11 +20784,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
     document.getElementById('internalCharge3dPct').innerHTML=(pctVal==null?'--':Math.round(pctVal))+'<small>%</small>';
     document.getElementById('internalCharge3dState').textContent=stateTxt||'等真实数据';
     document.getElementById('internalCharge3dLimit').textContent='充电上限 '+(limVal==null?'--':Math.round(limVal)+'%');
-    document.getElementById('internalCharge3dFill').style.width=(pctVal==null?0:pctVal)+'%';
-    var mark=document.getElementById('internalCharge3dLimitMark');
-    mark.style.left=(limVal==null?100:limVal)+'%';
-    mark.setAttribute('data-label',limVal==null?'':'上限 '+Math.round(limVal)+'%');
-    mark.style.display=limVal==null?'none':'';
+    /* v560 图上绿条已去掉，电量/上限只看下面可调滑杆 */
   }
   /* v506 最后数据时间口径：睡着时用提示条里的最后一次数据时间（如 15:49），
      不用服务器检查时间（如 18:38，dataUpdatedAt 在 asleep 时是检查时刻）。 */
