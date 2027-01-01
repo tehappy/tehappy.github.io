@@ -6599,7 +6599,7 @@ body.internal #chargeBigState{display:none}
  background:linear-gradient(90deg,#16c95c,#5cff8f);flex:none}
 .charge-slider-legend .lg-dot{width:11px;height:11px;border-radius:50%;background:#fff;
  box-shadow:0 1px 5px rgba(0,0,0,.45);margin-left:12px;flex:none}
-/* v557 线缆柔光流动（Sam 2026-12-31 23:34）：场景图+柔光同放 780x446
+/* v558 线缆柔光细化（Sam 2027-01-01：更细更柔更顺滑流入充电口）；v557 线缆柔光流动（Sam 2026-12-31 23:34）：场景图+柔光同放 780x446
    比例锁定容器，容器居中裁切，图与 SVG 坐标映射完全一致，任何宽度
    不再偏线。柔光=宽模糊光晕+细亮芯一段沿线缆曲线流动，无圆点/虚线。 */
 .charge-scene-wrap{position:absolute;left:0;top:50%;width:100%;aspect-ratio:780/446;
@@ -6630,12 +6630,12 @@ body.internal .hero[data-charge-scene="super"] .cf-g-super,
 .charge-3d[data-charge-scene="home"] .cf-g-home,
 .charge-3d[data-charge-scene="super"] .cf-g-super{opacity:1}
 .cf-glow path{fill:none;stroke-linecap:round;
- stroke-dasharray:24 76;animation:thCfFlow 3.4s linear infinite}
-.cf-glow .cf-halo{stroke:rgba(46,230,107,.38);stroke-width:15;filter:blur(6px)}
-.cf-glow .cf-core{stroke:rgba(160,255,190,.9);stroke-width:4.5;filter:blur(1.2px)}
+ stroke-dasharray:36 64;animation:thCfFlow 4.6s linear infinite}
+.cf-glow .cf-halo{stroke:rgba(46,230,107,.20);stroke-width:10;filter:blur(10px)}
+.cf-glow .cf-core{stroke:rgba(170,255,200,.55);stroke-width:2.2;filter:blur(2.2px)}
 body.internal .hero[data-charge-scene="super"] .cf-glow path,
-.charge-3d[data-charge-scene="super"] .cf-glow path{animation-duration:1.8s}
-@keyframes thCfFlow{from{stroke-dashoffset:24}to{stroke-dashoffset:-76}}
+.charge-3d[data-charge-scene="super"] .cf-glow path{animation-duration:2.6s}
+@keyframes thCfFlow{from{stroke-dashoffset:36}to{stroke-dashoffset:-64}}
 body.th-hidden .cf-glow path,body.internal .hero.protect-paused .cf-glow path{animation-play-state:paused!important}
 @media (prefers-reduced-motion:reduce){.charge-scene-wrap>svg.cf-glow{display:none}}
 
@@ -19787,7 +19787,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
 })();
 </script>
 <script id="internal-ui-v507-js">
-/* 内部版 v557：线缆柔光流动（比例锁定容器对齐）；v556：充电场景去全部流动覆盖层（只留实景图，Sam 2026-12-31 23:22）；v555：充电页修正（去重复状态/去能量圆点改线缆柔光/文字间距/滑杆图例，Sam 2026-12-31）；v554：家充墙盒提亮（银色墙盒+绿色灯更明显，Sam 2026-12-31）；v553：充电实景修正（小能量点贴线缆+舞台四边羽化+充电页同步实景）；v552：充电实景舞台（超充桩/家充墙盒自动切换+线缆能量流，主题不动）；v551：后备箱真实状态（开着发专用关、执行中待确认、多次回读）；v550：首页点击反馈动画（车灯闪/盖门动态/蓝光圈，两套车图几何校准，确认后播，失败停，真实回读）；v549：光影极光状态动画对齐加强+极光流动；v548：光影极光为新增第4主题选项，原三主题不变；v547：原图光影保留紫色极光主题；v546：Sam 原图光影首页车台（个人专用）；v545：轨道闪电标志+HAPPY红字（Sam 选定，只改页眉显示）；v544：高级控制图标（玻璃渐变圆底+金属极光线条，17图标映射，只改显示）；v543：红色严重胎压提醒（<推荐-8psi 请检查胎压，7语言）；v542：操作栏打开状态琥珀边框光晕（Sam 确认原版样子，只改 CSS）；v541：首页 C7 操作栏（前备箱/后备箱/充电口开-关/车门，敏感逐次确认，真实状态点，副驾驶权限隐藏）；v540：全状态动画（加热/制冷/充电/锁车/唤醒/睡眠/开盖/除雾/低电量/更新，警告短文字 7 语言）；v539：哨兵保护动画（地面保护圈+真实摄像头点位+覆盖扇区+开场扫描后慢呼吸，状态联动）；v538：横幅重复叠加修复（繁体译文让简体检查失效）；v537：首页 A 版卡片（哨兵卡换总里程+整行四轮胎压）；v536：状态点亮繁体归一（已鎖車/開/關照常点亮）；v534：副驾驶黑屏修复（字典报错/整页误藏/启动自修复）；v533 预约深链改回主页（v532 网络正常再试 tesla://service 仍落主页，确认不能直达，改回 tesla://）；v528 快捷自适应（可见几个铺满几个，副驾驶 4 个不再空右边）；模式合并出行（舒适并入出行+出行内分车内舒适/旅途停放）；分类版自查修正（分类全摊开不切字+锚点不被分类条遮+保养标题归位）；分类导航（底栏恢复导航 6 页+每页分类条，只看一类不再长滚）；暖光自查修正（低透明羽化按真实玻璃轮廓）；地址联想下拉不透明；哨兵按键状态同步（命令后确认读数）；接入英雄区+寻车雷达+行程卡片；3D 光影+充电 3D 展示；首页=Sam截图版式；真分页（首页滚不到控制页）；只搬 DOM/加显示层，不碰命令与确认逻辑 */
+/* 内部版 v558：线缆柔光细化（更细更柔更顺滑）；v557：线缆柔光流动（比例锁定容器对齐）；v556：充电场景去全部流动覆盖层（只留实景图，Sam 2026-12-31 23:22）；v555：充电页修正（去重复状态/去能量圆点改线缆柔光/文字间距/滑杆图例，Sam 2026-12-31）；v554：家充墙盒提亮（银色墙盒+绿色灯更明显，Sam 2026-12-31）；v553：充电实景修正（小能量点贴线缆+舞台四边羽化+充电页同步实景）；v552：充电实景舞台（超充桩/家充墙盒自动切换+线缆能量流，主题不动）；v551：后备箱真实状态（开着发专用关、执行中待确认、多次回读）；v550：首页点击反馈动画（车灯闪/盖门动态/蓝光圈，两套车图几何校准，确认后播，失败停，真实回读）；v549：光影极光状态动画对齐加强+极光流动；v548：光影极光为新增第4主题选项，原三主题不变；v547：原图光影保留紫色极光主题；v546：Sam 原图光影首页车台（个人专用）；v545：轨道闪电标志+HAPPY红字（Sam 选定，只改页眉显示）；v544：高级控制图标（玻璃渐变圆底+金属极光线条，17图标映射，只改显示）；v543：红色严重胎压提醒（<推荐-8psi 请检查胎压，7语言）；v542：操作栏打开状态琥珀边框光晕（Sam 确认原版样子，只改 CSS）；v541：首页 C7 操作栏（前备箱/后备箱/充电口开-关/车门，敏感逐次确认，真实状态点，副驾驶权限隐藏）；v540：全状态动画（加热/制冷/充电/锁车/唤醒/睡眠/开盖/除雾/低电量/更新，警告短文字 7 语言）；v539：哨兵保护动画（地面保护圈+真实摄像头点位+覆盖扇区+开场扫描后慢呼吸，状态联动）；v538：横幅重复叠加修复（繁体译文让简体检查失效）；v537：首页 A 版卡片（哨兵卡换总里程+整行四轮胎压）；v536：状态点亮繁体归一（已鎖車/開/關照常点亮）；v534：副驾驶黑屏修复（字典报错/整页误藏/启动自修复）；v533 预约深链改回主页（v532 网络正常再试 tesla://service 仍落主页，确认不能直达，改回 tesla://）；v528 快捷自适应（可见几个铺满几个，副驾驶 4 个不再空右边）；模式合并出行（舒适并入出行+出行内分车内舒适/旅途停放）；分类版自查修正（分类全摊开不切字+锚点不被分类条遮+保养标题归位）；分类导航（底栏恢复导航 6 页+每页分类条，只看一类不再长滚）；暖光自查修正（低透明羽化按真实玻璃轮廓）；地址联想下拉不透明；哨兵按键状态同步（命令后确认读数）；接入英雄区+寻车雷达+行程卡片；3D 光影+充电 3D 展示；首页=Sam截图版式；真分页（首页滚不到控制页）；只搬 DOM/加显示层，不碰命令与确认逻辑 */
 (function(){try{
  document.body.classList.add('internal');
  var hero=document.getElementById('home'),control=document.getElementById('control');
@@ -19811,10 +19811,10 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
     sceneWrap.appendChild(sceneSuper);sceneWrap.appendChild(sceneHome);
     var cfGlow=document.createElement('div');
     cfGlow.innerHTML='<svg class="cf-glow" viewBox="0 0 780 446" preserveAspectRatio="none" aria-hidden="true">'
-     +'<g class="cf-g-home"><path class="cf-halo" pathLength="100" d="M698 202 C697 226 695 252 694 276 C693 288 688 294 682 295 C676 296 678 290 682 287 C678 272 675 262 672 256 C669 244 666 234 664 226 C660 214 656 207 652 203 C642 197 630 193 620 190"/>'
-     +'<path class="cf-core" pathLength="100" d="M698 202 C697 226 695 252 694 276 C693 288 688 294 682 295 C676 296 678 290 682 287 C678 272 675 262 672 256 C669 244 666 234 664 226 C660 214 656 207 652 203 C642 197 630 193 620 190"/></g>'
-     +'<g class="cf-g-super"><path class="cf-halo" pathLength="100" d="M682 186 C686 192 688 194 688 197 C692 206 695 213 696 219 C695 230 694 238 694 245 C692 257 691 265 690 272 C688 283 686 290 684 293 C681 296 679 295 680 295 C681 290 682 285 682 281 C679 270 676 260 674 252 C671 240 668 230 666 222 C661 211 657 204 654 199 C643 193 631 190 620 188"/>'
-     +'<path class="cf-core" pathLength="100" d="M682 186 C686 192 688 194 688 197 C692 206 695 213 696 219 C695 230 694 238 694 245 C692 257 691 265 690 272 C688 283 686 290 684 293 C681 296 679 295 680 295 C681 290 682 285 682 281 C679 270 676 260 674 252 C671 240 668 230 666 222 C661 211 657 204 654 199 C643 193 631 190 620 188"/></g></svg>';
+     +'<g class="cf-g-home"><path class="cf-halo" pathLength="100" d="M699 248 C698.7 251.3 698.3 261.7 697 268 C695.7 274.3 693.8 281.3 691 286 C688.2 290.7 683.2 295.0 680 296 C676.8 297.0 674.3 296.0 672 292 C669.7 288.0 667.3 279.0 666 272 C664.7 265.0 664.7 257.3 664 250 C663.3 242.7 663.3 234.7 662 228 C660.7 221.3 658.8 215.2 656 210 C653.2 204.8 649.0 200.3 645 197 C641.0 193.7 636.0 191.5 632 190 C628.0 188.5 622.8 188.3 621 188"/>'
+     +'<path class="cf-core" pathLength="100" d="M699 248 C698.7 251.3 698.3 261.7 697 268 C695.7 274.3 693.8 281.3 691 286 C688.2 290.7 683.2 295.0 680 296 C676.8 297.0 674.3 296.0 672 292 C669.7 288.0 667.3 279.0 666 272 C664.7 265.0 664.7 257.3 664 250 C663.3 242.7 663.3 234.7 662 228 C660.7 221.3 658.8 215.2 656 210 C653.2 204.8 649.0 200.3 645 197 C641.0 193.7 636.0 191.5 632 190 C628.0 188.5 622.8 188.3 621 188"/></g>'
+     +'<g class="cf-g-super"><path class="cf-halo" pathLength="100" d="M677 185 C679.3 186.0 687.0 187.7 691 191 C695.0 194.3 698.3 199.3 701 205 C703.7 210.7 705.7 217.8 707 225 C708.3 232.2 709.2 240.5 709 248 C708.8 255.5 708.2 263.5 706 270 C703.8 276.5 699.7 283.0 696 287 C692.3 291.0 687.7 293.5 684 294 C680.3 294.5 677.2 293.7 674 290 C670.8 286.3 667.5 278.7 665 272 C662.5 265.3 660.7 257.3 659 250 C657.3 242.7 656.7 235.0 655 228 C653.3 221.0 652.0 213.5 649 208 C646.0 202.5 641.2 198.3 637 195 C632.8 191.7 627.0 189.3 624 188 C621.0 186.7 619.8 187.2 619 187"/>'
+     +'<path class="cf-core" pathLength="100" d="M677 185 C679.3 186.0 687.0 187.7 691 191 C695.0 194.3 698.3 199.3 701 205 C703.7 210.7 705.7 217.8 707 225 C708.3 232.2 709.2 240.5 709 248 C708.8 255.5 708.2 263.5 706 270 C703.8 276.5 699.7 283.0 696 287 C692.3 291.0 687.7 293.5 684 294 C680.3 294.5 677.2 293.7 674 290 C670.8 286.3 667.5 278.7 665 272 C662.5 265.3 660.7 257.3 659 250 C657.3 242.7 656.7 235.0 655 228 C653.3 221.0 652.0 213.5 649 208 C646.0 202.5 641.2 198.3 637 195 C632.8 191.7 627.0 189.3 624 188 C621.0 186.7 619.8 187.2 619 187"/></g></svg>';
     sceneWrap.appendChild(cfGlow.firstChild);
     stage.appendChild(sceneWrap);
     /* v557 场景图+线缆柔光同容器 780x446 比例锁定，坐标一致不偏线 */
@@ -19976,7 +19976,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
  }
  /* 内部标记+提示条移第二页，首页干净 */
  var badge=document.createElement('div');badge.className='internal-badge';
- badge.textContent='内部版 v557 · 线缆柔光流动 · 不影响正式版';
+ badge.textContent='内部版 v558 · 线缆柔光细化 · 不影响正式版';
  var sos=document.getElementById('sosBtn');
  var anchor=sos||control.firstChild;
  control.insertBefore(badge,anchor);
