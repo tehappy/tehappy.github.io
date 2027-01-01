@@ -5832,7 +5832,7 @@ body.internal #quickLockBtn::before{content:"🔒"}
 body.internal #quickSentryBtn::before{content:"🛡"}
 body.internal #quickChargeBtn::before{content:"⚡"}
 body.internal #quickWakeBtn::before{content:"◷"}
-body.internal #quickSleepBtn::before{content:"☾"}
+body.internal #quickSleepBtn::before{content:"🍃"}
 body.internal .btn.quick .row{order:2;font-weight:500}
 body.internal .btn.quick .quick-state{order:3;font-size:10px;color:#7c7c85;margin-top:1px;white-space:nowrap}
 body.internal .btn.quick.on::before,body.internal .btn.quick.active::before{border-color:rgba(48,209,88,.55);background:rgba(48,209,88,.12)}
@@ -6526,7 +6526,13 @@ body.internal .hero[data-open-parts~="door"] .ov-open .part-door{display:block}
 @keyframes thLockBadge{0%{transform:scale(.7);opacity:0}22%{transform:scale(1.08);opacity:1}45%{transform:scale(1)}80%{opacity:1}100%{opacity:0}}
 .ov-awake .th-awake{animation:thBreathe 4.8s ease-in-out infinite}
 .ov-sleepsave .th-sleepsave{animation:thBreathe 5.6s ease-in-out infinite}
-.ov-sleep .th-zzz{opacity:0;animation:thZzz 4.2s ease-in-out infinite}
+.ov-sleep .th-zzz{opacity:0;animation:thZzz 4.2s ease-in-out infinite;paint-order:stroke;stroke:rgba(5,12,22,.65);stroke-width:3px;stroke-linejoin:round}
+.th-night-moon{display:none}
+body.internal.th-night .th-night-moon{display:block}
+.th-night-star{display:none}
+body.internal.th-night .th-night-star{display:block}
+body.internal.th-night .hero[data-anim~="asleep"] .car-main{filter:brightness(.64) saturate(.84)}
+body.internal.th-night .ov-sleep .th-zzz{fill:#b9d2ee}
 .ov-sleep .th-zzz.z2{animation-delay:1.4s}.ov-sleep .th-zzz.z3{animation-delay:2.8s}
 @keyframes thZzz{0%{transform:translateY(5px);opacity:0}40%{opacity:.95}100%{transform:translateY(-9px);opacity:0}}
 /* 低电量条脉冲（只动 opacity，不改宽度/数值） */
@@ -6987,7 +6993,7 @@ body.internal .hero.protect-paused .ov-tap *{animation-play-state:paused!importa
 <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
 <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M6 3h12v18l-2-1.5L14 21l-2-1.5L10 21l-2-1.5L6 21V3z"/><path d="M9 8h6M9 12h6"/></symbol>
 <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15L6 16zM10 21a2 2 0 0 0 4 0"/></symbol>
-<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14A8 8 0 1 1 10 4a6.5 6.5 0 0 0 10 10z"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14A8 8 0 1 1 10 4a6.5 6.5 0 0 0 10 10z"/></symbol> <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5 19C5 11 10 5.5 20 4c-.6 10-5.6 15-13.5 15"/><path d="M5 19c2.5-5 6-8.5 10.5-10.5"/></symbol>
 <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.5S4 15.5 4 9.8A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 8 2.8c0 5.7-8 10.7-8 10.7z"/></symbol>
 <symbol id="i-tire" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="3.4"/><path d="M12 3.4v3M12 17.6v3M3.4 12h3M17.6 12h3M6 6l2.1 2.1M15.9 15.9L18 18M18 6l-2.1 2.1M8.1 15.9L6 18"/></symbol>
 <symbol id="i-seat" viewBox="0 0 24 24"><rect x="4.5" y="2.5" width="5" height="3.6" rx="1.6"/><path d="M7 6.4v6.1a2.5 2.5 0 0 0 2.5 2.5H17"/><path d="M17 15v2.6"/><path d="M8.2 15.2 6.8 20.5M15.8 17.6v2.9"/><path d="M12 12.2c-.9-1 .9-1.6 0-2.8M15.4 12.2c-.9-1 .9-1.6 0-2.8"/></symbol>
@@ -7836,11 +7842,11 @@ body.internal .hero.protect-paused .ov-tap *{animation-play-state:paused!importa
 
 
   <div class="panel mode-card" id="sleepmode">
-    <div class="panel-head"><span class="icon-tile big tone-blue"><svg class="ic"><use href="#i-moon"/></svg></span><h3>休眠省电模式</h3></div>
+    <div class="panel-head"><span class="icon-tile big tone-blue"><svg class="ic"><use href="#i-leaf"/></svg></span><h3>休眠省电模式</h3></div>
     <p class="state" id="sleepState">只能在家用：在家停车场拿东西、整理内饰后按一下，车更快睡着省电</p>
     <div class="chips"><span class="chip">关空调</span><span class="chip">关哨兵</span><span class="chip">低功耗</span><span class="chip">关窗锁车</span></div>
     <div class="btns">
-      <button class="btn wide" data-cmd="开休眠省电模式" data-action='sleep-mode'><span class="row"><svg class="ic"><use href="#i-moon"/></svg>开休眠省电</span></button>
+      <button class="btn wide" data-cmd="开休眠省电模式" data-action='sleep-mode'><span class="row"><svg class="ic"><use href="#i-leaf"/></svg>开休眠省电</span></button>
     </div>
     <p class="hint">公共区域不能开休眠，要留着哨兵；在外面按会被拦下。下次上车开车自动唤醒退出休眠，哨兵照常按规则开关。</p>
   </div>
@@ -19969,13 +19975,14 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
    var ov=document.createElement('div');
    ov.innerHTML=
     '<svg class="internal-ov ov-sleep" viewBox="0 0 390 214" preserveAspectRatio="none" aria-hidden="true">'
-    +'<path d="M344 26a12 12 0 1 0 9 20 15 15 0 0 1-9-20z" fill="rgba(190,215,240,.9)"/>'
+    +'<path class="th-night-moon" d="M344 26a12 12 0 1 0 9 20 15 15 0 0 1-9-20z" fill="rgba(190,215,240,.9)"/>'
+    +'<g class="th-night-star" fill="rgba(220,238,255,.9)"><circle cx="262" cy="24" r="1.6"/><circle cx="292" cy="14" r="1.2"/><circle cx="322" cy="18" r="1.4"/><circle cx="368" cy="58" r="1.3"/><circle cx="238" cy="42" r="1.1"/></g>'
     +'<circle cx="196" cy="104" r="16" fill="rgba(8,14,20,.72)" stroke="rgba(180,210,235,.55)"/>'
     +'<rect x="188.5" y="102" width="15" height="12" rx="3" fill="none" stroke="#dbe9f5" stroke-width="2"/>'
     +'<path d="M191.5 102v-3.5a4.5 4.5 0 0 1 9 0V102" fill="none" stroke="#dbe9f5" stroke-width="2"/>'
-    +'<text class="th-zzz z1" x="318" y="52" fill="#cfe6ff" font-size="13" font-weight="700">Z</text>'
-    +'<text class="th-zzz z2" x="332" y="40" fill="#cfe6ff" font-size="16" font-weight="700">Z</text>'
-    +'<text class="th-zzz z3" x="348" y="26" fill="#cfe6ff" font-size="19" font-weight="700">Z</text></svg>'    /* v524 空调/加热自查修正：v523 暖光太实太均匀像贴黄板、前挡缺左尖/A柱角度错、
+    +'<text class="th-zzz z1" x="286" y="60" fill="#e6f3ff" font-size="15" font-weight="800">Z</text>'
+    +'<text class="th-zzz z2" x="302" y="45" fill="#e6f3ff" font-size="19" font-weight="800">Z</text>'
+    +'<text class="th-zzz z3" x="320" y="28" fill="#e6f3ff" font-size="23" font-weight="800">Z</text></svg>'    /* v524 空调/加热自查修正：v523 暖光太实太均匀像贴黄板、前挡缺左尖/A柱角度错、
        后视镜画成一团、座椅像墓碑。改低透明度+羽化+按真实玻璃轮廓描，
        前挡最淡、侧窗稍暖、后窗再淡，保留原图暗部深度，绝不出轮廓 */
     +'<svg class="internal-ov ov-climate" viewBox="0 0 390 214" preserveAspectRatio="none" aria-hidden="true">'
@@ -20066,8 +20073,11 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
     +'<ellipse class="th-awake" cx="195" cy="155" rx="182" ry="24" fill="none" stroke="rgba(34,211,238,.55)" stroke-width="2" stroke-dasharray="7 6" stroke-linecap="round"/></svg>'
     +'<svg class="internal-ov ov-sleepsave" viewBox="0 0 390 214" preserveAspectRatio="none" aria-hidden="true">'
     +'<ellipse class="th-sleepsave" cx="195" cy="155" rx="182" ry="24" fill="none" stroke="rgba(167,139,250,.65)" stroke-width="2" stroke-dasharray="7 6" stroke-linecap="round"/>'
-    +'<path class="th-sleepsave" d="M344 26a12 12 0 1 0 9 20 15 15 0 0 1-9-20z" fill="rgba(196,181,253,.95)"/></svg>';
+    +'<path class="th-sleepsave th-night-moon" d="M344 26a12 12 0 1 0 9 20 15 15 0 0 1-9-20z" fill="rgba(196,181,253,.95)"/></svg>';
    while(ov.firstChild)stage.appendChild(ov.firstChild);
+    /* v566 Sam: 白天只留 Zzz，晚上(本地19:00-06:00)才加月亮 */
+    function thNightMoon(){var h=new Date().getHours();document.body.classList.toggle('th-night',h>=19||h<6);}
+    thNightMoon();setInterval(thNightMoon,60000);
    /* v539 页面隐藏时暂停保护动画省电，只切换显示 class */
    document.addEventListener('visibilitychange',function(){
       hero.classList.toggle('protect-paused',document.hidden);document.body.classList.toggle('th-hidden',document.hidden);});
@@ -20123,7 +20133,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
  }
  /* 内部标记+提示条移第二页，首页干净 */
  var badge=document.createElement('div');badge.className='internal-badge';
- badge.textContent='内部版 v565 · 唤醒修复 · 不影响正式版';
+ badge.textContent='内部版 v566 · 白天Zzz晚上月亮 · 不影响正式版';
  var sos=document.getElementById('sosBtn');
  var anchor=sos||control.firstChild;
  control.insertBefore(badge,anchor);
@@ -20159,7 +20169,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
  fsd.innerHTML='<div><div class="t" id="internalFsdVer">FSD --</div><div class="s" id="internalFsdSub">软件 --</div></div><div class="go" id="internalFsdGo">推送到就装</div>';
  hero.appendChild(fsd);
  /* 6快捷白色线条图标 */
- [['quickClimateBtn','i-snow'],['quickLockBtn','i-lock'],['quickSentryBtn','i-shield'],['quickChargeBtn','i-zap'],['quickWakeBtn',null],['quickSleepBtn','i-moon']].forEach(function(p){
+ [['quickClimateBtn','i-snow'],['quickLockBtn','i-lock'],['quickSentryBtn','i-shield'],['quickChargeBtn','i-zap'],['quickWakeBtn',null],['quickSleepBtn','i-leaf']].forEach(function(p){
   var b=document.getElementById(p[0]);if(!b||b.querySelector('.qic'))return;
   var sp=document.createElement('span');sp.className='qic';
   sp.innerHTML=p[1]?'<svg><use href="#'+p[1]+'"/></svg>':'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.5V12l3 2"/></svg>';
