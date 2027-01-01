@@ -20133,7 +20133,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
  }
  /* 内部标记+提示条移第二页，首页干净 */
  var badge=document.createElement('div');badge.className='internal-badge';
- badge.textContent='内部版 v566 · 白天Zzz晚上月亮 · 不影响正式版';
+ badge.textContent='内部版 v567 · 重复里程卡修正 · 不影响正式版';
  var sos=document.getElementById('sosBtn');
  var anchor=sos||control.firstChild;
  control.insertBefore(badge,anchor);
@@ -20154,7 +20154,6 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
  var wakeRow=document.querySelector('#quickWakeBtn .row');if(wakeRow)wakeRow.textContent='唤醒';
  var rows=document.createElement('div');rows.className='internal-rows';
  rows.innerHTML='<div class="internal-row"><div class="k">车内温度<span id="internalTempSub">--</span></div><div class="v" id="internalTemp">--</div></div>'
-  +'<div class="internal-row internal-odo-card"><div class="k">总里程<span>车辆总行驶</span></div><div class="v" id="internalOdo">--</div></div>'
   +'<div class="internal-row internal-odo-card"><div class="k">总里程<span>车辆总行驶</span></div><div class="v" id="internalOdo">--</div></div>'
   +'<div class="internal-row internal-tire-card"><div class="internal-tire-head"><div class="k">胎压</div><div class="internal-tire-badge" id="internalTireSub">--</div></div>'
   +'<div class="internal-tire-grid"><div class="internal-tire-side">'
