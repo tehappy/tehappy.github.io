@@ -231,6 +231,7 @@ nav.tabbar a.on{color:var(--red)}
 .charge-slider::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:1px solid rgba(0,0,0,.18);box-shadow:0 1px 5px rgba(0,0,0,.35)}
 .charge-slider:focus-visible{outline:2px solid var(--green);outline-offset:2px;border-radius:8px}
 .charge-slider:disabled{cursor:default;opacity:.75}
+.charge-limit-row{align-items:center}.charge-lock-btn{margin-left:auto;display:inline-flex;align-items:center;gap:5px;border:1px solid var(--border,rgba(128,128,128,.35));background:var(--surface,rgba(128,128,128,.12));color:inherit;border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer}.charge-lock-btn.unlocked{border-color:var(--green);color:var(--green)}.charge-slider-wrap.locked .charge-slider{pointer-events:none}.charge-slider-wrap.locked .charge-slider::-webkit-slider-thumb{opacity:.85}
 .charge-ticks{position:relative;height:16px;color:var(--muted);font-size:12px;margin-top:1px;font-variant-numeric:tabular-nums}
 .charge-ticks span{position:absolute;top:0;white-space:nowrap}
 .charge-ticks .tick-0{left:0}
@@ -3696,6 +3697,7 @@ DICT['清除停车记录']='Clear parking note';DICT['停车位置照片']='Park
   DICT["车门弹开中"]="Popping door…";DICT_JA["车门弹开中"]="ドアを開いています…";DICT_KO["车门弹开中"]="도어 여는 중…";DICT_HI["车门弹开中"]="दरवाज़ा खुल रहा है…";DICT_FR["车门弹开中"]="Ouverture de la porte…";
   DICT["充电口开启中"]="Opening charge port…";DICT_JA["充电口开启中"]="充電ポートを開いています…";DICT_KO["充电口开启中"]="충전 포트 여는 중…";DICT_HI["充电口开启中"]="चार्ज पोर्ट खुल रहा है…";DICT_FR["充电口开启中"]="Ouverture du port de recharge…";
   DICT["充电完成 · 已插枪"]="Charge complete · Plugged in";DICT_JA["充电完成 · 已插枪"]="充電完了 · 接続済み";DICT_KO["充电完成 · 已插枪"]="충전 완료 · 연결됨";DICT_HI["充电完成 · 已插枪"]="चार्ज पूरा · प्लग लगा है";DICT_FR["充电完成 · 已插枪"]="Recharge terminée · Branché";
+  DICT["调整"]="Adjust";DICT_JA["调整"]="調整";DICT_KO["调整"]="조정";DICT_HI["调整"]="समायोजित करें";DICT_FR["调整"]="Ajuster";DICT["锁定"]="Lock";DICT_JA["锁定"]="ロック";DICT_KO["锁定"]="잠금";DICT_HI["锁定"]="लॉक करें";DICT_FR["锁定"]="Verrouiller";
   DICT["超级充电中"]="Supercharging";DICT_JA["超级充电中"]="スーパーチャージ中";DICT_KO["超级充电中"]="슈퍼차징 중";DICT_HI["超级充电中"]="सुपरचार्ज हो रहा है";DICT_FR["超级充电中"]="Supercharge en cours";
   DICT["充电口关闭中"]="Closing charge port…";DICT_JA["充电口关闭中"]="充電ポートを閉じています…";DICT_KO["充电口关闭中"]="충전 포트 닫는 중…";DICT_HI["充电口关闭中"]="चार्ज पोर्ट बंद हो रहा है…";DICT_FR["充电口关闭中"]="Fermeture du port de recharge…";
   DICT["锁车中"]="Locking…";DICT_JA["锁车中"]="ロック中…";DICT_KO["锁车中"]="잠그는 중…";DICT_HI["锁车中"]="लॉक हो रहा है…";DICT_FR["锁车中"]="Verrouillage…";
@@ -7410,8 +7412,8 @@ body.internal .hero.protect-paused .ov-tap *{animation-play-state:paused!importa
     <p class="charge-avp" id="chargeAvp" style="display:none"></p>
     <p class="charge-eta-line" id="chargeEtaLine" style="display:none"></p>
     <p class="charge-eta-check" id="chargeEtaCheck" style="display:none"></p>
-    <div class="charge-limit-row"><span>充电上限 <b id="chargeLimitVal">--</b></span></div> <!-- v561 状态只在图上说一次 -->
-    <div class="charge-slider-wrap">
+    <div class="charge-limit-row"><span>充电上限 <b id="chargeLimitVal">--</b></span><button type="button" class="charge-lock-btn" id="chargeLockBtn" aria-pressed="false">🔒 调整</button></div> <!-- v561 状态只在图上说一次 -->
+    <div class="charge-slider-wrap locked" id="chargeSliderWrap">
       <input type="range" class="charge-slider" id="chargeLimitSlider" min="0" max="100" step="1" value="80" disabled aria-label="拖动设置充电上限">
       <div class="charge-ticks"><span class="tick-0">0%</span><span class="tick-50">50%</span><span class="tick-80">80%</span><span class="tick-100">100%</span></div>
       <div class="charge-slider-legend"><span class="lg-fill"></span>当前电量<span class="lg-dot"></span>充电上限</div>
@@ -13225,7 +13227,8 @@ function noteLines(el,lines){
 // charge-limit）、实时行 kW·速率·本次kWh·费用、>80% 充电提示、停止/开始按钮。
 // 费用守实际收费规则：超充官方账单才有金额（充电中无账单不编造）；
 // 家充/BC Hydro 等有公开价才按实际价算并标注依据；认不出只显示依据说明。
-let chargeSliderBusy=false,chargeCostToken=0;
+let chargeSliderBusy=false,chargeCostToken=0,chargeSliderUnlocked=false,chargeLockTimer=null;
+function chargeSliderLock(lock){chargeSliderUnlocked=!lock;clearTimeout(chargeLockTimer);const b=document.getElementById("chargeLockBtn"),w=document.getElementById("chargeSliderWrap"),sl=document.getElementById("chargeLimitSlider");if(b){b.textContent=lock?"🔒 "+(window.TL?TL.translateText("调整"):"调整"):"🔓 "+(window.TL?TL.translateText("锁定"):"锁定");b.classList.toggle("unlocked",!lock);b.setAttribute("aria-pressed",String(!lock));}if(w)w.classList.toggle("locked",lock);if(sl&&lock)sl.disabled=true;if(!lock)chargeLockTimer=setTimeout(()=>{if(!chargeSliderBusy)chargeSliderLock(true);},10000);}
 function chargeRateKmh(data){
   const battery=data.battery||{},charging=data.charging||{};
   if(charging.state!=='Charging')return null;
@@ -13419,11 +13422,14 @@ function renderChargeCard(data){
   set('chargeLimitVal',lim!=null&&isFinite(lim)?lim+'%':'--');
   set('chargeLimitState',charging.state_label||'未知');
   const slider=document.getElementById('chargeLimitSlider');
+  const lockBtn=document.getElementById('chargeLockBtn');
+  if(lockBtn)lockBtn.addEventListener('click',function(){const unlock=!chargeSliderUnlocked;chargeSliderLock(!unlock);if(unlock&&slider){slider.disabled=false;slider.focus();}});
   if(slider){
+    slider.addEventListener('pointerdown',function(){if(chargeSliderUnlocked){clearTimeout(chargeLockTimer);}});
     const shownLim=chargeSliderBusy?Number(slider.value)
       :(lim!=null&&isFinite(lim)?Math.max(50,Math.min(100,lim)):Number(slider.value));
     if(!chargeSliderBusy&&lim!=null&&isFinite(lim))slider.value=shownLim;
-    slider.disabled=lim==null||!isFinite(lim);
+    slider.disabled=lim==null||!isFinite(lim)||!chargeSliderUnlocked;
     const fillPct=lvl!=null&&isFinite(lvl)?Math.max(0,Math.min(100,lvl)):0; // v379 0-100 全刻度
     slider.style.setProperty('--charge-track',
       'linear-gradient(90deg,var(--green) 0 '+fillPct+'%,rgba(128,128,128,.25) '+fillPct+'% 100%)');
@@ -13532,7 +13538,7 @@ document.addEventListener('DOMContentLoaded',function(){
     });
     slider.addEventListener('change',async function(){
       const percent=Math.max(50,Math.min(100,Number(slider.value))); slider.value=percent;
-      const restore=()=>{chargeSliderBusy=false;
+      const restore=()=>{chargeSliderBusy=false;chargeSliderLock(true);
         if(window.__lastStatus)renderChargeCard(window.__lastStatus);};
       if(!getDataConfigSafe()){showToast('未连接车辆，先连接 Tesla 或填副驾驶人员授权码');restore();return;}
       try{
@@ -13540,7 +13546,7 @@ document.addEventListener('DOMContentLoaded',function(){
         const res=await sendCommand('charge-limit',{percent});
         if(res&&res.ok){
           showToast('✅ 充电上限设为 '+percent+'%');
-          chargeSliderBusy=false;
+          chargeSliderBusy=false;chargeSliderLock(true);
           setTimeout(()=>fetchLiveStatus(false),2000);
         }else{
           showToast('❌ 充电上限设置失败'+(res&&res.message?'：'+res.message:''));
@@ -20133,7 +20139,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
  }
  /* 内部标记+提示条移第二页，首页干净 */
  var badge=document.createElement('div');badge.className='internal-badge';
- badge.textContent='内部版 v567 · 重复里程卡修正 · 不影响正式版';
+ badge.textContent='内部版 v568 · 充电上限锁定 · 不影响正式版';
  var sos=document.getElementById('sosBtn');
  var anchor=sos||control.firstChild;
  control.insertBefore(badge,anchor);
