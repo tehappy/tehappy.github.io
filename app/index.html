@@ -146,6 +146,11 @@ ul.events{list-style:none;margin:0;padding:8px 14px 16px}
 ul.events li{display:flex;justify-content:space-between;gap:10px;padding:12px 14px;background:var(--surface2);border:1px solid var(--line);border-radius:14px;margin-top:8px;font-size:14px;cursor:pointer;min-height:48px;align-items:center}
 ul.events li.on{border-color:var(--green);background:var(--green-bg)}
 ul.events .when{color:var(--muted);font-size:12.5px;white-space:nowrap}
+ul.events li{flex-wrap:wrap}
+.ev-detail{flex:1 1 100%;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:13.5px;line-height:1.65;color:var(--muted)}
+.ev-detail img{width:100%;border-radius:12px;display:block;margin-bottom:8px}
+.ev-chev{color:var(--muted);transition:transform .2s}
+ul.events li.open .ev-chev{transform:rotate(90deg)}
 .row-item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
 .row-item:last-child{padding-bottom:2px}
 .row-item .t{font-size:15px;font-weight:650}
@@ -633,6 +638,27 @@ body.internal .acc-chev{flex:none;font-size:22px;line-height:1;color:#7d949e}
  font-size:16px;font-weight:650;color:#f5f5f7;background:transparent;
  border:1px solid rgba(255,255,255,.20);border-radius:14px}
 .acc-modal-cancel:disabled{opacity:.55;cursor:wait}
+/* v590 结果留在弹窗内：等待盒子上线进度/成功/低电量提示/失败红字，
+   不再靠一闪而过的 toast（Sam 真机以为没反应）。 */
+.acc-modal-status{margin:2px 0 14px;padding:14px 16px;border-radius:16px;
+ border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05)}
+.acc-modal-status[hidden]{display:none}
+.acc-status-txt{margin:0;font-size:15px;font-weight:700;line-height:1.6;overflow-wrap:anywhere}
+.acc-status-sub{margin:5px 0 0;font-size:13px;line-height:1.6;color:#a7b0b8;overflow-wrap:anywhere}
+.acc-status-waiting{border-color:rgba(125,211,252,.55)}
+.acc-status-waiting .acc-status-txt{color:#bae6fd}
+.acc-status-ok{border-color:rgba(52,211,153,.65);background:rgba(52,211,153,.10)}
+.acc-status-ok .acc-status-txt{color:#6ee7b7}
+.acc-status-warn{border-color:rgba(251,191,36,.65);background:rgba(251,191,36,.10)}
+.acc-status-warn .acc-status-txt{color:#fcd34d;font-size:14.5px}
+.acc-status-err{border-color:rgba(248,113,113,.7);background:rgba(248,113,113,.10)}
+.acc-status-err .acc-status-txt{color:#fca5a5}
+.acc-status-bar{margin-top:11px;height:7px;border-radius:999px;overflow:hidden;
+ background:rgba(255,255,255,.12)}
+.acc-status-bar[hidden]{display:none}
+.acc-status-bar i{display:block;height:100%;width:4%;border-radius:999px;
+ background:linear-gradient(90deg,#38bdf8,#34d399);transition:width 1s linear}
+@media (prefers-reduced-motion:reduce){.acc-status-bar i{transition:none}}
 
 /* v572 录自己的声音：录制键/计时/试听，文字换行不截断。 */
 .bc-rec-box{border:1px solid var(--line);border-radius:16px;background:var(--surface2);padding:14px}
@@ -674,6 +700,9 @@ body.internal .acc-chev{flex:none;font-size:22px;line-height:1;color:#7d949e}
 .bc-hist-btns .btn:disabled{opacity:.55;cursor:wait}
 .bc-hist-edit{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px}
 .bc-hist-edit input{min-height:46px;min-width:0;box-sizing:border-box}
+.bc-hist-vol{margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface)}
+.bc-hist-vol .bc-rec-vol-head{font-size:14px}
+.bc-hist-vol input[type=range]{width:100%;min-height:44px;accent-color:var(--red);margin:2px 0 0}
 @media(max-width:375px){.bc-hist-btns{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* v570 首页车辆图连接状态小徽章：左上角不遮车，点按跳星链面板。
    复用现有 pi 状态渲染，不新增轮询。 */
@@ -5710,8 +5739,49 @@ DICT["看盒子状态和哨兵影片，录锁车声换内容（配网仍只有�
   DICT["✅ 录音已删除"]="✅ Recording deleted";DICT_FR["✅ 录音已删除"]="✅ Enregistrement supprimé";DICT_JA["✅ 录音已删除"]="✅ 録音を削除しました";DICT_KO["✅ 录音已删除"]="✅ 녹음을 삭제했습니다";DICT_HI["✅ 录音已删除"]="✅ रिकॉर्डिंग हट गई";
   DICT["❌ 删除没成功，请稍后再试。"]="❌ Delete failed. Please try again later.";DICT_FR["❌ 删除没成功，请稍后再试。"]="❌ Échec de la suppression. Réessayez plus tard.";DICT_JA["❌ 删除没成功，请稍后再试。"]="❌ 削除に失敗しました。後でもう一度お試しください。";DICT_KO["❌ 删除没成功，请稍后再试。"]="❌ 삭제에 실패했습니다. 나중에 다시 시도하세요.";DICT_HI["❌ 删除没成功，请稍后再试。"]="❌ हटाना नहीं हुआ। बाद में फिर कोशिश करें।";
   DICT["音量"]="Volume";DICT_FR["音量"]="Volume";DICT_JA["音量"]="音量";DICT_KO["音量"]="볼륨";DICT_HI["音量"]="आवाज़";
-  DICT["内部版 v583 · 录音历史 · 不影响正式版"]="Internal v583 · Recording history · Store version unaffected";DICT_FR["内部版 v583 · 录音历史 · 不影响正式版"]="Version interne v583 · Historique des enregistrements · Version publique inchangée";DICT_JA["内部版 v583 · 录音历史 · 不影响正式版"]="内部版 v583 · 録音履歴 · 公開版に影響なし";DICT_KO["内部版 v583 · 录音历史 · 不影响正式版"]="내부 버전 v583 · 녹음 기록 · 정식 버전 영향 없음";DICT_HI["内部版 v583 · 录音历史 · 不影响正式版"]="आंतरिक v583 · रिकॉर्डिंग इतिहास · स्टोर संस्करण अप्रभावित";
+  DICT["内部版 v583 · 录音历史 · 不影响正式版"]="Internal v583 · Recording history · Store version unaffected";DICT["内部版 v585 · 首页排版 · 不影响正式版"]="Internal v585 · Home layout · Store version unaffected";DICT_FR["内部版 v583 · 录音历史 · 不影响正式版"]="Version interne v583 · Historique des enregistrements · Version publique inchangée";DICT_FR["内部版 v585 · 首页排版 · 不影响正式版"]="Version interne v585 · Historique des enregistrements · Version publique inchangée";DICT_JA["内部版 v583 · 录音历史 · 不影响正式版"]="内部版 v583 · 録音履歴 · 公開版に影響なし";DICT_JA["内部版 v585 · 首页排版 · 不影响正式版"]="内部版 v585 · 録音履歴 · 公開版に影響なし";DICT_KO["内部版 v583 · 录音历史 · 不影响正式版"]="내부 버전 v583 · 녹음 기록 · 정식 버전 영향 없음";DICT_KO["内部版 v585 · 首页排版 · 不影响正式版"]="내부 버전 v585 · 녹음 기록 · 정식 버전 영향 없음";DICT_HI["内部版 v583 · 录音历史 · 不影响正式版"]="आंतरिक v583 · रिकॉर्डिंग इतिहास · स्टोर संस्करण अप्रभावित";DICT_HI["内部版 v585 · 首页排版 · 不影响正式版"]="आंतरिक v585 · रिकॉर्डिंग इतिहास · स्टोर संस्करण अप्रभावित";
   DICT["内部版 v582 · 盒子更新进度 · 不影响正式版"]="Internal v582 · Box update progress · Store version unaffected";DICT_FR["内部版 v582 · 盒子更新进度 · 不影响正式版"]="Version interne v582 · Progression de mise à jour · Version publique inchangée";DICT_JA["内部版 v582 · 盒子更新进度 · 不影响正式版"]="内部版 v582 · ボックス更新進捗 · 公開版に影響なし";DICT_KO["内部版 v582 · 盒子更新进度 · 不影响正式版"]="내부 버전 v582 · 박스 업데이트 진행률 · 정식 버전 영향 없음";DICT_HI["内部版 v582 · 盒子更新进度 · 不影响正式版"]="आंतरिक v582 · बॉक्स अपडेट प्रगति · स्टोर संस्करण अप्रभावित";
+  /* v586 历史录音调音量词条（7语言，繁体自动转换） */
+  DICT["✅ 音量已保存，同步进车就是这个音量。"]="✅ Volume saved — this is how loud it will play in the car.";DICT_FR["✅ 音量已保存，同步进车就是这个音量。"]="✅ Volume enregistré — c’est ce volume qui sera lu dans le véhicule.";DICT_JA["✅ 音量已保存，同步进车就是这个音量。"]="✅ 音量を保存しました。車ではこの音量で再生されます。";DICT_KO["✅ 音量已保存，同步进车就是这个音量。"]="✅ 볼륨을 저장했습니다. 차에서는 이 볼륨으로 재생됩니다.";DICT_HI["✅ 音量已保存，同步进车就是这个音量。"]="✅ वॉल्यूम सेव हो गया — कार में यही आवाज़ बजेगी।";
+  DICT["内部版 v587 · 哨兵动画 · 不影响正式版"]="Internal v587 · Sentry animation · Store version unaffected";DICT_FR["内部版 v587 · 哨兵动画 · 不影响正式版"]="Version interne v587 · Animation sentinelle · Version publique inchangée";DICT_JA["内部版 v587 · 哨兵动画 · 不影响正式版"]="内部版 v587 · セントリーアニメーション · 公開版に影響なし";DICT_KO["内部版 v587 · 哨兵动画 · 不影响正式版"]="내부 버전 v587 · 센트리 애니메이션 · 정식 버전 영향 없음";DICT_HI["内部版 v587 · 哨兵动画 · 不影响正式版"]="आंतरिक v587 · सेंट्री एनीमेशन · स्टोर संस्करण अप्रभावित";
+  /* v588 哨兵事件详情词条（7语言，繁体自动转换） */
+  DICT["哨兵触发"]="Sentry triggered";DICT_FR["哨兵触发"]="Sentinelle déclenchée";DICT_JA["哨兵触发"]="セントリー作動";DICT_KO["哨兵触发"]="센트리 작동";DICT_HI["哨兵触发"]="सेंट्री चालू हुआ";
+  DICT["点下面事件看缩略图和详情"]="Tap an event below for its thumbnail and details";DICT_FR["点下面事件看缩略图和详情"]="Touchez un événement ci-dessous pour sa miniature et ses détails";DICT_JA["点下面事件看缩略图和详情"]="下のイベントをタップしてサムネイルと詳細を見る";DICT_KO["点下面事件看缩略图和详情"]="아래 이벤트를 눌러 썸네일과 상세를 보세요";DICT_HI["点下面事件看缩略图和详情"]="थंबनेल और विवरण के लिए नीचे घटना पर टैप करें";
+  DICT["这个事件没有缩略图。"]="No thumbnail for this event.";DICT_FR["这个事件没有缩略图。"]="Pas de miniature pour cet événement.";DICT_JA["这个事件没有缩略图。"]="このイベントにはサムネイルがありません。";DICT_KO["这个事件没有缩略图。"]="이 이벤트에는 썸네일이 없습니다.";DICT_HI["这个事件没有缩略图。"]="इस घटना की कोई थंबनेल नहीं है।";
+  DICT["回放：影片在车上加密保存，在车屏幕行车记录仪里选这个时间回放；手机这里看缩略图和事件信息。"]="Playback: clips are encrypted in the car — replay this time in the car's dashcam viewer; here you see the thumbnail and event info.";DICT_FR["回放：影片在车上加密保存，在车屏幕行车记录仪里选这个时间回放；手机这里看缩略图和事件信息。"]="Lecture : les clips sont chiffrés dans le véhicule — relisez cette heure dans l'écran du véhicule ; ici, miniature et infos.";DICT_JA["回放：影片在车上加密保存，在车屏幕行车记录仪里选这个时间回放；手机这里看缩略图和事件信息。"]="再生：映像は車内で暗号化保存されています。車の画面でこの時刻を再生してください。ここではサムネイルと情報が見られます。";DICT_KO["回放：影片在车上加密保存，在车屏幕行车记录仪里选这个时间回放；手机这里看缩略图和事件信息。"]="재생: 영상은 차 안에 암호화 저장됩니다. 차량 화면에서 이 시간을 재생하세요. 여기서는 썸네일과 정보를 봅니다.";DICT_HI["回放：影片在车上加密保存，在车屏幕行车记录仪里选这个时间回放；手机这里看缩略图和事件信息。"]="प्लेबैक: क्लिप कार में एन्क्रिप्टेड हैं — कार की स्क्रीन पर यह समय चलाएँ; यहाँ थंबनेल और जानकारी देखें।";
+  DICT["内部版 v588 · 哨兵事件详情 · 不影响正式版"]="Internal v588 · Sentry event details · Store version unaffected";DICT_FR["内部版 v588 · 哨兵事件详情 · 不影响正式版"]="Version interne v588 · Détails des événements sentinelle · Version publique inchangée";DICT_JA["内部版 v588 · 哨兵事件详情 · 不影响正式版"]="内部版 v588 · セントリーイベント詳細 · 公開版に影響なし";DICT_KO["内部版 v588 · 哨兵事件详情 · 不影响正式版"]="내부 버전 v588 · 센트리 이벤트 상세 · 정식 버전 영향 없음";DICT_HI["内部版 v588 · 哨兵事件详情 · 不影响正式版"]="आंतरिक v588 · सेंट्री घटना विवरण · स्टोर संस्करण अप्रभावित";
+  DICT["内部版 v586 · 历史录音音量 · 不影响正式版"]="Internal v586 · History recording volume · Store version unaffected";DICT_FR["内部版 v586 · 历史录音音量 · 不影响正式版"]="Version interne v586 · Volume des enregistrements · Version publique inchangée";DICT_JA["内部版 v586 · 历史录音音量 · 不影响正式版"]="内部版 v586 · 録音履歴の音量 · 公開版に影響なし";DICT_KO["内部版 v586 · 历史录音音量 · 不影响正式版"]="내부 버전 v586 · 녹음 기록 볼륨 · 정식 버전 영향 없음";DICT_HI["内部版 v586 · 历史录音音量 · 不影响正式版"]="आंतरिक v586 · रिकॉर्डिंग इतिहास वॉल्यूम · स्टोर संस्करण अप्रभावित";
+  /* v588 远程灯光秀词条（7语言，繁体自动转换） */
+  DICT["远程灯光秀"]="Remote light show";DICT_FR["远程灯光秀"]="Spectacle lumineux à distance";DICT_JA["远程灯光秀"]="リモートライトショー";DICT_KO["远程灯光秀"]="원격 라이트쇼";DICT_HI["远程灯光秀"]="रिमोट लाइट शो";
+  DICT["泊车时远程开始车上选好的灯光秀，确认后 10 秒开始。行车中会被拦下，不会发送。"]="Start the light show selected in the car while parked; it begins 10 seconds after you confirm. It is blocked while driving and will not be sent.";DICT_FR["泊车时远程开始车上选好的灯光秀，确认后 10 秒开始。行车中会被拦下，不会发送。"]="Démarrez le spectacle lumineux choisi dans la voiture, à l'arrêt ; il commence 10 secondes après confirmation. Bloqué en roulant, rien n'est envoyé.";DICT_JA["泊车时远程开始车上选好的灯光秀，确认后 10 秒开始。行车中会被拦下，不会发送。"]="駐車中に車で選んだライトショーを開始。確認後10秒で始まります。走行中はブロックされ送信されません。";DICT_KO["泊车时远程开始车上选好的灯光秀，确认后 10 秒开始。行车中会被拦下，不会发送。"]="주차 중에 차에서 고른 라이트쇼를 시작합니다. 확인 후 10초 뒤 시작됩니다. 주행 중에는 차단되어 전송되지 않습니다.";DICT_HI["泊车时远程开始车上选好的灯光秀，确认后 10 秒开始。行车中会被拦下，不会发送。"]="पार्क होने पर कार में चुना लाइट शो शुरू करें; पुष्टि के 10 सेकंड बाद शुरू होगा। चलते समय रोका जाएगा, भेजा नहीं जाएगा।";
+  DICT["音量小"]="Low volume";DICT_FR["音量小"]="Volume faible";DICT_JA["音量小"]="音量 小";DICT_KO["音量小"]="볼륨 작게";DICT_HI["音量小"]="धीमी आवाज़";
+  DICT["音量中"]="Medium volume";DICT_FR["音量中"]="Volume moyen";DICT_JA["音量中"]="音量 中";DICT_KO["音量中"]="볼륨 중간";DICT_HI["音量中"]="मध्यम आवाज़";
+  DICT["音量大"]="High volume";DICT_FR["音量大"]="Volume fort";DICT_JA["音量大"]="音量 大";DICT_KO["音量大"]="볼륨 크게";DICT_HI["音量大"]="तेज़ आवाज़";
+  DICT["舞蹈动作：关"]="Dance moves: off";DICT_FR["舞蹈动作：关"]="Mouvements de danse : désactivés";DICT_JA["舞蹈动作：关"]="ダンス動作：オフ";DICT_KO["舞蹈动作：关"]="댄스 동작: 끔";DICT_HI["舞蹈动作：关"]="डांस मूव्स: बंद";
+  DICT["舞蹈动作：开"]="Dance moves: on";DICT_FR["舞蹈动作：开"]="Mouvements de danse : activés";DICT_JA["舞蹈动作：开"]="ダンス動作：オン";DICT_KO["舞蹈动作：开"]="댄스 동작: 켬";DICT_HI["舞蹈动作：开"]="डांस मूव्स: चालू";
+  DICT["舞蹈动作会开车窗和前后备箱一起动，车旁不要站太近。"]="Dance moves open the windows, frunk and trunk together — don't stand too close.";DICT_FR["舞蹈动作会开车窗和前后备箱一起动，车旁不要站太近。"]="Les mouvements de danse ouvrent vitres, coffre avant et arrière ensemble — ne restez pas trop près.";DICT_JA["舞蹈动作会开车窗和前后备箱一起动，车旁不要站太近。"]="ダンス動作は窓と前後トランクを一緒に動かします。近づきすぎないでください。";DICT_KO["舞蹈动作会开车窗和前后备箱一起动，车旁不要站太近。"]="댄스 동작은 창문과 앞뒤 트렁크를 함께 움직입니다. 너무 가까이 서지 마세요.";DICT_HI["舞蹈动作会开车窗和前后备箱一起动，车旁不要站太近。"]="डांस मूव्स में खिड़कियाँ और आगे-पीछे के ट्रंक साथ चलते हैं — बहुत पास न खड़े हों।";
+  DICT["开始灯光秀"]="Start light show";DICT_FR["开始灯光秀"]="Démarrer le spectacle";DICT_JA["开始灯光秀"]="ライトショー開始";DICT_KO["开始灯光秀"]="라이트쇼 시작";DICT_HI["开始灯光秀"]="लाइट शो शुरू करें";
+  DICT["停止灯光秀"]="Stop light show";DICT_FR["停止灯光秀"]="Arrêter le spectacle";DICT_JA["停止灯光秀"]="ライトショー停止";DICT_KO["停止灯光秀"]="라이트쇼 중지";DICT_HI["停止灯光秀"]="लाइट शो बंद करें";
+  DICT["还没开始。"]="Not started yet.";DICT_FR["还没开始。"]="Pas encore commencé.";DICT_JA["还没开始。"]="まだ開始していません。";DICT_KO["还没开始。"]="아직 시작하지 않았습니다.";DICT_HI["还没开始。"]="अभी शुरू नहीं हुआ।";
+  DICT["确认开始灯光秀吗？车会放音乐闪灯，10 秒后开始，请站在车外安全位置。"]="Start the light show? The car will play music and flash its lights in 10 seconds — stand in a safe spot outside.";DICT_FR["确认开始灯光秀吗？车会放音乐闪灯，10 秒后开始，请站在车外安全位置。"]="Démarrer le spectacle ? La voiture jouera de la musique et clignotera dans 10 secondes — placez-vous en sécurité à l'extérieur.";DICT_JA["确认开始灯光秀吗？车会放音乐闪灯，10 秒后开始，请站在车外安全位置。"]="ライトショーを開始しますか？10秒後に音楽とライトが始まります。安全な場所に立ってください。";DICT_KO["确认开始灯光秀吗？车会放音乐闪灯，10 秒后开始，请站在车外安全位置。"]="라이트쇼를 시작할까요? 10초 뒤 음악과 조명이 시작됩니다. 차 밖 안전한 곳에 서세요.";DICT_HI["确认开始灯光秀吗？车会放音乐闪灯，10 秒后开始，请站在车外安全位置。"]="लाइट शो शुरू करें? 10 सेकंड में संगीत और लाइट शुरू होगी — बाहर सुरक्षित जगह खड़े हों।";
+  DICT["✅ 灯光秀 10 秒后开始"]="✅ Light show starts in 10 seconds";DICT_FR["✅ 灯光秀 10 秒后开始"]="✅ Le spectacle commence dans 10 secondes";DICT_JA["✅ 灯光秀 10 秒后开始"]="✅ ライトショーは10秒後に開始";DICT_KO["✅ 灯光秀 10 秒后开始"]="✅ 라이트쇼가 10초 뒤 시작됩니다";DICT_HI["✅ 灯光秀 10 秒后开始"]="✅ लाइट शो 10 सेकंड में शुरू होगा";
+  DICT["已发送，10 秒后开始。想停点停止灯光秀。"]="Sent — starts in 10 seconds. Tap Stop light show to stop it.";DICT_FR["已发送，10 秒后开始。想停点停止灯光秀。"]="Envoyé — commence dans 10 secondes. Touchez Arrêter pour stopper.";DICT_JA["已发送，10 秒后开始。想停点停止灯光秀。"]="送信済み、10秒後に開始。止めるには停止をタップ。";DICT_KO["已发送，10 秒后开始。想停点停止灯光秀。"]="전송됨, 10초 뒤 시작. 멈추려면 중지를 누르세요.";DICT_HI["已发送，10 秒后开始。想停点停止灯光秀。"]="भेजा गया — 10 सेकंड में शुरू। रोकने के लिए बंद करें दबाएँ।";
+  DICT["✅ 灯光秀已停止"]="✅ Light show stopped";DICT_FR["✅ 灯光秀已停止"]="✅ Spectacle arrêté";DICT_JA["✅ 灯光秀已停止"]="✅ ライトショーを停止しました";DICT_KO["✅ 灯光秀已停止"]="✅ 라이트쇼가 중지되었습니다";DICT_HI["✅ 灯光秀已停止"]="✅ लाइट शो बंद हो गया";
+  DICT["已停止。"]="Stopped.";DICT_FR["已停止。"]="Arrêté.";DICT_JA["已停止。"]="停止しました。";DICT_KO["已停止。"]="중지되었습니다.";DICT_HI["已停止。"]="बंद हो गया।";
+  DICT["灯光秀音量"]="Light show volume";DICT_FR["灯光秀音量"]="Volume du spectacle";DICT_JA["灯光秀音量"]="ライトショーの音量";DICT_KO["灯光秀音量"]="라이트쇼 볼륨";DICT_HI["灯光秀音量"]="लाइट शो वॉल्यूम";
+  DICT["内部版 v589 · 远程灯光秀 · 不影响正式版"]="Internal v589 · Remote light show · Store version unaffected";DICT_FR["内部版 v589 · 远程灯光秀 · 不影响正式版"]="Version interne v589 · Spectacle à distance · Version publique inchangée";DICT_JA["内部版 v589 · 远程灯光秀 · 不影响正式版"]="内部版 v589 · リモートライトショー · 公開版に影響なし";DICT_KO["内部版 v589 · 远程灯光秀 · 不影响正式版"]="내부 버전 v589 · 원격 라이트쇼 · 정식 버전 영향 없음";DICT_HI["内部版 v589 · 远程灯光秀 · 不影响正式版"]="आंतरिक v589 · रिमोट लाइट शो · स्टोर संस्करण अप्रभावित";
+  /* v590 保持通电弹窗反馈词条（7语言，繁体自动转换） */
+  DICT["已开启，等盒子上线…"]="Turned on — waiting for the box to come online…";DICT_FR["已开启，等盒子上线…"]="Activé — en attente du boîtier…";DICT_JA["已开启，等盒子上线…"]="オンにしました。ボックスのオンラインを待っています…";DICT_KO["已开启，等盒子上线…"]="켜졌습니다 — 박스가 온라인되기를 기다리는 중…";DICT_HI["已开启，等盒子上线…"]="चालू हो गया — बॉक्स के ऑनलाइन होने का इंतज़ार…";
+  DICT["盒子开机上报约需 1 分钟，请先不要关这个弹窗。"]="The box takes about a minute to boot and report. Please keep this open for now.";DICT_FR["盒子开机上报约需 1 分钟，请先不要关这个弹窗。"]="Le boîtier met environ une minute à démarrer et à rapporter. Gardez cette fenêtre ouverte.";DICT_JA["盒子开机上报约需 1 分钟，请先不要关这个弹窗。"]="ボックスの起動と報告に約1分かかります。この画面を開いたままにしてください。";DICT_KO["盒子开机上报约需 1 分钟，请先不要关这个弹窗。"]="박스가 켜지고 보고하는 데 약 1분이 걸립니다. 이 창을 열어 두세요.";DICT_HI["盒子开机上报约需 1 分钟，请先不要关这个弹窗。"]="बॉक्स को चालू होकर रिपोर्ट करने में करीब 1 मिनट लगेगा। कृपया यह खुला रखें।";
+  DICT["✅ 已开启，盒子已上线，正在供电"]="✅ On — the box is online and powered";DICT_FR["✅ 已开启，盒子已上线，正在供电"]="✅ Activé — le boîtier est en ligne et alimenté";DICT_JA["✅ 已开启，盒子已上线，正在供电"]="✅ オン — ボックスがオンラインで給電中です";DICT_KO["✅ 已开启，盒子已上线，正在供电"]="✅ 켜짐 — 박스가 온라인이며 전원이 공급 중입니다";DICT_HI["✅ 已开启，盒子已上线，正在供电"]="✅ चालू — बॉक्स ऑनलाइन है और पावर मिल रही है";
+  DICT["盒子还没上线：如果车已进低电量模式，保持通电也会被断电。请去车屏关掉低电量模式，或唤醒车辆，再等盒子上线。"]="The box is still offline: if the car has entered Low Power Mode, keep-power is cut too. Turn Low Power Mode off on the car screen, or wake the car, then wait for the box to come online.";DICT_FR["盒子还没上线：如果车已进低电量模式，保持通电也会被断电。请去车屏关掉低电量模式，或唤醒车辆，再等盒子上线。"]="Le boîtier est toujours hors ligne : si la voiture est en mode basse consommation, l’alimentation est coupée aussi. Désactivez ce mode sur l’écran de la voiture, ou réveillez-la, puis attendez le boîtier.";DICT_JA["盒子还没上线：如果车已进低电量模式，保持通电也会被断电。请去车屏关掉低电量模式，或唤醒车辆，再等盒子上线。"]="ボックスはまだオフラインです。車が低電力モードに入ると電源保持も切れます。車の画面で低電力モードをオフにするか車を起こして、ボックスのオンラインを待ってください。";DICT_KO["盒子还没上线：如果车已进低电量模式，保持通电也会被断电。请去车屏关掉低电量模式，或唤醒车辆，再等盒子上线。"]="박스가 아직 오프라인입니다. 차가 저전력 모드에 들어가면 전원 유지도 끊깁니다. 차 화면에서 저전력 모드를 끄거나 차를 깨운 뒤 박스가 온라인되기를 기다리세요.";DICT_HI["盒子还没上线：如果车已进低电量模式，保持通电也会被断电。请去车屏关掉低电量模式，或唤醒车辆，再等盒子上线。"]="बॉक्स अभी ऑफ़लाइन है: अगर कार लो पावर मोड में है तो पावर भी कट जाती है। कार स्क्रीन पर लो पावर मोड बंद करें या कार को जगाएँ, फिर बॉक्स के ऑनलाइन होने का इंतज़ार करें।";
+  DICT["✅ 已关闭省电，锁车后盒子会断电离线"]="✅ Off to save power — the box will go offline after locking";DICT_FR["✅ 已关闭省电，锁车后盒子会断电离线"]="✅ Désactivé pour économiser — le boîtier passera hors ligne après verrouillage";DICT_JA["✅ 已关闭省电，锁车后盒子会断电离线"]="✅ 省電力のためオフ — ロック後にボックスはオフラインになります";DICT_KO["✅ 已关闭省电，锁车后盒子会断电离线"]="✅ 절전을 위해 꺼짐 — 잠근 뒤 박스가 오프라인됩니다";DICT_HI["✅ 已关闭省电，锁车后盒子会断电离线"]="✅ बिजली बचाने के लिए बंद — लॉक के बाद बॉक्स ऑफ़लाइन हो जाएगा";
+  DICT["❌ 没成功："]="❌ Didn't work: ";DICT_FR["❌ 没成功："]="❌ Échec : ";DICT_JA["❌ 没成功："]="❌ 失敗：";DICT_KO["❌ 没成功："]="❌ 실패: ";DICT_HI["❌ 没成功："]="❌ असफल: ";
+  DICT["❌ 没成功，请稍后再试"]="❌ Didn't work — please try again later";DICT_FR["❌ 没成功，请稍后再试"]="❌ Échec — réessayez plus tard";DICT_JA["❌ 没成功，请稍后再试"]="❌ 失敗しました。後でもう一度お試しください";DICT_KO["❌ 没成功，请稍后再试"]="❌ 실패했습니다. 나중에 다시 시도하세요";DICT_HI["❌ 没成功，请稍后再试"]="❌ असफल — बाद में फिर कोशिश करें";
+  DICT["❌ 先在数据接入连接 Tesla 或填副驾驶人员授权码"]="❌ Connect Tesla or enter a co-driver code first";DICT_FR["❌ 先在数据接入连接 Tesla 或填副驾驶人员授权码"]="❌ Connectez d’abord Tesla ou saisissez un code co-conducteur";DICT_JA["❌ 先在数据接入连接 Tesla 或填副驾驶人员授权码"]="❌ 先にTeslaを接続するか同乗者コードを入力してください";DICT_KO["❌ 先在数据接入连接 Tesla 或填副驾驶人员授权码"]="❌ 먼저 Tesla를 연결하거나 동승자 코드를 입력하세요";DICT_HI["❌ 先在数据接入连接 Tesla 或填副驾驶人员授权码"]="❌ पहले Tesla जोड़ें या सह-चालक कोड डालें";
+  DICT["执行中…"]="Working…";DICT_FR["执行中…"]="En cours…";DICT_JA["执行中…"]="実行中…";DICT_KO["执行中…"]="실행 중…";DICT_HI["执行中…"]="चल रहा है…";
+  DICT["关闭"]="Close";DICT_FR["关闭"]="Fermer";DICT_JA["关闭"]="閉じる";DICT_KO["关闭"]="닫기";DICT_HI["关闭"]="बंद करें";
+  DICT["内部版 v590 · 保持通电反馈 · 不影响正式版"]="Internal v590 · Keep-power feedback · Store version unaffected";DICT_FR["内部版 v590 · 保持通电反馈 · 不影响正式版"]="Version interne v590 · Retour alimentation · Version publique inchangée";DICT_JA["内部版 v590 · 保持通电反馈 · 不影响正式版"]="内部版 v590 · 電源保持の結果表示 · 公開版に影響なし";DICT_KO["内部版 v590 · 保持通电反馈 · 不影响正式版"]="내부 버전 v590 · 전원 유지 결과 표시 · 정식 버전 영향 없음";DICT_HI["内部版 v590 · 保持通电反馈 · 不影响正式版"]="आंतरिक v590 · पावर फ़ीडबैक · स्टोर संस्करण अप्रभावित";
   /* v581 录音车上播放音量词条（7语言，繁体自动转换） */
   DICT["车上播放音量"]="Playback volume in the car";DICT_FR["车上播放音量"]="Volume de lecture dans le véhicule";DICT_JA["车上播放音量"]="車での再生音量";DICT_KO["车上播放音量"]="차량 재생 볼륨";DICT_HI["车上播放音量"]="कार में प्लेबैक वॉल्यूम";
   DICT["滑杆调的是同步进车后车外播放的音量，试听会跟着变。"]="The slider sets how loud it plays outside the car after syncing; the preview changes with it.";DICT_FR["滑杆调的是同步进车后车外播放的音量，试听会跟着变。"]="Le curseur règle le volume de lecture à l’extérieur du véhicule après synchronisation ; l’aperçu suit le réglage.";DICT_JA["滑杆调的是同步进车后车外播放的音量，试听会跟着变。"]="スライダーは同期後に車外で再生される音量を調整します。試聴も連動します。";DICT_KO["滑杆调的是同步进车后车外播放的音量，试听会跟着变。"]="슬라이더는 동기화 후 차 밖에서 재생되는 볼륨을 조절하며, 미리듣기도 함께 바뀝니다.";DICT_HI["滑杆调的是同步进车后车外播放的音量，试听会跟着变。"]="स्लाइडर सिंक के बाद कार के बाहर बजने वाली आवाज़ तय करता है; प्रीव्यू भी उसी के साथ बदलता है.";
@@ -7067,6 +7137,38 @@ body.internal nav.tabbar a.update-glow{color:#ffb340}
 body.internal nav.tabbar a.update-glow .ic{animation:thUpdateGlow 2.6s ease-in-out infinite}
 @keyframes thUpdateGlow{0%,100%{opacity:.65}50%{opacity:1}}
 body.internal .internal-fsd.update-glow .go{color:#ffb340;border-color:rgba(255,176,32,.65);background:rgba(255,176,32,.14);animation:thUpdateGlow 2.6s ease-in-out infinite}
+/* v585 首页排版重排（Sam 2027-01-01：排版不美观+全面自查）：
+   供电卡 chips 等宽两列整齐、去左缩进、状态一行；未锁车标签移左下
+   不压虚线框；空调标签右下对齐；快捷/dock 间距与图标基线统一。 */
+body.internal .acc-bar{margin-top:13px;padding:11px 16px 10px;gap:7px;border-radius:22px}
+body.internal .acc-ic{width:42px;height:42px}
+body.internal .acc-ic svg{width:23px;height:23px}
+body.internal .acc-title{font-size:17px;letter-spacing:.01em}
+body.internal .acc-chip{padding:5px 11px;font-size:12px}
+body.internal .acc-main{padding-left:0;flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:5px 10px}
+body.internal .acc-devices{flex:1 1 100%;display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0}
+body.internal .acc-dev-lab{display:none}
+body.internal .acc-dev{justify-content:center;padding:4.5px 6px;border-radius:11px;font-size:11.5px;line-height:1.3;text-align:center}
+body.internal .acc-sub{font-size:12.5px}
+body.internal .acc-aux{font-size:11.5px}
+body.internal .internal-warn-chip{left:38px;bottom:14px;transform:none;max-width:56%;padding:6px 13px}
+body.internal .hero[data-anim~="heat"] .internal-warn-chip,
+body.internal .hero[data-anim~="cool"] .internal-warn-chip,
+body.internal .hero[data-anim~="defog"] .internal-warn-chip{bottom:14px}
+body.internal .internal-climate-chip{right:38px;bottom:14px;padding:6px 13px}
+body.internal .quick-row{margin-top:16px}
+body.internal .hero-stats .num{font-size:54px}
+body.internal .battbar{margin-top:10px}
+body.internal .internal-dock{margin-top:16px}
+body.internal .internal-dock svg{height:40px}
+@media(max-width:370px){
+ body.internal .acc-bar{padding:12px 13px 11px}
+ body.internal .acc-main{padding-left:0}
+ body.internal .acc-dev{font-size:11.5px;padding:5px 4px}
+ body.internal .acc-title{font-size:16px}}
+body.internal .btn.quick .qic{flex:none}
+html:is([lang="en"],[lang="fr"],[lang="ja"],[lang="ko"],[lang="hi"]) body.internal .acc-title{font-size:15px;line-height:1.25}
+html:is([lang="en"],[lang="fr"],[lang="ja"],[lang="ko"],[lang="hi"]) body.internal .hero-top{align-items:flex-start;text-align:left}
 /* 快捷按钮等高、长语言缩小换行不溢出 */
 body.internal .quick-row{align-items:stretch}
 body.internal .btn.quick{height:92px;justify-content:flex-start}
@@ -7409,6 +7511,36 @@ body.internal .hero.protect-paused .ov-tap *{animation-play-state:paused!importa
  body.internal .tap-feedback-btn:after{animation:none;opacity:0}
 }
 </style>
+<style id="v584-css">/* v584 Sam真机: 未锁门框对齐星链场景前车门; 保持设备通电上移首屏 */
+body.internal .acc-bar{margin-top:10px;padding:10px 12px;gap:4px}
+body.internal .quick-row{margin-top:12px!important}
+</style>
+<style id="v587-css">/* v587 Sam真机: 哨兵开但动画看不出动——保护圈虚线流动+蓝点光晕脉冲+录制红点闪烁。
+   只在 data-protect=on(哨兵开+醒着+非充电)动; dim/睡着/页面隐藏/减少动态效果仍静止(既有!important规则优先) */
+body.internal .hero[data-protect="on"] .ov-sentry .th-ring{animation:thBreathe587 3s ease-in-out infinite}
+body.internal .hero[data-protect="on"] .ov-sentry .th-ring path:nth-child(2){animation:thRingFlow587 1.3s linear infinite}
+body.internal .hero[data-protect="on"] .ov-sentry .th-ring path:nth-child(3),
+body.internal .hero[data-protect="on"] .ov-sentry .th-ring path:nth-child(4){animation:thRingFlowRev587 1.3s linear infinite}
+@keyframes thBreathe587{0%,100%{opacity:.62}50%{opacity:1}}
+@keyframes thRingFlow587{from{stroke-dashoffset:13}to{stroke-dashoffset:0}}
+@keyframes thRingFlowRev587{from{stroke-dashoffset:0}to{stroke-dashoffset:10}}
+body.internal .hero[data-protect="on"] .ov-sentry .th-cam{animation:thDot587 2.4s ease-in-out infinite}
+body.internal .hero[data-protect="on"] .ov-sentry .th-cam.c5{animation-delay:0s}
+body.internal .hero[data-protect="on"] .ov-sentry .th-cam.c2{animation-delay:.48s}
+body.internal .hero[data-protect="on"] .ov-sentry .th-cam.c4{animation-delay:.96s}
+body.internal .hero[data-protect="on"] .ov-sentry .th-cam.c3{animation-delay:1.44s}
+body.internal .hero[data-protect="on"] .ov-sentry .th-cam.c1{animation-delay:1.92s}
+@keyframes thDot587{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.45);opacity:1}}
+body.internal .hero[data-protect="on"] .ov-sentry .th-halo{stroke:rgba(53,224,255,.95);stroke-width:1.7;animation:thHalo587 2.4s ease-out infinite}
+body.internal .hero[data-protect="on"] .ov-sentry .th-cam.c5 .th-halo{animation-delay:0s}
+body.internal .hero[data-protect="on"] .ov-sentry .th-cam.c2 .th-halo{animation-delay:.48s}
+body.internal .hero[data-protect="on"] .ov-sentry .th-cam.c4 .th-halo{animation-delay:.96s}
+body.internal .hero[data-protect="on"] .ov-sentry .th-cam.c3 .th-halo{animation-delay:1.44s}
+body.internal .hero[data-protect="on"] .ov-sentry .th-cam.c1 .th-halo{animation-delay:1.92s}
+@keyframes thHalo587{0%{transform:scale(.5);opacity:.9}70%{opacity:.25}100%{transform:scale(2.6);opacity:0}}
+body.internal .hero[data-protect="on"] .ov-sentry .th-rec{animation:thRec587 1.2s ease-in-out infinite}
+@keyframes thRec587{0%,100%{transform:scale(1);opacity:.3}50%{transform:scale(1.3);opacity:1}}
+</style>
 </head>
 <body>
 <script>
@@ -7541,6 +7673,8 @@ body.internal .hero.protect-paused .ov-tap *{animation-play-state:paused!importa
     <div><div class="num" id="heroRange">--<small> km</small></div><div class="lab"><svg class="ic sm"><use href="#i-route"/></svg>预估续航</div></div>
     <div><div class="num" id="heroLock" style="font-size:24px">--</div><div class="lab"><svg class="ic sm"><use href="#i-lock"/></svg><span id="heroLockLabel">等真实数据</span></div></div>
   </div>
+<!-- v580 首页配件电源：点按先二次确认才执行；状态=盒子心跳真实证据 -->
+  <button type="button" class="acc-bar" id="accPowerBtn" data-action='accessory-power-on' data-acc-state="unknown" aria-haspopup="dialog"><span class="acc-top"><span class="acc-ic"><svg class="ic"><use href="#i-plug"/></svg><i class="acc-ring"></i></span><span class="acc-title">保持设备通电</span><span class="acc-chip"><i class="acc-dot"></i><span id="accPowerChipTxt">未知</span></span><span class="acc-chev" aria-hidden="true">›</span></span><span class="acc-main"><span class="acc-devices"><span class="acc-dev-lab">供电设备</span><span class="acc-dev">TeHappy 车载盒子</span><span class="acc-dev">星链</span><span class="acc-dev">USB 手套箱</span><span class="acc-dev">后备箱点烟器</span></span><span class="acc-sub" id="accPowerSub">还没有盒子上报 · 状态未知</span><span class="acc-aux" id="accPowerAux">还没在本机设置过 · 点按可改（需确认）</span></span></button>
   <div class="quick-row">
     <button class="btn quick" id="quickClimateBtn" data-cmd="预热空调" data-action='climate-toggle'><span class="row">空调</span><span class="quick-state" id="quickClimateState">状态 --</span></button>
     <button class="btn quick" id="quickLockBtn" data-cmd="锁车" data-action='lock'><span class="row">锁车</span><span class="quick-state" id="quickLockState">状态 --</span></button>
@@ -7583,8 +7717,6 @@ body.internal .hero.protect-paused .ov-tap *{animation-play-state:paused!importa
           fill="#37d5e8" fill-opacity=".32" stroke="url(#audock3)" stroke-width="1.5"/>
     <path d="M49.5 30.8 h4.2" stroke="#a8f5e2"/>
     <path d="M61 51.2 a18 18 0 0 0 11.5-6.4" stroke="#5ff2d6" stroke-width="1.7" stroke-dasharray="3 3.4"/></svg><span class="dock-lab">车门</span><span class="dock-state"><i class="dock-dot"></i><span class="dock-state-txt">待确认</span></span></button></div>
-  <!-- v580 首页配件电源：点按先二次确认才执行；状态=盒子心跳真实证据 -->
-  <button type="button" class="acc-bar" id="accPowerBtn" data-action='accessory-power-on' data-acc-state="unknown" aria-haspopup="dialog"><span class="acc-top"><span class="acc-ic"><svg class="ic"><use href="#i-plug"/></svg><i class="acc-ring"></i></span><span class="acc-title">保持设备通电</span><span class="acc-chip"><i class="acc-dot"></i><span id="accPowerChipTxt">未知</span></span><span class="acc-chev" aria-hidden="true">›</span></span><span class="acc-main"><span class="acc-devices"><span class="acc-dev-lab">供电设备</span><span class="acc-dev">TeHappy 车载盒子</span><span class="acc-dev">星链</span><span class="acc-dev">USB 手套箱</span><span class="acc-dev">后备箱点烟器</span></span><span class="acc-sub" id="accPowerSub">还没有盒子上报 · 状态未知</span><span class="acc-aux" id="accPowerAux">还没在本机设置过 · 点按可改（需确认）</span></span></button>
 </header>
 
 <section>
@@ -8098,11 +8230,11 @@ body.internal .hero.protect-paused .ov-tap *{animation-play-state:paused!importa
   <p class="note" id="sentryState" style="margin:0 2px 10px;font-size:15px;font-weight:600;color:var(--ink)">当前状态：等真实数据</p>
   <button class="btn" id="sentryOnBtn" style="width:100%;margin-bottom:10px" data-cmd="打开哨兵模式" data-action='sentry-on'><span class="row"><svg class="ic"><use href="#i-shield"/></svg>哨兵开</span></button>
   <button class="btn" id="sentryOffBtn" style="width:100%;margin-bottom:14px" data-cmd="关闭哨兵模式" data-action='sentry-off'><span class="row"><svg class="ic"><use href="#i-shield"/></svg>哨兵关</span></button>
-  <div class="sec-head" data-sentry-video-head="1"><h2>哨兵视频<span class="deploy-badge">部署中</span></h2><span id="piSentryLabel">需要 TeHappy 车载盒子</span></div>
+  <div class="sec-head" data-sentry-video-head="1"><h2>哨兵视频</h2><span id="piSentryLabel">需要 TeHappy 车载盒子</span></div>
   <p class="note" id="piStatus" style="margin:0 2px 10px;font-size:13px;color:var(--muted)">车载盒子未接入：装好 TeHappy 车载盒子后，这里显示真实哨兵事件。</p>
   <div class="player">
     <div class="screen">
-      <div class="hint">真实视频需 TeHappy 车载盒子同步后接入<br>车有 8 个摄像头，实际记录 6 路</div>
+      <div class="hint">点下面事件看缩略图和详情<br>车有 8 个摄像头，实际记录 6 路</div>
     </div>
     <ul class="events" id="events"></ul>
     <p class="note" id="sentryEventsEmpty">暂无车载盒子同步的真实事件。</p>
@@ -8344,6 +8476,24 @@ body.internal .hero.protect-paused .ov-tap *{animation-play-state:paused!importa
       <button class="btn" data-cmd="闪灯找车" data-action='flash'><span class="row"><svg class="ic"><use href="#i-flash"/></svg>闪灯</span></button>
       <button class="btn" data-cmd="鸣笛找车" data-action='honk'><span class="row"><svg class="ic"><use href="#i-horn"/></svg>鸣笛</span></button>
     </div>
+  </div>
+  <div class="panel mode-card" id="lightshow">
+    <div class="panel-head"><span class="icon-tile big tone-amber"><svg class="ic"><use href="#i-flash"/></svg></span><h3>远程灯光秀</h3></div>
+    <p class="state">泊车时远程开始车上选好的灯光秀，确认后 10 秒开始。行车中会被拦下，不会发送。</p>
+    <div class="bc-rec-purpose" role="group" aria-label="灯光秀音量" style="grid-template-columns:repeat(3,1fr)">
+      <button class="btn" id="lsVolSmall" type="button" aria-pressed="false"><span class="row">音量小</span></button>
+      <button class="btn sel" id="lsVolMid" type="button" aria-pressed="true"><span class="row">音量中</span></button>
+      <button class="btn" id="lsVolBig" type="button" aria-pressed="false"><span class="row">音量大</span></button>
+    </div>
+    <div class="btns" style="margin-top:10px">
+      <button class="btn" id="lsDanceBtn" type="button" aria-pressed="false"><span class="row">舞蹈动作：关</span></button>
+    </div>
+    <p class="hint">舞蹈动作会开车窗和前后备箱一起动，车旁不要站太近。</p>
+    <div class="btns">
+      <button class="btn wide primary" id="lsStartBtn" type="button" data-action='lightshow-start'><span class="row">开始灯光秀</span></button>
+      <button class="btn wide" id="lsStopBtn" type="button" data-action='lightshow-stop'><span class="row">停止灯光秀</span></button>
+    </div>
+    <p class="state" id="lsState">还没开始。</p>
   </div>
 
 
@@ -9101,6 +9251,63 @@ async function scheduleCmd(action,params,label){
     if(res.ok)setTimeout(()=>fetchLiveStatus(false),2000);
   }catch(e){showToast('❌ '+e.message)}
 }
+/* v588 远程灯光秀：二次确认后才发一条命令；泊车由服务器发前
+   只读查档位守卫，行车/未知拦下。取消零发送，执行中禁用防连点。 */
+(function(){
+  let lsVolume=0.8,lsDance=false;
+  const volBtns=[['lsVolSmall',0.4],['lsVolMid',0.8],['lsVolBig',1]];
+  volBtns.forEach(([id,v])=>{
+    const b=document.getElementById(id);if(!b)return;
+    b.addEventListener('click',()=>{
+      lsVolume=v;
+      volBtns.forEach(([oid])=>{
+        const o=document.getElementById(oid);if(!o)return;
+        o.classList.toggle('sel',oid===id);
+        o.setAttribute('aria-pressed',oid===id?'true':'false');
+      });
+    });
+  });
+  const danceBtn=document.getElementById('lsDanceBtn');
+  if(danceBtn)danceBtn.addEventListener('click',()=>{
+    lsDance=!lsDance;
+    danceBtn.setAttribute('aria-pressed',lsDance?'true':'false');
+    danceBtn.querySelector('.row').textContent=lsDance?'舞蹈动作：开':'舞蹈动作：关';
+    danceBtn.classList.toggle('sel',lsDance);
+  });
+  const startBtn=document.getElementById('lsStartBtn');
+  const stopBtn=document.getElementById('lsStopBtn');
+  const lsState=document.getElementById('lsState');
+  if(startBtn)startBtn.addEventListener('click',async()=>{
+    if(startBtn.disabled)return;
+    if(!getDataConfigSafe()){needAccessCode();return}
+    if(!(await thConfirm('确认开始灯光秀吗？车会放音乐闪灯，10 秒后开始，请站在车外安全位置。')))return;
+    startBtn.disabled=true;if(stopBtn)stopBtn.disabled=true;
+    try{
+      showToast('执行中…');
+      const res=await sendCommand('lightshow-start',
+        {show_index:0,volume:lsVolume,dance_moves:lsDance},true);
+      if(res.ok){
+        showToast('✅ 灯光秀 10 秒后开始');
+        if(lsState)lsState.textContent='已发送，10 秒后开始。想停点停止灯光秀。';
+      }else{
+        showToast('❌ '+res.message);
+        if(lsState)lsState.textContent=res.message;
+      }
+    }catch(e){showToast('❌ '+e.message)}
+    finally{startBtn.disabled=false;if(stopBtn)stopBtn.disabled=false}
+  });
+  if(stopBtn)stopBtn.addEventListener('click',async()=>{
+    if(stopBtn.disabled)return;
+    if(!getDataConfigSafe()){needAccessCode();return}
+    stopBtn.disabled=true;if(startBtn)startBtn.disabled=true;
+    try{
+      const res=await sendCommand('lightshow-stop',{},false);
+      showToast(res.ok?'✅ 灯光秀已停止':'❌ '+res.message);
+      if(res.ok&&lsState)lsState.textContent='已停止。';
+    }catch(e){showToast('❌ '+e.message)}
+    finally{stopBtn.disabled=false;if(startBtn)startBtn.disabled=false}
+  });
+})();
 document.getElementById('departSetBtn').addEventListener('click',async()=>{
   const minutes=timeToMinutes('departTime');if(minutes===null){showToast('先选出发时间');return}
   if(!(await confirmPluggedForPreheat()))return;
@@ -10056,7 +10263,7 @@ document.getElementById('starlinkRefreshBtn').addEventListener('click',async()=>
 });
 
 // Pi 伴侣：真实哨兵事件（没有 Pi 数据时保留示例标注，不编造）
-const SENTRY_REASONS={sentry_aware_object_detection:'有人/车靠近',sentry_aware_accel:'车辆被碰动',user_interaction_honk:'按喇叭保存',user_interaction_dashcam_panel_save:'手动保存',user_interaction_dashcam_icon_tapped:'手动保存',saved_clip:'手动保存'};
+const SENTRY_REASONS={sentry:'哨兵触发',sentry_aware_object_detection:'有人/车靠近',sentry_aware_accel:'车辆被碰动',user_interaction_honk:'按喇叭保存',user_interaction_dashcam_panel_save:'手动保存',user_interaction_dashcam_icon_tapped:'手动保存',saved_clip:'手动保存'};
 async function refreshPiSentry(){
   const config=getDataConfigSafe();
   if(!config){slPiTried=true;renderStarlinkPanel();return;}
@@ -10082,14 +10289,37 @@ async function refreshPiSentry(){
       const emptyEl=document.getElementById('sentryEventsEmpty');if(emptyEl)emptyEl.hidden=true;
       const ul=document.getElementById('events');
       ul.removeAttribute('data-sample');
-      ul.innerHTML=events.slice(0,20).map(e=>{
+      const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+      ul.innerHTML=events.slice(0,20).map((e,i)=>{
         const when=new Date(e.timestamp).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
-        const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        const full=new Date(e.timestamp).toLocaleString('zh-CN',{year:'numeric',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'});
         const reason=esc(SENTRY_REASONS[e.reason]||e.reason||'哨兵事件');
         const place=esc([e.city,e.street].filter(Boolean).join(' '));
         const head=e.reason==='saved_clip'?'保存片段':'哨兵事件';
-        return '<li><span>'+head+' · '+reason+(place?' · '+place:'')+'</span><span class="when">'+when+'</span></li>';
+        const cams=(e.cameras||[]).length;
+        return '<li data-ev="'+i+'" role="button" tabindex="0" aria-expanded="false"><span>'+head+' · '+reason+(place?' · '+place:'')+'</span><span class="when">'+when+' <span class="ev-chev">›</span></span>'
+          +'<div class="ev-detail" hidden>'
+          +(e.has_thumb?'<img alt="" data-ev-thumb="'+esc(e.timestamp)+'">':'<p style="margin:0 0 6px">这个事件没有缩略图。</p>')
+          +'<div>时间：'+full+'</div><div>类型：'+head+' · '+reason+'</div>'
+          +(place?'<div>地点：'+place+'</div>':'')
+          +(cams?'<div>记录镜头：'+cams+' 路</div>':'')
+          +'<div>回放：影片在车上加密保存，在车屏幕行车记录仪里选这个时间回放；手机这里看缩略图和事件信息。</div>'
+          +'</div></li>';
       }).join('');
+      ul.querySelectorAll('li[data-ev]').forEach(li=>{
+        const toggle=async()=>{
+          const d=li.querySelector('.ev-detail');if(!d)return;
+          const open=d.hidden;
+          ul.querySelectorAll('li.open').forEach(x=>{if(x!==li){x.classList.remove('open');x.setAttribute('aria-expanded','false');const xd=x.querySelector('.ev-detail');if(xd)xd.hidden=true;}});
+          d.hidden=!open;li.classList.toggle('open',open);li.setAttribute('aria-expanded',String(open));
+          if(open){const img=d.querySelector('img[data-ev-thumb]');
+            if(img&&!img.src){try{const t=await workerApi('/api/pi/sentry-thumb?ts='+encodeURIComponent(img.dataset.evThumb),{method:'GET'});
+              if(t&&t.thumb_base64)img.src='data:image/png;base64,'+t.thumb_base64;else img.remove();}
+              catch(err){img.remove();}}}
+        };
+        li.addEventListener('click',toggle);
+        li.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();toggle();}});
+      });
     }
   }catch(e){/* 没网或 Pi 未接入时保留示例标注，不打扰 */
     if(!slLastPi){slPiTried=true;renderStarlinkPanel();}}
@@ -10176,6 +10406,23 @@ function openAccPowerModal(){
   }
   const onBtn=mkOpt(true,'开启保持','锁车后 USB 继续供电，盒子和星链不断电；会持续耗电。');
   const offBtn=mkOpt(false,'关闭省电','锁车后 USB 断电省电，盒子和星链会断电离线。');
+  /* v590 结果留在弹窗内（Sam 2027-01-01 真机：开启成功后弹窗直接消失、
+     toast 一闪，以为没反应；真因车已进低电量模式、保持通电被断电、
+     盒子离线）。开启成功不关弹窗：显示等盒子上线进度，只认命令之后
+     新到的心跳才算真供电（旧心跳 3 分钟内也可能盒子已断电，不假报）；
+     75 秒还没新心跳，如实提示低电量模式会断电、去车屏关或唤醒，
+     之后弹窗开着期间继续低频复查（最长 5 分钟），上线即变成功。
+     失败原因红色留在弹窗内，不消失，可重试。命令/确认门不变。 */
+  const status=document.createElement('div');
+  status.className='acc-modal-status';status.hidden=true;
+  status.setAttribute('role','status');status.setAttribute('aria-live','polite');
+  const statusTxt=document.createElement('p');statusTxt.className='acc-status-txt';
+  const statusSub=document.createElement('p');statusSub.className='acc-status-sub';
+  const barWrap=document.createElement('div');barWrap.className='acc-status-bar';
+  barWrap.hidden=true;
+  const bar=document.createElement('i');barWrap.appendChild(bar);
+  status.appendChild(statusTxt);status.appendChild(statusSub);
+  status.appendChild(barWrap);card.appendChild(status);
   const note=document.createElement('p');note.className='acc-modal-note';
   note.textContent='状态以盒子心跳为准：盒子在线上报，就是真实供电中；离线只显示未知，不猜开关。';
   card.appendChild(note);
@@ -10183,9 +10430,12 @@ function openAccPowerModal(){
   cancelBtn.className='acc-modal-cancel';cancelBtn.textContent='取消';
   card.appendChild(cancelBtn);
   overlay.appendChild(card);
-  let busy=false;
+  let sending=false,timers=[];
+  function later(fn,ms){const t=setTimeout(fn,ms);timers.push(t);return t;}
+  function clearTimers(){timers.forEach(clearTimeout);timers=[];}
   function close(){
-    if(busy)return;
+    if(sending)return;
+    clearTimers();
     accModalOpen=false;
     document.removeEventListener('keydown',onKey,true);
     if(document.body)document.body.style.overflow=prevOverflow;
@@ -10195,28 +10445,106 @@ function openAccPowerModal(){
   cancelBtn.addEventListener('click',close);
   overlay.addEventListener('click',e=>{if(e.target===overlay)close();});
   document.addEventListener('keydown',onKey,true);
+  function setStatus(kind,txt,subTxt){
+    status.hidden=false;
+    status.className='acc-modal-status acc-status-'+kind;
+    statusTxt.textContent=txt;
+    statusSub.textContent=subTxt||'';
+    statusSub.hidden=!subTxt;
+    barWrap.hidden=kind!=='waiting';
+  }
+  function setError(msg){
+    status.hidden=false;
+    status.className='acc-modal-status acc-status-err';
+    statusSub.hidden=true;barWrap.hidden=true;
+    if(!msg){statusTxt.textContent='❌ 没成功，请稍后再试';return;}
+    statusTxt.textContent='';
+    const pre=document.createElement('span');pre.textContent='❌ 没成功：';
+    const raw=document.createElement('span');
+    raw.setAttribute('data-no-i18n','1');raw.textContent=msg;
+    statusTxt.appendChild(pre);statusTxt.appendChild(raw);
+  }
+  function accSeenTs(){
+    const pi=(typeof slLastPi!=='undefined'&&slLastPi)?slLastPi.pi:null;
+    const ts=pi?Date.parse(pi.online_at):NaN;
+    return isFinite(ts)?ts:0;
+  }
+  function waitBoxOnline(baselineSeen){
+    const start=Date.now(),deadline=start+75000,cap=start+300000;
+    let warned=false;
+    cancelBtn.disabled=false;cancelBtn.textContent='关闭';
+    setStatus('waiting','已开启，等盒子上线…',
+      '盒子开机上报约需 1 分钟，请先不要关这个弹窗。');
+    bar.style.width='4%';
+    const prog=()=>{
+      if(!accModalOpen||warned)return;
+      bar.style.width=Math.min(100,Math.max(4,(Date.now()-start)/750))+'%';
+      if(Date.now()<deadline)later(prog,1000);
+    };
+    later(prog,1000);
+    const tick=async()=>{
+      if(!accModalOpen)return;
+      try{await refreshPiSentry();}catch(e){}
+      if(!accModalOpen)return;
+      const seen=accSeenTs(),age=Date.now()-seen;
+      const fresh=!!seen&&age<180000&&age>-60000;
+      /* 只认命令之后新到的心跳：seen 必须比点按前的 baseline 新；
+         没 baseline（此前读不到盒子数据）时心跳须在本次等待附近，
+         旧心跳不冒充刚上线。 */
+      const isNew=seen>baselineSeen&&(baselineSeen>0||seen>=start-30000);
+      if(fresh&&isNew){
+        clearTimers();renderAccPower();
+        setStatus('ok','✅ 已开启，盒子已上线，正在供电','');
+        try{cancelBtn.focus();}catch(e){}
+        return;
+      }
+      if(!warned&&Date.now()>=deadline){
+        warned=true;
+        setStatus('warn',
+          '盒子还没上线：如果车已进低电量模式，保持通电也会被断电。'+
+          '请去车屏关掉低电量模式，或唤醒车辆，再等盒子上线。','');
+      }
+      if(Date.now()<cap)later(tick,warned?15000:10000);
+    };
+    later(tick,600);
+  }
   async function execAccPower(on){
-    if(busy)return;busy=true;
+    if(sending)return;sending=true;
     [onBtn,offBtn,cancelBtn].forEach(b=>{b.disabled=true;});
-    showToast('执行中…');
+    setStatus('waiting','执行中…','');bar.style.width='12%';
     try{
+      let baselineSeen=0;
+      if(on){
+        /* 点按前先读一次心跳作 baseline，之后新心跳才算真上线。 */
+        try{await refreshPiSentry();}catch(e){}
+        baselineSeen=accSeenTs();
+      }
       const res=await sendCommand(on?'accessory-power-on':'accessory-power-off',{},false);
+      sending=false;
       if(res&&res.ok){
         /* 命令成功回调才记辅助状态，失败不记、不改显示。 */
         accRecordSet(on);
-        showToast(on?'✅ 配件电源保持已开':'✅ 配件电源保持已关');
-        busy=false;close();
-        refreshPiSentry();
-        /* 盒子开机/心跳约 1 分钟，75 秒后单次复查心跳（非轮询）。 */
-        setTimeout(()=>{if(document.visibilityState==='visible')refreshPiSentry();},75000);
+        if(on){
+          waitBoxOnline(baselineSeen);
+        }else{
+          refreshPiSentry();
+          setStatus('ok','✅ 已关闭省电，锁车后盒子会断电离线','');
+          cancelBtn.disabled=false;cancelBtn.textContent='关闭';
+          try{cancelBtn.focus();}catch(e){}
+        }
       }else{
-        showToast('❌ '+((res&&res.message)||'没成功，请稍后再试'));
-        busy=false;[onBtn,offBtn,cancelBtn].forEach(b=>{b.disabled=false;});
+        setError((res&&res.message)||'');
+        [onBtn,offBtn,cancelBtn].forEach(b=>{b.disabled=false;});
       }
     }catch(e){
-      showToast('❌ '+(e.message==='no_access_code'
-        ?'先在数据接入连接 Tesla 或填副驾驶人员授权码':e.message));
-      busy=false;[onBtn,offBtn,cancelBtn].forEach(b=>{b.disabled=false;});
+      sending=false;
+      if(e.message==='no_access_code'){
+        status.hidden=false;
+        status.className='acc-modal-status acc-status-err';
+        statusSub.hidden=true;barWrap.hidden=true;
+        statusTxt.textContent='❌ 先在数据接入连接 Tesla 或填副驾驶人员授权码';
+      }else setError(e.message||'');
+      [onBtn,offBtn,cancelBtn].forEach(b=>{b.disabled=false;});
     }
   }
   (document.body||document.documentElement).appendChild(overlay);
@@ -10436,7 +10764,7 @@ async function boxOtaUpdate(btn){
   finally{btn.disabled=false;}
 }
 
-let bcRecHistory=[],bcRecEditingId='',bcRecHistUrl='';
+let bcRecHistory=[],bcRecEditingId='',bcRecHistUrl='',bcRecHistPlayingId='',bcRecHistCache={},bcRecHistVolTimer=0;
 function renderRecHistory(recordings){
   if(Array.isArray(recordings))bcRecHistory=recordings;
   const el=document.getElementById('boxRecHistory');if(!el)return;
@@ -10458,8 +10786,15 @@ function renderRecHistory(recordings){
           +'<span class="row">取消</span></button></div>'
         :'<div class="bc-hist-name" data-no-i18n="1">'+bcEsc(rec.name)+'</div>';
       return '<div class="bc-hist-item">'+head
-        +'<div class="bc-hist-meta"><span data-no-i18n="1">'
+        +'<div class="bc-hist-meta" data-rec-meta="'+bcEsc(rec.id)+'"><span data-no-i18n="1">'
         +bcEsc(rec.recorder_name||'')+'</span> · '+bcEsc(meta)+'</div>'
+        +'<div class="bc-hist-vol"><div class="bc-rec-vol-head"><span>车上播放音量</span>'
+        +'<strong data-rec-vol-val="'+bcEsc(rec.id)+'" data-no-i18n="1">'
+        +(Number(rec.volume)||100)+'%</strong></div>'
+        +'<input type="range" min="50" max="200" step="10" value="'
+        +(Number(rec.volume)||100)+'" data-rec-vol="'+bcEsc(rec.id)
+        +'" aria-label="车上播放音量">'
+        +'<div class="bc-rec-vol-scale"><span>小</span><span>大</span></div></div>'
         +'<div class="bc-hist-btns">'
         +'<button class="btn" type="button" data-rec-play="'+bcEsc(rec.id)
         +'"><span class="row">试听</span></button>'
@@ -10488,23 +10823,119 @@ function renderRecHistory(recordings){
     b.addEventListener('click',()=>bcRecHistRename(b)));
   el.querySelectorAll('[data-rec-delete]').forEach(b=>
     b.addEventListener('click',()=>bcRecHistDelete(b)));
+  el.querySelectorAll('[data-rec-vol]').forEach(sl=>{
+    sl.addEventListener('input',()=>bcRecHistVolInput(sl));
+    sl.addEventListener('change',()=>bcRecHistVolSave(sl));});
 }
+
+// v586 历史录音调音量：滑杆是绝对音量%（50-200）。存的文件已按
+// rec.volume 编码，调音量按 target/已存音量 比例重编码（软限幅防爆音），
+// 试听实时变；松手保存新文件+音量值；同步前先保存再同步。
+function bcRecParseWav(buf){
+  const v=new DataView(buf);
+  const tag=o=>String.fromCharCode(v.getUint8(o),v.getUint8(o+1),
+    v.getUint8(o+2),v.getUint8(o+3));
+  if(buf.byteLength<44||tag(0)!=='RIFF'||tag(8)!=='WAVE')
+    throw new Error('not-wav');
+  let channels=1,rate=44100,bits=16,dataOff=-1,dataLen=0;
+  for(let o=12;o+8<=buf.byteLength;){
+    const id=tag(o),len=v.getUint32(o+4,true);
+    if(id==='fmt '){channels=v.getUint16(o+10,true)||1;
+      rate=v.getUint32(o+12,true)||44100;bits=v.getUint16(o+22,true)||16;}
+    if(id==='data'){dataOff=o+8;dataLen=Math.min(len,buf.byteLength-dataOff);break;}
+    o+=8+len+(len%2);}
+  if(dataOff<0||bits!==16)throw new Error('wav-format');
+  const frames=Math.floor(dataLen/(2*channels));
+  const samples=new Float32Array(frames);
+  for(let i=0;i<frames;i++){let sum=0;
+    for(let c=0;c<channels;c++)
+      sum+=v.getInt16(dataOff+(i*channels+c)*2,true)/32768;
+    samples[i]=sum/channels;}
+  return {samples:samples,rate:rate};}
+async function bcRecHistLoad(rec){
+  const cached=bcRecHistCache[rec.id];
+  if(cached)return cached;
+  const data=await workerApi('/api/pi/recordings/file?id='
+    +encodeURIComponent(rec.id),{method:'GET'});
+  if(!data||!data.content_base64)throw new Error('no-file');
+  const bin=atob(data.content_base64);
+  const bytes=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+  const parsed=bcRecParseWav(bytes.buffer);
+  const entry={samples:parsed.samples,rate:parsed.rate,
+    baseVolume:Number(rec.volume)||100};
+  bcRecHistCache[rec.id]=entry;
+  return entry;}
+function bcRecHistEncode(entry,targetVol){
+  return bcRecEncodeWav(entry.samples,entry.rate,
+    targetVol/(entry.baseVolume||100));}
+function bcRecHistSliderVol(id){
+  const sl=document.querySelector('[data-rec-vol="'+id+'"]');
+  return sl?Math.max(50,Math.min(200,Number(sl.value)||100)):null;}
+async function bcRecHistPreview(rec,targetVol,keepPlaying){
+  const entry=await bcRecHistLoad(rec);
+  const blob=bcRecHistEncode(entry,targetVol);
+  const audio=document.getElementById('boxRecHistAudio');
+  if(!audio)return blob;
+  const wasPlaying=!audio.paused&&!audio.ended,t=audio.currentTime||0;
+  if(bcRecHistUrl)URL.revokeObjectURL(bcRecHistUrl);
+  bcRecHistUrl=URL.createObjectURL(blob);
+  bcRecHistPlayingId=rec.id;
+  audio.hidden=false;audio.src=bcRecHistUrl;
+  if(keepPlaying||wasPlaying){
+    audio.addEventListener('loadedmetadata',function once(){
+      audio.removeEventListener('loadedmetadata',once);
+      try{audio.currentTime=Math.min(t,audio.duration||t);}catch(e){}
+      audio.play().catch(()=>{});});}
+  return blob;}
+function bcRecHistVolInput(sl){
+  const id=sl.dataset.recVol,vol=Number(sl.value)||100;
+  const val=document.querySelector('[data-rec-vol-val="'+id+'"]');
+  if(val)val.textContent=vol+'%';
+  const rec=bcRecHistory.find(r=>r.id===id);
+  if(!rec||bcRecHistPlayingId!==id)return;
+  clearTimeout(bcRecHistVolTimer);
+  bcRecHistVolTimer=setTimeout(()=>{
+    bcRecHistPreview(rec,vol,true).catch(()=>{});},120);}
+async function bcRecHistSaveVolume(rec,targetVol){
+  const entry=await bcRecHistLoad(rec);
+  if(targetVol===entry.baseVolume)return true;
+  const blob=bcRecHistEncode(entry,targetVol);
+  const b64=await bcReadBase64(blob);
+  const data=await workerApi('/api/pi/recordings/volume',{method:'POST',
+    timeoutMs:120000,
+    body:JSON.stringify({id:rec.id,volume:targetVol,content_base64:b64})});
+  if(!data||!data.recording)return false;
+  rec.volume=data.recording.volume;rec.size=data.recording.size;
+  const parsed=bcRecParseWav(await blob.arrayBuffer());
+  entry.samples=parsed.samples;entry.rate=parsed.rate;
+  entry.baseVolume=targetVol;
+  return true;}
+async function bcRecHistVolSave(sl){
+  if(!bcAllowed())return;
+  const rec=bcRecHistory.find(r=>r.id===sl.dataset.recVol);
+  if(!rec)return;
+  const vol=Number(sl.value)||100;
+  if(vol===(Number(rec.volume)||100))return;
+  sl.disabled=true;
+  try{
+    if(await bcRecHistSaveVolume(rec,vol)){
+      const meta=document.querySelector('[data-rec-meta="'+rec.id+'"]');
+      if(meta)meta.textContent=meta.textContent.replace(/\d+%/,vol+'%');
+      showToast('✅ 音量已保存，同步进车就是这个音量。');}
+    else showToast('❌ 保存没成功，请稍后再试。');
+  }catch(e){showToast('❌ 保存没成功，请稍后再试。');}
+  finally{sl.disabled=false;}}
 async function bcRecHistPlay(btn){
   if(!bcAllowed()||btn.disabled)return;
+  const rec=bcRecHistory.find(r=>r.id===btn.dataset.recPlay);
+  if(!rec)return;
   btn.disabled=true;
   try{
-    const data=await workerApi('/api/pi/recordings/file?id='
-      +encodeURIComponent(btn.dataset.recPlay),{method:'GET'});
-    if(!data||!data.content_base64)return;
-    const bin=atob(data.content_base64);
-    const bytes=new Uint8Array(bin.length);
-    for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
-    if(bcRecHistUrl)URL.revokeObjectURL(bcRecHistUrl);
-    bcRecHistUrl=URL.createObjectURL(
-      new Blob([bytes],{type:'audio/wav'}));
+    const vol=bcRecHistSliderVol(rec.id)||(Number(rec.volume)||100);
+    await bcRecHistPreview(rec,vol,false);
     const audio=document.getElementById('boxRecHistAudio');
-    if(audio){audio.hidden=false;audio.src=bcRecHistUrl;
-      await audio.play();}
+    if(audio)await audio.play();
   }catch(e){showToast('❌ 试听没成功，请稍后再试。');}
   finally{btn.disabled=false;}
 }
@@ -10514,6 +10945,26 @@ async function bcRecHistSync(btn){
   if(!(await thConfirm('同步这条录音到盒子？盒子连家里 Wi-Fi、星链或手机热点并停好车后会自动同步进车。')))return;
   btn.disabled=true;
   try{
+    const vol=rec?bcRecHistSliderVol(rec.id):null;
+    if(rec&&vol&&vol!==(Number(rec.volume)||100)){
+      let saved=false;
+      try{saved=await bcRecHistSaveVolume(rec,vol);}catch(e){}
+      if(!saved){
+        const entry=await bcRecHistLoad(rec);
+        const blob=bcRecHistEncode(entry,vol);
+        const b64=await bcReadBase64(blob);
+        const filename=rec.purpose==='lockchime'?'LockChime.wav'
+          :((rec.name.replace(/[^A-Za-z0-9 _-]/g,'').replace(/\s+/g,'-')
+            .replace(/-+/g,'-').replace(/^[-_]+|[-_]+$/g,'').slice(0,40)
+            ||'my-voice')+'.wav');
+        const up=await workerApi('/api/pi/content/upload',{method:'POST',
+          timeoutMs:120000,
+          body:JSON.stringify({type:rec.purpose,filename:filename,
+            content_base64:b64})});
+        if(!up)return;
+        showToast('✅ 已加入同步队列，盒子连上网络并停好车后会自动同步进车。');
+        await refreshBoxContent();
+        return;}}
     const data=await workerApi('/api/pi/recordings/sync',{method:'POST',
       body:JSON.stringify({id:btn.dataset.recSync})});
     if(!data)return;
@@ -11536,6 +11987,7 @@ const CO_ACTION_PERMS={
   'storage-mode':['basic','charging','security'],
   'sleep-mode':['basic','security'],
   'daily-restore':['charging','security'],'pickup-mode':['basic'],
+  'lightshow-start':['security'],'lightshow-stop':['security'],
 };
 function coActionAllowed(action,perms){
   // data-action 可为多步组合 climate-on|set-temp:{...}|seat-heat:{...}，
@@ -21604,7 +22056,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
     +'<svg class="internal-ov ov-open" viewBox="0 0 390 214" preserveAspectRatio="none" aria-hidden="true">'
     +'<g class="part-frunk th-open"><path d="M54 102 L104 90 L132 97 L84 110 Z" fill="rgba(255,176,32,.14)" stroke="#ffb020" stroke-width="2.4" stroke-linejoin="round"/></g>'
     +'<g class="part-trunk th-open"><path d="M292 88 L330 76 L346 88 L310 97 Z" fill="rgba(255,176,32,.14)" stroke="#ffb020" stroke-width="2.4" stroke-linejoin="round"/></g>'
-    +'<g class="part-door th-open"><path d="M182 90 q30-8 58 0 l4 54 q-32 6-62 0z" fill="rgba(255,176,32,.07)" stroke="rgba(255,176,32,.85)" stroke-width="2" stroke-dasharray="5 5"/></g></svg>'
+    +'<g class="part-door th-open"><path d="M252 66 q22-8 44-6 l6 88 q-26 8-50 2z" fill="rgba(255,176,32,.07)" stroke="rgba(255,176,32,.85)" stroke-width="2" stroke-dasharray="5 5"/></g></svg>'
     /* v540 新增状态层：制冷/除雾/插枪未充/锁车确认/未锁/唤醒/休眠省电 */
     +'<svg class="internal-ov ov-cool" viewBox="0 0 390 214" preserveAspectRatio="none" aria-hidden="true">'
     +'<defs><clipPath id="internalCoolGlass"><path d="M127 76 Q142 62 162 55 Q186 50 207 54 L197 75 Q150 78 104 77 Z"/>'
@@ -21627,7 +22079,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
     +'<rect x="342" y="25" width="14" height="11" rx="2.5" fill="none" stroke="#5cff8f" stroke-width="2.2"/>'
     +'<path d="M345 25v-3.5a4 4 0 0 1 8 0V25" fill="none" stroke="#5cff8f" stroke-width="2.2"/></g></svg>'
     +'<svg class="internal-ov ov-unlock" viewBox="0 0 390 214" preserveAspectRatio="none" aria-hidden="true">'
-    +'<path class="th-unlock" d="M182 90 q30-8 58 0 l4 54 q-32 6-62 0z" fill="rgba(255,176,32,.08)" stroke="#ffb020" stroke-width="2.4" stroke-dasharray="6 5"/></svg>'
+    +'<path class="th-unlock" d="M252 66 q22-8 44-6 l6 88 q-26 8-50 2z" fill="rgba(255,176,32,.08)" stroke="#ffb020" stroke-width="2.4" stroke-dasharray="6 5"/></svg>'
     +'<svg class="internal-ov ov-awake" viewBox="0 0 390 214" preserveAspectRatio="none" aria-hidden="true">'
     +'<ellipse class="th-awake" cx="195" cy="155" rx="182" ry="24" fill="none" stroke="rgba(34,211,238,.55)" stroke-width="2" stroke-dasharray="7 6" stroke-linecap="round"/></svg>'
     +'<svg class="internal-ov ov-sleepsave" viewBox="0 0 390 214" preserveAspectRatio="none" aria-hidden="true">'
@@ -21699,7 +22151,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
   c.setAttribute('cx',x+10);t.setAttribute('x',x+17);}catch(e){}}
  fitRecLabel();setInterval(fitRecLabel,800);
  var badge=document.createElement('div');badge.className='internal-badge';
- badge.textContent='内部版 v583 · 录音历史 · 不影响正式版';
+ badge.textContent='内部版 v590 · 保持通电反馈 · 不影响正式版';
  var sos=document.getElementById('sosBtn');
  var anchor=sos||control.firstChild;
  control.insertBefore(badge,anchor);
