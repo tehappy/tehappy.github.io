@@ -64,7 +64,7 @@ import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
-VERSION = "1.6.2"
+VERSION = "1.6.3"
 CAMERA_NAMES = ["front", "back", "left_repeater", "right_repeater",
                 "left_pillar", "right_pillar"]
 MAX_THUMB_BYTES = 300 * 1024
@@ -81,6 +81,13 @@ CLIP_RATE_LIMIT_RETRIES = 3
 # 隔几秒重发最后一片触发复查，最多复查这么多次。
 CLIP_COMPLETE_RECHECKS = 3
 CLIP_COMPLETE_WAIT_SEC = 5
+# 单轮片段上传时间预算（秒）：心跳已在独立主线程不受影响，
+# 预算防一片慢传长期占满星链上行/限流名额；超预算停在本片
+# 边界，剩余下轮补传（服务器按 part 覆盖，不丢已传分片语义）。
+CLIP_UPLOAD_BUDGET_SEC = 240
+# 片段上传失败退避：60→120→240…封顶 900 秒，不整片立刻重传。
+CLIP_BACKOFF_BASE_SEC = 60
+CLIP_BACKOFF_MAX_SEC = 900
 SAFE_FILENAME = re.compile(r"^[A-Za-z0-9._\- ]+$")
 LOOP_RE = re.compile(r"^/dev/loop\d+$")
 
@@ -1485,6 +1492,17 @@ class PiAgent:
                             "events": None}
         self._no_network_rounds = 0
         self._provision_thread = None
+        # 心跳优先（v1.6.3）：扫描/片段上传/内容任务进单一后台
+        # worker 串行跑，主线程只发心跳，上传再慢也堵不住心跳，
+        # app 不会把「在传录像」误判成离线。
+        self._bg_thread = None
+        self._bg_lock = threading.Lock()
+        self._bg_jobs = []
+        # 片段失败退避 {timestamp: (失败次数, 下次可重试 monotonic)}
+        self._clip_backoff = {}
+        # 本机曾连上过任一 SSID = 已配过网，之后短暂断网绝不
+        # 自动开配网热点占住 wlan0（只认触发文件手动配网）。
+        self._ever_connected = False
         try:
             data = json.loads(self.state_path.read_text(encoding="utf-8"))
             self.synced = set(data.get("synced_events", []))
@@ -1677,7 +1695,7 @@ class PiAgent:
                 raise ValueError("服务器拒绝了片段分片")
             return resp if isinstance(resp, dict) else {}
 
-    def _upload_staged_clip(self, staged):
+    def _upload_staged_clip(self, staged, deadline=None):
         """分片上传一个暂存片段。成功返回 True，失败记日志返回 False。
 
         3MB 一片 base64 POST /api/pi/sentry-clip，part 从 0 起
@@ -1697,6 +1715,11 @@ class PiAgent:
             last_data, resp = None, {}
             with open(staged["path"], "rb") as fh:
                 for part in range(parts):
+                    if deadline is not None and part > 0 and \
+                            time.monotonic() >= deadline:
+                        log(f"事件 {timestamp} 片段上传到本轮时间"
+                            f"预算，先停在第 {part} 片，下轮补传")
+                        return "deferred"
                     data = fh.read(CLIP_CHUNK_BYTES)
                     if not data:
                         raise ValueError("暂存片段读到空分片")
@@ -1717,9 +1740,15 @@ class PiAgent:
                 resp = self._post_clip_part(
                     timestamp, parts - 1, parts, last_data)
         except (urllib.error.URLError, OSError, ValueError) as e:
+            count = self._clip_backoff.get(timestamp, (0, 0))[0] + 1
+            wait = min(CLIP_BACKOFF_BASE_SEC * (2 ** (count - 1)),
+                       CLIP_BACKOFF_MAX_SEC)
+            self._clip_backoff[timestamp] = (
+                count, time.monotonic() + wait)
             log(f"事件 {timestamp} 前摄像头片段上传失败，"
-                f"下轮重试：{e}")
+                f"{wait} 秒后退避重试（第 {count} 次失败）：{e}")
             return False
+        self._clip_backoff.pop(timestamp, None)
         self.clips.add(timestamp)
         # 传完立刻落盘：后面再失败/重启也不会重复传这一片
         self.save_state()
@@ -1749,15 +1778,20 @@ class PiAgent:
             # 事件同步后才传片段：只传已同步（之前或本轮刚同步）
             # 的事件；本轮没同步成功的暂存片段直接丢弃，下轮
             # 重新扫描暂存，不丢事件也不提前传。
+            deadline = time.monotonic() + CLIP_UPLOAD_BUDGET_SEC
             for staged in list(self._staged_clips):
                 if staged["timestamp"] in self.clips:
                     continue
+                retry_at = self._clip_backoff.get(
+                    staged["timestamp"], (0, 0))[1]
+                if retry_at > time.monotonic():
+                    continue  # 退避中，下轮再试，不整片立刻重传
                 if staged["timestamp"] not in self.synced \
                         and staged.get("sync_key") not in self.synced:
                     continue
-                if not self._upload_staged_clip(staged):
-                    # 下一轮心跳就重试补传，不等满扫描间隔
-                    self._last_scan_at = None
+                # 失败已记退避、超预算已停在分片边界：都不再
+                # 把 _last_scan_at 清空立刻整片重扫重传。
+                self._upload_staged_clip(staged, deadline=deadline)
         finally:
             self._discard_staged_clips()
             self.save_state()
@@ -2872,19 +2906,49 @@ class PiAgent:
         self._report_content_result(raw_id, "failed", message)
         return "failed"
 
+    def _has_configured_network(self):
+        """盒子是否已配过网（任一证据成立即算）：本机曾连上 SSID、
+        provision.json 有已配网络、NM 有 tehappy-* 连接文件、
+        teslausb HOME_SSID 已设。只读名称/存在性，绝不读密码。"""
+        if self._ever_connected:
+            return True
+        try:
+            meta = json.loads(
+                (self.state_path.parent / "provision.json")
+                .read_text(encoding="utf-8"))
+            if isinstance(meta.get("networks"), dict) and \
+                    meta["networks"]:
+                return True
+        except (OSError, ValueError, AttributeError):
+            pass
+        try:
+            nm_dir = Path(
+                "/etc/NetworkManager/system-connections")
+            if any(nm_dir.glob("tehappy-*.nmconnection")):
+                return True
+        except OSError:
+            pass
+        try:
+            return bool(read_home_ssid())
+        except Exception:
+            return False
+
     def _maybe_start_provision(self, network):
-        """配网触发：触发文件存在，或连续 3 轮心跳无 SSID（约 3 分钟
-        没连上任何网络）。配网在独立线程跑，不拖垮心跳；已有配网
-        线程在跑就不重复开。密码全程只在盒子本地。"""
+        """配网触发：触发文件存在，或从未配过网且连续 3 轮心跳
+        无 SSID。已配网盒子短暂断网绝不自动开 TeHappy-Setup
+        热点占住 wlan0 10 分钟形成离线环路——只认触发文件
+        （app/手动）才开。配网独立线程，密码只在盒子本地。"""
+        if network.get("ssid"):
+            self._ever_connected = True
+            self._no_network_rounds = 0
+        else:
+            self._no_network_rounds += 1
         if self._provision_thread and self._provision_thread.is_alive():
             return
         trigger = Path("/var/lib/tehappy-pi/setup-request")
         requested = trigger.exists()
-        if network.get("ssid"):
-            self._no_network_rounds = 0
-        else:
-            self._no_network_rounds += 1
-        if not requested and self._no_network_rounds < 3:
+        if not requested and (self._no_network_rounds < 3 or
+                              self._has_configured_network()):
             return
         if requested:
             try:
@@ -2919,18 +2983,54 @@ class PiAgent:
             self.cfg["access_code"] = code
             log("盒子授权码已更新，本轮心跳验证")
 
-    def report_once(self):
-        self.reload_access_code()
-        scan_interval = max(60, int(self.cfg.get("scan_interval_sec", 300)))
+    # -- 后台 worker：扫描/上传/内容任务串行，心跳永不被堵 --
+    def _enqueue_bg(self, kind, fn):
+        """同类任务只保留最新一份排队（心跳每轮重发内容任务、
+        扫描到期重复触发都不会堆积）；worker 线程按需启动。"""
+        with self._bg_lock:
+            self._bg_jobs = [(k, f) for k, f in self._bg_jobs
+                             if k != kind]
+            self._bg_jobs.append((kind, fn))
+            if self._bg_thread is None or \
+                    not self._bg_thread.is_alive():
+                self._bg_thread = threading.Thread(
+                    target=self._bg_worker, daemon=True,
+                    name="tehappy-bg")
+                self._bg_thread.start()
+
+    def _bg_worker(self):
+        while True:
+            with self._bg_lock:
+                if not self._bg_jobs:
+                    return
+                _kind, fn = self._bg_jobs.pop(0)
+            try:
+                fn()
+            except Exception as e:  # 后台失败绝不拖垮心跳
+                log(f"后台任务失败（心跳不受影响）：{e}")
+
+    def _join_background(self, timeout=None):
+        """等后台队列跑完（测试/关机用；正常运行不调用）。"""
+        thread = self._bg_thread
+        if thread is not None:
+            thread.join(timeout)
+
+    def _maybe_enqueue_scan(self):
+        scan_interval = max(
+            60, int(self.cfg.get("scan_interval_sec", 300)))
         # 跳过/失败 60 秒就重试，不等满扫描间隔（成功才按间隔）
         if self.scan_status.get("state") in ("skipped", "failed"):
             scan_interval = min(scan_interval, 60)
         if self._last_scan_at is None or \
                 time.monotonic() - self._last_scan_at >= scan_interval:
             self._last_scan_at = time.monotonic()
-            events_count = self.sync_new_events()
-        else:
-            events_count = self.last_event_count
+            self._enqueue_bg("scan", self.sync_new_events)
+
+    def report_once(self):
+        """心跳优先（v1.6.3）：先发心跳（带上轮扫描结果/事件数），
+        再把到期扫描与内容任务排进后台 worker。上传片段再慢、
+        内容下载再久，下一轮心跳照常准时发，app 不误判离线。"""
+        self.reload_access_code()
         try:
             network = self.network_reader()
         except Exception as e:  # 网络读取失败只降级，心跳照常发
@@ -2945,7 +3045,7 @@ class PiAgent:
             "version": VERSION,
             "cpu_temp_c": cpu_temp_c(),
             "disk_free_gb": disk_free_gb("/"),
-            "sentry_events_count": events_count,
+            "sentry_events_count": self.last_event_count,
             "starlink": starlink_status(self.cfg),
             "network": network,
             "last_command_result": self.last_result,
@@ -2970,17 +3070,16 @@ class PiAgent:
             self.last_result = {"type": command.get("type"), "ok": ok,
                                 "message": msg}
             log(f"命令 {command.get('type')}：{msg}")
-        # 手机控制换内容：复用本次心跳响应，不新增轮询。
-        # 在家写母版+rescan；出外星链/热点+确认停好停服务写镜像；
-        # 其余排队 waiting（旧服务器无 vehicle_parked 字段
-        # = 状态未知，出外也只等待）。
-        try:
-            self.process_content_tasks(
-                data.get("content_tasks"),
-                network,
-                data.get("vehicle_parked"))
-        except Exception as e:  # 换内容绝不能拖垮心跳循环
-            log(f"内容任务处理失败，本轮跳过：{e}")
+        # 手机控制换内容：复用本次心跳响应，不新增轮询；进后台
+        # worker 与扫描串行（防快照/写镜像互相打架），心跳先行。
+        tasks = data.get("content_tasks")
+        parked = data.get("vehicle_parked")
+        if tasks:
+            self._enqueue_bg(
+                "content",
+                lambda: self.process_content_tasks(
+                    tasks, network, parked))
+        self._maybe_enqueue_scan()
 
     def run(self):
         interval = max(15, int(self.cfg.get("report_interval_sec", 60)))
