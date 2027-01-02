@@ -5804,8 +5804,8 @@ DICT["看盒子状态和哨兵影片，录锁车声换内容（配网仍只有�
   DICT["内部版 v618 · 自驾游归类 · 不影响正式版"]="Internal v618 · Road trip grouped · Store version unaffected";DICT_FR["内部版 v618 · 自驾游归类 · 不影响正式版"]="Version interne v618 · Voyage routier regroupé · Version publique inchangée";DICT_JA["内部版 v618 · 自驾游归类 · 不影响正式版"]="内部版 v618 · ロードトリップ分類 · 公開版に影響なし";DICT_KO["内部版 v618 · 自驾游归类 · 不影响正式版"]="내부 버전 v618 · 로드트립 분류 · 정식 버전 영향 없음";DICT_HI["内部版 v618 · 自驾游归类 · 不影响正式版"]="आंतरिक v618 · रोड ट्रिप वर्गीकृत · स्टोर संस्करण अप्रभावित";
   /* v620 app 选灯光秀文件（7语言，繁体自动转换） */
   DICT["内部版 v620 · 选灯光秀 · 不影响正式版"]="Internal v620 · Pick light show · Store version unaffected";DICT_FR["内部版 v620 · 选灯光秀 · 不影响正式版"]="Version interne v620 · Choisir le spectacle · Version publique inchangée";DICT_JA["内部版 v620 · 选灯光秀 · 不影响正式版"]="内部版 v620 · ライトショー選択 · 公開版に影響なし";DICT_KO["内部版 v620 · 选灯光秀 · 不影响正式版"]="내부 버전 v620 · 라이트쇼 선택 · 정식 버전 영향 없음";DICT_HI["内部版 v620 · 选灯光秀 · 不影响正式版"]="आंतरिक v620 · लाइट शो चुनें · स्टोर संस्करण अप्रभावित";
-  /* v621 扫描状态（7语言，繁体自动转换） */
-  DICT["内部版 v621 · 扫描修复 · 不影响正式版"]="Internal v621 · Scan fix · Store version unaffected";DICT_FR["内部版 v621 · 扫描修复 · 不影响正式版"]="Version interne v621 · Correctif de scan · Version publique inchangée";DICT_JA["内部版 v621 · 扫描修复 · 不影响正式版"]="内部版 v621 · スキャン修正 · 公開版に影響なし";DICT_KO["内部版 v621 · 扫描修复 · 不影响正式版"]="내부 버전 v621 · 스캔 수정 · 정식 버전 영향 없음";DICT_HI["内部版 v621 · 扫描修复 · 不影响正式版"]="आंतरिक v621 · स्कैन सुधार · स्टोर संस्करण अप्रभावित";
+  /* v622 哨兵判定修复（7语言，繁体自动转换） */
+  DICT["内部版 v622 · 哨兵判定修复 · 不影响正式版"]="Internal v622 · Sentry detection fix · Store version unaffected";DICT_FR["内部版 v622 · 哨兵判定修复 · 不影响正式版"]="Version interne v622 · Correctif de détection Sentry · Version publique inchangée";DICT_JA["内部版 v622 · 哨兵判定修复 · 不影响正式版"]="内部版 v622 · セントリー判定修正 · 公開版に影響なし";DICT_KO["内部版 v622 · 哨兵判定修复 · 不影响正式版"]="내부 버전 v622 · 센트리 판정 수정 · 정식 버전 영향 없음";DICT_HI["内部版 v622 · 哨兵判定修复 · 不影响正式版"]="आंतरिक v622 · सेंट्री पहचान सुधार · स्टोर संस्करण अप्रभावित";
   DICT["录像扫描正常"]="Recording scan OK";DICT_FR["录像扫描正常"]="Scan des enregistrements OK";DICT_JA["录像扫描正常"]="録画スキャン正常";DICT_KO["录像扫描正常"]="녹화 스캔 정상";DICT_HI["录像扫描正常"]="रिकॉर्डिंग स्कैन ठीक है";
   DICT["录像扫描跳过"]="Recording scan skipped";DICT_FR["录像扫描跳过"]="Scan des enregistrements ignoré";DICT_JA["录像扫描跳过"]="録画スキャンをスキップ";DICT_KO["录像扫描跳过"]="녹화 스캔 건너뜀";DICT_HI["录像扫描跳过"]="रिकॉर्डिंग स्कैन छोड़ा गया";
   DICT["录像扫描失败"]="Recording scan failed";DICT_FR["录像扫描失败"]="Échec du scan des enregistrements";DICT_JA["录像扫描失败"]="録画スキャン失敗";DICT_KO["录像扫描失败"]="녹화 스캔 실패";DICT_HI["录像扫描失败"]="रिकॉर्डिंग स्कैन विफल";
@@ -10775,7 +10775,7 @@ async function refreshPiSentry(){
         const place=esc([e.city,e.street].filter(Boolean).join(' '));
         const head=e.reason==='saved_clip'?'保存片段':'哨兵事件';
         const cams=(e.cameras||[]).length;
-        const playable=!!e.has_clip,encrypted=!playable&&e.encrypted!==false;
+        const playable=!!e.has_clip,encrypted=!playable&&(e.encrypted===true||(e.encrypted==null&&!e.has_thumb));
         const sub=playable?'<span class="ev-sub ev-sub-play">可播放</span>'
           :encrypted?'<span class="ev-sub ev-sub-enc">加密录像，回车上看</span>'
           :'<span class="ev-sub ev-sub-wait">还没同步到手机</span>';
@@ -22724,7 +22724,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
   c.setAttribute('cx',x+10);t.setAttribute('x',x+17);}catch(e){}}
  fitRecLabel();setInterval(fitRecLabel,800);
  var badge=document.createElement('div');badge.className='internal-badge';
- badge.textContent='内部版 v621 · 扫描修复 · 不影响正式版';
+ badge.textContent='内部版 v622 · 哨兵判定修复 · 不影响正式版';
  var sos=document.getElementById('sosBtn');
  var anchor=sos||control.firstChild;
  control.insertBefore(badge,anchor);
