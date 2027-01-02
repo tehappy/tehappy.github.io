@@ -512,6 +512,92 @@ body.internal .sl-blue{color:#38bdf8}
 .bc-pill-failed{color:var(--red);border-color:var(--red);background:rgba(255,90,95,.12)}
 .bc-task-time{color:var(--muted);font-size:12px;line-height:1.4;white-space:nowrap}
 .bc-refresh{width:100%;margin-top:14px;min-height:50px}
+/* v579 盒子远程更新：版本卡+更新按钮，文字换行不截断。 */
+.bc-ota{margin-top:10px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface2)}
+.bc-ota-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.bc-ota-title{font-weight:700;font-size:15px;line-height:1.45}
+.bc-ota-ver{color:var(--muted);font-size:13.5px;line-height:1.5;text-align:right;overflow-wrap:anywhere}
+.bc-ota-note{color:var(--muted);font-size:13px;line-height:1.6;margin:8px 0 0;overflow-wrap:anywhere}
+.bc-ota-btn{width:100%;margin-top:10px;min-height:52px}
+.bc-ota-btn[hidden]{display:none}
+.bc-ota-btn:disabled{opacity:.55;cursor:wait}
+/* v580 首页配件电源（Sam 2026-01-01）：dock 下整宽条，不挤快捷键/dock。
+   主状态=盒子心跳真实证据：在线上报=供电中（插头光晕脉冲动画），
+   离线/过期=灰色未知，不猜开关；上次命令只作辅助标注。 */
+body:not(.internal) .acc-bar{display:none}
+body.internal .acc-bar{display:flex;flex-direction:column;align-items:stretch;gap:5px;width:100%;
+ box-sizing:border-box;margin-top:12px;padding:12px 14px;border-radius:20px;
+ text-align:left;cursor:pointer;font-family:inherit;color:#eef3f6;
+ -webkit-tap-highlight-color:transparent;
+ background:linear-gradient(180deg,rgba(46,92,88,.30),rgba(13,30,36,.52));
+ border:1px solid rgba(120,160,170,.32);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.07);backdrop-filter:blur(10px)}
+body.internal .acc-bar:active{background:rgba(95,242,214,.10)}
+body.internal .acc-ic{position:relative;flex:none;width:48px;height:48px;
+ border-radius:50%;display:flex;align-items:center;justify-content:center;
+ color:#8a9aa2;background:radial-gradient(120% 120% at 30% 22%,rgba(255,255,255,.13),rgba(255,255,255,.02) 55%),linear-gradient(160deg,rgba(60,72,80,.5),rgba(16,22,28,.72));
+ box-shadow:inset 0 0 0 1px rgba(150,170,180,.30),inset 0 1px 0 rgba(255,255,255,.14)}
+body.internal .acc-ic svg{width:25px;height:25px;fill:none;stroke:currentColor;
+ stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+body.internal .acc-ring{position:absolute;inset:-1px;border-radius:50%;
+ border:1.5px solid transparent;pointer-events:none}
+body.internal .acc-bar[data-acc-state="online"]{
+ border-color:rgba(84,232,196,.55);
+ box-shadow:0 0 20px rgba(63,224,192,.20),inset 0 1px 0 rgba(255,255,255,.09)}
+body.internal .acc-bar[data-acc-state="online"] .acc-ic{color:#5ff2d6;
+ box-shadow:inset 0 0 0 1px rgba(95,242,214,.65),0 0 18px rgba(95,242,214,.55),0 0 34px rgba(63,224,192,.30);
+ animation:accGlow 1.9s ease-in-out infinite}
+body.internal .acc-bar[data-acc-state="online"] .acc-ic svg{
+ filter:drop-shadow(0 0 6px rgba(95,242,214,.95))}
+body.internal .acc-bar[data-acc-state="online"] .acc-ring{
+ border-color:rgba(95,242,214,.75);animation:accPulse 1.9s ease-out infinite}
+@keyframes accGlow{0%,100%{box-shadow:inset 0 0 0 1px rgba(95,242,214,.65),0 0 14px rgba(95,242,214,.45),0 0 26px rgba(63,224,192,.24)}
+ 50%{box-shadow:inset 0 0 0 1px rgba(95,242,214,.9),0 0 24px rgba(95,242,214,.80),0 0 44px rgba(63,224,192,.42)}}
+@keyframes accPulse{0%{transform:scale(1);opacity:.85}70%{transform:scale(1.38);opacity:0}100%{transform:scale(1.38);opacity:0}}
+body.internal .acc-top{display:flex;align-items:center;gap:12px;min-width:0}
+body.internal .acc-main{display:flex;flex-direction:column;gap:2px;padding-left:60px;min-width:0}
+body.internal .acc-title{flex:1 1 auto;min-width:0;font-size:16.5px;font-weight:700;line-height:1.3;overflow-wrap:anywhere}
+body.internal .acc-sub{font-size:12.5px;line-height:1.45;color:#b9cdd4;overflow-wrap:anywhere}
+body.internal .acc-bar[data-acc-state="online"] .acc-sub{color:#a9f0dc}
+body.internal .acc-aux{font-size:11.5px;line-height:1.45;color:#8fa6ae;overflow-wrap:anywhere}
+body.internal .acc-chip{flex:none;max-width:36%;display:inline-flex;align-items:center;gap:6px;
+ padding:6px 11px;border-radius:999px;font-size:12.5px;font-weight:700;line-height:1.35;
+ text-align:center;color:#9db4bc;border:1px solid rgba(140,170,180,.35);background:rgba(255,255,255,.04)}
+body.internal .acc-dot{flex:none;width:7px;height:7px;border-radius:50%;background:#8a9aa2}
+body.internal .acc-bar[data-acc-state="online"] .acc-chip{color:#7ef0d4;
+ border-color:rgba(84,232,196,.6);background:rgba(63,224,192,.12)}
+body.internal .acc-bar[data-acc-state="online"] .acc-dot{background:#34d399;
+ box-shadow:0 0 8px rgba(52,211,153,.95);animation:accDot 1.9s ease-in-out infinite}
+@keyframes accDot{0%,100%{opacity:1}50%{opacity:.45}}
+body.internal .acc-chev{flex:none;font-size:22px;line-height:1;color:#7d949e}
+@media(max-width:370px){body.internal .acc-bar{padding:11px 12px}
+ body.internal .acc-top{gap:10px}body.internal .acc-main{padding-left:53px}
+ body.internal .acc-ic{width:43px;height:43px}body.internal .acc-title{font-size:15.5px}}
+@media (prefers-reduced-motion:reduce){
+ body.internal .acc-bar[data-acc-state="online"] .acc-ic,
+ body.internal .acc-bar[data-acc-state="online"] .acc-ring,
+ body.internal .acc-bar[data-acc-state="online"] .acc-dot{animation:none}}
+/* v580 配件电源二次确认弹窗：点选项才执行，取消不发命令，默认焦点取消。 */
+.acc-modal-overlay{position:fixed;inset:0;z-index:460;background:rgba(0,0,0,.58);
+ display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box}
+.acc-modal-card{width:min(360px,100%);max-height:calc(100dvh - 40px);overflow:auto;
+ background:var(--surface,#fff);color:var(--ink,#171a1d);border:1px solid var(--line,#dde1e5);
+ border-radius:22px;padding:22px 20px 18px;box-shadow:0 18px 50px rgba(0,0,0,.35);box-sizing:border-box}
+.acc-modal-title{margin:0 0 8px;font-size:19px;font-weight:800;line-height:1.35}
+.acc-modal-sub{margin:0 0 14px;font-size:14px;line-height:1.6;color:var(--muted)}
+.acc-opt{display:block;width:100%;text-align:left;box-sizing:border-box;cursor:pointer;
+ font-family:inherit;color:var(--ink,#171a1d);background:var(--surface2,#f5f6f7);
+ border:1px solid var(--line,#dde1e5);border-radius:16px;padding:14px 16px;margin:0 0 10px}
+.acc-opt-on{border-color:rgba(52,211,153,.75);box-shadow:inset 0 0 0 1px rgba(52,211,153,.45)}
+.acc-opt:disabled{opacity:.55;cursor:wait}
+.acc-opt-t{display:block;font-size:16px;font-weight:750;line-height:1.4;overflow-wrap:anywhere}
+.acc-opt-d{display:block;margin-top:3px;font-size:13px;line-height:1.55;color:var(--muted);overflow-wrap:anywhere}
+.acc-modal-note{margin:4px 0 14px;font-size:12.5px;line-height:1.6;color:var(--muted);overflow-wrap:anywhere}
+.acc-modal-cancel{display:block;width:100%;min-height:50px;cursor:pointer;font-family:inherit;
+ font-size:16px;font-weight:650;color:var(--ink,#171a1d);background:transparent;
+ border:1px solid var(--line,#dde1e5);border-radius:14px}
+.acc-modal-cancel:disabled{opacity:.55;cursor:wait}
+
 /* v572 录自己的声音：录制键/计时/试听，文字换行不截断。 */
 .bc-rec-box{border:1px solid var(--line);border-radius:16px;background:var(--surface2);padding:14px}
 .bc-rec-purpose{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -534,6 +620,12 @@ body.internal .sl-blue{color:#38bdf8}
 .bc-rec-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .bc-rec-actions .btn{min-height:52px}
 .bc-rec-actions .btn:disabled,.bc-rec-btn:disabled{opacity:.55;cursor:wait}
+.bc-rec-vol{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--surface)}
+.bc-rec-vol-head{display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:700}
+.bc-rec-vol-head strong{font-variant-numeric:tabular-nums;color:var(--red)}
+.bc-rec-vol input[type=range]{width:100%;min-height:44px;accent-color:var(--red);margin:2px 0 0}
+.bc-rec-vol-scale{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}
+.bc-rec-vol .hint{margin:6px 0 0}
 /* v570 首页车辆图连接状态小徽章：左上角不遮车，点按跳星链面板。
    复用现有 pi 状态渲染，不新增轮询。 */
 .hero-car-wrap{position:relative}
@@ -5492,6 +5584,43 @@ DICT["看盒子状态和哨兵影片，录锁车声换内容（配网仍只有�
   DICT["配好点完成，盒子自动连正常网络。优先级：家里 WiFi、星链、手机热点，哪个有信号连哪个。"]="Tap Finish when done and the box joins a normal network automatically. Priority: home Wi-Fi, Starlink, then phone hotspot — whichever has signal.";DICT_FR["配好点完成，盒子自动连正常网络。优先级：家里 WiFi、星链、手机热点，哪个有信号连哪个。"]="Touchez Terminer : le boîtier se connecte automatiquement. Priorité : Wi-Fi domestique, Starlink, puis partage de connexion.";DICT_JA["配好点完成，盒子自动连正常网络。优先级：家里 WiFi、星链、手机热点，哪个有信号连哪个。"]="完了をタップすると自動接続します。優先順位：家のWi-Fi、Starlink、テザリング。";DICT_KO["配好点完成，盒子自动连正常网络。优先级：家里 WiFi、星链、手机热点，哪个有信号连哪个。"]="완료를 누르면 자동으로 연결됩니다. 우선순위: 집 Wi-Fi, Starlink, 휴대폰 핫스팟.";DICT_HI["配好点完成，盒子自动连正常网络。优先级：家里 WiFi、星链、手机热点，哪个有信号连哪个。"]="पूरा होने पर Finish दबाएँ, बॉक्स अपने आप जुड़ जाएगा। प्राथमिकता: घर Wi-Fi, Starlink, फ़ोन हॉटस्पॉट।";
   DICT["打开盒子配网页"]="Open box setup page";DICT_FR["打开盒子配网页"]="Ouvrir la page du boîtier";DICT_JA["打开盒子配网页"]="ボックス設定ページを開く";DICT_KO["打开盒子配网页"]="박스 설정 페이지 열기";DICT_HI["打开盒子配网页"]="बॉक्स सेटअप पेज खोलें";
   DICT["先连 TeHappy-Setup 再点这个按钮。配网热点 10 分钟没操作会自动关，关了等盒子重新开再连。"]="Join TeHappy-Setup first, then tap this button. The setup hotspot closes after 10 idle minutes; if it closed, wait for the box to reopen it.";DICT_FR["先连 TeHappy-Setup 再点这个按钮。配网热点 10 分钟没操作会自动关，关了等盒子重新开再连。"]="Rejoignez d’abord TeHappy-Setup. Le point d’accès se ferme après 10 minutes sans action.";DICT_JA["先连 TeHappy-Setup 再点这个按钮。配网热点 10 分钟没操作会自动关，关了等盒子重新开再连。"]="先に TeHappy-Setup に接続してください。10分操作がないと自動で閉じます。";DICT_KO["先连 TeHappy-Setup 再点这个按钮。配网热点 10 分钟没操作会自动关，关了等盒子重新开再连。"]="먼저 TeHappy-Setup에 연결하세요. 10분간 조작이 없으면 자동으로 닫힙니다.";DICT_HI["先连 TeHappy-Setup 再点这个按钮。配网热点 10 分钟没操作会自动关，关了等盒子重新开再连。"]="पहले TeHappy-Setup से जुड़ें। 10 मिनट निष्क्रिय रहने पर हॉटस्पॉट बंद हो जाता है।";
+  /* v579 盒子远程更新词条（7语言，繁体自动转换） */
+  DICT["盒子版本"]="Box version";DICT_FR["盒子版本"]="Version du boîtier";DICT_JA["盒子版本"]="ボックスのバージョン";DICT_KO["盒子版本"]="박스 버전";DICT_HI["盒子版本"]="बॉक्स संस्करण";
+  DICT["还没读到盒子版本"]="Box version not read yet";DICT_FR["还没读到盒子版本"]="Version du boîtier pas encore lue";DICT_JA["还没读到盒子版本"]="ボックスのバージョン未取得";DICT_KO["还没读到盒子版本"]="박스 버전을 아직 읽지 못함";DICT_HI["还没读到盒子版本"]="बॉक्स संस्करण अभी नहीं मिला";
+  DICT["盒子上线后会显示当前版本，有新版可以在这里远程更新。"]="Once the box is online, its current version shows here. When a new version is available, you can update it remotely here.";DICT_FR["盒子上线后会显示当前版本，有新版可以在这里远程更新。"]="Quand le boîtier est en ligne, sa version s’affiche ici. Une nouvelle version pourra être installée à distance ici.";DICT_JA["盒子上线后会显示当前版本，有新版可以在这里远程更新。"]="ボックスがオンラインになると現在のバージョンが表示され、新版があればここから遠隔更新できます。";DICT_KO["盒子上线后会显示当前版本，有新版可以在这里远程更新。"]="박스가 온라인이 되면 현재 버전이 표시되고, 새 버전이 있으면 여기서 원격 업데이트할 수 있습니다.";DICT_HI["盒子上线后会显示当前版本，有新版可以在这里远程更新。"]="बॉक्स ऑनलाइन होने पर वर्तमान संस्करण यहाँ दिखेगा। नया संस्करण होने पर यहाँ से रिमोट अपडेट कर सकते हैं।";
+  DICT["更新盒子"]="Update box";DICT_FR["更新盒子"]="Mettre à jour le boîtier";DICT_JA["更新盒子"]="ボックスを更新";DICT_KO["更新盒子"]="박스 업데이트";DICT_HI["更新盒子"]="बॉक्स अपडेट करें";
+  DICT["已是最新版"]="Already the latest version";DICT_FR["已是最新版"]="Déjà la dernière version";DICT_JA["已是最新版"]="すでに最新版です";DICT_KO["已是最新版"]="이미 최신 버전입니다";DICT_HI["已是最新版"]="पहले से नवीनतम संस्करण है";
+  DICT["有新版可以远程更新，车停好或在家时盒子会自动下载应用，失败会自动恢复旧版。"]="A new version is available for remote update. The box downloads and applies it when parked or at home, and restores the old version automatically if anything fails.";DICT_FR["有新版可以远程更新，车停好或在家时盒子会自动下载应用，失败会自动恢复旧版。"]="Une nouvelle version est disponible à distance. Le boîtier l’applique garé ou à la maison et restaure l’ancienne version en cas d’échec.";DICT_JA["有新版可以远程更新，车停好或在家时盒子会自动下载应用，失败会自动恢复旧版。"]="遠隔更新できる新版があります。駐車中または自宅で自動適用し、失敗時は旧版に自動復元します。";DICT_KO["有新版可以远程更新，车停好或在家时盒子会自动下载应用，失败会自动恢复旧版。"]="원격 업데이트할 새 버전이 있습니다. 주차 중이거나 집에 있을 때 자동 적용하고, 실패하면 이전 버전으로 자동 복원합니다.";DICT_HI["有新版可以远程更新，车停好或在家时盒子会自动下载应用，失败会自动恢复旧版。"]="रिमोट अपडेट के लिए नया संस्करण उपलब्ध है। पार्क या घर पर बॉक्स खुद लागू करेगा, असफल होने पर पुराना संस्करण वापस आ जाएगा।";
+  DICT["这个版本还没有远程更新功能，先在家手动装一次新版，之后就能在这里远程更新。"]="This version cannot update remotely yet. Install the new version once at home, then remote updates will work here.";DICT_FR["这个版本还没有远程更新功能，先在家手动装一次新版，之后就能在这里远程更新。"]="Cette version ne peut pas encore se mettre à jour à distance. Installez la nouvelle version une fois à la maison, ensuite ce sera possible ici.";DICT_JA["这个版本还没有远程更新功能，先在家手动装一次新版，之后就能在这里远程更新。"]="このバージョンはまだ遠隔更新できません。自宅で一度新版を入れると、次からここで遠隔更新できます。";DICT_KO["这个版本还没有远程更新功能，先在家手动装一次新版，之后就能在这里远程更新。"]="이 버전은 아직 원격 업데이트가 안 됩니다. 집에서 새 버전을 한 번 설치하면 이후 여기서 원격 업데이트할 수 있습니다.";DICT_HI["这个版本还没有远程更新功能，先在家手动装一次新版，之后就能在这里远程更新。"]="यह संस्करण अभी रिमोट अपडेट नहीं कर सकता। घर पर एक बार नया संस्करण लगाएँ, फिर यहाँ से रिमोट अपडेट होगा।";
+  DICT["确认更新盒子？车停好或在家时盒子会自动下载应用并重启，行车中会排队等待。更新失败会自动恢复旧版。"]="Update the box? When parked or at home it downloads, applies and restarts automatically; while driving it queues. If the update fails, the old version is restored automatically.";DICT_FR["确认更新盒子？车停好或在家时盒子会自动下载应用并重启，行车中会排队等待。更新失败会自动恢复旧版。"]="Mettre à jour le boîtier ? Garé ou à la maison, il télécharge, applique et redémarre automatiquement ; en roulant, il attend. En cas d’échec, l’ancienne version est restaurée.";DICT_JA["确认更新盒子？车停好或在家时盒子会自动下载应用并重启，行车中会排队等待。更新失败会自动恢复旧版。"]="ボックスを更新しますか？駐車中または自宅で自動ダウンロード・適用・再起動し、走行中は待機します。失敗時は旧版に自動復元します。";DICT_KO["确认更新盒子？车停好或在家时盒子会自动下载应用并重启，行车中会排队等待。更新失败会自动恢复旧版。"]="박스를 업데이트할까요? 주차 중이거나 집에 있을 때 자동 다운로드·적용·재시작하고, 주행 중에는 대기합니다. 실패하면 이전 버전으로 자동 복원됩니다.";DICT_HI["确认更新盒子？车停好或在家时盒子会自动下载应用并重启，行车中会排队等待。更新失败会自动恢复旧版。"]="बॉक्स अपडेट करें? पार्क या घर पर यह खुद डाउनलोड, लागू और रीस्टार्ट होगा; चलते समय कतार में रहेगा। असफल होने पर पुराना संस्करण वापस आ जाएगा।";
+  DICT["✅ 盒子更新已排队，车停好或在家时自动更新。"]="✅ Box update queued. It will update automatically when parked or at home.";DICT_FR["✅ 盒子更新已排队，车停好或在家时自动更新。"]="✅ Mise à jour en file. Elle se fera automatiquement garé ou à la maison.";DICT_JA["✅ 盒子更新已排队，车停好或在家时自动更新。"]="✅ ボックス更新を予約しました。駐車中または自宅で自動更新します。";DICT_KO["✅ 盒子更新已排队，车停好或在家时自动更新。"]="✅ 박스 업데이트가 예약됐습니다. 주차 중이거나 집에 있을 때 자동 업데이트합니다.";DICT_HI["✅ 盒子更新已排队，车停好或在家时自动更新。"]="✅ बॉक्स अपडेट कतार में है। पार्क या घर पर अपने आप अपडेट होगा।";
+  DICT["❌ 盒子更新没成功，请稍后再试。"]="❌ Box update didn’t go through. Please try again later.";DICT_FR["❌ 盒子更新没成功，请稍后再试。"]="❌ La mise à jour n’a pas abouti. Réessayez plus tard.";DICT_JA["❌ 盒子更新没成功，请稍后再试。"]="❌ ボックス更新に失敗しました。後でもう一度お試しください。";DICT_KO["❌ 盒子更新没成功，请稍后再试。"]="❌ 박스 업데이트에 실패했습니다. 나중에 다시 시도하세요.";DICT_HI["❌ 盒子更新没成功，请稍后再试。"]="❌ बॉक्स अपडेट नहीं हो सका। बाद में फिर कोशिश करें।";
+  DICT["内部版 v579 · 盒子远程更新 · 不影响正式版"]="Internal v579 · Box remote update · Store version unaffected";DICT_FR["内部版 v579 · 盒子远程更新 · 不影响正式版"]="Version interne v579 · Mise à jour à distance du boîtier · Version publique inchangée";DICT_JA["内部版 v579 · 盒子远程更新 · 不影响正式版"]="内部版 v579 · ボックス遠隔更新 · 公開版に影響なし";DICT_KO["内部版 v579 · 盒子远程更新 · 不影响正式版"]="내부 버전 v579 · 박스 원격 업데이트 · 정식 버전 영향 없음";DICT_HI["内部版 v579 · 盒子远程更新 · 不影响正式版"]="आंतरिक v579 · बॉक्स रिमोट अपडेट · स्टोर संस्करण अप्रभावित";
+  /* v580 首页配件电源词条（7语言，繁体自动转换） */
+  DICT["配件电源"]="Accessory power";DICT_FR["配件电源"]="Alimentation accessoires";DICT_JA["配件电源"]="アクセサリー電源";DICT_KO["配件电源"]="액세서리 전원";DICT_HI["配件电源"]="एक्सेसरी पावर";
+  DICT["盒子在线 · 供电中 · 最后上报 "]="Box online · powered · last report ";DICT_FR["盒子在线 · 供电中 · 最后上报 "]="Boîtier en ligne · alimenté · dernier rapport ";DICT_JA["盒子在线 · 供电中 · 最后上报 "]="ボックス オンライン · 給電中 · 最終報告 ";DICT_KO["盒子在线 · 供电中 · 最后上报 "]="박스 온라인 · 전원 공급 중 · 마지막 보고 ";DICT_HI["盒子在线 · 供电中 · 最后上报 "]="बॉक्स ऑनलाइन · पावर मिल रही है · अंतिम रिपोर्ट ";
+  DICT["盒子离线 · 状态未知 · 最后上报 "]="Box offline · status unknown · last report ";DICT_FR["盒子离线 · 状态未知 · 最后上报 "]="Boîtier hors ligne · état inconnu · dernier rapport ";DICT_JA["盒子离线 · 状态未知 · 最后上报 "]="ボックス オフライン · 状態不明 · 最終報告 ";DICT_KO["盒子离线 · 状态未知 · 最后上报 "]="박스 오프라인 · 상태 알 수 없음 · 마지막 보고 ";DICT_HI["盒子离线 · 状态未知 · 最后上报 "]="बॉक्स ऑफ़लाइन · स्थिति अज्ञात · अंतिम रिपोर्ट ";
+  DICT["还没有盒子上报 · 状态未知"]="No box report yet · status unknown";DICT_FR["还没有盒子上报 · 状态未知"]="Aucun rapport du boîtier · état inconnu";DICT_JA["还没有盒子上报 · 状态未知"]="ボックスの報告なし · 状態不明";DICT_KO["还没有盒子上报 · 状态未知"]="박스 보고 없음 · 상태 알 수 없음";DICT_HI["还没有盒子上报 · 状态未知"]="बॉक्स की रिपोर्ट नहीं · स्थिति अज्ञात";
+  DICT["上次设置开 "]="Last set ON ";DICT_FR["上次设置开 "]="Dernier réglage : activé ";DICT_JA["上次设置开 "]="前回の設定：オン ";DICT_KO["上次设置开 "]="마지막 설정 켜짐 ";DICT_HI["上次设置开 "]="पिछली सेटिंग चालू ";
+  DICT["上次设置关 "]="Last set OFF ";DICT_FR["上次设置关 "]="Dernier réglage : désactivé ";DICT_JA["上次设置关 "]="前回の設定：オフ ";DICT_KO["上次设置关 "]="마지막 설정 꺼짐 ";DICT_HI["上次设置关 "]="पिछली सेटिंग बंद ";
+  DICT[" · 点按可改（需确认）"]=" · tap to change (confirm first)";DICT_FR[" · 点按可改（需确认）"]=" · touchez pour changer (confirmation)";DICT_JA[" · 点按可改（需确认）"]=" · タップで変更（確認あり）";DICT_KO[" · 点按可改（需确认）"]=" · 눌러서 변경(확인 필요)";DICT_HI[" · 点按可改（需确认）"]=" · बदलने के लिए दबाएँ (पुष्टि ज़रूरी)";
+  DICT["还没在本机设置过 · 点按可改（需确认）"]="Not set on this phone yet · tap to change (confirm first)";DICT_FR["还没在本机设置过 · 点按可改（需确认）"]="Pas encore réglé sur ce téléphone · touchez pour changer (confirmation)";DICT_JA["还没在本机设置过 · 点按可改（需确认）"]="このスマホでは未設定 · タップで変更（確認あり）";DICT_KO["还没在本机设置过 · 点按可改（需确认）"]="이 휴대폰에서 아직 설정 안 함 · 눌러서 변경(확인 필요)";DICT_HI["还没在本机设置过 · 点按可改（需确认）"]="इस फ़ोन पर अभी सेट नहीं · बदलने के लिए दबाएँ (पुष्टि ज़रूरी)";
+  DICT["供电中"]="Powered";DICT_FR["供电中"]="Alimenté";DICT_JA["供电中"]="給電中";DICT_KO["供电中"]="전원 공급 중";DICT_HI["供电中"]="पावर चालू";
+  DICT["锁车后 USB 是否继续供电，由这里设置。点下面选项才会执行，取消不会发命令。"]="This sets whether USB stays powered after locking. Nothing is sent until you tap an option; Cancel sends nothing.";DICT_FR["锁车后 USB 是否继续供电，由这里设置。点下面选项才会执行，取消不会发命令。"]="Ceci règle si l’USB reste alimenté après verrouillage. Rien n’est envoyé avant de toucher une option; Annuler n’envoie rien.";DICT_JA["锁车后 USB 是否继续供电，由这里设置。点下面选项才会执行，取消不会发命令。"]="ロック後もUSB給電を続けるかの設定です。下の選択肢をタップするまで何も送信されず、キャンセルでは命令を送りません。";DICT_KO["锁车后 USB 是否继续供电，由这里设置。点下面选项才会执行，取消不会发命令。"]="잠근 뒤 USB 전원을 유지할지 여기서 설정합니다. 아래 옵션을 눌러야 실행되며, 취소하면 아무 명령도 보내지 않습니다.";DICT_HI["锁车后 USB 是否继续供电，由这里设置。点下面选项才会执行，取消不会发命令。"]="यह तय करता है कि लॉक के बाद USB पावर चालू रहे या नहीं। नीचे विकल्प दबाने पर ही भेजा जाएगा; रद्द करने पर कुछ नहीं भेजा जाएगा।";
+  DICT["开启保持"]="Keep power on";DICT_FR["开启保持"]="Garder l’alimentation";DICT_JA["开启保持"]="電源を保持";DICT_KO["开启保持"]="전원 유지 켜기";DICT_HI["开启保持"]="पावर चालू रखें";
+  DICT["锁车后 USB 继续供电，盒子和星链不断电；会持续耗电。"]="After locking, USB stays powered so the box and Starlink stay on; this keeps using battery.";DICT_FR["锁车后 USB 继续供电，盒子和星链不断电；会持续耗电。"]="Après verrouillage, l’USB reste alimenté : boîtier et Starlink restent allumés, mais la batterie se décharge en continu.";DICT_JA["锁车后 USB 继续供电，盒子和星链不断电；会持续耗电。"]="ロック後もUSB給電が続き、ボックスとStarlinkは切れません。電池を消費し続けます。";DICT_KO["锁车后 USB 继续供电，盒子和星链不断电；会持续耗电。"]="잠근 뒤에도 USB 전원이 유지되어 박스와 Starlink가 꺼지지 않습니다. 배터리를 계속 사용합니다.";DICT_HI["锁车后 USB 继续供电，盒子和星链不断电；会持续耗电。"]="लॉक के बाद USB पावर चालू रहेगी, बॉक्स और Starlink बंद नहीं होंगे; बैटरी खर्च होती रहेगी।";
+  DICT["关闭省电"]="Turn off to save power";DICT_FR["关闭省电"]="Éteindre pour économiser";DICT_JA["关闭省电"]="省電力のためオフ";DICT_KO["关闭省电"]="절전을 위해 끄기";DICT_HI["关闭省电"]="बिजली बचाने के लिए बंद करें";
+  DICT["锁车后 USB 断电省电，盒子和星链会断电离线。"]="After locking, USB power cuts off to save battery; the box and Starlink will go offline.";DICT_FR["锁车后 USB 断电省电，盒子和星链会断电离线。"]="Après verrouillage, l’USB se coupe pour économiser : boîtier et Starlink passeront hors ligne.";DICT_JA["锁车后 USB 断电省电，盒子和星链会断电离线。"]="ロック後にUSB給電が止まり省電力になります。ボックスとStarlinkはオフラインになります。";DICT_KO["锁车后 USB 断电省电，盒子和星链会断电离线。"]="잠근 뒤 USB 전원이 꺼져 절전됩니다. 박스와 Starlink는 오프라인이 됩니다.";DICT_HI["锁车后 USB 断电省电，盒子和星链会断电离线。"]="लॉक के बाद USB पावर बंद होकर बिजली बचेगी; बॉक्स और Starlink ऑफ़लाइन हो जाएँगे।";
+  DICT["状态以盒子心跳为准：盒子在线上报，就是真实供电中；离线只显示未知，不猜开关。"]="Status comes from the box heartbeat: if the box is reporting online, it is really powered; if offline, we only show unknown — never guess on or off.";DICT_FR["状态以盒子心跳为准：盒子在线上报，就是真实供电中；离线只显示未知，不猜开关。"]="L’état vient du signal du boîtier : s’il rapporte en ligne, il est vraiment alimenté; hors ligne, on affiche seulement inconnu, sans deviner.";DICT_JA["状态以盒子心跳为准：盒子在线上报，就是真实供电中；离线只显示未知，不猜开关。"]="状態はボックスのハートビートが基準です。オンライン報告があれば実際に給電中、オフラインなら不明とだけ表示し、オン/オフを推測しません。";DICT_KO["状态以盒子心跳为准：盒子在线上报，就是真实供电中；离线只显示未知，不猜开关。"]="상태는 박스 하트비트 기준입니다. 온라인 보고가 있으면 실제로 전원이 공급 중이고, 오프라인이면 알 수 없음만 표시하며 켜짐/꺼짐을 추측하지 않습니다.";DICT_HI["状态以盒子心跳为准：盒子在线上报，就是真实供电中；离线只显示未知，不猜开关。"]="स्थिति बॉक्स हार्टबीट से तय होती है: बॉक्स ऑनलाइन रिपोर्ट कर रहा है तो सच में पावर मिल रही है; ऑफ़लाइन हो तो सिर्फ़ अज्ञात दिखेगा, चालू/बंद का अनुमान नहीं।";
+  DICT["✅ 配件电源保持已开"]="✅ Accessory power keep-on is on";DICT_FR["✅ 配件电源保持已开"]="✅ Alimentation accessoires activée";DICT_JA["✅ 配件电源保持已开"]="✅ アクセサリー電源保持オン";DICT_KO["✅ 配件电源保持已开"]="✅ 액세서리 전원 유지 켜짐";DICT_HI["✅ 配件电源保持已开"]="✅ एक्सेसरी पावर चालू";
+  DICT["✅ 配件电源保持已关"]="✅ Accessory power keep-on is off";DICT_FR["✅ 配件电源保持已关"]="✅ Alimentation accessoires désactivée";DICT_JA["✅ 配件电源保持已关"]="✅ アクセサリー電源保持オフ";DICT_KO["✅ 配件电源保持已关"]="✅ 액세서리 전원 유지 꺼짐";DICT_HI["✅ 配件电源保持已关"]="✅ एक्सेसरी पावर बंद";
+  DICT["内部版 v580 · 首页配件电源 · 不影响正式版"]="Internal v580 · Accessory power on home · Store version unaffected";DICT_FR["内部版 v580 · 首页配件电源 · 不影响正式版"]="Version interne v580 · Alimentation accessoires en accueil · Version publique inchangée";DICT_JA["内部版 v580 · 首页配件电源 · 不影响正式版"]="内部版 v580 · ホームにアクセサリー電源 · 公開版に影響なし";DICT_KO["内部版 v580 · 首页配件电源 · 不影响正式版"]="내부 버전 v580 · 홈 액세서리 전원 · 정식 버전 영향 없음";DICT_HI["内部版 v580 · 首页配件电源 · 不影响正式版"]="आंतरिक v580 · होम पर एक्सेसरी पावर · स्टोर संस्करण अप्रभावित";
+  /* v581 录音车上播放音量词条（7语言，繁体自动转换） */
+  DICT["车上播放音量"]="Playback volume in the car";DICT_FR["车上播放音量"]="Volume de lecture dans le véhicule";DICT_JA["车上播放音量"]="車での再生音量";DICT_KO["车上播放音量"]="차량 재생 볼륨";DICT_HI["车上播放音量"]="कार में प्लेबैक वॉल्यूम";
+  DICT["滑杆调的是同步进车后车外播放的音量，试听会跟着变。"]="The slider sets how loud it plays outside the car after syncing; the preview changes with it.";DICT_FR["滑杆调的是同步进车后车外播放的音量，试听会跟着变。"]="Le curseur règle le volume de lecture à l’extérieur du véhicule après synchronisation ; l’aperçu suit le réglage.";DICT_JA["滑杆调的是同步进车后车外播放的音量，试听会跟着变。"]="スライダーは同期後に車外で再生される音量を調整します。試聴も連動します。";DICT_KO["滑杆调的是同步进车后车外播放的音量，试听会跟着变。"]="슬라이더는 동기화 후 차 밖에서 재생되는 볼륨을 조절하며, 미리듣기도 함께 바뀝니다.";DICT_HI["滑杆调的是同步进车后车外播放的音量，试听会跟着变。"]="स्लाइडर सिंक के बाद कार के बाहर बजने वाली आवाज़ तय करता है; प्रीव्यू भी उसी के साथ बदलता है.";
+  DICT["小"]="Quiet";DICT_FR["小"]="Faible";DICT_JA["小"]="小";DICT_KO["小"]="작게";DICT_HI["小"]="धीमी";
+  DICT["大"]="Loud";DICT_FR["大"]="Fort";DICT_JA["大"]="大";DICT_KO["大"]="크게";DICT_HI["大"]="तेज़";
+  DICT["内部版 v581 · 录音播放音量 · 不影响正式版"]="Internal v581 · Recording playback volume · Store version unaffected";DICT_FR["内部版 v581 · 录音播放音量 · 不影响正式版"]="Version interne v581 · Volume de lecture de l’enregistrement · Version publique inchangée";DICT_JA["内部版 v581 · 录音播放音量 · 不影响正式版"]="内部版 v581 · 録音再生音量 · 公開版に影響なし";DICT_KO["内部版 v581 · 录音播放音量 · 不影响正式版"]="내부 버전 v581 · 녹음 재생 볼륨 · 정식 버전 영향 없음";DICT_HI["内部版 v581 · 录音播放音量 · 不影响正式版"]="आंतरिक v581 · रिकॉर्डिंग प्लेबैक वॉल्यूम · स्टोर संस्करण अप्रभावित";
   /* v578 app 配网填盒子授权码词条（7语言，繁体自动转换） */
   DICT["先在家人页生成盒子授权码，复制好（只显示一次，不要发给任何人）。"]="First generate the box access code on the Family page and copy it (shown once — never send it to anyone).";DICT_FR["先在家人页生成盒子授权码，复制好（只显示一次，不要发给任何人）。"]="Générez d’abord le code d’accès du boîtier dans Famille et copiez-le (affiché une fois, ne l’envoyez à personne).";DICT_JA["先在家人页生成盒子授权码，复制好（只显示一次，不要发给任何人）。"]="先に家族ページでボックス認可コードを生成してコピー（表示は1回だけ、誰にも送らないで）。";DICT_KO["先在家人页生成盒子授权码，复制好（只显示一次，不要发给任何人）。"]="먼저 가족 페이지에서 박스 인증 코드를 생성해 복사하세요(한 번만 표시, 누구에게도 보내지 마세요).";DICT_HI["先在家人页生成盒子授权码，复制好（只显示一次，不要发给任何人）。"]="पहले Family पेज पर बॉक्स एक्सेस कोड बनाकर कॉपी करें (एक बार दिखता है, किसी को न भेजें)।";
   DICT["连上后回到这里，点下面按钮打开盒子配网页：填标签配对码，粘贴盒子授权码保存，再选家里 WiFi、星链或手机热点，输入密码保存。"]="Then come back here and tap below to open the box setup page: enter the label pairing code, paste the box access code and save, then pick home Wi-Fi, Starlink, or phone hotspot and save its password.";DICT_FR["连上后回到这里，点下面按钮打开盒子配网页：填标签配对码，粘贴盒子授权码保存，再选家里 WiFi、星链或手机热点，输入密码保存。"]="Revenez ici et touchez le bouton ci-dessous : saisissez le code de l’étiquette, collez le code d’accès du boîtier, puis choisissez le réseau et enregistrez son mot de passe.";DICT_JA["连上后回到这里，点下面按钮打开盒子配网页：填标签配对码，粘贴盒子授权码保存，再选家里 WiFi、星链或手机热点，输入密码保存。"]="接続後ここに戻り下のボタンをタップ：ラベルのペアリングコードを入力し、ボックス認可コードを貼って保存、次にネットワークを選んでパスワードを保存。";DICT_KO["连上后回到这里，点下面按钮打开盒子配网页：填标签配对码，粘贴盒子授权码保存，再选家里 WiFi、星链或手机热点，输入密码保存。"]="연결 후 여기로 돌아와 아래 버튼을 누르세요: 라벨 페어링 코드를 입력하고 박스 인증 코드를 붙여 저장한 뒤, 네트워크를 골라 비밀번호를 저장하세요.";DICT_HI["连上后回到这里，点下面按钮打开盒子配网页：填标签配对码，粘贴盒子授权码保存，再选家里 WiFi、星链或手机热点，输入密码保存。"]="जुड़ने के बाद यहाँ लौटकर नीचे का बटन दबाएँ: लेबल पेयरिंग कोड डालें, बॉक्स एक्सेस कोड चिपकाकर सेव करें, फिर नेटवर्क चुनकर पासवर्ड सेव करें।";
@@ -7358,6 +7487,8 @@ body.internal .hero.protect-paused .ov-tap *{animation-play-state:paused!importa
           fill="#37d5e8" fill-opacity=".32" stroke="url(#audock3)" stroke-width="1.5"/>
     <path d="M49.5 30.8 h4.2" stroke="#a8f5e2"/>
     <path d="M61 51.2 a18 18 0 0 0 11.5-6.4" stroke="#5ff2d6" stroke-width="1.7" stroke-dasharray="3 3.4"/></svg><span class="dock-lab">车门</span><span class="dock-state"><i class="dock-dot"></i><span class="dock-state-txt">待确认</span></span></button></div>
+  <!-- v580 首页配件电源：点按先二次确认才执行；状态=盒子心跳真实证据 -->
+  <button type="button" class="acc-bar" id="accPowerBtn" data-action='accessory-power-on' data-acc-state="unknown" aria-haspopup="dialog"><span class="acc-top"><span class="acc-ic"><svg class="ic"><use href="#i-plug"/></svg><i class="acc-ring"></i></span><span class="acc-title">配件电源</span><span class="acc-chip"><i class="acc-dot"></i><span id="accPowerChipTxt">未知</span></span><span class="acc-chev" aria-hidden="true">›</span></span><span class="acc-main"><span class="acc-sub" id="accPowerSub">还没有盒子上报 · 状态未知</span><span class="acc-aux" id="accPowerAux">还没在本机设置过 · 点按可改（需确认）</span></span></button>
 </header>
 
 <section>
@@ -8497,6 +8628,11 @@ body.internal .hero.protect-paused .ov-tap *{animation-play-state:paused!importa
   <div class="panel" id="boxContentPanel">
     <div class="panel-head"><span class="icon-tile big tone-cyan"><svg class="ic"><use href="#i-grid"/></svg></span><h3>车载盒子内容</h3><span class="sl-head-note">点选同步进车</span></div>
     <div class="bc-status"><span class="bc-dot" id="boxContentDot"></span><span class="bc-online" id="boxContentOnline">盒子状态读取中…</span><span class="bc-seen" id="boxContentSeen">最后上报 --</span></div>
+    <div class="bc-ota" id="boxOtaCard">
+      <div class="bc-ota-row"><span class="bc-ota-title">盒子版本</span><span class="bc-ota-ver" id="boxOtaVersion">还没读到盒子版本</span></div>
+      <p class="bc-ota-note" id="boxOtaNote">盒子上线后会显示当前版本，有新版可以在这里远程更新。</p>
+      <button class="btn primary bc-ota-btn" id="boxOtaBtn" type="button" hidden><span class="row">更新盒子</span></button>
+    </div>
     <p class="hint">点选下面的内容就会自动同步进车，不占车容量：盒子连家里 Wi-Fi、星链或手机热点都可以同步；出外要车停好后才同步，行车中先排队等待。</p>
     <div id="boxContentCatalog"><p class="bc-empty">内容列表读取中…</p></div>
     <h4 class="bc-cat">录自己的声音</h4>
@@ -8514,6 +8650,12 @@ body.internal .hero.protect-paused .ov-tap *{animation-play-state:paused!importa
       <p class="bc-rec-status" id="boxRecStatus">准备好后点开始录音，手机会先问麦克风权限。</p>
       <div class="bc-rec-preview" id="boxRecPreview" hidden>
         <audio id="boxRecAudio" controls preload="metadata"></audio>
+        <div class="bc-rec-vol">
+          <div class="bc-rec-vol-head"><span>车上播放音量</span><strong id="boxRecVolVal" data-no-i18n="1">150%</strong></div>
+          <input type="range" id="boxRecVol" min="50" max="200" step="10" value="150" aria-label="车上播放音量">
+          <div class="bc-rec-vol-scale"><span>小</span><span>大</span></div>
+          <p class="hint">滑杆调的是同步进车后车外播放的音量，试听会跟着变。</p>
+        </div>
         <div class="bc-rec-meta" id="boxRecMeta"></div>
         <div class="bc-rec-actions">
           <button class="btn" id="boxRecAgainBtn" type="button"><span class="row">重录</span></button>
@@ -9767,6 +9909,7 @@ function renderStarlinkPanel(){
     if(kind==='other'&&ssid)ht.setAttribute('data-no-i18n','1');
     else ht.removeAttribute('data-no-i18n');
   }
+  if(typeof renderAccPower==='function')renderAccPower();
 }
 document.querySelectorAll('[data-sl-label]').forEach(b=>b.addEventListener('click',async()=>{
   const net=(slLastPi&&slLastPi.pi&&slLastPi.pi.network)||{};
@@ -9839,6 +9982,140 @@ async function refreshPiSentry(){
   }catch(e){/* 没网或 Pi 未接入时保留示例标注，不打扰 */
     if(!slLastPi){slPiTried=true;renderStarlinkPanel();}}
 }
+
+/* v580 首页配件电源（Sam 2026-01-01）：状态要实时、不能是假的。
+   Tesla 无配件电源回读字段，主状态只认盒子心跳真实证据：复用现有
+   /api/pi 数据（slLastPi，60 秒心跳、服务器 online 阈值 3 分钟），
+   心跳 3 分钟内=盒子在线上报=真实供电中（光晕脉冲动画）；离线/过期
+   =灰色未知，绝不猜是关。命令上次成功状态+时间只作辅助标注。
+   不新增轮询：跟随 refreshPiSentry 现有刷新，另有 30 秒本地老化重绘
+   （只按已缓存心跳时间算过期，不发请求）。点按先二次确认弹窗，
+   点选项才发既有 accessory-power-on/off，取消不发命令。 */
+const ACC_POWER_KEY='tehappy-acc-power-v1';
+function accFmtTime(ts){
+  const d=new Date(ts);if(!isFinite(d.getTime()))return '--';
+  const p=n=>String(n).padStart(2,'0');
+  const hm=p(d.getHours())+':'+p(d.getMinutes());
+  const now=new Date();
+  const sameDay=d.getFullYear()===now.getFullYear()&&
+    d.getMonth()===now.getMonth()&&d.getDate()===now.getDate();
+  return sameDay?hm:(d.getMonth()+1)+'/'+d.getDate()+' '+hm;
+}
+function accLastSet(){
+  try{const v=JSON.parse(localStorage.getItem(ACC_POWER_KEY)||'null');
+    if(v&&typeof v.on==='boolean'&&isFinite(v.ts))return v;}catch(e){}
+  return null;
+}
+function accRecordSet(on){
+  try{localStorage.setItem(ACC_POWER_KEY,
+    JSON.stringify({on:!!on,ts:Date.now()}));}catch(e){}
+  renderAccPower();
+}
+function renderAccPower(){
+  const btn=document.getElementById('accPowerBtn');if(!btn)return;
+  const sub=document.getElementById('accPowerSub');
+  const aux=document.getElementById('accPowerAux');
+  const chip=document.getElementById('accPowerChipTxt');
+  const pi=(typeof slLastPi!=='undefined'&&slLastPi)?slLastPi.pi:null;
+  const seenTs=pi?Date.parse(pi.online_at):NaN;
+  const ageMs=isFinite(seenTs)?Date.now()-seenTs:Infinity;
+  /* 心跳 60 秒一报、服务器 online=<3 分钟；本地同阈值算新鲜，
+     刷新间隔内过期也如实翻灰，不停留在假在线。 */
+  const online=!!(pi&&isFinite(seenTs)&&ageMs<180000&&ageMs>-60000);
+  btn.dataset.accState=online?'online':'unknown';
+  if(sub)sub.textContent=online
+    ?'盒子在线 · 供电中 · 最后上报 '+accFmtTime(seenTs)
+    :(pi&&isFinite(seenTs)
+      ?'盒子离线 · 状态未知 · 最后上报 '+accFmtTime(seenTs)
+      :'还没有盒子上报 · 状态未知');
+  if(chip)chip.textContent=online?'供电中':'未知';
+  const last=accLastSet();
+  if(aux)aux.textContent=last
+    ?(last.on?'上次设置开 ':'上次设置关 ')+accFmtTime(last.ts)+' · 点按可改（需确认）'
+    :'还没在本机设置过 · 点按可改（需确认）';
+}
+let accModalOpen=false;
+function openAccPowerModal(){
+  if(accModalOpen)return;
+  if(!getDataConfigSafe()){needAccessCode();return;}
+  accModalOpen=true;
+  const prevOverflow=document.body?document.body.style.overflow:'';
+  const overlay=document.createElement('div');
+  overlay.className='acc-modal-overlay';
+  overlay.setAttribute('role','alertdialog');
+  overlay.setAttribute('aria-modal','true');
+  const card=document.createElement('div');card.className='acc-modal-card';
+  const title=document.createElement('h3');title.className='acc-modal-title';
+  title.textContent='配件电源保持';card.appendChild(title);
+  const sub=document.createElement('p');sub.className='acc-modal-sub';
+  sub.textContent='锁车后 USB 是否继续供电，由这里设置。点下面选项才会执行，取消不会发命令。';
+  card.appendChild(sub);
+  function mkOpt(on,t,d){
+    const b=document.createElement('button');b.type='button';
+    b.className='acc-opt'+(on?' acc-opt-on':'');
+    const tt=document.createElement('span');tt.className='acc-opt-t';tt.textContent=t;
+    const dd=document.createElement('span');dd.className='acc-opt-d';dd.textContent=d;
+    b.appendChild(tt);b.appendChild(dd);
+    b.addEventListener('click',()=>execAccPower(on));
+    card.appendChild(b);return b;
+  }
+  const onBtn=mkOpt(true,'开启保持','锁车后 USB 继续供电，盒子和星链不断电；会持续耗电。');
+  const offBtn=mkOpt(false,'关闭省电','锁车后 USB 断电省电，盒子和星链会断电离线。');
+  const note=document.createElement('p');note.className='acc-modal-note';
+  note.textContent='状态以盒子心跳为准：盒子在线上报，就是真实供电中；离线只显示未知，不猜开关。';
+  card.appendChild(note);
+  const cancelBtn=document.createElement('button');cancelBtn.type='button';
+  cancelBtn.className='acc-modal-cancel';cancelBtn.textContent='取消';
+  card.appendChild(cancelBtn);
+  overlay.appendChild(card);
+  let busy=false;
+  function close(){
+    if(busy)return;
+    accModalOpen=false;
+    document.removeEventListener('keydown',onKey,true);
+    if(document.body)document.body.style.overflow=prevOverflow;
+    if(overlay.parentNode)overlay.parentNode.removeChild(overlay);
+  }
+  function onKey(e){if(e.key==='Escape'){e.preventDefault();close();}}
+  cancelBtn.addEventListener('click',close);
+  overlay.addEventListener('click',e=>{if(e.target===overlay)close();});
+  document.addEventListener('keydown',onKey,true);
+  async function execAccPower(on){
+    if(busy)return;busy=true;
+    [onBtn,offBtn,cancelBtn].forEach(b=>{b.disabled=true;});
+    showToast('执行中…');
+    try{
+      const res=await sendCommand(on?'accessory-power-on':'accessory-power-off',{},false);
+      if(res&&res.ok){
+        /* 命令成功回调才记辅助状态，失败不记、不改显示。 */
+        accRecordSet(on);
+        showToast(on?'✅ 配件电源保持已开':'✅ 配件电源保持已关');
+        busy=false;close();
+        refreshPiSentry();
+        /* 盒子开机/心跳约 1 分钟，75 秒后单次复查心跳（非轮询）。 */
+        setTimeout(()=>{if(document.visibilityState==='visible')refreshPiSentry();},75000);
+      }else{
+        showToast('❌ '+((res&&res.message)||'没成功，请稍后再试'));
+        busy=false;[onBtn,offBtn,cancelBtn].forEach(b=>{b.disabled=false;});
+      }
+    }catch(e){
+      showToast('❌ '+(e.message==='no_access_code'
+        ?'先在数据接入连接 Tesla 或填副驾驶人员授权码':e.message));
+      busy=false;[onBtn,offBtn,cancelBtn].forEach(b=>{b.disabled=false;});
+    }
+  }
+  (document.body||document.documentElement).appendChild(overlay);
+  if(document.body)document.body.style.overflow='hidden';
+  /* 默认焦点放取消，误触/回车不会执行。 */
+  try{cancelBtn.focus();}catch(e){}
+}
+(function(){
+  const btn=document.getElementById('accPowerBtn');
+  if(btn)btn.addEventListener('click',openAccPowerModal);
+  renderAccPower();
+  setInterval(renderAccPower,30000);
+  document.addEventListener('tehappy-lang',renderAccPower);
+})();
 refreshPiSentry();
 setInterval(()=>{if(document.visibilityState==='visible')refreshPiSentry()},120000);
 
@@ -9917,6 +10194,7 @@ function renderBoxContent(data){
   if(onlineEl)onlineEl.textContent=online?'盒子在线':'盒子离线';
   if(seenEl)seenEl.textContent=(data&&data.pi_last_seen_at)
     ?'最后上报 '+bcFmtTime(data.pi_last_seen_at):'还没有上报记录';
+  renderBoxOta(data&&data.box);
   const catalog=Array.isArray(data&&data.catalog)?data.catalog:[];
   let html='';
   BC_CATS.forEach(cat=>{
@@ -9953,6 +10231,42 @@ function renderBoxContent(data){
       +bcFmtTime(t.updated_at||t.created_at)+'</span></div></div>';
   }).join('')
     :'<p class="bc-empty">还没有同步记录，点选上面的内容就会开始。</p>';
+}
+function renderBoxOta(box){
+  const verEl=document.getElementById('boxOtaVersion');
+  const noteEl=document.getElementById('boxOtaNote');
+  const btn=document.getElementById('boxOtaBtn');
+  if(!verEl||!noteEl||!btn)return;
+  const cur=box&&box.version?String(box.version):'';
+  const latest=box&&box.latest_version?String(box.latest_version):'';
+  verEl.removeAttribute('data-no-i18n');
+  if(!cur){verEl.textContent='还没读到盒子版本';
+    noteEl.textContent='盒子上线后会显示当前版本，有新版可以在这里远程更新。';
+    btn.hidden=true;return;}
+  verEl.setAttribute('data-no-i18n','1');
+  verEl.textContent='v'+cur+(latest&&latest!==cur?' → v'+latest:'');
+  if(box.needs_manual){
+    noteEl.textContent='这个版本还没有远程更新功能，先在家手动装一次新版，之后就能在这里远程更新。';
+    btn.hidden=true;return;}
+  if(box.update_available){
+    noteEl.textContent='有新版可以远程更新，车停好或在家时盒子会自动下载应用，失败会自动恢复旧版。';
+    /* 只有车主能更新，副驾驶不显示按钮（服务器也拒绝） */
+    btn.hidden=window.__myRole==='member';return;}
+  noteEl.textContent='已是最新版';
+  btn.hidden=true;
+}
+async function boxOtaUpdate(btn){
+  if(!bcAllowed()||btn.disabled||window.__myRole==='member')return;
+  if(!(await thConfirm('确认更新盒子？车停好或在家时盒子会自动下载应用并重启，行车中会排队等待。更新失败会自动恢复旧版。')))return;
+  btn.disabled=true;
+  try{
+    const data=await workerApi('/api/pi/box/update',{method:'POST',
+      body:JSON.stringify({confirm:true})});
+    if(!data)return;
+    showToast('✅ 盒子更新已排队，车停好或在家时自动更新。');
+    await refreshBoxContent();
+  }catch(e){showToast('❌ 盒子更新没成功，请稍后再试。');}
+  finally{btn.disabled=false;}
 }
 async function refreshBoxContent(){
   if(!bcAllowed()||bcFetching)return;
@@ -10034,7 +10348,7 @@ async function boxContentUpload(){
 const BC_REC_LIMIT={lockchime:5,boombox:10};
 let bcRecPurpose='lockchime',bcRecStream=null,bcRecorder=null,bcRecChunks=[],
   bcRecStartedAt=0,bcRecTimer=0,bcRecBlob=null,bcRecUrl='',bcRecDuration=0,
-  bcRecBusy=false;
+  bcRecBusy=false,bcRecSamples=null,bcRecVolume=1.5,bcRecVolTimer=0;
 function bcRecEl(id){return document.getElementById(id);}
 function bcRecFmt(sec){
   sec=Math.max(0,Math.floor(sec));
@@ -10057,7 +10371,7 @@ function bcRecSetPurpose(purpose){
   if(name)name.hidden=purpose!=='boombox';
   bcRecSetTime(0);}
 function bcRecResetPreview(){
-  bcRecBlob=null;bcRecDuration=0;
+  bcRecBlob=null;bcRecDuration=0;bcRecSamples=null;
   if(bcRecUrl){URL.revokeObjectURL(bcRecUrl);bcRecUrl='';}
   const prev=bcRecEl('boxRecPreview'),audio=bcRecEl('boxRecAudio');
   if(prev)prev.hidden=true;
@@ -10065,7 +10379,8 @@ function bcRecResetPreview(){
 function bcRecStopTracks(){
   if(bcRecStream){bcRecStream.getTracks().forEach(t=>t.stop());bcRecStream=null;}
   if(bcRecTimer){clearInterval(bcRecTimer);bcRecTimer=0;}}
-function bcRecEncodeWav(samples,sampleRate){
+function bcRecEncodeWav(samples,sampleRate,gain){
+  gain=gain||1;
   const buf=new ArrayBuffer(44+samples.length*2),v=new DataView(buf);
   const wstr=(off,str)=>{for(let i=0;i<str.length;i++)
     v.setUint8(off+i,str.charCodeAt(i));};
@@ -10076,7 +10391,10 @@ function bcRecEncodeWav(samples,sampleRate){
   v.setUint16(34,16,true);wstr(36,'data');
   v.setUint32(40,samples.length*2,true);
   for(let i=0;i<samples.length;i++){
-    const s=Math.max(-1,Math.min(1,samples[i]));
+    // 车上播放音量增益 + 软限幅：大声不爆音，峰值封顶 0.98。
+    let x=samples[i]*gain;const ax=Math.abs(x);
+    if(ax>0.75)x=Math.sign(x)*(0.75+0.23*(1-Math.exp(-(ax-0.75)/0.23)));
+    const s=Math.max(-0.98,Math.min(0.98,x));
     v.setInt16(44+i*2,Math.round(s<0?s*32768:s*32767),true);}
   return new Blob([buf],{type:'audio/wav'});}
 async function bcRecToWav(blob,limitSec){
@@ -10107,8 +10425,24 @@ async function bcRecToWav(blob,limitSec){
     if(peak>0.01){
       const gain=Math.min(8,0.89/peak);
       if(gain>1.05)for(let i=0;i<frames;i++)mono[i]*=gain;}
-    return {blob:bcRecEncodeWav(mono,rate),duration:frames/rate};
+    return {samples:mono,blob:bcRecEncodeWav(mono,rate,bcRecVolume),duration:frames/rate};
   }finally{if(ctx.close)ctx.close().catch(()=>{});}}
+function bcRecApplyVolume(){
+  if(!bcRecSamples)return;
+  bcRecBlob=bcRecEncodeWav(bcRecSamples,44100,bcRecVolume);
+  const audio=bcRecEl('boxRecAudio'),meta=bcRecEl('boxRecMeta');
+  if(meta)meta.textContent=(bcRecPurpose==='lockchime'
+    ?'LockChime.wav':'Boombox WAV')+' · '+bcRecDuration.toFixed(1)+'s · '
+    +bcFmtSize(bcRecBlob.size);
+  if(audio){
+    const wasPlaying=!audio.paused&&!audio.ended,t=audio.currentTime||0;
+    if(bcRecUrl)URL.revokeObjectURL(bcRecUrl);
+    bcRecUrl=URL.createObjectURL(bcRecBlob);
+    audio.src=bcRecUrl;
+    audio.addEventListener('loadedmetadata',function once(){
+      audio.removeEventListener('loadedmetadata',once);
+      try{audio.currentTime=Math.min(t,audio.duration||t);}catch(e){}
+      if(wasPlaying)audio.play().catch(()=>{});});}}
 async function bcRecFinish(){
   const btn=bcRecEl('boxRecBtn'),btnText=bcRecEl('boxRecBtnText');
   bcRecStopTracks();
@@ -10123,7 +10457,7 @@ async function bcRecFinish(){
   bcRecSetStatus('正在处理录音…');
   try{
     const out=await bcRecToWav(raw,BC_REC_LIMIT[bcRecPurpose]);
-    bcRecBlob=out.blob;bcRecDuration=out.duration;
+    bcRecSamples=out.samples;bcRecBlob=out.blob;bcRecDuration=out.duration;
     if(bcRecUrl)URL.revokeObjectURL(bcRecUrl);
     bcRecUrl=URL.createObjectURL(bcRecBlob);
     const prev=bcRecEl('boxRecPreview'),audio=bcRecEl('boxRecAudio'),
@@ -10204,6 +10538,7 @@ function bcRecSafeName(){
   return base+'.wav';}
 async function bcRecSync(){
   if(!bcAllowed()||!bcRecBlob)return;
+  bcRecApplyVolume();
   const btn=bcRecEl('boxRecSyncBtn');
   if(btn&&btn.disabled)return;
   const type=bcRecPurpose;
@@ -10256,10 +10591,19 @@ async function bcRecSync(){
     bcRecSetStatus('准备好后点开始录音，手机会先问麦克风权限。');});
   const recSync=document.getElementById('boxRecSyncBtn');
   if(recSync)recSync.addEventListener('click',bcRecSync);
+  const recVol=document.getElementById('boxRecVol');
+  if(recVol)recVol.addEventListener('input',()=>{
+    bcRecVolume=Math.max(0.5,Math.min(2,Number(recVol.value)/100||1.5));
+    const val=document.getElementById('boxRecVolVal');
+    if(val)val.textContent=Math.round(bcRecVolume*100)+'%';
+    clearTimeout(bcRecVolTimer);
+    bcRecVolTimer=setTimeout(bcRecApplyVolume,120);});
   const upBtn=document.getElementById('boxUploadBtn');
   if(upBtn)upBtn.addEventListener('click',boxContentUpload);
   const refBtn=document.getElementById('boxContentRefreshBtn');
   if(refBtn)refBtn.addEventListener('click',refreshBoxContent);
+  const otaBtn=document.getElementById('boxOtaBtn');
+  if(otaBtn)otaBtn.addEventListener('click',()=>boxOtaUpdate(otaBtn));
   const menuLink=document.querySelector('#moreMenu a[href="#boxContentPanel"]');
   if(menuLink)menuLink.addEventListener('click',refreshBoxContent);
   window.addEventListener('hashchange',()=>{
@@ -13545,6 +13889,9 @@ document.querySelectorAll('[data-cmd]').forEach(b=>{
         body:JSON.stringify({minutes:60}),cache:'no-store'}).catch(()=>null);
     }
     showToast(last?(last.ok?'✅ '+(actionSpec==='climate-toggle'?(steps[0].action==='climate-off'?'空调已关':'空调已开'):last.message)+(text.includes('除异味')?'，1小时后自动关':''):'❌ '+last.message):'执行完成');
+    if(last&&last.ok&&steps.some(step=>step.action==='accessory-power-on'||step.action==='accessory-power-off')){
+      if(typeof accRecordSet==='function')accRecordSet(steps.some(step=>step.action==='accessory-power-on'));
+    }
     const comfortCfg=Object.keys(COMFORT_RETURN).find(k=>text.includes(k));
     if(last&&last.ok&&comfortCfg){scheduleComfortReturn(COMFORT_RETURN[comfortCfg]);showToast(COMFORT_RETURN[comfortCfg].startMsg);}
     if(last&&last.ok&&steps.some(step=>step.action==='snow-mode'))showSlipperyReminder();
@@ -21023,7 +21370,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
   c.setAttribute('cx',x+10);t.setAttribute('x',x+17);}catch(e){}}
  fitRecLabel();setInterval(fitRecLabel,800);
  var badge=document.createElement('div');badge.className='internal-badge';
- badge.textContent='内部版 v578 · 配网填盒子授权码 · 不影响正式版';
+ badge.textContent='内部版 v581 · 录音播放音量 · 不影响正式版';
  var sos=document.getElementById('sosBtn');
  var anchor=sos||control.firstChild;
  control.insertBefore(badge,anchor);
