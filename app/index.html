@@ -609,6 +609,20 @@ body.internal .acc-bar[data-acc-state="online"] .acc-dot{background:#34d399;
  box-shadow:0 0 8px rgba(52,211,153,.95);animation:accDot 1.9s ease-in-out infinite}
 @keyframes accDot{0%,100%{opacity:1}50%{opacity:.45}}
 body.internal .acc-chev{flex:none;font-size:22px;line-height:1;color:#7d949e}
+body.internal .acc-switch-wrap{flex:none;display:flex;align-items:center;gap:8px}
+body.internal .acc-switch-lab{font-size:13px;font-weight:750;color:#9db4bc;white-space:nowrap}
+body.internal .acc-switch{position:relative;flex:none;width:54px;height:32px;border-radius:999px;
+ background:rgba(120,140,150,.35);border:1px solid rgba(160,180,190,.35);
+ box-shadow:inset 0 1px 3px rgba(0,0,0,.35);transition:background .22s,border-color .22s}
+body.internal .acc-switch i{position:absolute;top:2px;left:2px;width:26px;height:26px;border-radius:50%;
+ background:linear-gradient(180deg,#f4f7f8,#c7d2d8);box-shadow:0 2px 6px rgba(0,0,0,.4);
+ transition:transform .22s}
+body.internal .acc-bar[data-acc-switch="on"] .acc-switch{background:#12b981;border-color:rgba(95,242,214,.7);
+ box-shadow:0 0 14px rgba(52,211,153,.45),inset 0 1px 2px rgba(0,0,0,.2)}
+body.internal .acc-bar[data-acc-switch="on"] .acc-switch i{transform:translateX(22px)}
+body.internal .acc-bar[data-acc-switch="on"] .acc-switch-lab{color:#7ef0d4}
+body.internal .acc-bar[data-acc-switch="unknown"] .acc-switch i{transform:translateX(11px);opacity:.75}
+@media(max-width:370px){body.internal .acc-switch{width:50px}body.internal .acc-bar[data-acc-switch="on"] .acc-switch i{transform:translateX(18px)}body.internal .acc-bar[data-acc-switch="unknown"] .acc-switch i{transform:translateX(9px)}}
 @media(max-width:370px){body.internal .acc-bar{padding:11px 12px}
  body.internal .acc-top{gap:10px}body.internal .acc-main{padding-left:53px}
  body.internal .acc-ic{width:43px;height:43px}body.internal .acc-title{font-size:15.5px}}
@@ -5772,7 +5786,6 @@ DICT["看盒子状态和哨兵影片，录锁车声换内容（配网仍只有�
   DICT["内部版 v589 · 远程灯光秀 · 不影响正式版"]="Internal v589 · Remote light show · Store version unaffected";DICT_FR["内部版 v589 · 远程灯光秀 · 不影响正式版"]="Version interne v589 · Spectacle à distance · Version publique inchangée";DICT_JA["内部版 v589 · 远程灯光秀 · 不影响正式版"]="内部版 v589 · リモートライトショー · 公開版に影響なし";DICT_KO["内部版 v589 · 远程灯光秀 · 不影响正式版"]="내부 버전 v589 · 원격 라이트쇼 · 정식 버전 영향 없음";DICT_HI["内部版 v589 · 远程灯光秀 · 不影响正式版"]="आंतरिक v589 · रिमोट लाइट शो · स्टोर संस्करण अप्रभावित";
   /* v590 保持通电弹窗反馈词条（7语言，繁体自动转换） */
   DICT["已开启，等盒子上线…"]="Turned on — waiting for the box to come online…";DICT_FR["已开启，等盒子上线…"]="Activé — en attente du boîtier…";DICT_JA["已开启，等盒子上线…"]="オンにしました。ボックスのオンラインを待っています…";DICT_KO["已开启，等盒子上线…"]="켜졌습니다 — 박스가 온라인되기를 기다리는 중…";DICT_HI["已开启，等盒子上线…"]="चालू हो गया — बॉक्स के ऑनलाइन होने का इंतज़ार…";
-  DICT["盒子开机上报约需 1 分钟，请先不要关这个弹窗。"]="The box takes about a minute to boot and report. Please keep this open for now.";DICT_FR["盒子开机上报约需 1 分钟，请先不要关这个弹窗。"]="Le boîtier met environ une minute à démarrer et à rapporter. Gardez cette fenêtre ouverte.";DICT_JA["盒子开机上报约需 1 分钟，请先不要关这个弹窗。"]="ボックスの起動と報告に約1分かかります。この画面を開いたままにしてください。";DICT_KO["盒子开机上报约需 1 分钟，请先不要关这个弹窗。"]="박스가 켜지고 보고하는 데 약 1분이 걸립니다. 이 창을 열어 두세요.";DICT_HI["盒子开机上报约需 1 分钟，请先不要关这个弹窗。"]="बॉक्स को चालू होकर रिपोर्ट करने में करीब 1 मिनट लगेगा। कृपया यह खुला रखें।";
   DICT["✅ 已开启，盒子已上线，正在供电"]="✅ On — the box is online and powered";DICT_FR["✅ 已开启，盒子已上线，正在供电"]="✅ Activé — le boîtier est en ligne et alimenté";DICT_JA["✅ 已开启，盒子已上线，正在供电"]="✅ オン — ボックスがオンラインで給電中です";DICT_KO["✅ 已开启，盒子已上线，正在供电"]="✅ 켜짐 — 박스가 온라인이며 전원이 공급 중입니다";DICT_HI["✅ 已开启，盒子已上线，正在供电"]="✅ चालू — बॉक्स ऑनलाइन है और पावर मिल रही है";
   DICT["盒子还没上线：如果车已进低电量模式，保持通电也会被断电。请去车屏关掉低电量模式，或唤醒车辆，再等盒子上线。"]="The box is still offline: if the car has entered Low Power Mode, keep-power is cut too. Turn Low Power Mode off on the car screen, or wake the car, then wait for the box to come online.";DICT_FR["盒子还没上线：如果车已进低电量模式，保持通电也会被断电。请去车屏关掉低电量模式，或唤醒车辆，再等盒子上线。"]="Le boîtier est toujours hors ligne : si la voiture est en mode basse consommation, l’alimentation est coupée aussi. Désactivez ce mode sur l’écran de la voiture, ou réveillez-la, puis attendez le boîtier.";DICT_JA["盒子还没上线：如果车已进低电量模式，保持通电也会被断电。请去车屏关掉低电量模式，或唤醒车辆，再等盒子上线。"]="ボックスはまだオフラインです。車が低電力モードに入ると電源保持も切れます。車の画面で低電力モードをオフにするか車を起こして、ボックスのオンラインを待ってください。";DICT_KO["盒子还没上线：如果车已进低电量模式，保持通电也会被断电。请去车屏关掉低电量模式，或唤醒车辆，再等盒子上线。"]="박스가 아직 오프라인입니다. 차가 저전력 모드에 들어가면 전원 유지도 끊깁니다. 차 화면에서 저전력 모드를 끄거나 차를 깨운 뒤 박스가 온라인되기를 기다리세요.";DICT_HI["盒子还没上线：如果车已进低电量模式，保持通电也会被断电。请去车屏关掉低电量模式，或唤醒车辆，再等盒子上线。"]="बॉक्स अभी ऑफ़लाइन है: अगर कार लो पावर मोड में है तो पावर भी कट जाती है। कार स्क्रीन पर लो पावर मोड बंद करें या कार को जगाएँ, फिर बॉक्स के ऑनलाइन होने का इंतज़ार करें।";
   DICT["✅ 已关闭省电，锁车后盒子会断电离线"]="✅ Off to save power — the box will go offline after locking";DICT_FR["✅ 已关闭省电，锁车后盒子会断电离线"]="✅ Désactivé pour économiser — le boîtier passera hors ligne après verrouillage";DICT_JA["✅ 已关闭省电，锁车后盒子会断电离线"]="✅ 省電力のためオフ — ロック後にボックスはオフラインになります";DICT_KO["✅ 已关闭省电，锁车后盒子会断电离线"]="✅ 절전을 위해 꺼짐 — 잠근 뒤 박스가 오프라인됩니다";DICT_HI["✅ 已关闭省电，锁车后盒子会断电离线"]="✅ बिजली बचाने के लिए बंद — लॉक के बाद बॉक्स ऑफ़लाइन हो जाएगा";
@@ -5781,7 +5794,12 @@ DICT["看盒子状态和哨兵影片，录锁车声换内容（配网仍只有�
   DICT["❌ 先在数据接入连接 Tesla 或填副驾驶人员授权码"]="❌ Connect Tesla or enter a co-driver code first";DICT_FR["❌ 先在数据接入连接 Tesla 或填副驾驶人员授权码"]="❌ Connectez d’abord Tesla ou saisissez un code co-conducteur";DICT_JA["❌ 先在数据接入连接 Tesla 或填副驾驶人员授权码"]="❌ 先にTeslaを接続するか同乗者コードを入力してください";DICT_KO["❌ 先在数据接入连接 Tesla 或填副驾驶人员授权码"]="❌ 먼저 Tesla를 연결하거나 동승자 코드를 입력하세요";DICT_HI["❌ 先在数据接入连接 Tesla 或填副驾驶人员授权码"]="❌ पहले Tesla जोड़ें या सह-चालक कोड डालें";
   DICT["执行中…"]="Working…";DICT_FR["执行中…"]="En cours…";DICT_JA["执行中…"]="実行中…";DICT_KO["执行中…"]="실행 중…";DICT_HI["执行中…"]="चल रहा है…";
   DICT["关闭"]="Close";DICT_FR["关闭"]="Fermer";DICT_JA["关闭"]="閉じる";DICT_KO["关闭"]="닫기";DICT_HI["关闭"]="बंद करें";
-  DICT["内部版 v595 · 星链弧线 · 不影响正式版"]="Internal v595 · Low-power linked · Store version unaffected";DICT_FR["内部版 v595 · 星链弧线 · 不影响正式版"]="Version interne v595 · Basse consommation liée · Version publique inchangée";DICT_JA["内部版 v595 · 星链弧线 · 不影响正式版"]="内部版 v595 · 低電力連動 · 公開版に影響なし";DICT_KO["内部版 v595 · 星链弧线 · 不影响正式版"]="내부 버전 v595 · 저전력 연동 · 정식 버전 영향 없음";DICT_HI["内部版 v595 · 星链弧线 · 不影响正式版"]="आंतरिक v595 · लो-पावर लिंक · स्टोर संस्करण अप्रभावित";
+  DICT["内部版 v596 · 通电开关 · 不影响正式版"]="Internal v596 · Power switch · Store version unaffected";DICT_FR["内部版 v596 · 通电开关 · 不影响正式版"]="Version interne v596 · Interrupteur · Version publique inchangée";DICT_JA["内部版 v596 · 通电开关 · 不影响正式版"]="内部版 v596 · 電源スイッチ · 公開版に影響なし";DICT_KO["内部版 v596 · 通电开关 · 不影响正式版"]="내부 버전 v596 · 전원 스위치 · 정식 버전 영향 없음";DICT_HI["内部版 v596 · 通电开关 · 不影响正式版"]="आंतरिक v596 · पावर स्विच · स्टोर संस्करण अप्रभावित";
+  DICT["已打开"]="On";DICT_FR["已打开"]="Activé";DICT_JA["已打开"]="オン";DICT_KO["已打开"]="켜짐";DICT_HI["已打开"]="चालू";
+  DICT["已关闭"]="Off";DICT_FR["已关闭"]="Désactivé";DICT_JA["已关闭"]="オフ";DICT_KO["已关闭"]="꺼짐";DICT_HI["已关闭"]="बंद";
+  DICT["✅ 已打开保持设备通电"]="✅ Keep Accessory Power on";DICT_FR["✅ 已打开保持设备通电"]="✅ Accessoires alimentés";DICT_JA["✅ 已打开保持设备通电"]="✅ アクセサリー電源オン";DICT_KO["✅ 已打开保持设备通电"]="✅ 액세서리 전원 켜짐";DICT_HI["✅ 已打开保持设备通电"]="✅ एक्सेसरी पावर चालू";
+  DICT["✅ 已关闭保持设备通电"]="✅ Keep Accessory Power off";DICT_FR["✅ 已关闭保持设备通电"]="✅ Accessoires coupés";DICT_JA["✅ 已关闭保持设备通电"]="✅ アクセサリー電源オフ";DICT_KO["✅ 已关闭保持设备通电"]="✅ 액세서리 전원 꺼짐";DICT_HI["✅ 已关闭保持设备通电"]="✅ एक्सेसरी पावर बंद";
+  DICT["开关显示打开/关闭；盒子在线上报才是真实供电中，离线时按上次设置显示。"]="The switch shows on/off; box online means truly powered, offline shows your last setting.";DICT_FR["开关显示打开/关闭；盒子在线上报才是真实供电中，离线时按上次设置显示。"]="L'interrupteur affiche activé/désactivé ; boîtier en ligne = vraiment alimenté.";DICT_JA["开关显示打开/关闭；盒子在线上报才是真实供电中，离线时按上次设置显示。"]="スイッチはオン/オフ表示。ボックス接続中が本当に給電中です。";DICT_KO["开关显示打开/关闭；盒子在线上报才是真实供电中，离线时按上次设置显示。"]="스위치는 켜짐/꺼짐 표시, 박스 온라인이 실제 전원 공급입니다.";DICT_HI["开关显示打开/关闭；盒子在线上报才是真实供电中，离线时按上次设置显示。"]="स्विच चालू/बंद दिखाता है; बॉक्स ऑनलाइन मतलब सच में पावर है.";
 DICT["自动两步：先关闭低电量模式，再开启保持通电。锁车后盒子和星链不断电；会持续耗电。"]="Two automatic steps: turn off Low Power Mode, then turn on Keep Accessory Power. Box and Starlink stay powered after locking; uses battery.";DICT_FR["自动两步：先关闭低电量模式，再开启保持通电。锁车后盒子和星链不断电；会持续耗电。"]="Deux étapes automatiques : désactiver le mode basse consommation, puis activer le maintien d'alimentation. Boîtier et Starlink restent alimentés.";DICT_JA["自动两步：先关闭低电量模式，再开启保持通电。锁车后盒子和星链不断电；会持续耗电。"]="自動2ステップ：低電力モードを切り、電源保持を入れます。施錠後もボックスとStarlinkは通電します。";DICT_KO["自动两步：先关闭低电量模式，再开启保持通电。锁车后盒子和星链不断电；会持续耗电。"]="자동 2단계: 저전력 모드를 끄고 전원 유지를 켭니다. 잠금 후에도 박스와 Starlink 전원이 유지됩니다.";DICT_HI["自动两步：先关闭低电量模式，再开启保持通电。锁车后盒子和星链不断电；会持续耗电。"]="दो स्वचालित चरण: लो पावर मोड बंद करें, फिर पावर बनाए रखें चालू करें। लॉक के बाद बॉक्स और Starlink चालू रहेंगे।";
 DICT["自动两步：先关闭保持通电，再打开低电量模式。锁车后盒子和星链断电离线。"]="Two automatic steps: turn off Keep Accessory Power, then turn on Low Power Mode. Box and Starlink power off after locking.";DICT_FR["自动两步：先关闭保持通电，再打开低电量模式。锁车后盒子和星链断电离线。"]="Deux étapes automatiques : désactiver le maintien d'alimentation, puis activer le mode basse consommation.";DICT_JA["自动两步：先关闭保持通电，再打开低电量模式。锁车后盒子和星链断电离线。"]="自動2ステップ：電源保持を切り、低電力モードを入れます。";DICT_KO["自动两步：先关闭保持通电，再打开低电量模式。锁车后盒子和星链断电离线。"]="자동 2단계: 전원 유지를 끄고 저전력 모드를 켭니다.";DICT_HI["自动两步：先关闭保持通电，再打开低电量模式。锁车后盒子和星链断电离线。"]="दो स्वचालित चरण: पावर बनाए रखें बंद करें, फिर लो पावर मोड चालू करें।";
 DICT["第 1 步：关闭低电量模式…"]="Step 1: turning off Low Power Mode…";DICT_FR["第 1 步：关闭低电量模式…"]="Étape 1 : désactivation du mode basse consommation…";DICT_JA["第 1 步：关闭低电量模式…"]="ステップ1：低電力モードを切っています…";DICT_KO["第 1 步：关闭低电量模式…"]="1단계: 저전력 모드 끄는 중…";DICT_HI["第 1 步：关闭低电量模式…"]="चरण 1: लो पावर मोड बंद हो रहा है…";
@@ -7728,8 +7746,8 @@ body.internal .internal-dock{display:flex!important}
           fill="#37d5e8" fill-opacity=".32" stroke="url(#audock3)" stroke-width="1.5"/>
     <path d="M49.5 30.8 h4.2" stroke="#a8f5e2"/>
     <path d="M61 51.2 a18 18 0 0 0 11.5-6.4" stroke="#5ff2d6" stroke-width="1.7" stroke-dasharray="3 3.4"/></svg><span class="dock-lab">车门</span><span class="dock-state"><i class="dock-dot"></i><span class="dock-state-txt">待确认</span></span></button></div>
-<!-- v580 首页配件电源：点按先二次确认才执行；状态=盒子心跳真实证据 -->
-  <button type="button" class="acc-bar" id="accPowerBtn" data-action='accessory-power-on' data-acc-state="unknown" aria-haspopup="dialog"><span class="acc-top"><span class="acc-ic"><svg class="ic"><use href="#i-plug"/></svg><i class="acc-ring"></i></span><span class="acc-title">保持设备通电</span><span class="acc-chip"><i class="acc-dot"></i><span id="accPowerChipTxt">未知</span></span><span class="acc-chev" aria-hidden="true">›</span></span><span class="acc-main"><span class="acc-devices"><span class="acc-dev-lab">供电设备</span><span class="acc-dev">TeHappy 车载盒子</span><span class="acc-dev">星链</span><span class="acc-dev">USB 手套箱</span><span class="acc-dev">后备箱点烟器</span></span><span class="acc-sub" id="accPowerSub">还没有盒子上报 · 状态未知</span><span class="acc-aux" id="accPowerAux">还没在本机设置过 · 点按可改（需确认）</span></span></button>
+<!-- v596 保持设备通电开关：开关显示打开/关闭，点按二次确认，成功立即更新不再等盒子上线；盒子在线=真实供电 -->
+  <button type="button" class="acc-bar" id="accPowerBtn" data-action='accessory-power-on' data-acc-state="unknown" data-acc-switch="unknown" role="switch" aria-checked="mixed" aria-haspopup="dialog"><span class="acc-top"><span class="acc-ic"><svg class="ic"><use href="#i-plug"/></svg><i class="acc-ring"></i></span><span class="acc-title">保持设备通电</span><span class="acc-switch-wrap"><span class="acc-switch-lab" id="accPowerChipTxt">未知</span><span class="acc-switch" aria-hidden="true"><i></i></span></span></span><span class="acc-main"><span class="acc-devices"><span class="acc-dev-lab">供电设备</span><span class="acc-dev">TeHappy 车载盒子</span><span class="acc-dev">星链</span><span class="acc-dev">USB 手套箱</span><span class="acc-dev">后备箱点烟器</span></span><span class="acc-sub" id="accPowerSub">还没有盒子上报 · 状态未知</span><span class="acc-aux" id="accPowerAux">还没在本机设置过 · 点按可改（需确认）</span></span></button>
 
 </header>
 
@@ -10384,11 +10402,16 @@ function renderAccPower(){
     :(pi&&isFinite(seenTs)
       ?'盒子离线 · 状态未知 · 最后上报 '+accFmtTime(seenTs)
       :'还没有盒子上报 · 状态未知');
-  if(chip)chip.textContent=online?'供电中':'未知';
   const last=accLastSet();
+  /* v596 开关位置=上次成功设置（点关闭立即变灰）；从未设置时
+     盒子在线显示打开，离线未知居中，不假装关闭。 */
+  const swState=last?(last.on?'on':'off'):(online?'on':'unknown');
+  btn.dataset.accSwitch=swState;
+  btn.setAttribute('aria-checked',swState==='on'?'true':swState==='off'?'false':'mixed');
+  if(chip)chip.textContent=swState==='on'?'已打开':swState==='off'?'已关闭':'未知';
   if(aux)aux.textContent=last
-    ?(last.on?'上次设置开 ':'上次设置关 ')+accFmtTime(last.ts)+' · 点按可改（需确认）'
-    :'还没在本机设置过 · 点按可改（需确认）';
+    ?(last.on?'上次设置开 ':'上次设置关 ')+accFmtTime(last.ts)+' · 点开关可改（需确认）'
+    :'还没在本机设置过 · 点开关可改（需确认）';
 }
 let accModalOpen=false;
 function openAccPowerModal(){
@@ -10438,7 +10461,7 @@ function openAccPowerModal(){
   status.appendChild(statusTxt);status.appendChild(statusSub);
   status.appendChild(barWrap);card.appendChild(status);
   const note=document.createElement('p');note.className='acc-modal-note';
-  note.textContent='状态以盒子心跳为准：盒子在线上报，就是真实供电中；离线只显示未知，不猜开关。';
+  note.textContent='开关显示打开/关闭；盒子在线上报才是真实供电中，离线时按上次设置显示。';
   card.appendChild(note);
   const cancelBtn=document.createElement('button');cancelBtn.type='button';
   cancelBtn.className='acc-modal-cancel';cancelBtn.textContent='取消';
@@ -10478,60 +10501,11 @@ function openAccPowerModal(){
     raw.setAttribute('data-no-i18n','1');raw.textContent=msg;
     statusTxt.appendChild(pre);statusTxt.appendChild(raw);
   }
-  function accSeenTs(){
-    const pi=(typeof slLastPi!=='undefined'&&slLastPi)?slLastPi.pi:null;
-    const ts=pi?Date.parse(pi.online_at):NaN;
-    return isFinite(ts)?ts:0;
-  }
-  function waitBoxOnline(baselineSeen){
-    const start=Date.now(),deadline=start+75000,cap=start+300000;
-    let warned=false;
-    cancelBtn.disabled=false;cancelBtn.textContent='关闭';
-    setStatus('waiting','已开启，等盒子上线…',
-      '盒子开机上报约需 1 分钟，请先不要关这个弹窗。');
-    bar.style.width='4%';
-    const prog=()=>{
-      if(!accModalOpen||warned)return;
-      bar.style.width=Math.min(100,Math.max(4,(Date.now()-start)/750))+'%';
-      if(Date.now()<deadline)later(prog,1000);
-    };
-    later(prog,1000);
-    const tick=async()=>{
-      if(!accModalOpen)return;
-      try{await refreshPiSentry();}catch(e){}
-      if(!accModalOpen)return;
-      const seen=accSeenTs(),age=Date.now()-seen;
-      const fresh=!!seen&&age<180000&&age>-60000;
-      /* 只认命令之后新到的心跳：seen 必须比点按前的 baseline 新；
-         没 baseline（此前读不到盒子数据）时心跳须在本次等待附近，
-         旧心跳不冒充刚上线。 */
-      const isNew=seen>baselineSeen&&(baselineSeen>0||seen>=start-30000);
-      if(fresh&&isNew){
-        clearTimers();renderAccPower();
-        setStatus('ok','✅ 已开启，盒子已上线，正在供电','');
-        try{cancelBtn.focus();}catch(e){}
-        return;
-      }
-      if(!warned&&Date.now()>=deadline){
-        warned=true;
-        setStatus('warn',
-          '盒子还没上线：已自动关闭低电量模式，请唤醒车辆再等盒子上线；仍不行去车屏确认保持设备通电已开。','');
-      }
-      if(Date.now()<cap)later(tick,warned?15000:10000);
-    };
-    later(tick,600);
-  }
   async function execAccPower(on){
     if(sending)return;sending=true;
     [onBtn,offBtn,cancelBtn].forEach(b=>{b.disabled=true;});
     setStatus('waiting','执行中…','');bar.style.width='12%';
     try{
-      let baselineSeen=0;
-      if(on){
-        /* 点按前先读一次心跳作 baseline，之后新心跳才算真上线。 */
-        try{await refreshPiSentry();}catch(e){}
-        baselineSeen=accSeenTs();
-      }
       /* v593 Sam 决定联动低电量：开保持先关低电量，关保持后开低电量，
          不用找来找去。两步顺序执行，第一步失败如实停下不发第二步。 */
       setStatus('waiting',on?'第 1 步：关闭低电量模式…':'第 1 步：关闭保持通电…','');bar.style.width='30%';
@@ -10546,16 +10520,12 @@ function openAccPowerModal(){
       const res=await sendCommand(on?'accessory-power-on':'low-power-on',{},false);
       sending=false;
       if(res&&res.ok){
-        /* 命令成功回调才记辅助状态，失败不记、不改显示。 */
+        /* v596 Sam 决定去掉等 1 分钟：命令成功立即更新开关并关弹窗，
+           盒子上线后首页心跳状态自然变绿。失败不记、不改开关。 */
         accRecordSet(on);
-        if(on){
-          waitBoxOnline(baselineSeen);
-        }else{
-          refreshPiSentry();
-          setStatus('ok','✅ 已关闭保持并打开低电量模式，锁车后盒子会断电离线','');
-          cancelBtn.disabled=false;cancelBtn.textContent='关闭';
-          try{cancelBtn.focus();}catch(e){}
-        }
+        refreshPiSentry();
+        close();
+        showToast(on?'✅ 已打开保持设备通电':'✅ 已关闭保持设备通电');
       }else{
         setError((res&&res.message)||'');
         [onBtn,offBtn,cancelBtn].forEach(b=>{b.disabled=false;});
@@ -22179,7 +22149,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
   c.setAttribute('cx',x+10);t.setAttribute('x',x+17);}catch(e){}}
  fitRecLabel();setInterval(fitRecLabel,800);
  var badge=document.createElement('div');badge.className='internal-badge';
- badge.textContent='内部版 v595 · 星链弧线 · 不影响正式版';
+ badge.textContent='内部版 v596 · 通电开关 · 不影响正式版';
  var sos=document.getElementById('sosBtn');
  var anchor=sos||control.firstChild;
  control.insertBefore(badge,anchor);
