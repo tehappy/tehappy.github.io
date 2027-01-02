@@ -598,6 +598,28 @@ body.internal .acc-bar[data-acc-powered="1"] .acc-dev::before{background:#34d399
 @keyframes accDevGlow{0%,100%{box-shadow:0 0 6px rgba(63,224,192,.18)}50%{box-shadow:0 0 14px rgba(63,224,192,.42)}}
 body.internal .acc-sub{font-size:12.5px;line-height:1.45;color:#b9cdd4;overflow-wrap:anywhere}
 body.internal .acc-bar[data-acc-state="online"] .acc-sub{color:#a9f0dc}
+/* v623 盒子联网握手动画：只认真实心跳 data-acc-state，在线波纹扩散+盒子呼吸光，离线灰色静止带斜线，不假装联网 */
+body.internal .acc-sub{display:flex;align-items:center;gap:7px}
+body.internal .box-link{flex:0 0 auto;width:40px;height:20px;display:inline-flex}
+body.internal .box-link svg{width:40px;height:20px;overflow:visible}
+body.internal .box-link .bl-box,body.internal .box-link .bl-app{stroke:#5c6b72;stroke-width:1.6;fill:rgba(120,140,150,.10)}
+body.internal .box-link .bl-dot{fill:#5c6b72}
+body.internal .box-link .bl-dot2{fill:#5c6b72}
+body.internal .box-link .bl-arc{stroke:#5c6b72;stroke-width:1.7;stroke-linecap:round;opacity:.45}
+body.internal .box-link .bl-slash{stroke:#8a6d6d;stroke-width:1.7;stroke-linecap:round}
+body.internal .acc-bar[data-acc-state="online"] .box-link .bl-box{stroke:#2ee6a8;fill:rgba(46,230,168,.14);filter:drop-shadow(0 0 4px rgba(46,230,168,.75));animation:blBreath 2.2s ease-in-out infinite}
+body.internal .acc-bar[data-acc-state="online"] .box-link .bl-app{stroke:#7dd8ff;fill:rgba(125,216,255,.12)}
+body.internal .acc-bar[data-acc-state="online"] .box-link .bl-dot{fill:#2ee6a8;animation:blPulse 1.5s ease-in-out infinite}
+body.internal .acc-bar[data-acc-state="online"] .box-link .bl-dot2{fill:#7dd8ff}
+body.internal .acc-bar[data-acc-state="online"] .box-link .bl-arc{stroke:#2ee6a8;animation:blWave 1.8s ease-out infinite}
+body.internal .acc-bar[data-acc-state="online"] .box-link .a2{animation-delay:.3s}
+body.internal .acc-bar[data-acc-state="online"] .box-link .a3{animation-delay:.6s}
+body.internal .acc-bar[data-acc-state="online"] .box-link .bl-slash{display:none}
+@keyframes blWave{0%{opacity:.15}35%{opacity:1}100%{opacity:.15}}
+@keyframes blPulse{0%,100%{opacity:.45}50%{opacity:1}}
+@keyframes blBreath{0%,100%{filter:drop-shadow(0 0 2px rgba(46,230,168,.45))}50%{filter:drop-shadow(0 0 7px rgba(46,230,168,.95))}}
+@media (prefers-reduced-motion:reduce){body.internal .box-link *{animation:none!important}}
+
 body.internal .acc-aux{font-size:11.5px;line-height:1.45;color:#8fa6ae;overflow-wrap:anywhere}
 body.internal .acc-chip{flex:none;max-width:36%;display:inline-flex;align-items:center;gap:6px;
  padding:6px 11px;border-radius:999px;font-size:12.5px;font-weight:700;line-height:1.35;
@@ -5806,6 +5828,8 @@ DICT["看盒子状态和哨兵影片，录锁车声换内容（配网仍只有�
   DICT["内部版 v620 · 选灯光秀 · 不影响正式版"]="Internal v620 · Pick light show · Store version unaffected";DICT_FR["内部版 v620 · 选灯光秀 · 不影响正式版"]="Version interne v620 · Choisir le spectacle · Version publique inchangée";DICT_JA["内部版 v620 · 选灯光秀 · 不影响正式版"]="内部版 v620 · ライトショー選択 · 公開版に影響なし";DICT_KO["内部版 v620 · 选灯光秀 · 不影响正式版"]="내부 버전 v620 · 라이트쇼 선택 · 정식 버전 영향 없음";DICT_HI["内部版 v620 · 选灯光秀 · 不影响正式版"]="आंतरिक v620 · लाइट शो चुनें · स्टोर संस्करण अप्रभावित";
   /* v622 哨兵判定修复（7语言，繁体自动转换） */
   DICT["内部版 v622 · 哨兵判定修复 · 不影响正式版"]="Internal v622 · Sentry detection fix · Store version unaffected";DICT_FR["内部版 v622 · 哨兵判定修复 · 不影响正式版"]="Version interne v622 · Correctif de détection Sentry · Version publique inchangée";DICT_JA["内部版 v622 · 哨兵判定修复 · 不影响正式版"]="内部版 v622 · セントリー判定修正 · 公開版に影響なし";DICT_KO["内部版 v622 · 哨兵判定修复 · 不影响正式版"]="내부 버전 v622 · 센트리 판정 수정 · 정식 버전 영향 없음";DICT_HI["内部版 v622 · 哨兵判定修复 · 不影响正式版"]="आंतरिक v622 · सेंट्री पहचान सुधार · स्टोर संस्करण अप्रभावित";
+  /* v623 盒子联网动画（7语言，繁体自动转换） */
+  DICT["内部版 v623 · 盒子联网动画 · 不影响正式版"]="Internal v623 · Box link animation · Store version unaffected";DICT_FR["内部版 v623 · 盒子联网动画 · 不影响正式版"]="Version interne v623 · Animation de liaison du boîtier · Version publique inchangée";DICT_JA["内部版 v623 · 盒子联网动画 · 不影响正式版"]="内部版 v623 · ボックス接続アニメーション · 公開版に影響なし";DICT_KO["内部版 v623 · 盒子联网动画 · 不影响正式版"]="내부 버전 v623 · 박스 연결 애니메이션 · 정식 버전 영향 없음";DICT_HI["内部版 v623 · 盒子联网动画 · 不影响正式版"]="आंतरिक v623 · बॉक्स लिंक एनीमेशन · स्टोर संस्करण अप्रभावित";
   DICT["录像扫描正常"]="Recording scan OK";DICT_FR["录像扫描正常"]="Scan des enregistrements OK";DICT_JA["录像扫描正常"]="録画スキャン正常";DICT_KO["录像扫描正常"]="녹화 스캔 정상";DICT_HI["录像扫描正常"]="रिकॉर्डिंग स्कैन ठीक है";
   DICT["录像扫描跳过"]="Recording scan skipped";DICT_FR["录像扫描跳过"]="Scan des enregistrements ignoré";DICT_JA["录像扫描跳过"]="録画スキャンをスキップ";DICT_KO["录像扫描跳过"]="녹화 스캔 건너뜀";DICT_HI["录像扫描跳过"]="रिकॉर्डिंग स्कैन छोड़ा गया";
   DICT["录像扫描失败"]="Recording scan failed";DICT_FR["录像扫描失败"]="Échec du scan des enregistrements";DICT_JA["录像扫描失败"]="録画スキャン失敗";DICT_KO["录像扫描失败"]="녹화 스캔 실패";DICT_HI["录像扫描失败"]="रिकॉर्डिंग स्कैन विफल";
@@ -8002,7 +8026,7 @@ body.internal .nav-road .nav-road-go{margin-left:auto;flex:none;background:linea
     <path d="M49.5 30.8 h4.2" stroke="#a8f5e2"/>
     <path d="M61 51.2 a18 18 0 0 0 11.5-6.4" stroke="#5ff2d6" stroke-width="1.7" stroke-dasharray="3 3.4"/></svg><span class="dock-lab">车门</span><span class="dock-state"><i class="dock-dot"></i><span class="dock-state-txt">待确认</span></span></button></div>
 <!-- v596 保持设备通电开关：开关显示打开/关闭，点按二次确认，成功立即更新不再等盒子上线；盒子在线=真实供电 -->
-  <button type="button" class="acc-bar" id="accPowerBtn" data-action='accessory-power-on' data-acc-state="unknown" data-acc-switch="unknown" data-acc-powered="0" role="switch" aria-checked="mixed" aria-haspopup="dialog"><span class="acc-top"><span class="acc-ic"><svg class="ic"><use href="#i-plug"/></svg><i class="acc-ring"></i></span><span class="acc-title">保持设备通电</span><span class="acc-switch-wrap"><span class="acc-switch-lab" id="accPowerChipTxt">未知</span><span class="acc-switch" aria-hidden="true"><i></i></span></span></span><span class="acc-main"><span class="acc-devices"><span class="acc-dev-lab">供电设备</span><span class="acc-dev">TeHappy 车载盒子</span><span class="acc-dev">星链</span><span class="acc-dev">USB 充电坞</span><span class="acc-dev">后备箱点烟器</span></span><span class="acc-sub" id="accPowerSub">盒子离线 · 无网络 · 还没有上报</span><span class="acc-aux" id="accPowerAux">还没在本机设置过 · 点按可改（需确认）</span></span></button>
+  <button type="button" class="acc-bar" id="accPowerBtn" data-action='accessory-power-on' data-acc-state="unknown" data-acc-switch="unknown" data-acc-powered="0" role="switch" aria-checked="mixed" aria-haspopup="dialog"><span class="acc-top"><span class="acc-ic"><svg class="ic"><use href="#i-plug"/></svg><i class="acc-ring"></i></span><span class="acc-title">保持设备通电</span><span class="acc-switch-wrap"><span class="acc-switch-lab" id="accPowerChipTxt">未知</span><span class="acc-switch" aria-hidden="true"><i></i></span></span></span><span class="acc-main"><span class="acc-devices"><span class="acc-dev-lab">供电设备</span><span class="acc-dev">TeHappy 车载盒子</span><span class="acc-dev">星链</span><span class="acc-dev">USB 充电坞</span><span class="acc-dev">后备箱点烟器</span></span><span class="acc-sub"><span class="box-link" id="boxLinkIc" aria-hidden="true"><svg viewBox="0 0 44 22" fill="none"><rect class="bl-box" x="1.5" y="6" width="13" height="10" rx="2.5"/><circle class="bl-dot" cx="8" cy="11" r="1.8"/><path class="bl-arc a1" d="M18.5 8.2a4.6 4.6 0 0 1 0 5.6"/><path class="bl-arc a2" d="M21.8 5.8a8.2 8.2 0 0 1 0 10.4"/><path class="bl-arc a3" d="M25.1 3.4a11.8 11.8 0 0 1 0 15.2"/><rect class="bl-app" x="33" y="4.5" width="9.5" height="13" rx="2.5"/><circle class="bl-dot2" cx="37.7" cy="14.6" r="1.1"/><line class="bl-slash" x1="16" y1="19" x2="30" y2="3"/></svg></span><span id="accPowerSub">盒子离线 · 无网络 · 还没有上报</span></span><span class="acc-aux" id="accPowerAux">还没在本机设置过 · 点按可改（需确认）</span></span></button>
 
 </header>
 
@@ -22724,7 +22748,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
   c.setAttribute('cx',x+10);t.setAttribute('x',x+17);}catch(e){}}
  fitRecLabel();setInterval(fitRecLabel,800);
  var badge=document.createElement('div');badge.className='internal-badge';
- badge.textContent='内部版 v622 · 哨兵判定修复 · 不影响正式版';
+ badge.textContent='内部版 v623 · 盒子联网动画 · 不影响正式版';
  var sos=document.getElementById('sosBtn');
  var anchor=sos||control.firstChild;
  control.insertBefore(badge,anchor);
