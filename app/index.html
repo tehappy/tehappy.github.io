@@ -5794,7 +5794,7 @@ DICT["看盒子状态和哨兵影片，录锁车声换内容（配网仍只有�
   DICT["❌ 先在数据接入连接 Tesla 或填副驾驶人员授权码"]="❌ Connect Tesla or enter a co-driver code first";DICT_FR["❌ 先在数据接入连接 Tesla 或填副驾驶人员授权码"]="❌ Connectez d’abord Tesla ou saisissez un code co-conducteur";DICT_JA["❌ 先在数据接入连接 Tesla 或填副驾驶人员授权码"]="❌ 先にTeslaを接続するか同乗者コードを入力してください";DICT_KO["❌ 先在数据接入连接 Tesla 或填副驾驶人员授权码"]="❌ 먼저 Tesla를 연결하거나 동승자 코드를 입력하세요";DICT_HI["❌ 先在数据接入连接 Tesla 或填副驾驶人员授权码"]="❌ पहले Tesla जोड़ें या सह-चालक कोड डालें";
   DICT["执行中…"]="Working…";DICT_FR["执行中…"]="En cours…";DICT_JA["执行中…"]="実行中…";DICT_KO["执行中…"]="실행 중…";DICT_HI["执行中…"]="चल रहा है…";
   DICT["关闭"]="Close";DICT_FR["关闭"]="Fermer";DICT_JA["关闭"]="閉じる";DICT_KO["关闭"]="닫기";DICT_HI["关闭"]="बंद करें";
-  DICT["内部版 v605 · USB充电坞 · 不影响正式版"]="Internal v605 · USB charging dock · Store version unaffected";DICT_FR["内部版 v605 · USB充电坞 · 不影响正式版"]="Version interne v605 · Dock de charge USB · Version publique inchangée";DICT_JA["内部版 v605 · USB充电坞 · 不影响正式版"]="内部版 v605 · USB充電ドック · 公開版に影響なし";DICT_KO["内部版 v605 · USB充电坞 · 不影响正式版"]="내부 버전 v605 · USB 충전 도크 · 정식 버전 영향 없음";DICT_HI["内部版 v605 · USB充电坞 · 不影响正式版"]="आंतरिक v605 · USB चार्जिंग डॉक · स्टोर संस्करण अप्रभावित";
+  DICT["内部版 v606 · 配网标题 · 不影响正式版"]="Internal v606 · Provisioning title · Store version unaffected";DICT_FR["内部版 v606 · 配网标题 · 不影响正式版"]="Version interne v606 · Titre d'appairage · Version publique inchangée";DICT_JA["内部版 v606 · 配网标题 · 不影响正式版"]="内部版 v606 · 設定タイトル · 公開版に影響なし";DICT_KO["内部版 v606 · 配网标题 · 不影响正式版"]="내부 버전 v606 · 설정 제목 · 정식 버전 영향 없음";DICT_HI["内部版 v606 · 配网标题 · 不影响正式版"]="आंतरिक v606 · सेटअप शीर्षक · स्टोर संस्करण अप्रभावित";
   DICT["已开启 · 到家自动休眠不会断电 · 点开关可改（需确认）"]="On · Home auto-sleep will not cut power · Tap switch to change (confirm first)";
   DICT_FR["已开启 · 到家自动休眠不会断电 · 点开关可改（需确认）"]="Activé · Le sommeil auto à domicile ne coupera pas l'alimentation";
   DICT_JA["已开启 · 到家自动休眠不会断电 · 点开关可改（需确认）"]="オン · 自宅自動スリープで電源は切れません";
@@ -9003,7 +9003,7 @@ body.internal .internal-dock{display:flex!important}
     <button class="btn bc-refresh" id="boxContentRefreshBtn" type="button"><span class="row">刷新盒子内容</span></button>
   </div>
   <div class="panel" id="boxProvisionPanel">
-    <div class="panel-head"><span class="icon-tile big tone-cyan"><svg class="ic"><use href="#i-zap"/></svg></span><h3>盒子配网</h3><span class="sl-head-note">密码只存盒子</span></div>
+    <div class="panel-head"><span class="icon-tile big tone-cyan"><svg class="ic"><use href="#i-zap"/></svg></span><h3>盒子配网</h3></div>
     <p class="hint">家里 WiFi、星链、手机热点都在这里配。密码从你的手机直接进盒子，只存在盒子里，不经过服务器，我们也看不到。</p>
     <p class="state">1. 先在家人页生成盒子授权码，复制好（只显示一次，不要发给任何人）。</p>
     <p class="state">2. 盒子没连上网络时，会自己开临时热点 TeHappy-Setup。</p>
@@ -22210,7 +22210,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
   c.setAttribute('cx',x+10);t.setAttribute('x',x+17);}catch(e){}}
  fitRecLabel();setInterval(fitRecLabel,800);
  var badge=document.createElement('div');badge.className='internal-badge';
- badge.textContent='内部版 v605 · USB充电坞 · 不影响正式版';
+ badge.textContent='内部版 v606 · 配网标题 · 不影响正式版';
  var sos=document.getElementById('sosBtn');
  var anchor=sos||control.firstChild;
  control.insertBefore(badge,anchor);
