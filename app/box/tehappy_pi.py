@@ -13,7 +13,11 @@ TeHappy 车载盒子程序（插在车手套箱 USB 口）
    SavedClips（新车把录像加密放在 TeslaCam/EncryptedClips/ 里面，
    2026-12-31 在 Sam 的 2027 Model Y 上实测，两个位置都扫），
    把新事件的信息 + 可读的缩略图同步到服务器，然后立刻
-   释放快照再上传（缩短快照存活时间）。视频原片默认不上传。
+   释放快照再上传（缩短快照存活时间）。明文事件（MP4 文件头
+   offset 4 为 ftyp）另外上传触发那 1 分钟的前摄像头片段
+   （快照内先复制到 /tmp 临时文件，上限 40MB、3MB 分片、
+   每轮最多 2 个事件，防占星链）；加密事件只同步信息，
+   不传片段。其它摄像头/整段原片不上传。
    快照任何一步失败都只降级为心跳，绝不编造事件、绝不写录像镜像。
 3. 星链碟子状态：官方接口是 gRPC，纯标准库读不了，留了
    starlink_status() / starlink_command() 两个函数，之后装 grpc 库再填。
@@ -51,6 +55,7 @@ import shutil
 import socket
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 import urllib.error
@@ -58,11 +63,23 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-VERSION = "1.4.1"
+VERSION = "1.5.0"
 CAMERA_NAMES = ["front", "back", "left_repeater", "right_repeater",
                 "left_pillar", "right_pillar"]
 MAX_THUMB_BYTES = 300 * 1024
 MAX_FILE_BYTES = 8 * 1024 * 1024
+# 明文事件前摄像头触发片段：单片上限 / 分片大小 / 每轮最多传几个
+# 事件（防占星链；没传完的下轮补传，state 的 clips 集合防重复）
+CLIP_MAX_BYTES = 40 * 1024 * 1024
+CLIP_CHUNK_BYTES = 3 * 1024 * 1024
+CLIP_MAX_PER_ROUND = 2
+# 设备码限流 30 次/分钟（自然分钟窗口）与心跳共用：两个片段
+# 分片加事件/心跳可能撞 429，撞到就等到下一分钟再重试同一片。
+CLIP_RATE_LIMIT_RETRIES = 3
+# 分片全发完但服务器 complete=false（KV 最终一致还没查齐）：
+# 隔几秒重发最后一片触发复查，最多复查这么多次。
+CLIP_COMPLETE_RECHECKS = 3
+CLIP_COMPLETE_WAIT_SEC = 5
 SAFE_FILENAME = re.compile(r"^[A-Za-z0-9._\- ]+$")
 LOOP_RE = re.compile(r"^/dev/loop\d+$")
 
@@ -94,7 +111,9 @@ DEFAULT_CONFIG = {
     "report_interval_sec": 60,
     # 录像扫描间隔（秒）：快照只在扫描时短暂存在
     "scan_interval_sec": 300,
-    # 视频原片上传：默认关。现在只同步事件信息和缩略图，不占星链流量。
+    # 旧开关（整段原片上传，从未启用）：保留兼容旧 config。
+    # 明文事件前摄像头触发那 1 分钟片段自动上传（见文件头），
+    # 不受这个开关影响；加密事件不传片段。
     "clip_upload": False,
     # 已同步事件记录文件（防止重复上报）
     "state_file": "/var/lib/tehappy-pi/state.json",
@@ -442,17 +461,113 @@ def folder_timestamp(name):
     return f"{m.group(1)}T{m.group(2)}:{m.group(3)}:{m.group(4)}"
 
 
+def mp4_is_encrypted(path):
+    """分辨明文/加密 MP4：文件头 offset 4 为 ftyp 是明文，否则加密。
+
+    读不到/太短一律按加密处理（宁可不传片段，也不传坏文件）。
+    """
+    try:
+        with open(path, "rb") as fh:
+            header = fh.read(8)
+    except OSError:
+        return True
+    return len(header) < 8 or header[4:8] != b"ftyp"
+
+
+def _clip_file_timestamp(path):
+    """片段文件名 2026-12-17_21-31-00-front.mp4 -> ISO 时间；不合格式 None。"""
+    stem = Path(path).stem
+    if stem.endswith("-front"):
+        stem = stem[:-len("-front")]
+    return folder_timestamp(stem)
+
+
+def select_front_clip(event_dir, event_timestamp):
+    """选触发那 1 分钟的前摄像头片段，返回 Path；没有 front 片段返回 None。
+
+    在 *-front.mp4 里选文件名时间最接近且 <= 事件时间的一片；
+    全部晚于事件时间（或文件名时间都读不出）就选第一片。
+    """
+    fronts = sorted(Path(event_dir).glob("*-front.mp4"))
+    if not fronts:
+        return None
+    event_ts = str(event_timestamp or "")[:19]
+    eligible = []
+    for mp4 in fronts:
+        ts = _clip_file_timestamp(mp4)
+        if ts is not None and ts <= event_ts:
+            eligible.append((ts, mp4))
+    if eligible:
+        return max(eligible, key=lambda item: item[0])[1]
+    return fronts[0]
+
+
+def stage_front_clip(event_dir, event_timestamp):
+    """把要传的前摄像头片段复制到 /tmp 临时文件，返回暂存 dict 或 None。
+
+    必须在快照释放前调用（释放后快照路径失效）；上传在快照外
+    读临时文件。加密/没 front/为空/超过 40MB/复制失败都返回
+    None（不截断、不传坏文件），下轮扫描会再试。
+    """
+    selected = select_front_clip(event_dir, event_timestamp)
+    if selected is None:
+        return None
+    try:
+        size = selected.stat().st_size
+    except OSError:
+        return None
+    if size <= 0 or size > CLIP_MAX_BYTES:
+        log(f"事件 {event_timestamp} 前摄像头片段 "
+            f"{selected.name} 大小 {size} 不在可传范围，跳过")
+        return None
+    if mp4_is_encrypted(selected):
+        return None
+    tmp_path = None
+    try:
+        with tempfile.NamedTemporaryFile(
+                prefix="tehappy-clip-", suffix=".mp4",
+                dir="/tmp", delete=False) as tmp:
+            tmp_path = Path(tmp.name)
+            with open(selected, "rb") as src:
+                shutil.copyfileobj(src, tmp, 256 * 1024)
+        if tmp_path.stat().st_size != size:
+            raise OSError("复制后大小对不上")
+    except OSError as e:
+        log(f"事件 {event_timestamp} 片段暂存失败，下轮重试：{e}")
+        if tmp_path is not None:
+            tmp_path.unlink(missing_ok=True)
+        return None
+    return {"timestamp": str(event_timestamp), "path": tmp_path,
+            "size_bytes": size, "file": selected.name}
+
+
+def _event_meta_timestamp(event_dir, fallback):
+    """读 event.json 的 timestamp（没有/读坏用 fallback 文件夹时间）。"""
+    meta_file = Path(event_dir) / "event.json"
+    try:
+        if meta_file.stat().st_size > 64 * 1024:
+            return fallback
+        meta = json.loads(meta_file.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return fallback
+    if isinstance(meta, dict) and meta.get("timestamp"):
+        return str(meta["timestamp"]).replace(" ", "T")
+    return fallback
+
+
 def parse_event_dir(event_dir, source="sentry"):
     """解析一个事件文件夹，返回事件信息 dict；不是事件文件夹返回 None。
 
     source 是 "sentry"（SentryClips）或 "saved"（SavedClips，车主手动保存）。
-    服务器只认 timestamp/reason/city/street/cameras/thumb_base64，
-    所以来源写进 reason 的兜底值里（saved_clip / sentry），不加新字段。
+    来源写进 reason 的兜底值里（saved_clip / sentry）。
+    encrypted 按触发那片 front MP4 的文件头分辨（没有 front
+    就看第一片摄像头文件）：offset 4 为 ftyp 是明文 False，
+    否则加密 True。加密事件不传片段。
     """
     event_dir = Path(event_dir)
     if not event_dir.is_dir():
         return None
-    cameras = []
+    cameras, camera_paths = [], []
     for mp4 in sorted(event_dir.glob("*.mp4")):
         name = mp4.stem.rsplit("-", 1)[-1] if "-" in mp4.stem else mp4.stem
         if name in CAMERA_NAMES:
@@ -462,6 +577,7 @@ def parse_event_dir(event_dir, source="sentry"):
                 continue
             cameras.append({"name": name, "file": mp4.name,
                             "size_bytes": size})
+            camera_paths.append(mp4)
     if not cameras:
         return None
     timestamp = folder_timestamp(event_dir.name) or event_dir.name
@@ -480,6 +596,9 @@ def parse_event_dir(event_dir, source="sentry"):
                 info["timestamp"] = str(meta["timestamp"]).replace(" ", "T")
         except (OSError, ValueError):
             pass
+    probe = select_front_clip(event_dir, info["timestamp"]) \
+        or camera_paths[0]
+    info["encrypted"] = mp4_is_encrypted(probe)
     thumb = event_dir / "thumb.png"
     try:
         if thumb.exists() and thumb.stat().st_size <= MAX_THUMB_BYTES:
@@ -499,16 +618,36 @@ def scan_event_dirs(base_dir, source, synced):
     已同步的（按文件夹时间或事件时间命中 synced）只计数、不再解析，
     避免每轮把全部历史事件的 mp4 都 stat 一遍。
     """
-    pending, total, _keys = _scan_event_dirs(base_dir, source, synced)
+    pending, total, _keys, _clips = _scan_event_dirs(
+        base_dir, source, synced)
     return pending, total
 
 
-def _scan_event_dirs(base_dir, source, synced):
-    """同 scan_event_dirs，另返回全部事件的 sync key 集合（去重计数用）。"""
+def _clip_candidate(child, key, timestamp, is_new):
+    """明文且还没传过片段的事件 -> 片段候选 dict；否则 None。
+
+    只轻量探触发那片 front 的文件头（不读缩略图/不 stat 全部
+    摄像头），已同步事件每轮补传检查的成本压到最低。
+    """
+    selected = select_front_clip(child, timestamp)
+    if selected is None or mp4_is_encrypted(selected):
+        return None
+    return {"timestamp": str(timestamp), "sync_key": key,
+            "dir": child, "is_new": is_new}
+
+
+def _scan_event_dirs(base_dir, source, synced, clips=None):
+    """扫一个 clips 目录。
+
+    返回 (待同步事件, 事件总数, 全部 sync key 集合, 片段候选)。
+    clips 是已传片段的事件 timestamp 集合：给了才为已同步但
+    还没传片段的明文事件生成补传候选（轻量探文件头，不全解析）；
+    新事件明文且没传过也生成候选。加密事件永不生成候选。
+    """
     base = Path(base_dir)
-    pending, total, keys = [], 0, set()
+    pending, total, keys, candidates = [], 0, set(), []
     if not base.is_dir():
-        return pending, total, keys
+        return pending, total, keys, candidates
     for child in sorted(base.iterdir(), reverse=True):
         if not child.is_dir():
             continue
@@ -519,6 +658,15 @@ def _scan_event_dirs(base_dir, source, synced):
         if ts in synced or key in synced:
             total += 1
             keys.add(key)
+            if clips is not None and ts not in clips:
+                # 事件时间可能和文件夹时间差几秒（event.json），
+                # clips 集合记的是事件时间，补传前先对准。
+                timestamp = _event_meta_timestamp(child, ts)
+                if timestamp not in clips:
+                    candidate = _clip_candidate(
+                        child, key, timestamp, is_new=False)
+                    if candidate is not None:
+                        candidates.append(candidate)
             continue
         info = parse_event_dir(child, source=source)
         if info is None:
@@ -527,7 +675,13 @@ def _scan_event_dirs(base_dir, source, synced):
         keys.add(key)
         info["_sync_key"] = key
         pending.append(info)
-    return pending, total, keys
+        if clips is not None and not info["encrypted"] \
+                and info["timestamp"] not in clips:
+            candidate = _clip_candidate(
+                child, key, info["timestamp"], is_new=True)
+            if candidate is not None:
+                candidates.append(candidate)
+    return pending, total, keys, candidates
 
 
 def scan_sentry_events(sentry_dir):
@@ -1163,6 +1317,11 @@ class PiAgent:
         self._content_in_progress = set()
         self.state_path = Path(cfg["state_file"])
         self.synced = set()
+        # 已传前摄像头片段的事件 timestamp 集合（防重复上传；
+        # 已同步但不在这里的明文事件每轮补传，每轮最多 2 个）
+        self.clips = set()
+        # 本轮快照内暂存到 /tmp 的片段（快照释放后上传，传完删）
+        self._staged_clips = []
         # 已回报过 waiting 的内容任务 {id: 原因类别}（同一任务
         # 同一原因只报一次防刷服务器 KV，原因变了可再报；
         # 应用成功后清除）
@@ -1178,6 +1337,9 @@ class PiAgent:
         try:
             data = json.loads(self.state_path.read_text(encoding="utf-8"))
             self.synced = set(data.get("synced_events", []))
+            clips = data.get("clips", [])
+            if isinstance(clips, list):
+                self.clips = {str(ts) for ts in clips}
             waiting = data.get("content_waiting_reported", {})
             if isinstance(waiting, dict):
                 self.content_waiting = {
@@ -1201,6 +1363,7 @@ class PiAgent:
             self.state_path.write_text(
                 json.dumps({
                     "synced_events": sorted(self.synced)[-1000:],
+                    "clips": sorted(self.clips)[-1000:],
                     "content_waiting_reported": dict(
                         list(self.content_waiting.items())[-200:]),
                     "content_applied": dict(
@@ -1210,12 +1373,26 @@ class PiAgent:
         except OSError as e:
             log(f"状态保存失败：{e}")
 
+    def _discard_staged_clips(self):
+        """删掉本轮暂存的片段临时文件（传完/失败/重扫前都清，不留垃圾）。"""
+        for staged in self._staged_clips:
+            try:
+                Path(staged["path"]).unlink(missing_ok=True)
+            except OSError:
+                pass
+        self._staged_clips = []
+
     def collect_new_events(self):
         """做一次快照扫描，收集待同步事件。返回 (事件列表, 事件总数)。
 
         快照在收集完立刻释放，上传在快照之外做，缩短快照存活时间。
+        明文事件要传的前摄像头片段必须在快照释放前复制到 /tmp
+        临时文件（释放后快照路径失效），暂存在 self._staged_clips，
+        sync 阶段上传后删除。每轮最多暂存 2 个事件的片段
+        （最新优先，含已同步事件的补传），防占星链。
         扫描被跳过/失败时返回 ([], 上次总数)，只降级心跳。
         """
+        self._discard_staged_clips()
         try:
             with self.snapshot_factory() as mount:
                 if mount is None:
@@ -1223,45 +1400,176 @@ class PiAgent:
                 teslacam = Path(mount) / "TeslaCam"
                 # 新车录像加密放在 EncryptedClips/ 里面（实测
                 # 2026-12-31），老位置也继续扫；同一事件两处都有
-                # 时只同步一次、只计一次。
+                # 时只同步一次、只计一次、片段只传一次。
                 roots = (teslacam, teslacam / "EncryptedClips")
-                pending, seen_keys = [], set()
+                pending, candidates, seen_keys = [], [], set()
+                seen_clip_keys, seen_clip_ts = set(), set()
                 for root in roots:
                     for source, dirname in (("sentry", "SentryClips"),
                                             ("saved", "SavedClips")):
-                        found, _count, keys = _scan_event_dirs(
-                            root / dirname, source, self.synced)
+                        found, _count, keys, found_clips = \
+                            _scan_event_dirs(
+                                root / dirname, source, self.synced,
+                                clips=self.clips)
                         for event in found:
                             if event["_sync_key"] not in seen_keys:
                                 pending.append(event)
+                        for candidate in found_clips:
+                            if candidate["sync_key"] in seen_clip_keys \
+                                    or candidate["timestamp"] \
+                                    in seen_clip_ts:
+                                continue
+                            seen_clip_keys.add(candidate["sync_key"])
+                            seen_clip_ts.add(candidate["timestamp"])
+                            candidates.append(candidate)
                         seen_keys |= keys
                 total = len(seen_keys)
+                # 新的先同步；每轮最多 20 个，避免首次运行把历史事件
+                # 的缩略图一口气全发出去占满星链流量
+                pending.sort(key=lambda e: e["timestamp"], reverse=True)
+                pending = pending[:20]
+                # 片段只暂存本轮能传的：已同步事件的补传随时可传；
+                # 新事件必须在本轮 20 个同步名单里（同步后才传片段，
+                # 没轮到的事件下轮同步时再暂存，不提前占 /tmp）。
+                pending_keys = {e["_sync_key"] for e in pending}
+                candidates = [
+                    c for c in candidates
+                    if not c["is_new"] or c["sync_key"] in pending_keys]
+                candidates.sort(key=lambda c: c["timestamp"],
+                                reverse=True)
+                # 还在快照内：把要传的片段复制到 /tmp，释放后
+                # 快照路径失效就读不到了。暂存失败（超限/读错）
+                # 跳过该候选、试下一个，不占本轮名额。
+                for candidate in candidates:
+                    if len(self._staged_clips) >= CLIP_MAX_PER_ROUND:
+                        break
+                    staged = stage_front_clip(
+                        candidate["dir"], candidate["timestamp"])
+                    if staged is not None:
+                        staged["sync_key"] = candidate["sync_key"]
+                        self._staged_clips.append(staged)
         except Exception as e:  # 快照失败绝不能拖垮心跳循环
             log(f"录像扫描失败，本轮只发心跳：{e}")
+            self._discard_staged_clips()
             return [], self.last_event_count
         self.last_event_count = total
-        # 新的先同步；每轮最多 20 个，避免首次运行把历史事件
-        # 的缩略图一口气全发出去占满星链流量
-        pending.sort(key=lambda e: e["timestamp"], reverse=True)
-        pending = pending[:20]
         return pending, total
+
+    def _post_clip_part(self, timestamp, part, parts, data):
+        """POST 一个片段分片，返回服务器响应 dict。
+
+        设备码限流 30 次/分钟与心跳共用（自然分钟窗口）：撞到
+        429 就等到下一分钟（+2 秒余量）重试同一片，最多重试
+        CLIP_RATE_LIMIT_RETRIES 次，不重传已成功的片。其它
+        错误直接抛给调用方按整片失败处理。
+        """
+        payload = {
+            "timestamp": timestamp,
+            "camera": "front",
+            "part": part,
+            "parts": parts,
+            "data_base64": base64.b64encode(data).decode(),
+        }
+        for attempt in range(CLIP_RATE_LIMIT_RETRIES + 1):
+            try:
+                resp = api_post(self.cfg, "/api/pi/sentry-clip",
+                                payload, timeout=120)
+            except urllib.error.HTTPError as e:
+                if e.code != 429 \
+                        or attempt >= CLIP_RATE_LIMIT_RETRIES:
+                    raise
+                wait = 60 - (self.now_fn() % 60) + 2
+                log(f"事件 {timestamp} 片段上传撞到限流（429），"
+                    f"等 {wait:.0f} 秒到下一分钟重试第 {part} 片")
+                self.sleeper(wait)
+                continue
+            if isinstance(resp, dict) and resp.get("ok") is False:
+                raise ValueError("服务器拒绝了片段分片")
+            return resp if isinstance(resp, dict) else {}
+
+    def _upload_staged_clip(self, staged):
+        """分片上传一个暂存片段。成功返回 True，失败记日志返回 False。
+
+        3MB 一片 base64 POST /api/pi/sentry-clip，part 从 0 起
+        （0..parts-1）。任一片失败整片算失败、不记 clips，
+        下轮重新暂存整片重传（服务器按 part 覆盖/拼装）。
+        全部片发完后最后一片响应 complete=false 是 KV 最终
+        一致还没查齐：隔几秒重发最后一片触发服务器复查，
+        复查到 complete 不是 false 才算传完记 clips；复查
+        CLIP_COMPLETE_RECHECKS 次仍 false 就不记 clips，
+        下轮整片重传（不然 app 永远没有播放入口）。
+        旧服务器响应没有 complete 字段时按传完处理。
+        """
+        timestamp = staged["timestamp"]
+        size = staged["size_bytes"]
+        parts = (size + CLIP_CHUNK_BYTES - 1) // CLIP_CHUNK_BYTES
+        try:
+            last_data, resp = None, {}
+            with open(staged["path"], "rb") as fh:
+                for part in range(parts):
+                    data = fh.read(CLIP_CHUNK_BYTES)
+                    if not data:
+                        raise ValueError("暂存片段读到空分片")
+                    last_data = data
+                    resp = self._post_clip_part(
+                        timestamp, part, parts, data)
+            rechecks = 0
+            while resp.get("complete") is False:
+                if rechecks >= CLIP_COMPLETE_RECHECKS:
+                    raise ValueError(
+                        "分片已发完但服务器一直没查齐"
+                        "（complete=false）")
+                rechecks += 1
+                log(f"事件 {timestamp} 分片已发完但服务器还没"
+                    f"查齐，等 {CLIP_COMPLETE_WAIT_SEC} 秒重发"
+                    f"最后一片复查（第 {rechecks} 次）")
+                self.sleeper(CLIP_COMPLETE_WAIT_SEC)
+                resp = self._post_clip_part(
+                    timestamp, parts - 1, parts, last_data)
+        except (urllib.error.URLError, OSError, ValueError) as e:
+            log(f"事件 {timestamp} 前摄像头片段上传失败，"
+                f"下轮重试：{e}")
+            return False
+        self.clips.add(timestamp)
+        # 传完立刻落盘：后面再失败/重启也不会重复传这一片
+        self.save_state()
+        log(f"已上传事件 {timestamp} 前摄像头片段"
+            f"（{staged['file']}，{parts} 片）")
+        return True
 
     def sync_new_events(self):
         pending, total = self.collect_new_events()
-        for event in pending:
-            sync_key = event.pop("_sync_key", None)
-            try:
-                api_post(self.cfg, "/api/pi/sentry-event", event)
-            except (urllib.error.URLError, OSError, ValueError) as e:
-                log(f"事件同步失败，稍后重试：{e}")
-                # 下一轮心跳就重试，不等满扫描间隔
-                self._last_scan_at = None
-                break
-            self.synced.add(event["timestamp"])
-            if sync_key:
-                self.synced.add(sync_key)
-            log(f"已同步事件 {event['timestamp']}（{event['reason']}）")
-        self.save_state()
+        try:
+            for event in pending:
+                sync_key = event.pop("_sync_key", None)
+                try:
+                    api_post(self.cfg, "/api/pi/sentry-event", event)
+                except (urllib.error.URLError, OSError,
+                        ValueError) as e:
+                    log(f"事件同步失败，稍后重试：{e}")
+                    # 下一轮心跳就重试，不等满扫描间隔
+                    self._last_scan_at = None
+                    break
+                self.synced.add(event["timestamp"])
+                if sync_key:
+                    self.synced.add(sync_key)
+                log(f"已同步事件 {event['timestamp']}"
+                    f"（{event['reason']}）")
+            # 事件同步后才传片段：只传已同步（之前或本轮刚同步）
+            # 的事件；本轮没同步成功的暂存片段直接丢弃，下轮
+            # 重新扫描暂存，不丢事件也不提前传。
+            for staged in list(self._staged_clips):
+                if staged["timestamp"] in self.clips:
+                    continue
+                if staged["timestamp"] not in self.synced \
+                        and staged.get("sync_key") not in self.synced:
+                    continue
+                if not self._upload_staged_clip(staged):
+                    # 下一轮心跳就重试补传，不等满扫描间隔
+                    self._last_scan_at = None
+        finally:
+            self._discard_staged_clips()
+            self.save_state()
         return total
 
     # -- 手机控制换内容 --
@@ -1723,6 +2031,10 @@ class PiAgent:
             self.content_waiting.pop(task_id, None)
             self.save_state()
             return "failed"
+        # 先回报下载中，app 进度条如实走下载步（旧 Worker 不认
+        # downloading 会拒报，不影响继续下载/应用）
+        self._report_content_result(
+            raw_id, "downloading", f"正在下载盒子更新 v{target}")
         downloaded = []
         try:
             for filename, size, sha, url in files:
