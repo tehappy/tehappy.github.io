@@ -1,4 +1,4 @@
-const CACHE = 'tehappy-internal-v590-keeppower-feedback';
+const CACHE = 'tehappy-internal-v591-blackscreen-fix';
 const ASSETS = ['./', 'index.html', 'manifest.webmanifest','car-studio.jpg','car-3d-neon.webp','starlink-scene.jpg', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 /* v534 副驾驶黑屏防护：更新没装完整（网络断/单个素材失败）时，
    不许删旧缓存、不许新版接管后无首页可开。逐个缓存，首页进缓存
@@ -33,6 +33,34 @@ self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   if (url.origin !== self.location.origin || url.pathname.endsWith('/api/status')) return;
   const isNav = e.request.mode === 'navigate';
+  /* v591 黑屏修复(Sam真机): 首页3.7MB每次导航强制no-store拉网络,
+     弱网(LTE)时iOS等网络黑屏。改为缓存优先秒开+后台更新缓存,
+     下次打开就是新版; 无缓存才走网络(4.5s超时兜底不变)。 */
+  if (isNav) {
+    e.respondWith((async () => {
+      const cached = await caches.match('index.html') || await caches.match('./')
+        || await caches.match(e.request, { ignoreSearch: true });
+      const network = fetchWithTimeout(e.request, { cache: 'no-store' }, 4500)
+        .then(res => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE).then(c => c.put('index.html', copy)).catch(() => {});
+            return res;
+          }
+          throw new Error('bad response');
+        });
+      if (cached) { network.catch(() => {}); return cached; }
+      try { return await network; } catch (err) {
+        const tag = String((self.navigator && self.navigator.language) || '').toLowerCase();
+        const hant = /^zh[-_](hant|tw|hk|mo)([-_]|$)/.test(tag);
+        const t = hant ? ['TeHappy 開啟失敗','網路異常，請點下面重新開啟。','重新開啟']
+          : tag.startsWith('zh') ? ['TeHappy 打开失败','网络异常，请点下面重新打开。','重新打开']
+          : ['TeHappy failed to open','Network problem. Tap below to reopen.','Reopen'];
+        return new Response('<!doctype html><meta charset="utf-8"><body style="background:#101214;color:#fff;font-family:system-ui;text-align:center;padding:40px"><h2>'+t[0]+'</h2><p>'+t[1]+'</p><button onclick="location.reload()" style="font-size:18px;padding:14px 26px;border-radius:14px;border:none;background:#cc1f26;color:#fff;font-weight:700">'+t[2]+'</button></body>', { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+      }
+    })());
+    return;
+  }
   e.respondWith(
     /* v451 页面/首页强制走网络最新版，不吃浏览器 HTTP 旧缓存，
        否则语言修复上线了手机还显示旧混排；离线才用缓存。 */
