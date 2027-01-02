@@ -61,9 +61,10 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from datetime import datetime, timezone
 from pathlib import Path
 
-VERSION = "1.6.0"
+VERSION = "1.6.1"
 CAMERA_NAMES = ["front", "back", "left_repeater", "right_repeater",
                 "left_pillar", "right_pillar"]
 MAX_THUMB_BYTES = 300 * 1024
@@ -608,6 +609,8 @@ def parse_event_dir(event_dir, source="sentry"):
     if meta_file.exists():
         try:
             meta = json.loads(meta_file.read_text(encoding="utf-8"))
+            if not isinstance(meta, dict):
+                meta = {}
             if meta.get("reason"):
                 info["reason"] = meta["reason"]
             info["city"] = meta.get("city")
@@ -669,38 +672,41 @@ def _scan_event_dirs(base_dir, source, synced, clips=None):
     if not base.is_dir():
         return pending, total, keys, candidates
     for child in sorted(base.iterdir(), reverse=True):
-        if not child.is_dir():
-            continue
-        ts = folder_timestamp(child.name)
-        if ts is None:
-            continue
-        key = f"{source}:{child.name}"
-        if ts in synced or key in synced:
+        try:
+            if not child.is_dir():
+                continue
+            ts = folder_timestamp(child.name)
+            if ts is None:
+                continue
+            key = f"{source}:{child.name}"
+            if ts in synced or key in synced:
+                total += 1
+                keys.add(key)
+                if clips is not None and ts not in clips:
+                    # 事件时间可能和文件夹时间差几秒（event.json），
+                    # clips 集合记的是事件时间，补传前先对准。
+                    timestamp = _event_meta_timestamp(child, ts)
+                    if timestamp not in clips:
+                        candidate = _clip_candidate(
+                            child, key, timestamp, is_new=False)
+                        if candidate is not None:
+                            candidates.append(candidate)
+                continue
+            info = parse_event_dir(child, source=source)
+            if info is None:
+                continue
             total += 1
             keys.add(key)
-            if clips is not None and ts not in clips:
-                # 事件时间可能和文件夹时间差几秒（event.json），
-                # clips 集合记的是事件时间，补传前先对准。
-                timestamp = _event_meta_timestamp(child, ts)
-                if timestamp not in clips:
-                    candidate = _clip_candidate(
-                        child, key, timestamp, is_new=False)
-                    if candidate is not None:
-                        candidates.append(candidate)
-            continue
-        info = parse_event_dir(child, source=source)
-        if info is None:
-            continue
-        total += 1
-        keys.add(key)
-        info["_sync_key"] = key
-        pending.append(info)
-        if clips is not None and not info["encrypted"] \
-                and info["timestamp"] not in clips:
-            candidate = _clip_candidate(
-                child, key, info["timestamp"], is_new=True)
-            if candidate is not None:
-                candidates.append(candidate)
+            info["_sync_key"] = key
+            pending.append(info)
+            if clips is not None and not info["encrypted"] \
+                    and info["timestamp"] not in clips:
+                candidate = _clip_candidate(
+                    child, key, info["timestamp"], is_new=True)
+                if candidate is not None:
+                    candidates.append(candidate)
+        except Exception as e:  # 单个坏事件文件夹只跳过它，不拖垮整轮
+            log(f"跳过坏的事件文件夹 {child.name}：{e}")
     return pending, total, keys, candidates
 
 
@@ -754,6 +760,8 @@ class CamSnapshot:
         self._dm_created = False
         self._mounted = False
         self._entered = False
+        self.skip_reason = None
+        self.skip_code = None
 
     # -- 小工具 --
     def _run(self, argv, timeout=30, check=True):
@@ -833,6 +841,43 @@ class CamSnapshot:
         if self._dm_created:
             raise SnapshotError("自己的快照 dm 删除失败，下轮会跳过扫描")
 
+    def _loops_for(self, backing):
+        res = self._run(["losetup", "-j", str(backing)],
+                        timeout=15, check=False)
+        loops = []
+        for line in (res.stdout or "").splitlines():
+            m = re.match(r"(/dev/loop\d+):", line.strip())
+            if m:
+                loops.append(m.group(1))
+        return loops
+
+    def _heal_own_residual(self):
+        """清理自己上次没清干净的快照残留（重启/OTA 撞上扫描时）。
+
+        只动自己的挂载点/dm/COW，绝不碰 teslausb-lite 的。
+        清干净返回 True 继续本轮扫描；清不掉返回 False 跳过
+        （下轮 60 秒后再试自愈，不再永久停摆）。
+        """
+        try:
+            if self._is_mounted(self.mount):
+                self._run(["umount", str(self.mount)], timeout=60)
+            for loop in self._loops_for(f"/dev/mapper/{OWN_SNAP_DM}"):
+                self._run(["losetup", "-d", loop], timeout=30)
+            if self._dm_exists(OWN_SNAP_DM):
+                self._dm_created = True
+                self._remove_dm()
+            for loop in self._loops_for(self.cow_file):
+                self._run(["losetup", "-d", loop], timeout=30)
+            self.cow_file.unlink(missing_ok=True)
+        except (SnapshotError, OSError) as e:
+            log(f"自己的快照残留清理失败，跳过本轮扫描：{e}")
+            return False
+        if self._dm_exists(OWN_SNAP_DM) or self._is_mounted(self.mount):
+            log("自己的快照残留还没清干净，跳过本轮扫描")
+            return False
+        log("已清理自己的快照残留，继续本轮扫描")
+        return True
+
     # -- 主流程 --
     def __enter__(self):
         self._entered = True
@@ -846,17 +891,21 @@ class CamSnapshot:
         cfg = self.cfg
         if not self._acquire_lock():
             log("扫描锁被占，跳过本轮录像扫描")
+            self.skip_code, self.skip_reason = "lock", "扫描锁被占"
             return None
-        # 忙/残留检查：只跳过，绝不删别人的或来历不明的快照
+        # 自己的残留先自愈清理再扫；别人的快照只跳过绝不删
         if self._dm_exists(OWN_SNAP_DM) or self._is_mounted(self.mount):
-            log("自己的快照已存在（上次没清干净？），跳过本轮扫描，"
-                "不叠快照")
-            self._release_lock()
-            return None
+            if not self._heal_own_residual():
+                self.skip_code = "residual"
+                self.skip_reason = "自己的快照残留没清干净"
+                self._release_lock()
+                return None
         if self._dm_exists(cfg["upstream_snap_dm"]) or \
                 self._is_mounted(cfg["upstream_snap_mount"]) or \
                 self._is_mounted(cfg["upstream_work_mount"]):
             log("teslausb-lite 正在用自己的快照/工作挂载，跳过本轮扫描")
+            self.skip_code = "upstream_busy"
+            self.skip_reason = "盒子正在同步录像盘"
             self._release_lock()
             return None
 
@@ -1304,6 +1353,10 @@ def _fsync_dir(path):
 
 # ---------- 主循环 ----------
 
+
+def _now_iso():
+    return datetime.now(timezone.utc).isoformat()
+
 class PiAgent:
     def __init__(self, cfg, snapshot_factory=None, network_reader=None,
                  content_downloader=None, content_file_fetcher=None,
@@ -1352,6 +1405,11 @@ class PiAgent:
         self.last_result = None
         self.last_event_count = 0
         self._last_scan_at = None
+        # 上次录像扫描结果，随心跳上报 app 如实显示：
+        # {state: never|ok|skipped|failed, at, code, reason, events}
+        self.scan_status = {"state": "never", "at": None,
+                            "code": None, "reason": None,
+                            "events": None}
         self._no_network_rounds = 0
         self._provision_thread = None
         try:
@@ -1413,9 +1471,19 @@ class PiAgent:
         扫描被跳过/失败时返回 ([], 上次总数)，只降级心跳。
         """
         self._discard_staged_clips()
+        snap = None
         try:
-            with self.snapshot_factory() as mount:
+            snap = self.snapshot_factory()
+            with snap as mount:
                 if mount is None:
+                    self.scan_status = {
+                        "state": "skipped",
+                        "at": _now_iso(),
+                        "code": getattr(snap, "skip_code", None)
+                        or "skipped",
+                        "reason": getattr(snap, "skip_reason", None)
+                        or "本轮跳过",
+                        "events": self.last_event_count}
                     return [], self.last_event_count
                 teslacam = Path(mount) / "TeslaCam"
                 # 新车录像加密放在 EncryptedClips/ 里面（实测
@@ -1470,9 +1538,16 @@ class PiAgent:
                         self._staged_clips.append(staged)
         except Exception as e:  # 快照失败绝不能拖垮心跳循环
             log(f"录像扫描失败，本轮只发心跳：{e}")
+            self.scan_status = {
+                "state": "failed", "at": _now_iso(),
+                "code": "error", "reason": str(e)[:200],
+                "events": self.last_event_count}
             self._discard_staged_clips()
             return [], self.last_event_count
         self.last_event_count = total
+        self.scan_status = {"state": "ok", "at": _now_iso(),
+                            "code": None, "reason": None,
+                            "events": total}
         return pending, total
 
     def _post_clip_part(self, timestamp, part, parts, data):
@@ -2751,6 +2826,9 @@ class PiAgent:
     def report_once(self):
         self.reload_access_code()
         scan_interval = max(60, int(self.cfg.get("scan_interval_sec", 300)))
+        # 跳过/失败 60 秒就重试，不等满扫描间隔（成功才按间隔）
+        if self.scan_status.get("state") in ("skipped", "failed"):
+            scan_interval = min(scan_interval, 60)
         if self._last_scan_at is None or \
                 time.monotonic() - self._last_scan_at >= scan_interval:
             self._last_scan_at = time.monotonic()
@@ -2776,6 +2854,7 @@ class PiAgent:
             "network": network,
             "last_command_result": self.last_result,
             "lightshows": list_lightshows(self.cfg),
+            "scan": self.scan_status,
         }
         data = api_post(self.cfg, "/api/pi/report", payload)
         # OTA 新版首次心跳成功：清待确认标记，看门狗不再回滚
