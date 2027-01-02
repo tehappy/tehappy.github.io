@@ -63,7 +63,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-VERSION = "1.5.0"
+VERSION = "1.6.0"
 CAMERA_NAMES = ["front", "back", "left_repeater", "right_repeater",
                 "left_pillar", "right_pillar"]
 MAX_THUMB_BYTES = 300 * 1024
@@ -205,6 +205,26 @@ def api_get(cfg, path, timeout=60, max_bytes=None):
 
 
 # ---------- 本机状态（真实读取，读不到就是 None） ----------
+
+def list_lightshows(cfg):
+    """v1.6.0 盒子母版 LightShow 里成对的灯光秀名（.fseq+同名音频），
+    按名字排序上报，app 点选。读不到回空表，不拖垮心跳。"""
+    try:
+        folder = Path(cfg.get("content_dir")
+                      or DEFAULT_CONFIG["content_dir"]) / "LightShow"
+        names = {}
+        for f in folder.iterdir():
+            if not f.is_file():
+                continue
+            ext = f.suffix.lower()
+            if ext in (".fseq", ".mp3", ".wav"):
+                names.setdefault(f.stem, set()).add(ext)
+        shows = [n for n, exts in names.items()
+                 if ".fseq" in exts and exts & {".mp3", ".wav"}]
+        return sorted(shows, key=lambda n: n.lower())[:20]
+    except OSError:
+        return []
+
 
 def cpu_temp_c():
     try:
@@ -2755,6 +2775,7 @@ class PiAgent:
             "starlink": starlink_status(self.cfg),
             "network": network,
             "last_command_result": self.last_result,
+            "lightshows": list_lightshows(self.cfg),
         }
         data = api_post(self.cfg, "/api/pi/report", payload)
         # OTA 新版首次心跳成功：清待确认标记，看门狗不再回滚
