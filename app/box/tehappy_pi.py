@@ -64,7 +64,7 @@ import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
-VERSION = "1.6.1"
+VERSION = "1.6.2"
 CAMERA_NAMES = ["front", "back", "left_repeater", "right_repeater",
                 "left_pillar", "right_pillar"]
 MAX_THUMB_BYTES = 300 * 1024
@@ -482,17 +482,57 @@ def folder_timestamp(name):
     return f"{m.group(1)}T{m.group(2)}:{m.group(3)}:{m.group(4)}"
 
 
-def mp4_is_encrypted(path):
-    """分辨明文/加密 MP4：文件头 offset 4 为 ftyp 是明文，否则加密。
+PLAIN_MP4_BOXES = {b"ftyp", b"styp", b"free", b"skip", b"mdat",
+                   b"moov", b"wide", b"pnot"}
 
-    读不到/太短一律按加密处理（宁可不传片段，也不传坏文件）。
-    """
+
+def _mp4_header(path):
     try:
         with open(path, "rb") as fh:
-            header = fh.read(8)
+            return fh.read(16)
     except OSError:
+        return b""
+
+
+def mp4_encryption_state(path):
+    """单个 MP4 的加密状态：True=加密容器，False=明文，未知=None。
+
+    明文 MP4 第一个 box 类型在 offset 4（ftyp/styp/free/mdat
+    等）；Tesla 加密容器是 eCryptfs 格式，offset 8 与 12 两个
+    u32 异或等于 0x3C81B7F5。读不到/太短/两种都不像返回
+    None（未知），不能拿单个未知文件就把整个事件判成加密——
+    2027-01-02 实测：关加密后的新事件缩略图和地点都能读
+    （明文），却被单文件 ftyp 判定标成加密、永远播不了。
+    """
+    header = _mp4_header(path)
+    if len(header) >= 8 and header[4:8] in PLAIN_MP4_BOXES:
+        return False
+    if len(header) >= 16:
+        a = int.from_bytes(header[8:12], "big")
+        b = int.from_bytes(header[12:16], "big")
+        if a ^ b == 0x3C81B7F5:
+            return True
+    return None
+
+
+def mp4_is_encrypted(path):
+    """兼容旧调用：只有确认明文才 False，未知按加密（不传坏文件）。"""
+    return mp4_encryption_state(path) is not False
+
+
+def event_is_encrypted(camera_paths, meta_plain=False, thumb_plain=False):
+    """事件级判定：任一摄像头文件明文就是明文事件；全部确认
+    加密容器才是加密；文件头都未知时看 event.json/thumb.png
+    ——加密时这两份用车内钥匙加密、车外读不了，能读出地点/
+    原因和真 PNG 就说明这代录像没加密。"""
+    states = [mp4_encryption_state(path) for path in camera_paths]
+    if any(state is False for state in states):
+        return False
+    if any(state is True for state in states):
         return True
-    return len(header) < 8 or header[4:8] != b"ftyp"
+    if meta_plain and thumb_plain:
+        return False
+    return True
 
 
 def _clip_file_timestamp(path):
@@ -512,15 +552,20 @@ def select_front_clip(event_dir, event_timestamp):
     fronts = sorted(Path(event_dir).glob("*-front.mp4"))
     if not fronts:
         return None
+    # 触发那片文件头未知/坏掉时，退到同事件其它明文 front 片，
+    # 不要因为一片就整段播不了；全都不明文才按原规则选。
+    plain = [mp4 for mp4 in fronts
+             if mp4_encryption_state(mp4) is False]
+    pool = plain or fronts
     event_ts = str(event_timestamp or "")[:19]
     eligible = []
-    for mp4 in fronts:
+    for mp4 in pool:
         ts = _clip_file_timestamp(mp4)
         if ts is not None and ts <= event_ts:
             eligible.append((ts, mp4))
     if eligible:
         return max(eligible, key=lambda item: item[0])[1]
-    return fronts[0]
+    return pool[0]
 
 
 def stage_front_clip(event_dir, event_timestamp):
@@ -541,7 +586,10 @@ def stage_front_clip(event_dir, event_timestamp):
         log(f"事件 {event_timestamp} 前摄像头片段 "
             f"{selected.name} 大小 {size} 不在可传范围，跳过")
         return None
-    if mp4_is_encrypted(selected):
+    if mp4_encryption_state(selected) is not False:
+        log(f"事件 {event_timestamp} 前摄像头片段 "
+            f"{selected.name} 不是确认明文"
+            f"（文件头 {_mp4_header(selected).hex()}），不上传")
         return None
     tmp_path = None
     try:
@@ -605,12 +653,15 @@ def parse_event_dir(event_dir, source="sentry"):
     info = {"timestamp": timestamp,
             "reason": "saved_clip" if source == "saved" else "sentry",
             "city": None, "street": None, "cameras": cameras}
+    meta_plain = False
     meta_file = event_dir / "event.json"
     if meta_file.exists():
         try:
             meta = json.loads(meta_file.read_text(encoding="utf-8"))
             if not isinstance(meta, dict):
                 meta = {}
+            else:
+                meta_plain = True
             if meta.get("reason"):
                 info["reason"] = meta["reason"]
             info["city"] = meta.get("city")
@@ -619,9 +670,7 @@ def parse_event_dir(event_dir, source="sentry"):
                 info["timestamp"] = str(meta["timestamp"]).replace(" ", "T")
         except (OSError, ValueError):
             pass
-    probe = select_front_clip(event_dir, info["timestamp"]) \
-        or camera_paths[0]
-    info["encrypted"] = mp4_is_encrypted(probe)
+    thumb_plain = False
     thumb = event_dir / "thumb.png"
     try:
         if thumb.exists() and thumb.stat().st_size <= MAX_THUMB_BYTES:
@@ -629,9 +678,18 @@ def parse_event_dir(event_dir, source="sentry"):
             # EncryptedClips 里的 thumb.png 可能也是加密的：只同步
             # 真正的 PNG，加密的宁可不发缩略图，也不发坏图。
             if data.startswith(b"\x89PNG\r\n\x1a\n"):
+                thumb_plain = True
                 info["thumb_base64"] = base64.b64encode(data).decode()
     except OSError:
         pass
+    info["encrypted"] = event_is_encrypted(
+        camera_paths, meta_plain=meta_plain, thumb_plain=thumb_plain)
+    if info["encrypted"] and meta_plain and thumb_plain:
+        probe = select_front_clip(event_dir, info["timestamp"]) \
+            or camera_paths[0]
+        log(f"事件 {info['timestamp']} 缩略图/地点可读但片段"
+            f"确认加密容器（{probe.name} 文件头 "
+            f"{_mp4_header(probe).hex()}），按加密处理")
     return info
 
 
@@ -653,13 +711,14 @@ def _clip_candidate(child, key, timestamp, is_new):
     摄像头），已同步事件每轮补传检查的成本压到最低。
     """
     selected = select_front_clip(child, timestamp)
-    if selected is None or mp4_is_encrypted(selected):
+    if selected is None or mp4_encryption_state(selected) is not False:
         return None
     return {"timestamp": str(timestamp), "sync_key": key,
             "dir": child, "is_new": is_new}
 
 
-def _scan_event_dirs(base_dir, source, synced, clips=None):
+def _scan_event_dirs(base_dir, source, synced, clips=None,
+                     checked=None):
     """扫一个 clips 目录。
 
     返回 (待同步事件, 事件总数, 全部 sync key 集合, 片段候选)。
@@ -691,6 +750,18 @@ def _scan_event_dirs(base_dir, source, synced, clips=None):
                             child, key, timestamp, is_new=False)
                         if candidate is not None:
                             candidates.append(candidate)
+                        # 旧判定可能把明文误标加密且已同步不再重报：
+                        # 没用新判定核对过的已同步事件核对一次，
+                        # 明文就重报纠正服务器 encrypted 标记。
+                        if checked is not None and \
+                                timestamp not in checked:
+                            info = parse_event_dir(
+                                child, source=source)
+                            if info is None or info["encrypted"]:
+                                checked.add(timestamp)
+                            else:
+                                info["_sync_key"] = key
+                                pending.append(info)
                 continue
             info = parse_event_dir(child, source=source)
             if info is None:
@@ -1393,6 +1464,8 @@ class PiAgent:
         # 已传前摄像头片段的事件 timestamp 集合（防重复上传；
         # 已同步但不在这里的明文事件每轮补传，每轮最多 2 个）
         self.clips = set()
+        # 已用事件级判定核对过的事件 timestamp（误标纠正只做一次）
+        self.encrypt_checked = set()
         # 本轮快照内暂存到 /tmp 的片段（快照释放后上传，传完删）
         self._staged_clips = []
         # 已回报过 waiting 的内容任务 {id: 原因类别}（同一任务
@@ -1418,6 +1491,9 @@ class PiAgent:
             clips = data.get("clips", [])
             if isinstance(clips, list):
                 self.clips = {str(ts) for ts in clips}
+            checked = data.get("encrypt_checked", [])
+            if isinstance(checked, list):
+                self.encrypt_checked = {str(ts) for ts in checked}
             waiting = data.get("content_waiting_reported", {})
             if isinstance(waiting, dict):
                 self.content_waiting = {
@@ -1442,6 +1518,8 @@ class PiAgent:
                 json.dumps({
                     "synced_events": sorted(self.synced)[-1000:],
                     "clips": sorted(self.clips)[-1000:],
+                    "encrypt_checked":
+                        sorted(self.encrypt_checked)[-1000:],
                     "content_waiting_reported": dict(
                         list(self.content_waiting.items())[-200:]),
                     "content_applied": dict(
@@ -1498,7 +1576,8 @@ class PiAgent:
                         found, _count, keys, found_clips = \
                             _scan_event_dirs(
                                 root / dirname, source, self.synced,
-                                clips=self.clips)
+                                clips=self.clips,
+                                checked=self.encrypt_checked)
                         for event in found:
                             if event["_sync_key"] not in seen_keys:
                                 pending.append(event)
@@ -1536,6 +1615,22 @@ class PiAgent:
                     if staged is not None:
                         staged["sync_key"] = candidate["sync_key"]
                         self._staged_clips.append(staged)
+                        # 已同步事件补传片段前重报一次：旧判定可能
+                        # 把明文误标加密，服务器合并时以本次
+                        # encrypted=False 纠正，app 不再显示加密。
+                        if not candidate["is_new"] and \
+                                candidate["timestamp"] \
+                                not in self.encrypt_checked and \
+                                candidate["sync_key"] not in pending_keys:
+                            source = candidate["sync_key"].split(
+                                ":", 1)[0]
+                            info = parse_event_dir(
+                                candidate["dir"], source=source)
+                            if info is not None:
+                                info["_sync_key"] = \
+                                    candidate["sync_key"]
+                                pending.append(info)
+                                pending_keys.add(candidate["sync_key"])
         except Exception as e:  # 快照失败绝不能拖垮心跳循环
             log(f"录像扫描失败，本轮只发心跳：{e}")
             self.scan_status = {
@@ -1646,6 +1741,7 @@ class PiAgent:
                     self._last_scan_at = None
                     break
                 self.synced.add(event["timestamp"])
+                self.encrypt_checked.add(event["timestamp"])
                 if sync_key:
                     self.synced.add(sync_key)
                 log(f"已同步事件 {event['timestamp']}"
