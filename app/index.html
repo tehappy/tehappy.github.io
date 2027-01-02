@@ -5794,7 +5794,7 @@ DICT["看盒子状态和哨兵影片，录锁车声换内容（配网仍只有�
   DICT["❌ 先在数据接入连接 Tesla 或填副驾驶人员授权码"]="❌ Connect Tesla or enter a co-driver code first";DICT_FR["❌ 先在数据接入连接 Tesla 或填副驾驶人员授权码"]="❌ Connectez d’abord Tesla ou saisissez un code co-conducteur";DICT_JA["❌ 先在数据接入连接 Tesla 或填副驾驶人员授权码"]="❌ 先にTeslaを接続するか同乗者コードを入力してください";DICT_KO["❌ 先在数据接入连接 Tesla 或填副驾驶人员授权码"]="❌ 먼저 Tesla를 연결하거나 동승자 코드를 입력하세요";DICT_HI["❌ 先在数据接入连接 Tesla 或填副驾驶人员授权码"]="❌ पहले Tesla जोड़ें या सह-चालक कोड डालें";
   DICT["执行中…"]="Working…";DICT_FR["执行中…"]="En cours…";DICT_JA["执行中…"]="実行中…";DICT_KO["执行中…"]="실행 중…";DICT_HI["执行中…"]="चल रहा है…";
   DICT["关闭"]="Close";DICT_FR["关闭"]="Fermer";DICT_JA["关闭"]="閉じる";DICT_KO["关闭"]="닫기";DICT_HI["关闭"]="बंद करें";
-  DICT["内部版 v601 · 唤醒灰灯 · 不影响正式版"]="Internal v601 · Wake grey · Store version unaffected";DICT_FR["内部版 v601 · 唤醒灰灯 · 不影响正式版"]="Version interne v601 · Réveil gris · Version publique inchangée";DICT_JA["内部版 v601 · 唤醒灰灯 · 不影响正式版"]="内部版 v601 · ウェイク灰色 · 公開版に影響なし";DICT_KO["内部版 v601 · 唤醒灰灯 · 不影响正式版"]="내부 버전 v601 · 깨우기 회색 · 정식 버전 영향 없음";DICT_HI["内部版 v601 · 唤醒灰灯 · 不影响正式版"]="आंतरिक v601 · वेक ग्रे · स्टोर संस्करण अप्रभावित";
+  DICT["内部版 v604 · 方锁月亮 · 不影响正式版"]="Internal v604 · Square lock moon · Store version unaffected";DICT_FR["内部版 v604 · 方锁月亮 · 不影响正式版"]="Version interne v604 · Cadenas carré lune · Version publique inchangée";DICT_JA["内部版 v604 · 方锁月亮 · 不影响正式版"]="内部版 v604 · 四角ロック月 · 公開版に影響なし";DICT_KO["内部版 v604 · 方锁月亮 · 不影响正式版"]="내부 버전 v604 · 정사각 잠금 달 · 정식 버전 영향 없음";DICT_HI["内部版 v604 · 方锁月亮 · 不影响正式版"]="आंतरिक v604 · चौकोर लॉक चाँद · स्टोर संस्करण अप्रभावित";
   DICT["已开启 · 到家自动休眠不会断电 · 点开关可改（需确认）"]="On · Home auto-sleep will not cut power · Tap switch to change (confirm first)";
   DICT_FR["已开启 · 到家自动休眠不会断电 · 点开关可改（需确认）"]="Activé · Le sommeil auto à domicile ne coupera pas l'alimentation";
   DICT_JA["已开启 · 到家自动休眠不会断电 · 点开关可改（需确认）"]="オン · 自宅自動スリープで電源は切れません";
@@ -7158,8 +7158,7 @@ body.internal .hero[data-open-parts~="door"] .ov-open .part-door{display:block}
 /* v577 锁车徽章常驻（Sam: 之前有效果现在没了——旧动画2.2秒淡出到透明）；
    哨兵开时下移避开右上角录制中标签，星链徽章在左上不打架 */
 .ov-lock .th-lockbadge{opacity:1;transition:transform .3s ease;filter:drop-shadow(0 0 6px rgba(48,209,88,.55))}
-body.internal .hero[data-protect="on"] .ov-lock .th-lockbadge,
-body.internal .hero[data-protect="dim"] .ov-lock .th-lockbadge{transform:translateY(24px)}
+/* v604 Sam：锁恢复正方形24x24并下移到右上第二排，月亮移到天空区（车顶左上开阔天空），Zzz斜升向月亮 */
 @keyframes thLockPulse{0%{transform:scale(.86);opacity:.85}70%{opacity:.25}100%{transform:scale(1.06);opacity:0}}
 @keyframes thLockBadge{0%{transform:scale(.7);opacity:0}22%{transform:scale(1.08);opacity:1}45%{transform:scale(1)}80%{opacity:1}100%{opacity:0}}
 .ov-awake .th-awake{animation:thBreathe 4.8s ease-in-out infinite}
@@ -22051,14 +22050,12 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
    var ov=document.createElement('div');
    ov.innerHTML=
     '<svg class="internal-ov ov-sleep" viewBox="0 0 390 214" preserveAspectRatio="none" aria-hidden="true">'
-    +'<path class="th-night-moon" d="M302 22a11 11 0 1 0 8 18 14 14 0 0 1-8-18z" fill="rgba(190,215,240,.9)"/>'
-    +'<g class="th-night-star" fill="rgba(220,238,255,.9)"><circle cx="262" cy="24" r="1.6"/><circle cx="282" cy="13" r="1.2"/><circle cx="238" cy="42" r="1.1"/></g>'
-    +'<circle cx="196" cy="104" r="16" fill="rgba(8,14,20,.72)" stroke="rgba(180,210,235,.55)"/>'
-    +'<rect x="188.5" y="102" width="15" height="12" rx="3" fill="none" stroke="#dbe9f5" stroke-width="2"/>'
-    +'<path d="M191.5 102v-3.5a4.5 4.5 0 0 1 9 0V102" fill="none" stroke="#dbe9f5" stroke-width="2"/>'
-    +'<text class="th-zzz z1" x="238" y="64" fill="#e6f3ff" font-size="15" font-weight="800">Z</text>'
-    +'<text class="th-zzz z2" x="252" y="50" fill="#e6f3ff" font-size="19" font-weight="800">Z</text>'
-    +'<text class="th-zzz z3" x="268" y="36" fill="#e6f3ff" font-size="23" font-weight="800">Z</text></svg>'    /* v524 空调/加热自查修正：v523 暖光太实太均匀像贴黄板、前挡缺左尖/A柱角度错、
+    +'<path class="th-night-moon" d="M292 7a11 11 0 1 0 7 19 13.5 13.5 0 0 1-7-19z" fill="rgba(190,215,240,.95)"/>'
+    +'<g class="th-night-star" fill="rgba(220,238,255,.9)"><circle cx="246" cy="16" r="1.3"/><circle cx="264" cy="9" r="1"/><circle cx="312" cy="14" r="1.1"/></g>'
+    /* v602 Sam：去掉中间锁，只留右上绿锁 */
+    +'<text class="th-zzz z1" x="242" y="60" fill="#e6f3ff" font-size="14" font-weight="800">Z</text>'
+    +'<text class="th-zzz z2" x="256" y="48" fill="#e6f3ff" font-size="17" font-weight="800">Z</text>'
+    +'<text class="th-zzz z3" x="270" y="37" fill="#e6f3ff" font-size="20" font-weight="800">Z</text></svg>'    /* v524 空调/加热自查修正：v523 暖光太实太均匀像贴黄板、前挡缺左尖/A柱角度错、
        后视镜画成一团、座椅像墓碑。改低透明度+羽化+按真实玻璃轮廓描，
        前挡最淡、侧窗稍暖、后窗再淡，保留原图暗部深度，绝不出轮廓 */
     +'<svg class="internal-ov ov-climate" viewBox="0 0 390 214" preserveAspectRatio="none" aria-hidden="true">'
@@ -22109,9 +22106,9 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
     +'<circle cx="254" cy="98" r="3.2" fill="#35e0ff" style="filter:drop-shadow(0 0 4px rgba(53,224,255,.9))"/></g>'
     +'<g class="th-cam c1"><circle class="th-halo" cx="336" cy="90" r="6" fill="none" stroke="rgba(53,224,255,.75)" stroke-width="1.1"/>'
     +'<circle cx="336" cy="90" r="3.2" fill="#35e0ff" style="filter:drop-shadow(0 0 4px rgba(53,224,255,.9))"/></g>'
-    +'<g class="th-rec-label"><rect x="308" y="11" width="56" height="19" rx="9.5" fill="rgba(20,8,12,.62)" stroke="rgba(255,70,85,.5)" stroke-width="0.8"/>'
-    +'<circle class="th-rec" cx="318" cy="20.5" r="3" fill="#ff4655" style="filter:drop-shadow(0 0 4px rgba(255,70,85,.9))"/>'
-    +'<text x="325" y="23.8" fill="#ffd0d5" font-size="9" font-weight="600">录制中</text></g></svg>'
+    +'<g class="th-rec-label"><rect x="306" y="10" width="56" height="24" rx="12" fill="rgba(20,8,12,.62)" stroke="rgba(255,70,85,.5)" stroke-width="0.8"/>'
+    +'<circle class="th-rec" cx="316" cy="22" r="3" fill="#ff4655" style="filter:drop-shadow(0 0 4px rgba(255,70,85,.9))"/>'
+    +'<text x="323" y="25.8" fill="#ffd0d5" font-size="10" font-weight="600">录制中</text></g></svg>'
     +'<svg class="internal-ov ov-open" viewBox="0 0 390 214" preserveAspectRatio="none" aria-hidden="true">'
     +'<g class="part-frunk th-open"><path d="M54 102 L104 90 L132 97 L84 110 Z" fill="rgba(255,176,32,.14)" stroke="#ffb020" stroke-width="2.4" stroke-linejoin="round"/></g>'
     +'<g class="part-trunk th-open"><path d="M292 88 L330 76 L346 88 L310 97 Z" fill="rgba(255,176,32,.14)" stroke="#ffb020" stroke-width="2.4" stroke-linejoin="round"/></g>'
@@ -22138,15 +22135,15 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
     +'<g clip-path="url(#internalDefogGlass)"><rect x="100" y="46" width="112" height="34" fill="rgba(200,225,240,.18)"/>'
     +'<rect class="th-defogsweep" x="118" y="44" width="34" height="38" fill="url(#internalDefogSweep)"/></g></svg>'    +'<svg class="internal-ov ov-lock" viewBox="0 0 390 214" preserveAspectRatio="none" aria-hidden="true">'
     +'<ellipse class="th-lockpulse" cx="195" cy="155" rx="182" ry="24" fill="none" stroke="rgba(48,209,88,.8)" stroke-width="2.4"/>'
-    +'<g class="th-lockbadge"><rect x="334" y="11" width="30" height="30" rx="9" fill="rgba(10,32,18,.82)" stroke="rgba(48,209,88,.8)"/>'
-    +'<rect x="342" y="25" width="14" height="11" rx="2.5" fill="none" stroke="#5cff8f" stroke-width="2.2"/>'
-    +'<path d="M345 25v-3.5a4 4 0 0 1 8 0V25" fill="none" stroke="#5cff8f" stroke-width="2.2"/></g></svg>'
+    +'<g class="th-lockbadge"><rect x="338" y="38" width="24" height="24" rx="7" fill="rgba(10,32,18,.82)" stroke="rgba(48,209,88,.8)"/>'
+    +'<rect x="344.5" y="49.5" width="11" height="8.5" rx="2" fill="none" stroke="#5cff8f" stroke-width="2"/>'
+    +'<path d="M347 49.5v-3a3 3 0 0 1 6 0v3" fill="none" stroke="#5cff8f" stroke-width="2"/></g></svg>'
     +'<svg class="internal-ov ov-unlock" viewBox="0 0 390 214" preserveAspectRatio="none" aria-hidden="true">'
     +'<path class="th-unlock" d="M264 60 q20-8 42-4 l2 76 q-22 6-42 1z" fill="rgba(255,176,32,.08)" stroke="#ffb020" stroke-width="2.4" stroke-dasharray="6 5"/></svg>'
     +'<svg class="internal-ov ov-awake" viewBox="0 0 390 214" preserveAspectRatio="none" aria-hidden="true"></svg>' /* v600 已唤醒不出圈 */
     +'<svg class="internal-ov ov-sleepsave" viewBox="0 0 390 214" preserveAspectRatio="none" aria-hidden="true">'
     /* v600 Sam：去掉休眠保护圈只留月亮，月亮在锁徽章左侧不压锁 */
-    +'<path class="th-sleepsave th-night-moon" d="M302 22a11 11 0 1 0 8 18 14 14 0 0 1-8-18z" fill="rgba(196,181,253,.95)"/></svg>';
+    +'<path class="th-sleepsave th-night-moon" d="M292 7a11 11 0 1 0 7 19 13.5 13.5 0 0 1-7-19z" fill="rgba(196,181,253,.95)"/></svg>';
    while(ov.firstChild)stage.appendChild(ov.firstChild);
     /* v566 Sam: 白天只留 Zzz，晚上(本地19:00-06:00)才加月亮 */
     function thNightMoon(){var h=new Date().getHours();document.body.classList.toggle('th-night',h>=19||h<6);}
@@ -22208,12 +22205,12 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
  /* v577 录制中标签按语言文字长度贴合（法语长词不溢出，中文紧凑） */
  function fitRecLabel(){try{var g=document.querySelector('.th-rec-label');if(!g)return;
   var t=g.querySelector('text'),r=g.querySelector('rect'),c=g.querySelector('circle');
-  var tl=t.getComputedTextLength();if(!tl||tl<1)return;var w=Math.ceil(tl)+24,x=364-w;
+  var tl=t.getComputedTextLength();if(!tl||tl<1)return;var w=Math.ceil(tl)+26,x=362-w;
   r.setAttribute('x',x);r.setAttribute('width',w);
   c.setAttribute('cx',x+10);t.setAttribute('x',x+17);}catch(e){}}
  fitRecLabel();setInterval(fitRecLabel,800);
  var badge=document.createElement('div');badge.className='internal-badge';
- badge.textContent='内部版 v601 · 唤醒灰灯 · 不影响正式版';
+ badge.textContent='内部版 v604 · 方锁月亮 · 不影响正式版';
  var sos=document.getElementById('sosBtn');
  var anchor=sos||control.firstChild;
  control.insertBefore(badge,anchor);
