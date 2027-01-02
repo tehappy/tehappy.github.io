@@ -5794,7 +5794,7 @@ DICT["看盒子状态和哨兵影片，录锁车声换内容（配网仍只有�
   DICT["❌ 先在数据接入连接 Tesla 或填副驾驶人员授权码"]="❌ Connect Tesla or enter a co-driver code first";DICT_FR["❌ 先在数据接入连接 Tesla 或填副驾驶人员授权码"]="❌ Connectez d’abord Tesla ou saisissez un code co-conducteur";DICT_JA["❌ 先在数据接入连接 Tesla 或填副驾驶人员授权码"]="❌ 先にTeslaを接続するか同乗者コードを入力してください";DICT_KO["❌ 先在数据接入连接 Tesla 或填副驾驶人员授权码"]="❌ 먼저 Tesla를 연결하거나 동승자 코드를 입력하세요";DICT_HI["❌ 先在数据接入连接 Tesla 或填副驾驶人员授权码"]="❌ पहले Tesla जोड़ें या सह-चालक कोड डालें";
   DICT["执行中…"]="Working…";DICT_FR["执行中…"]="En cours…";DICT_JA["执行中…"]="実行中…";DICT_KO["执行中…"]="실행 중…";DICT_HI["执行中…"]="चल रहा है…";
   DICT["关闭"]="Close";DICT_FR["关闭"]="Fermer";DICT_JA["关闭"]="閉じる";DICT_KO["关闭"]="닫기";DICT_HI["关闭"]="बंद करें";
-  DICT["内部版 v600 · 休眠月亮 · 不影响正式版"]="Internal v600 · Sleep moon · Store version unaffected";DICT_FR["内部版 v600 · 休眠月亮 · 不影响正式版"]="Version interne v600 · Lune de veille · Version publique inchangée";DICT_JA["内部版 v600 · 休眠月亮 · 不影响正式版"]="内部版 v600 · スリープの月 · 公開版に影響なし";DICT_KO["内部版 v600 · 休眠月亮 · 不影响正式版"]="내부 버전 v600 · 수면 달 · 정식 버전 영향 없음";DICT_HI["内部版 v600 · 休眠月亮 · 不影响正式版"]="आंतरिक v600 · स्लीप चाँद · स्टोर संस्करण अप्रभावित";
+  DICT["内部版 v601 · 唤醒灰灯 · 不影响正式版"]="Internal v601 · Wake grey · Store version unaffected";DICT_FR["内部版 v601 · 唤醒灰灯 · 不影响正式版"]="Version interne v601 · Réveil gris · Version publique inchangée";DICT_JA["内部版 v601 · 唤醒灰灯 · 不影响正式版"]="内部版 v601 · ウェイク灰色 · 公開版に影響なし";DICT_KO["内部版 v601 · 唤醒灰灯 · 不影响正式版"]="내부 버전 v601 · 깨우기 회색 · 정식 버전 영향 없음";DICT_HI["内部版 v601 · 唤醒灰灯 · 不影响正式版"]="आंतरिक v601 · वेक ग्रे · स्टोर संस्करण अप्रभावित";
   DICT["已开启 · 到家自动休眠不会断电 · 点开关可改（需确认）"]="On · Home auto-sleep will not cut power · Tap switch to change (confirm first)";
   DICT_FR["已开启 · 到家自动休眠不会断电 · 点开关可改（需确认）"]="Activé · Le sommeil auto à domicile ne coupera pas l'alimentation";
   DICT_JA["已开启 · 到家自动休眠不会断电 · 点开关可改（需确认）"]="オン · 自宅自動スリープで電源は切れません";
@@ -9391,8 +9391,8 @@ document.getElementById('chargeSetBtn').addEventListener('click',()=>{
 });
 document.getElementById('chargeOffBtn').addEventListener('click',()=>
   scheduleCmd('schedule-charge',{enabled:false,minutes:0},'关闭定时充电'));
-function setSleepBtnState(on){const b=document.getElementById('quickSleepBtn');if(!b)return;b.classList.toggle('primary',on===true);const st=b.querySelector('.quick-state');if(st)st.textContent=on===true?'开':on===false?'关':'状态 --';}
-function setWakeBtnState(awake){const b=document.getElementById('quickWakeBtn');if(!b)return;b.classList.toggle('primary',awake===true);const st=b.querySelector('.quick-state');if(st)st.textContent=awake===true?'已唤醒':awake===false?'睡眠中':'状态 --';}
+function setSleepBtnState(on){window.__sleepModeOn=on===true;const b=document.getElementById('quickSleepBtn');if(!b)return;b.classList.toggle('primary',on===true);if(on===true){const w=document.getElementById('quickWakeBtn');if(w)w.classList.remove('primary','q-on','q-sleep');} /* v601 Sam：休眠开时唤醒不亮 */const st=b.querySelector('.quick-state');if(st)st.textContent=on===true?'开':on===false?'关':'状态 --';}
+function setWakeBtnState(awake){const b=document.getElementById('quickWakeBtn');if(!b)return;b.classList.toggle('primary',awake===true&&!window.__sleepModeOn); /* v601 休眠开→唤醒灰，休眠关→按真实状态亮 */const st=b.querySelector('.quick-state');if(st)st.textContent=awake===true?'已唤醒':awake===false?'睡眠中':'状态 --';}
 async function simpleCmd(action,params,label,confirmIt){
   if(!getDataConfigSafe()){needAccessCode();return}
   if(confirmIt&&!(await thConfirm('确认执行「'+label+'」吗？')))return;
@@ -22213,7 +22213,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
   c.setAttribute('cx',x+10);t.setAttribute('x',x+17);}catch(e){}}
  fitRecLabel();setInterval(fitRecLabel,800);
  var badge=document.createElement('div');badge.className='internal-badge';
- badge.textContent='内部版 v600 · 休眠月亮 · 不影响正式版';
+ badge.textContent='内部版 v601 · 唤醒灰灯 · 不影响正式版';
  var sos=document.getElementById('sosBtn');
  var anchor=sos||control.firstChild;
  control.insertBefore(badge,anchor);
@@ -22946,7 +22946,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
     if(qs&&qs.textContent!==pendingTxt)qs.textContent=pendingTxt;
   }
   setQ('quickChargeBtn',(chargingNow||/已充满|充电完成/.test(ntxt('quickChargeState')))?'on':/已插枪|准备充电|等待充电/.test(ntxt('quickChargeState'))?'warn':'');
-  setQ('quickWakeBtn',wakeState==='已唤醒'?'on':/睡眠中/.test(wakeState)?'sleep':'');
+  setQ('quickWakeBtn',sleepSaveNow?'':wakeState==='已唤醒'?'on':/睡眠中/.test(wakeState)?'sleep':''); /* v601 休眠开时唤醒图标灰不亮 */
   setQ('quickSleepBtn',sleepState==='开'?'on':'');
   var noticeText=document.getElementById('dataNoticeText');
   if(noticeText&&asleep&&sleepState==='关'){

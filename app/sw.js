@@ -1,4 +1,4 @@
-const CACHE = 'tehappy-internal-v600-sleep-moon';
+const CACHE = 'tehappy-internal-v601-wake-grey';
 const ASSETS = ['./', 'index.html', 'manifest.webmanifest','car-studio.jpg','car-3d-neon.webp','starlink-scene.jpg', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 /* v534 副驾驶黑屏防护：更新没装完整（网络断/单个素材失败）时，
    不许删旧缓存、不许新版接管后无首页可开。逐个缓存，首页进缓存
