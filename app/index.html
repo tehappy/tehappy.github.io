@@ -5794,7 +5794,7 @@ DICT["看盒子状态和哨兵影片，录锁车声换内容（配网仍只有�
   DICT["❌ 先在数据接入连接 Tesla 或填副驾驶人员授权码"]="❌ Connect Tesla or enter a co-driver code first";DICT_FR["❌ 先在数据接入连接 Tesla 或填副驾驶人员授权码"]="❌ Connectez d’abord Tesla ou saisissez un code co-conducteur";DICT_JA["❌ 先在数据接入连接 Tesla 或填副驾驶人员授权码"]="❌ 先にTeslaを接続するか同乗者コードを入力してください";DICT_KO["❌ 先在数据接入连接 Tesla 或填副驾驶人员授权码"]="❌ 먼저 Tesla를 연결하거나 동승자 코드를 입력하세요";DICT_HI["❌ 先在数据接入连接 Tesla 或填副驾驶人员授权码"]="❌ पहले Tesla जोड़ें या सह-चालक कोड डालें";
   DICT["执行中…"]="Working…";DICT_FR["执行中…"]="En cours…";DICT_JA["执行中…"]="実行中…";DICT_KO["执行中…"]="실행 중…";DICT_HI["执行中…"]="चल रहा है…";
   DICT["关闭"]="Close";DICT_FR["关闭"]="Fermer";DICT_JA["关闭"]="閉じる";DICT_KO["关闭"]="닫기";DICT_HI["关闭"]="बंद करें";
-  DICT["内部版 v606 · 配网标题 · 不影响正式版"]="Internal v606 · Provisioning title · Store version unaffected";DICT_FR["内部版 v606 · 配网标题 · 不影响正式版"]="Version interne v606 · Titre d'appairage · Version publique inchangée";DICT_JA["内部版 v606 · 配网标题 · 不影响正式版"]="内部版 v606 · 設定タイトル · 公開版に影響なし";DICT_KO["内部版 v606 · 配网标题 · 不影响正式版"]="내부 버전 v606 · 설정 제목 · 정식 버전 영향 없음";DICT_HI["内部版 v606 · 配网标题 · 不影响正式版"]="आंतरिक v606 · सेटअप शीर्षक · स्टोर संस्करण अप्रभावित";
+  DICT["内部版 v608 · 语言配网 · 不影响正式版"]="Internal v608 · Language & setup · Store version unaffected";DICT_FR["内部版 v608 · 语言配网 · 不影响正式版"]="Version interne v608 · Langue et appairage · Version publique inchangée";DICT_JA["内部版 v608 · 语言配网 · 不影响正式版"]="内部版 v608 · 言語と設定 · 公開版に影響なし";DICT_KO["内部版 v608 · 语言配网 · 不影响正式版"]="내부 버전 v608 · 언어와 설정 · 정식 버전 영향 없음";DICT_HI["内部版 v608 · 语言配网 · 不影响正式版"]="आंतरिक v608 · भाषा और सेटअप · स्टोर संस्करण अप्रभावित";
   DICT["已开启 · 到家自动休眠不会断电 · 点开关可改（需确认）"]="On · Home auto-sleep will not cut power · Tap switch to change (confirm first)";
   DICT_FR["已开启 · 到家自动休眠不会断电 · 点开关可改（需确认）"]="Activé · Le sommeil auto à domicile ne coupera pas l'alimentation";
   DICT_JA["已开启 · 到家自动休眠不会断电 · 点开关可改（需确认）"]="オン · 自宅自動スリープで電源は切れません";
@@ -7067,6 +7067,14 @@ body.internal .internal-carmini i.warn{background:#ffb340;box-shadow:0 0 9px rgb
 body.internal .internal-carmini i.severe{background:#ff5252;box-shadow:0 0 10px rgba(255,60,60,.9)}
 html:is([lang="en"],[lang="fr"],[lang="ja"],[lang="ko"],[lang="hi"]) body.internal .internal-wheel{flex-direction:column;align-items:flex-start;gap:2px}
 html:is([lang="en"],[lang="fr"],[lang="ja"],[lang="ko"],[lang="hi"]) body.internal .internal-wheel .psi{font-size:16px}
+/* v607 语言入口恢复：旧 moreMenu 弹窗与更多页分类条重复且遮挡页面
+   （Sam 截图右侧一列菜单盖住哨兵页），内部版不再弹出，入口全走分类条；
+   更多分类加「语言」共 11 个，网格改 6 列两行摊开。 */
+body.internal #moreMenu{display:none!important}
+body.internal .internal-catbar[data-page="more"] .internal-chips{grid-template-columns:repeat(6,1fr)}
+body.internal #internalLangPanel .fields{margin-top:4px}
+/* v608 盒子配网置顶进车载盒子内容：嵌套卡片间距 */
+body.internal #boxContentPanel>#boxProvisionPanel{margin:14px 0 6px}
 @media(max-width:375px){
  body.internal .internal-row:first-child .v{font-size:28px}
  body.internal .internal-odo-card .v{font-size:26px}
@@ -22210,7 +22218,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
   c.setAttribute('cx',x+10);t.setAttribute('x',x+17);}catch(e){}}
  fitRecLabel();setInterval(fitRecLabel,800);
  var badge=document.createElement('div');badge.className='internal-badge';
- badge.textContent='内部版 v606 · 配网标题 · 不影响正式版';
+ badge.textContent='内部版 v608 · 语言配网 · 不影响正式版';
  var sos=document.getElementById('sosBtn');
  var anchor=sos||control.firstChild;
  control.insertBefore(badge,anchor);
@@ -22444,7 +22452,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
  /* 更多页分类：哨兵/安全/模式三组/行车媒体/生活服务/账号数据 */
  var sentrySec=byId('sentry');
  if(wrap&&sentrySec)wrap.insertBefore(makeCatBar('more','更多',
-   ['哨兵','安全',['急救资料','急救'],['天气模式','天气'],['出行模式','出行'],['行车媒体','行车'],['二手保险','二手'],['星链音效','星链'],'自动化',['账号订阅','账号']]),sentrySec);
+   ['哨兵','安全',['急救资料','急救'],['天气模式','天气'],['出行模式','出行'],['行车媒体','行车'],['二手保险','二手'],['星链音效','星链'],'自动化',['账号订阅','账号'],'语言']),sentrySec);
  catGroup('more','哨兵',[sentrySec,byId('more'),
    byId('more')?byId('more').nextElementSibling:null]);
  catGroup('more','安全',['safety','alertSettingsPanel','ownerAdminPanel'].map(byId).concat([
@@ -22455,7 +22463,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
     出行内分「车内舒适 / 旅途停放」两组一次只看一组，免得又变长页。
     锚点跳到任一卡片会自动切到它所在组。只改显示层。 */
  var comfortEls=['ecodrive','ecodrive2','goddess','rearwarm','freshair'].map(byId);
- var travelEls=['trip','camp','pickup','sleepmode','storage'].map(byId);
+ var travelEls=['trip','camp','pickup','lightshow','sleepmode','storage'].map(byId);
  var modesHead=byId('modes');
  if(modesHead){var mh=modesHead.querySelector('h2');if(mh)mh.textContent='出行模式';}
  var travelSubBar=document.createElement('div');
@@ -22490,6 +22498,25 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
    'trial-subscription','data-settings'].map(byId).concat([
    /* v526 页脚原在 More 每类底部重复出现并拉长页面，归账号订阅类底部 */
    document.querySelector('footer')]));
+ /* v607 语言入口：原单位/语言选择埋在账号类最底（删除账号之后），
+    Sam 在更多页找不到。把原 fields 整块搬进「语言」分类面板，
+    id 与已绑监听不变，只改显示位置。 */
+ var langFields=byId('langSelect')?byId('langSelect').closest('.fields'):null;
+ var langPanel=document.createElement('div');
+ langPanel.className='panel';langPanel.id='internalLangPanel';
+ langPanel.innerHTML='<div class="panel-head"><span class="icon-tile big tone-blue">'
+   +'<svg class="ic"><use href="#i-sliders"/></svg></span><h3>语言</h3></div>';
+ if(langFields)langPanel.appendChild(langFields);
+ if(wrap&&sentrySec)wrap.insertBefore(langPanel,sentrySec);
+ catGroup('more','语言',[langPanel]);
+ /* v608 Sam：盒子配网放进车载盒子内容里面置顶，不用多一个项。
+    原面板整块搬到车载盒子内容标题正下方；副驾驶隐藏逻辑按 id 藏
+    面板本身，搬家后照常 owner-only，不改任何配网逻辑。 */
+ var provPanel=byId('boxProvisionPanel'),boxPanel=byId('boxContentPanel');
+ if(provPanel&&boxPanel){
+   var bcHead=boxPanel.querySelector('.panel-head');
+   boxPanel.insertBefore(provPanel,bcHead?bcHead.nextSibling:boxPanel.firstChild);
+ }
  /* 默认分类 + 锚点目标分类 */
  setCat('depart','出发导航');setCat('control','常用');
  setCat('charging','充电');setCat('more','哨兵');
