@@ -5829,7 +5829,7 @@ DICT["看盒子状态和哨兵影片，录锁车声换内容（配网仍只有�
   /* v622 哨兵判定修复（7语言，繁体自动转换） */
   DICT["内部版 v622 · 哨兵判定修复 · 不影响正式版"]="Internal v622 · Sentry detection fix · Store version unaffected";DICT_FR["内部版 v622 · 哨兵判定修复 · 不影响正式版"]="Version interne v622 · Correctif de détection Sentry · Version publique inchangée";DICT_JA["内部版 v622 · 哨兵判定修复 · 不影响正式版"]="内部版 v622 · セントリー判定修正 · 公開版に影響なし";DICT_KO["内部版 v622 · 哨兵判定修复 · 不影响正式版"]="내부 버전 v622 · 센트리 판정 수정 · 정식 버전 영향 없음";DICT_HI["内部版 v622 · 哨兵判定修复 · 不影响正式版"]="आंतरिक v622 · सेंट्री पहचान सुधार · स्टोर संस्करण अप्रभावित";
   /* v623 盒子联网动画（7语言，繁体自动转换） */
-  DICT["内部版 v627 · 睡前状态 · 不影响正式版"]="Internal v625 · Pre-sleep state · Store version unaffected";DICT_FR["内部版 v627 · 睡前状态 · 不影响正式版"]="Interne v625 · État avant veille · Version publique inchangée";DICT_JA["内部版 v627 · 睡前状态 · 不影响正式版"]="内部版 v627 · 就寝前の状態 · 公開版に影響なし";DICT_KO["内部版 v627 · 睡前状态 · 不影响正式版"]="내부 버전 v625 · 취침 전 상태 · 정식 버전 영향 없음";DICT_HI["内部版 v627 · 睡前状态 · 不影响正式版"]="आंतरिक v625 · सोने से पहले की स्थिति · स्टोर संस्करण अप्रभावित";
+  DICT["内部版 v628 · 睡前状态 · 不影响正式版"]="Internal v625 · Pre-sleep state · Store version unaffected";DICT_FR["内部版 v628 · 睡前状态 · 不影响正式版"]="Interne v625 · État avant veille · Version publique inchangée";DICT_JA["内部版 v628 · 睡前状态 · 不影响正式版"]="内部版 v628 · 就寝前の状態 · 公開版に影響なし";DICT_KO["内部版 v628 · 睡前状态 · 不影响正式版"]="내부 버전 v625 · 취침 전 상태 · 정식 버전 영향 없음";DICT_HI["内部版 v628 · 睡前状态 · 不影响正式版"]="आंतरिक v625 · सोने से पहले की स्थिति · स्टोर संस्करण अप्रभावित";
   DICT["最后数据"]="Last data";DICT_FR["最后数据"]="Dernières données";DICT_JA["最后数据"]="最終データ";DICT_KO["最后数据"]="마지막 데이터";DICT_HI["最后数据"]="अंतिम डेटा";
   DICT["点「唤醒」看实时"]="Tap Wake for live data";DICT_FR["点「唤醒」看实时"]="Touchez Réveiller pour le direct";DICT_JA["点「唤醒」看实时"]="「起動」でライブ表示";DICT_KO["点「唤醒」看实时"]="실시간은 깨우기 탭";DICT_HI["点「唤醒」看实时"]="लाइव के लिए जगाएँ दबाएँ";
   DICT["录像扫描正常"]="Recording scan OK";DICT_FR["录像扫描正常"]="Scan des enregistrements OK";DICT_JA["录像扫描正常"]="録画スキャン正常";DICT_KO["录像扫描正常"]="녹화 스캔 정상";DICT_HI["录像扫描正常"]="रिकॉर्डिंग स्कैन ठीक है";
@@ -22750,7 +22750,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
   c.setAttribute('cx',x+10);t.setAttribute('x',x+17);}catch(e){}}
  fitRecLabel();setInterval(fitRecLabel,800);
  var badge=document.createElement('div');badge.className='internal-badge';
- badge.textContent='内部版 v627 · 睡前状态 · 不影响正式版';
+ badge.textContent='内部版 v628 · 睡前状态 · 不影响正式版';
  var sos=document.getElementById('sosBtn');
  var anchor=sos||control.firstChild;
  control.insertBefore(badge,anchor);
@@ -23079,7 +23079,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.style.display='
  if(bleBtn)bleBtn.addEventListener('click',function(){
    try{
      if(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.tehappyBLE){
-       window.webkit.messageHandlers.tehappyBLE.postMessage({action:'open-panel'});
+       window.webkit.messageHandlers.tehappyBLE.postMessage({type:'open-panel'});
      }else{
        var h=byId('bleKeyHint');if(h)h.textContent='请在私人版 App 里打开，网页版没有蓝牙钥匙。';
      }
